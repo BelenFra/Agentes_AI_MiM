@@ -1,0 +1,14 @@
+# Secretos: nunca subir
+.env
+**/.env
+
+# Entorno y caches de Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Basura de Windows / Google Drive
+desktop.ini
+Thumbs.db
+*.tmp
