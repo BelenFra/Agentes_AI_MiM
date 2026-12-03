@@ -190,6 +190,55 @@ Anotar acá apenas se toma una decisión, con la fecha. Formato: **Decisión**, 
 
 ---
 
+## Etapa 2: RRHH
+
+### Políticas: el mismo RAG de la etapa 1, con k=3 (2026-12-03)
+- **Decisión:** `buscar_en_manual(consulta)` (en `etapa2/rrhh/tools.py`) usa `common/rag.py` con su
+  propio índice (`etapa2/rrhh/indice_rrhh.faiss`, 15 chunks de 500 caracteres) y devuelve 3
+  fragmentos. El docstring le pide al agente una búsqueda por tema cuando la pregunta mezcla varios.
+- **Por qué:** el manual es corto (~6.200 caracteres) y su texto sale del PDF legible, incluida la
+  tabla de licencias (cada fila queda en una línea), así que no hace falta pasar reglas a código
+  como en la guía de marca.
+- **Evidencia:** probado sin LLM con las dos partes de la consulta 2: "días de remoto" trae la
+  sección 1.2 (hasta 3 días, martes y jueves presenciales) y "reintegro de internet" la 2.1
+  ($25.000, factura en "Mi Hornero" antes del día 5) en el primer fragmento.
+
+### El target de `empleados.csv` es "Si", sin tilde (2026-12-03)
+- **Hallazgo:** la columna `renuncio` vale "Si" / "No" (566 "Si" de 2.000, 28,3%). Un agente SQL que
+  escriba `renuncio = 'Sí'` devuelve 0 renuncias sin dar error.
+- **Decisión:** al crear la base SQLite, `renuncio` pasa a 1/0. Así la tasa de un grupo es
+  `AVG(renuncio)` y el error de la tilde no puede pasar. El CSV original no se toca.
+
+### Preguntas exploratorias: agente SQL como tool del agente de RRHH (2026-12-03)
+- **Decisión:** `empleados.csv` se pasa una vez a SQLite (`etapa2/rrhh/empleados.db`) y se abre en
+  solo lectura (`sqlite:///file:...?mode=ro&uri=true`). Un agente SQL armado con las tools de
+  `SQLDatabaseToolkit` responde las preguntas exploratorias, y el agente de RRHH lo usa a través de
+  una sola tool, `consultar_empleados(pregunta)`.
+- **Por qué:**
+  - Solo lectura: mínimo privilegio. Aunque el LLM escriba un `DELETE`, SQLite lo rechaza
+    (probado: "attempt to write a readonly database" y siguen las 2.000 filas).
+  - Agente SQL aparte: el agente de RRHH ve una tool en vez de cuatro, y las consultas
+    intermedias (con sus errores y reintentos) no le llenan el contexto.
+- **Ahorro de llamadas:** el esquema, 3 filas de ejemplo y la descripción de cada columna van en el
+  prompt del agente SQL (~2.000 caracteres), así no gasta llamadas en listar tablas y pedir el
+  esquema. Se deja afuera `sql_db_query_checker`, que hace una llamada extra al LLM por consulta;
+  si la consulta falla, `sql_db_query` devuelve el error y el agente la corrige.
+- **"Tasa" y no cantidad:** el prompt define la tasa de renuncia como `AVG(renuncio)*100` y aclara
+  que "mayor tasa" se ordena por tasa. Por cantidad gana Operaciones (229 renuncias), pero la mayor
+  tasa es de Atención al cliente (40,0%); el centro, CD Córdoba (43,1%). Valores verificados con
+  pandas y con SQL directo, sin LLM.
+- **Evidencia (consulta 3, gpt-oss-120b):** el agente hizo dos `sql_db_query` (una por área y otra
+  por centro, con `AVG(renuncio)` y `ORDER BY tasa DESC LIMIT 1`), sin pedir el esquema, y respondió
+  los valores correctos con las consultas al final. 3 llamadas al LLM, 2,7 s.
+- **Alternativas:**
+  - Darle las tools SQL directo al agente de RRHH (descartada: más tools para gpt-oss-20b, que ya
+    falla al armar nombres de tools, y el esquema le ocupa el contexto en todas las consultas).
+  - Una tool por tipo de pregunta (descartada: la consigna lo prohíbe).
+  - Usar el agente SQL "clásico", que primero lista tablas y pide el esquema (descartada: 2
+    llamadas más por pregunta).
+
+---
+
 ## Límites de Groq (plan gratis) — insumo para la tabla de tiempos y "limitaciones"
 
 - **8.000 tokens por minuto** por modelo. Cada pedido cuenta prompt + `max_tokens` completo; por eso

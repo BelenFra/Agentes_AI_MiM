@@ -88,12 +88,21 @@ Cada decisión, con por qué y alternativas descartadas, se anota en `DECISIONES
 
 ## Pendiente de unificar
 
+**Handoff para Sofi (2026-12-03):** `etapa2/rrhh/HANDOFF_SOFI.md`: estado del proyecto y cómo reusar
+el agente SQL de RRHH para `ventas.csv`.
+
 Funciones que hace cada una por su lado y al final se juntan en `common/`.
 **Cada vez que una crea una función de este tipo, la anota acá** (archivo, nombre, firma y qué devuelve).
 Unificar el jueves 3 o el viernes 4 de diciembre, no el domingo: después hay que probar los tres agentes juntos.
 
 ### SQL (CSV → SQLite, conexión de solo lectura, agente SQL) → `common/sql_utils.py`
-- RRHH (Belén): _pendiente_
+- RRHH (Belén): `etapa2/rrhh/sql_utils.py`, ya genérico (pasarlo a `common/` casi sin cambios):
+  - `crear_base_sqlite(ruta_csv, ruta_db, tabla, preparar=None) -> Path`: CSV → tabla SQLite si la
+    base no existe. `preparar(df) -> df` opcional (RRHH lo usa para pasar `renuncio` de Si/No a 1/0).
+  - `abrir_solo_lectura(ruta_db, sample_rows=3) -> SQLDatabase`: abre con `?mode=ro&uri=true`.
+  - `crear_agente_sql(llm, db, descripcion_datos) -> agente`: `create_agent` con las tools de
+    `SQLDatabaseToolkit` **sin `sql_db_query_checker`** (hace una llamada extra al LLM), con el
+    esquema y la descripción de columnas ya en el prompt.
 - Supply (Sofi): _pendiente_
 
 ### ML (guardar y cargar modelo, armar escenarios para simular) → `common/ml_utils.py`
@@ -102,6 +111,9 @@ Unificar el jueves 3 o el viernes 4 de diciembre, no el domingo: después hay qu
 - Ojo: el entrenamiento **no** se unifica (clasificación y regresión son problemas distintos). Solo se unifican las utilidades.
 
 ### Otros
+- `invocar(agente, texto, intentos=3) -> (respuesta, resultado)`: reintenta ante 400
+  `tool_use_failed` o respuesta vacía. Está en `etapa1/agentes.py` y copiada en
+  `etapa2/rrhh/tools.py`. Moverla a `common/agent_utils.py`.
 - _(anotar acá cualquier otra función que aparezca repetida)_
 
 ## Cómo trabajamos con git
