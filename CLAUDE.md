@@ -1,6 +1,7 @@
 # TP Hornero: sistema multiagente
 
 TP en pareja (Belén y Sofi). Entrega: **domingo 6/12/2026**. Consigna: `Consigna_TP.pdf`.
+Repo: https://github.com/BelenFra/Agentes_AI_MiM (privado).
 
 ## Quién hace qué
 
@@ -9,41 +10,61 @@ Si hace falta un cambio en la carpeta de la otra, lo anota en "Pendiente de unif
 
 | Carpeta | Contenido | Dueña |
 |---|---|---|
-| `etapa1/` | Etapa 1: agentes de marketing, `rag.py` | Belén |
-| `rrhh/` | Etapa 2: agente de RRHH (políticas con RAG, SQL de empleados, modelo de attrition) | Belén |
-| `supply_chain/` | Etapa 2: agente de logística (SQL de ventas, modelo de ventas, clima con MCP) | Sofi |
-| `main.py`, `agentes.py` y `tools.py` en la raíz | Integración final (estructura pedida por la cátedra) | Las dos, solo al unificar |
+| `common/` | Código compartido: `config.py`, `agent_utils.py`, `rag.py` (y después `sql_utils.py`, `ml_utils.py`) | Belén hasta la unificación; después, cambios solo de común acuerdo |
+| `etapa1/` | Etapa 1: agentes de marketing (estratega, redactor, revisor), índice de la guía de marca | Belén |
+| `etapa2/rrhh/` | Etapa 2: agente de RRHH (políticas con RAG, SQL de empleados, modelo de attrition) | Belén |
+| `etapa2/supply_chain/` | Etapa 2: agente de logística (SQL de ventas, modelo de ventas, clima con MCP) | Sofi |
+| `etapa2/main.py`, `agentes.py` y `tools.py` | Integración final: el orquestador. Se arman a partir de la plantilla de la cátedra, que hoy está en la raíz | Las dos, solo al unificar |
 | `datos/` | CSV y PDF originales: **solo lectura** | Nadie los modifica, salvo `contenidos_aprobados.csv`, que escribe el agente de marketing |
+| `tests/` | Pruebas de consultas de cada área (un archivo por área) | Cada una el suyo |
+
+## Estructura de la entrega y cómo se corre
+
+La consigna pide dos carpetas, `etapa1/` y `etapa2/`, cada una con su `main.py`, `agentes.py` y `tools.py`,
+y que cada una corra por separado con `streamlit run main.py` **desde su carpeta**. No renombrarlas.
+`common/` y `datos/` están en la raíz y las usan las dos etapas: tienen que ir también en el zip.
+
+- **Imports absolutos desde la raíz del repo**: `from common.config import crear_llm`,
+  `from etapa1.tools import ...`, `from etapa2.rrhh.tools import ...`. Nunca `from tools import ...`
+  (hay más de un `tools.py`).
+- **Cada `main.py` suma la raíz a `sys.path`** antes de importar los agentes. Copiar esas líneas de `etapa1/main.py`.
+- Para probar un módulo suelto, desde la raíz: `python -m etapa1.agentes`.
+- Cada carpeta con código lleva un `__init__.py` vacío.
+- La etapa 2 reutiliza Marketing importándolo: `from etapa1.agentes import responder`.
 
 ## Reglas que respetan las dos partes
 
 Son las tres cosas que más cuesta cambiar al unificar. No cambiarlas sin avisar a la otra.
 
-1. **Lo que devuelve cada agente a Streamlit.** Cada área expone una función
+1. **Lo que devuelve cada agente a Streamlit.** Cada área expone, en su `agentes.py`, una función
    `responder(pregunta: str) -> dict` que devuelve:
    - `"respuesta"`: str con el texto final del chat.
    - `"detalle"`: list de `{"titulo": str, "contenido": str}` con los pasos intermedios.
-     Usar `pasos_para_la_app(resultado)` de `etapa1/agentes.py`.
-2. **El LLM se crea igual en todos lados.** Copiar la configuración de `etapa1/agentes.py`:
-   ```python
-   ChatGroq(api_key=os.getenv("GROQ_API_KEY"), model="openai/gpt-oss-20b",
-            temperature=0.0, max_retries=5, reasoning_effort="low")
-   ```
-   La API key sale del `.env` (nunca escribirla en el código).
-3. **Rutas.** Los datos se leen desde `RUTA_DATOS = Path(__file__).parent.parent / "datos"`
-   (`datos/etapa1/`, `datos/etapa2/`). Todo lo que se genera (bases `.db`, índices FAISS,
-   chunks, modelos `.joblib`) se guarda **dentro de la carpeta de cada área**, nunca en `datos/`.
+     Usar `pasos_para_la_app(resultado)` de `common/agent_utils.py`.
+2. **El LLM se crea siempre con `crear_llm()` de `common/config.py`.** No crear `ChatGroq` a mano.
+   La API key sale del `.env` de la raíz (nunca escribirla en el código).
+3. **Rutas.** Los datos se leen con `RUTA_DATOS` de `common/config.py` (`datos/etapa1/`, `datos/etapa2/`).
+   Todo lo que se genera (bases `.db`, índices FAISS, chunks, modelos `.joblib`) se guarda
+   **dentro de la carpeta de cada área**, nunca en `datos/` ni en `common/`.
 
-## Componentes que se reutilizan (no duplicar)
+## Componentes compartidos (ya existen, no duplicar)
 
-- **RAG**: hay un solo motor, `etapa1/rag.py`. `cargar_o_crear_indice(ruta_pdf, ruta_indice, ruta_chunks)`
-  recibe las rutas como parámetro. RRHH lo reutiliza con `manual_politicas_rrhh.pdf` y su propio
-  índice. No escribir otro motor RAG.
-- **Helpers de agentes**: `preguntar`, `mostrar_pasos` y `pasos_para_la_app` en `etapa1/agentes.py`.
+- **RAG**: `common/rag.py` es el único motor. `cargar_o_crear_indice(ruta_pdf, ruta_indice, ruta_chunks)`
+  y `buscar(indice, chunks, consulta, k)`. Marketing lo usa con la guía de marca; RRHH, con
+  `manual_politicas_rrhh.pdf` y su propio índice en `etapa2/rrhh/`.
+- **Helpers de agentes**: `preguntar`, `mostrar_pasos` y `pasos_para_la_app` en `common/agent_utils.py`.
+- **Configuración**: `RUTA_DATOS`, `MODELO` y `crear_llm()` en `common/config.py`.
+
+## Evaluación y observabilidad
+
+- **Pasos intermedios y trazabilidad de tools**: `pasos_para_la_app` (en `common/agent_utils.py`).
+- **Latencia** (obligatoria en la etapa 2, se muestra en el detalle de la app): medir con `time.perf_counter()` alrededor de la invocación. Si las dos la necesitan,
+  se agrega como helper en `common/agent_utils.py` (anotarlo en "Pendiente de unificar").
+- **Testing de consultas**: `tests/test_<area>.py`, con las consultas de ejemplo de cada área.
 
 ## Pendiente de unificar
 
-Funciones que hace cada una por su lado y al final se juntan en un módulo común (`common/`).
+Funciones que hace cada una por su lado y al final se juntan en `common/`.
 **Cada vez que una crea una función de este tipo, la anota acá** (archivo, nombre, firma y qué devuelve).
 Unificar el jueves 3 o el viernes 4 de diciembre, no el domingo: después hay que probar los tres agentes juntos.
 
@@ -59,7 +80,10 @@ Unificar el jueves 3 o el viernes 4 de diciembre, no el domingo: después hay qu
 ### Otros
 - _(anotar acá cualquier otra función que aparezca repetida)_
 
-## Notas
+## Cómo trabajamos con git
 
-- El proyecto está en Google Drive: si las dos editan el mismo archivo a la vez, se pisan. Por eso cada carpeta tiene una sola dueña.
-- Un solo venv, en la carpeta de la materia (un nivel arriba de `TP/`).
+- Cada una tiene su clon local, fuera de Google Drive, con su propio `venv/` y su `.env` (copiar `.env.example`).
+- `git pull` antes de empezar a trabajar; commit y `git push` a `main` seguido, apenas algo funciona.
+- Como cada una toca solo sus carpetas, no debería haber conflictos. Si hay que tocar `common/`,
+  la raíz o este archivo, avisar a la otra antes.
+- Nunca subir `.env` ni `venv/` (ya están en `.gitignore`).

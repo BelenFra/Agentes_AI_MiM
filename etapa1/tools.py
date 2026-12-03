@@ -21,8 +21,8 @@ from typing import Literal
 import pandas as pd
 from langchain_core.tools import tool
 
-# Carpeta con los datos del TP (datos/etapa1 y datos/etapa2)
-RUTA_DATOS = Path(__file__).parent.parent / "datos"
+from common.config import RUTA_DATOS
+
 RUTA_HISTORIAL = RUTA_DATOS / "etapa1" / "contenidos_aprobados.csv"
 
 Canal = Literal["Instagram", "Email", "WhatsApp", "Push", "LinkedIn"]

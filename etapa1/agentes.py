@@ -8,52 +8,13 @@ main.py solo usa la función responder(): mientras respeten lo que devuelve,
 pueden cambiar todo lo que hay detrás sin tocar la app de Streamlit.
 """
 
-import os
-
-from dotenv import load_dotenv
 from langchain.agents import create_agent
-from langchain_groq import ChatGroq
 
-from tools import fecha_de_hoy
+from common.agent_utils import pasos_para_la_app, preguntar
+from common.config import crear_llm
+from etapa1.tools import fecha_de_hoy
 
-load_dotenv()
-
-MODELO = "openai/gpt-oss-20b"
-# reasoning_effort="low": con el valor por defecto, gpt-oss-20b a veces razona hasta agotar los
-# tokens de salida y devuelve una respuesta vacía. Además gasta muchos menos tokens.
-llm = ChatGroq(api_key=os.getenv("GROQ_API_KEY"), model=MODELO, temperature=0.0, max_retries=5,
-               reasoning_effort="low")
-
-
-# --------------------------------------------------------------------------
-# Helpers (los mismos de la notebook de la Clase 4)
-# --------------------------------------------------------------------------
-
-def preguntar(agente, texto: str, verbose: bool = False) -> str:
-    # Invoca un agente y devuelve su respuesta final.
-    # Con verbose=True muestra qué tools llamó.
-    resultado = agente.invoke({"messages": [{"role": "user", "content": texto}]})
-    if verbose:
-        mostrar_pasos(resultado)
-    return resultado["messages"][-1].content
-
-
-def mostrar_pasos(resultado) -> list:
-    # Imprime las tools que llamó el agente, en orden, y devuelve sus nombres.
-    nombres = []
-    print("  [PASOS INTERMEDIOS]")
-    for msg in resultado["messages"]:
-        for tc in getattr(msg, "tool_calls", None) or []:
-            print(f"  → Llama tool: {tc['name']}({tc['args']})")
-            nombres.append(tc["name"])
-    print()
-    return nombres
-
-
-def pasos_para_la_app(resultado) -> list[dict]:
-    # Igual que mostrar_pasos, pero devuelve los pasos en el formato que muestra main.py
-    return [{"titulo": f"Tool llamada: {tc['name']}", "contenido": str(tc["args"])}
-            for msg in resultado["messages"] for tc in (getattr(msg, "tool_calls", None) or [])]
+llm = crear_llm()
 
 
 # --------------------------------------------------------------------------

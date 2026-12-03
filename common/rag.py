@@ -1,12 +1,15 @@
 """
 rag.py: búsqueda semántica (RAG) sobre un PDF, con el índice FAISS guardado en disco.
+Es el ÚNICO motor RAG del TP: marketing (guía de marca) y RRHH (manual de políticas) lo usan
+con sus propias rutas. Cada área guarda su índice y sus chunks en su propia carpeta.
 
 Uso:
+    from common.rag import cargar_o_crear_indice, buscar
     indice, chunks = cargar_o_crear_indice(ruta_pdf, ruta_indice, ruta_chunks)
     resultados = buscar(indice, chunks, "reglas de Instagram", k=3)
 
-Prueba rápida (desde esta carpeta):
-    python rag.py
+Prueba rápida (desde la raíz del repo):
+    python -m common.rag
 """
 
 import json
@@ -111,11 +114,12 @@ if __name__ == "__main__":
     import time
 
     RUTA_PDF = CARPETA.parent / "datos" / "etapa1" / "guia_de_marca.pdf"
+    CARPETA_ETAPA1 = CARPETA.parent / "etapa1"
 
     inicio = time.perf_counter()
     indice, chunks = cargar_o_crear_indice(RUTA_PDF,
-                                           CARPETA / "indice_guia.faiss",
-                                           CARPETA / "chunks_guia.json")
+                                           CARPETA_ETAPA1 / "indice_guia.faiss",
+                                           CARPETA_ETAPA1 / "chunks_guia.json")
     print(f"Índice listo en {time.perf_counter() - inicio:.1f} s: "
           f"{indice.ntotal} chunks x {indice.d} dimensiones\n")
 

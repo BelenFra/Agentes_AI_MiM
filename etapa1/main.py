@@ -1,13 +1,19 @@
 """
-main.py: aplicación de Streamlit para probar los agentes.
+main.py: aplicación de Streamlit para probar SOLO los agentes de marketing.
 
 Cómo correrla (desde esta carpeta, con el venv activado):
     streamlit run main.py
 """
 
+import sys
+from pathlib import Path
+
 import streamlit as st
 
-from agentes import responder
+# Suma la raíz del repo a los imports, para encontrar common/ y etapa1/ corriendo desde esta carpeta
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from etapa1.agentes import responder
 
 st.set_page_config(page_title="Asistente Hornero", page_icon="🏠")
 st.title("🏠 Asistente Hornero")
