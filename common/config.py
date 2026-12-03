@@ -23,11 +23,19 @@ load_dotenv(RAIZ / ".env")
 # Carpeta con los datos del TP (datos/etapa1 y datos/etapa2). Solo lectura.
 RUTA_DATOS = RAIZ / "datos"
 
-MODELO = "openai/gpt-oss-20b"
+# Modelo por defecto. Si se agota el cupo diario de Groq, se puede cambiar SIN tocar el código
+# agregando al .env la línea GROQ_MODELO=openai/gpt-oss-120b (Groq cuenta el cupo por modelo).
+# Usar solo modelos gpt-oss: reasoning_effort no existe en los demás.
+MODELO = os.getenv("GROQ_MODELO", "openai/gpt-oss-20b")
 
 
-def crear_llm() -> ChatGroq:
-    # reasoning_effort="low": con el valor por defecto, gpt-oss-20b a veces razona hasta agotar los
-    # tokens de salida y devuelve una respuesta vacía. Además gasta muchos menos tokens.
+def crear_llm(esfuerzo: str = "low") -> ChatGroq:
+    # esfuerzo = reasoning_effort de gpt-oss-20b ("low", "medium" o "high").
+    # "low" (por defecto): gasta menos tokens y evita que el modelo razone hasta agotar la salida.
+    # "medium": más lento, pero con prompts largos y varias tools "low" a veces arma mal el nombre
+    # de la tool (error 400 "tool_use_failed" de Groq). Lo usan los agentes de marketing.
+    # max_tokens=4096: el razonamiento cuenta como salida. Con el límite por defecto (2048), "medium"
+    # a veces gasta todo razonando y devuelve una respuesta vacía. No subirlo más: el plan gratis de
+    # Groq permite 8000 tokens por minuto y cuenta prompt + max_tokens en cada pedido.
     return ChatGroq(api_key=os.getenv("GROQ_API_KEY"), model=MODELO, temperature=0.0,
-                    max_retries=5, reasoning_effort="low")
+                    max_retries=5, reasoning_effort=esfuerzo, max_tokens=4096)

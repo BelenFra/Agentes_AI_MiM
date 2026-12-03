@@ -13,9 +13,21 @@ import streamlit as st
 # Suma la raíz del repo a los imports, para encontrar common/ y etapa1/ corriendo desde esta carpeta
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from common.rag import precargar_modelo
 from etapa1.agentes import responder
 
 st.set_page_config(page_title="Asistente Hornero", page_icon="🏠")
+
+
+@st.cache_resource
+def arrancar_precarga():
+    # El modelo de embeddings tarda en cargar. En vez de hacerlo al abrir (la página tardaba ~20 s)
+    # o en la primera consulta, se carga en segundo plano mientras la persona escribe.
+    # cache_resource: Streamlit vuelve a correr este archivo en cada mensaje; así se lanza una sola vez.
+    precargar_modelo()
+
+
+arrancar_precarga()
 st.title("🏠 Asistente Hornero")
 st.caption("TP Aplicaciones de IA Generativa: sistema multiagente")
 

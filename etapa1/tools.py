@@ -22,6 +22,15 @@ import pandas as pd
 from langchain_core.tools import tool
 
 from common.config import RUTA_DATOS
+from common.rag import buscar, cargar_o_crear_indice
+
+CARPETA = Path(__file__).parent
+# Se carga una sola vez, al importar el archivo, y no en cada consulta
+INDICE, CHUNKS = cargar_o_crear_indice(
+    RUTA_DATOS / "etapa1" / "guia_de_marca.pdf",
+    CARPETA / "indice_guia.faiss",
+    CARPETA / "chunks_guia.json",
+)
 
 RUTA_HISTORIAL = RUTA_DATOS / "etapa1" / "contenidos_aprobados.csv"
 
@@ -76,7 +85,29 @@ def guardar_pieza(canal: Canal, segmento: Segmento, titulo: str, texto: str) -> 
     segmento: Nuevos, Recurrentes, Premium o Todos.
     titulo: un título corto e interno que resuma la pieza.
     texto: el texto completo de la pieza, tal como se publicaría."""
+    # Si la misma pieza ya está guardada, no se agrega otra vez. Así, aunque el agente llame a la
+    # tool dos veces o se reintente, el historial no queda con filas duplicadas.
+    historial = pd.read_csv(RUTA_HISTORIAL)
+    if (historial["texto"].str.strip() == texto.strip()).any():
+        return "Esta pieza ya estaba guardada en el historial: no se agregó de nuevo."
+
     fecha = datetime.now().strftime("%Y-%m-%d %H:%M")   # la fecha la pone el código, no el LLM
     with open(RUTA_HISTORIAL, "a", newline="", encoding="utf-8") as f:
         csv.writer(f).writerow([fecha, canal, segmento, titulo, texto])
     return f"Pieza guardada en el historial: {fecha} | {canal} | {segmento} | {titulo}"
+
+
+
+# --------------------------------------------------------------------------
+# Guía de marca (RAG sobre datos/etapa1/guia_de_marca.pdf)
+# --------------------------------------------------------------------------
+
+@tool
+def buscar_en_guia(consulta: str) -> str:
+    """Busca en la guía de marca de Hornero y devuelve los fragmentos más relevantes.
+    La guía tiene: voz y tono, palabras prohibidas, reglas por canal (Instagram, Email,
+    WhatsApp, Push, LinkedIn), legales obligatorios y cómo hablarle a cada segmento.
+    Usala antes de escribir o revisar una pieza.
+    consulta: qué regla necesitás, por ejemplo 'reglas para un post de Instagram'."""
+    fragmentos = buscar(INDICE, CHUNKS, consulta, k=3)
+    return "\n\n---\n\n".join(fragmentos)

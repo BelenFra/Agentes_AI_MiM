@@ -11,7 +11,7 @@ Si hace falta un cambio en la carpeta de la otra, lo anota en "Pendiente de unif
 | Carpeta | Contenido | Dueña |
 |---|---|---|
 | `common/` | Código compartido: `config.py`, `agent_utils.py`, `rag.py` (y después `sql_utils.py`, `ml_utils.py`) | Belén hasta la unificación; después, cambios solo de común acuerdo |
-| `etapa1/` | Etapa 1: agentes de marketing (estratega, redactor, revisor), índice de la guía de marca | Belén |
+| `etapa1/` | Etapa 1: agentes de marketing (estratega, redactor, revisor), reglas fijas de la guía (`reglas_marca.py`), índice de la guía de marca | Belén |
 | `etapa2/rrhh/` | Etapa 2: agente de RRHH (políticas con RAG, SQL de empleados, modelo de attrition) | Belén |
 | `etapa2/supply_chain/` | Etapa 2: agente de logística (SQL de ventas, modelo de ventas, clima con MCP) | Sofi |
 | `etapa2/main.py`, `agentes.py` y `tools.py` | Integración final: el orquestador. Se arman a partir de la plantilla de la cátedra, que hoy está en la raíz | Las dos, solo al unificar |
@@ -42,7 +42,8 @@ Son las tres cosas que más cuesta cambiar al unificar. No cambiarlas sin avisar
    - `"detalle"`: list de `{"titulo": str, "contenido": str}` con los pasos intermedios.
      Usar `pasos_para_la_app(resultado)` de `common/agent_utils.py`.
 2. **El LLM se crea siempre con `crear_llm()` de `common/config.py`.** No crear `ChatGroq` a mano.
-   La API key sale del `.env` de la raíz (nunca escribirla en el código).
+   `crear_llm(esfuerzo="medium")` para agentes con tools; `"low"` (por defecto) para los que no usan
+   tools. Ver "Límites de Groq". La API key sale del `.env` de la raíz (nunca escribirla en el código).
 3. **Rutas.** Los datos se leen con `RUTA_DATOS` de `common/config.py` (`datos/etapa1/`, `datos/etapa2/`).
    Todo lo que se genera (bases `.db`, índices FAISS, chunks, modelos `.joblib`) se guarda
    **dentro de la carpeta de cada área**, nunca en `datos/` ni en `common/`.
@@ -51,7 +52,9 @@ Son las tres cosas que más cuesta cambiar al unificar. No cambiarlas sin avisar
 
 - **RAG**: `common/rag.py` es el único motor. `cargar_o_crear_indice(ruta_pdf, ruta_indice, ruta_chunks)`
   y `buscar(indice, chunks, consulta, k)`. Marketing lo usa con la guía de marca; RRHH, con
-  `manual_politicas_rrhh.pdf` y su propio índice en `etapa2/rrhh/`.
+  `manual_politicas_rrhh.pdf` y su propio índice en `etapa2/rrhh/`. El modelo de embeddings se
+  carga recién en la primera búsqueda; cada `main.py` llama a `precargar_modelo()` al abrir para
+  cargarlo en segundo plano (ver `etapa1/main.py`).
 - **Helpers de agentes**: `preguntar`, `mostrar_pasos` y `pasos_para_la_app` en `common/agent_utils.py`.
 - **Configuración**: `RUTA_DATOS`, `MODELO` y `crear_llm()` en `common/config.py`.
 
@@ -61,6 +64,27 @@ Son las tres cosas que más cuesta cambiar al unificar. No cambiarlas sin avisar
 - **Latencia** (obligatoria en la etapa 2, se muestra en el detalle de la app): medir con `time.perf_counter()` alrededor de la invocación. Si las dos la necesitan,
   se agrega como helper en `common/agent_utils.py` (anotarlo en "Pendiente de unificar").
 - **Testing de consultas**: `tests/test_<area>.py`, con las consultas de ejemplo de cada área.
+
+## Límites de Groq (leer antes de probar)
+
+El 2026-12-02 agotamos el cupo diario de una API key haciendo pruebas. Plan gratis, por modelo y por key:
+- **8.000 tokens por minuto.** Cada pedido cuenta prompt + `max_tokens`; por eso `max_tokens=4096`
+  en `crear_llm()`. No subirlo (con 8.192 da error 413).
+- **200.000 tokens por día**, en ventana móvil de 24 h (error 429 "tokens per day"). Una consulta
+  de la etapa 1 gasta ~10.000 a 20.000 tokens: alcanza para ~10 a 15 consultas por día.
+
+Cómo cuidarlo:
+- Probar de a una consulta, no tandas. Antes de una tanda (o de pedirle a Claude que pruebe), avisar.
+- Probar las tools sueltas (sin LLM) antes de probar el agente entero.
+- Cada una usa su propia key: los cupos son independientes.
+- Si se agota el cupo: agregar `GROQ_MODELO=openai/gpt-oss-120b` al `.env` (Groq cuenta el cupo por
+  modelo). Solo modelos `gpt-oss` (usan `reasoning_effort`). Volver a sacarlo cuando se libere.
+- Errores típicos de gpt-oss-20b: nombre de tool roto (400 `tool_use_failed`) y respuesta vacía.
+  `invocar()` de `etapa1/agentes.py` reintenta en esos casos.
+
+## Decisiones de diseño
+
+Cada decisión, con por qué y alternativas descartadas, se anota en `DECISIONES.md`: es el insumo del informe.
 
 ## Pendiente de unificar
 
