@@ -1,13 +1,24 @@
 # Handoff para Sofi: dónde quedamos y cómo reusar lo de RRHH en Supply Chain
 
-Lo escribió Belén (con Claude) el 2026-12-03 a la noche. Es para Sofi y para su Claude.
+Lo escribió Belén (con Claude). Primera versión: 2026-12-03; **actualizado el 2026-12-04** (el
+agente de RRHH está terminado). Es para Sofi y para su Claude.
 Primer mensaje sugerido en Claude Code: *"Leé `CLAUDE.md`, `DECISIONES.md` y
 `etapa2/rrhh/HANDOFF_SOFI.md`, y seguimos con Supply Chain."*
 
-Entrega: **domingo 2026-12-06**. Unificar: **viernes 4** a más tardar.
+Entrega: **domingo 2026-12-06**. Unificar: **lo antes posible** (ideal, viernes 4 o sábado 5 a la
+mañana): después hay que probar los tres agentes juntos y medir tiempos para el informe.
 
 > Este archivo está en la carpeta de Belén (`etapa2/rrhh/`) porque cada una edita solo la suya.
 > Sofi: leelo, pero si querés cambiar algo de `etapa2/rrhh/`, avisale a Belén.
+
+---
+
+## 0. Antes de empezar (cambios en archivos compartidos)
+1. `git pull`.
+2. **Instalar pytest** (se sumó a `requirements.txt`): `venv\Scripts\pip install pytest`.
+3. `.gitignore` ahora ignora `.pytest_cache/`.
+4. En `CLAUDE.md` se anotaron, en "Pendiente de unificar", las funciones de SQL, de ML e
+   `invocar()`, y cómo se corren los tests.
 
 ---
 
@@ -15,22 +26,63 @@ Entrega: **domingo 2026-12-06**. Unificar: **viernes 4** a más tardar.
 
 | Parte | Dueña | Estado |
 |---|---|---|
-| Etapa 1 (Marketing) | Belén | Terminada y pusheada. Corre con `streamlit run main.py` desde `etapa1/`. |
+| Etapa 1 (Marketing) | Belén | Terminada. Corre con `streamlit run main.py` desde `etapa1/`. |
 | `common/` (config, RAG, helpers) | Belén hasta unificar | Estable. No duplicar nada de ahí. |
-| RRHH: políticas (RAG) | Belén | **Hecho y probado** (consulta 2, sin LLM). |
-| RRHH: agente SQL | Belén | **Hecho y probado** (consulta 3, con Groq: respuesta correcta, 2,7 s). |
-| RRHH: modelo de attrition + tools | Belén | Pendiente (viernes 4). |
-| RRHH: agente + `responder()` | Belén | Pendiente. |
+| **RRHH (agente completo)** | Belén | **Terminado y probado con Groq.** Ver sección 2. |
 | Supply Chain | Sofi | En el repo no hay nada todavía (al menos, pusheado). |
 | Orquestador (`etapa2/main.py`, `agentes.py`, `tools.py`) | Las dos | Se arma al unificar. No tocarlo sola. |
 
 ---
 
-## 2. Lo que Supply Chain puede reusar YA: el agente SQL
+## 2. Cómo quedó RRHH (para usarlo de modelo)
+
+```
+Pregunta ─► responder()  (etapa2/rrhh/agentes.py)
+               │
+               ▼
+          agente de RRHH  (create_agent, crear_llm("medium"), 5 tools)
+            ├─ buscar_en_manual(consulta)        RAG sobre el manual (common/rag.py)
+            ├─ consultar_empleados(pregunta)     adentro: agente SQL (SQLDatabaseToolkit) → empleados.db (solo lectura)
+            ├─ empleados_en_riesgo(umbral)       PREDECIR  ┐
+            ├─ factores_de_renuncia(variable)    INTERPRETAR├─ modelo_attrition.joblib
+            └─ simular_escenario(variable, cambio, tipo, umbral)  SIMULAR ┘
+```
+
+| Archivo de `etapa2/rrhh/` | Qué tiene |
+|---|---|
+| `agentes.py` | El agente (prompt con rol, alcance, qué tool usar y "no inventar") y `responder()`. |
+| `tools.py` | Las 5 tools y la carga de datos (índice, base, modelo). Único archivo que toca datos. |
+| `sql_utils.py` | Genérico: CSV → SQLite, solo lectura, agente SQL. **Para Supply también.** |
+| `ml_utils.py` | Genérico: guardar/cargar modelo y armar escenarios. **Para Supply también.** |
+| `entrenar_attrition.py` | Entrena el modelo (se corre una vez, a mano; la app no lo usa). |
+| `tests/test_rrhh.py` | Pruebas con pytest (ver sección 5). |
+
+**Resultados con el agente (gpt-oss-120b), todas pasan:**
+
+| Consulta | Tools | Tiempo |
+|---|---|---|
+| 2: días de remoto + reintegro de internet | `buscar_en_manual` ×2 | 9,3 s |
+| 3: área y centro con mayor tasa de renuncia | `consultar_empleados` | 4,5 s |
+| 4: factores + sueldos 10 puntos al mercado | `factores_de_renuncia` + `simular_escenario` | 3,7 s |
+| Propia: horas extra a la mitad | `simular_escenario` | 1,3 s |
+| Propia: ¿reintegran el celular? (no inventar) | `buscar_en_manual` | 8,1 s |
+| Propia: ¿quién ganó el Mundial? (fuera de alcance) | ninguna | 0,7 s |
+
+**Detalles de `responder()` que sirven para Supply:**
+- El detalle muestra cada tool con sus argumentos **y lo que devolvió** (`detalle_con_resultados`),
+  así en la app se ve de dónde sale cada número.
+- Mide el tiempo del agente y lo suma al detalle.
+- Si se agota el cupo de Groq, devuelve un mensaje claro en vez del error.
+- Borra las marcas internas de cita que a veces deja gpt-oss (`【2†L1-L5】`) con
+  `sin_marcas_de_cita`. Si en Supply aparecen, copiar esa función (o moverla a `common/` al unificar).
+
+---
+
+## 3. Lo que Supply Chain puede reusar: el agente SQL
 
 La consigna pide lo mismo en las dos áreas: CSV → base SQLite **en solo lectura** → agente con
-`SQLDatabaseToolkit`. Belén lo hizo genérico en **`etapa2/rrhh/sql_utils.py`** para que lo usen
-las dos. Al unificar, ese archivo se mueve a `common/sql_utils.py` y solo cambia la línea del import.
+`SQLDatabaseToolkit`. Está genérico en **`etapa2/rrhh/sql_utils.py`**. Al unificar, ese archivo se
+mueve a `common/sql_utils.py` y solo cambia la línea del import.
 
 ### Las tres funciones
 - `crear_base_sqlite(ruta_csv, ruta_db, tabla, preparar=None) -> Path`
@@ -95,7 +147,47 @@ hay que agregar una aclaración en la descripción.
 
 ---
 
-## 3. Reglas que acordamos (detalle en `CLAUDE.md`)
+## 4. Lo que Supply Chain puede reusar: el modelo (`etapa2/rrhh/ml_utils.py`)
+
+El **entrenamiento no se comparte** (RRHH es clasificación; ventas, regresión), pero sí estas
+utilidades, que al unificar pasan a `common/ml_utils.py`:
+- `guardar_modelo(modelo, ruta, **metadatos)` / `cargar_modelo(ruta) -> dict`: el modelo y sus datos
+  (variables, métricas) en un solo `.joblib`.
+- `aplicar_escenario(datos, variable, cambio, tipo="puntos"|"porcentaje", minimo=None, maximo=None)`:
+  copia de los datos con una variable cambiada. **La consulta 6 ("si el cobre sube 20%") es
+  `aplicar_escenario(datos, "precio_cobre_usd_ton", 20, tipo="porcentaje")`.**
+
+**Patrón que conviene copiar** (ver `entrenar_attrition.py` y las tools del modelo en `tools.py`):
+- Script de entrenamiento aparte, que se corre una vez: split train/test, validación cruzada,
+  comparar al menos dos modelos, guardar el elegido con sus métricas en un `.json` (sirve para el
+  informe).
+- El modelo como `Pipeline` de scikit-learn (preprocesamiento + modelo juntos): después se le pasan
+  las columnas originales y él solo las transforma.
+- Tres tools: **predecir**, **interpretar** (qué variables pesan y en qué sentido) y **una sola**
+  `simular_escenario(variable, cambio, tipo)` con `variable` como `Literal` (lista cerrada, así el
+  LLM no inventa una columna) y límites por variable para no generar valores imposibles.
+- En la interpretación, la importancia por permutación (`sklearn.inspection.permutation_importance`)
+  sirve para cualquier modelo.
+
+---
+
+## 5. Tests con pytest
+
+`tests/test_rrhh.py` es el ejemplo. Supply hace su `tests/test_supply_chain.py`.
+- `pytest tests/test_rrhh.py` corre las pruebas **sin LLM** (las tools contra valores calculados
+  con pandas). No gastan cupo.
+- Las pruebas con el agente **gastan cupo de Groq**, así que están apagadas (`skipif`) salvo que se
+  prendan a propósito, y se corren de a una con `-k`:
+  ```powershell
+  $env:CORRER_GROQ = "1"; pytest tests/test_rrhh.py -k consulta_4 -s
+  ```
+- Revisan las tools que usó el agente y que la respuesta tenga los datos clave, **sin comparar el
+  texto exacto**: hay que quitar negritas (`**`) y aceptar variantes ("3 días" / "tres días"),
+  porque el LLM cambia el formato entre corridas (nos pasó con la consulta 2).
+
+---
+
+## 6. Reglas que acordamos (detalle en `CLAUDE.md`)
 - **Contrato con Streamlit:** cada área expone en su `agentes.py`
   `responder(pregunta) -> {"respuesta": str, "detalle": [{"titulo", "contenido"}]}`, usando
   `pasos_para_la_app` de `common/agent_utils.py`.
@@ -104,44 +196,48 @@ hay que agregar una aclaración en la descripción.
 - **Archivos generados** (`.db`, `.joblib`, etc.) dentro de `etapa2/supply_chain/`, nunca en
   `datos/` ni en `common/`.
 - **Imports absolutos desde la raíz**, y un `__init__.py` vacío en cada carpeta con código.
-  `etapa2/__init__.py` ya existe.
+  `etapa2/__init__.py` y `tests/__init__.py` ya existen.
 - **Mínimo privilegio:** el agente de Supply solo ve `ventas.csv` y `pronostico_clima.csv` (y el
   MCP de clima). El de RRHH, solo `empleados.csv` y el manual.
 
-## 4. Groq: cuidar el cupo
+## 7. Groq: cuidar el cupo
 - 8.000 tokens por minuto y 200.000 por día, por modelo y por key. Una consulta con agente gasta
   entre 5.000 y 20.000 tokens.
 - Probar las tools sin LLM primero; después, de a una consulta.
 - Si se agota: `GROQ_MODELO=openai/gpt-oss-120b` en el `.env` (Groq cuenta el cupo por modelo).
-- La consulta 3 de RRHH, con el agente SQL, gastó 3 llamadas al LLM y tardó 2,7 s.
+- **Las pruebas de RRHH se corrieron con gpt-oss-120b.** Para la tabla de tiempos del informe,
+  conviene que las consultas finales de las tres áreas se corran con el mismo modelo.
 
-## 5. Pendiente de unificar (la lista completa está en `CLAUDE.md`)
+## 8. Pendiente de unificar (la lista completa está en `CLAUDE.md`)
 - **SQL:** `etapa2/rrhh/sql_utils.py` → `common/sql_utils.py`. Si Supply necesita algo distinto (por
   ejemplo, otra forma de preparar los datos), conviene sumarlo como parámetro, no hacer otra versión.
-- **ML:** utilidades de guardar y cargar el modelo y de armar escenarios → `common/ml_utils.py`.
-  El entrenamiento no se unifica (RRHH es clasificación; ventas, regresión). Supply necesita la
-  misma idea de tool general: `simular_escenario(variable, cambio)`, no una tool por variable
-  (consulta 6: "si el cobre sube 20%...").
-- **`invocar()`** → `common/agent_utils.py`.
-- **Latencia:** se mide en el orquestador con `time.perf_counter()` y va en el detalle de la app.
-- **`etapa2/main.py`** tiene que llamar a `precargar_modelo()` de `common/rag.py` al abrir (lo
-  necesita el RAG de RRHH y el de Marketing). Copiar cómo lo hace `etapa1/main.py`.
+- **ML:** `etapa2/rrhh/ml_utils.py` → `common/ml_utils.py` (ver sección 4).
+- **`invocar()`** (y quizás `sin_marcas_de_cita`) → `common/agent_utils.py`.
+- **Orquestador** (`etapa2/main.py`, `agentes.py`, `tools.py`):
+  - decide a qué área va cada pregunta y llama a `responder()` de Marketing
+    (`from etapa1.agentes import responder`), RRHH o Supply;
+  - **rechaza lo que está fuera de alcance** (consulta 8);
+  - mide la **latencia de punta a punta** con `time.perf_counter()` y la muestra en el detalle;
+  - `etapa2/main.py` llama a `precargar_modelo()` de `common/rag.py` al abrir (copiar de
+    `etapa1/main.py`).
 
-## 6. Consultas de prueba de la etapa 2 y quién las cubre
+## 9. Consultas de prueba de la etapa 2 y quién las cubre
 | # | Consulta (resumida) | Área | Estado |
 |---|---|---|---|
 | 1 | Post de Instagram Premium sobre aires | Marketing (etapa 1, se importa) | Listo |
-| 2 | Días de remoto + reintegro de internet | RRHH, RAG | Tool lista |
-| 3 | Área y centro con mayor tasa de renuncia | RRHH, SQL | Lista y probada |
-| 4 | Factores de renuncia + simular +10 puntos de sueldo | RRHH, modelo | Pendiente |
+| 2 | Días de remoto + reintegro de internet | RRHH, RAG | **Probada con el agente** |
+| 3 | Área y centro con mayor tasa de renuncia | RRHH, SQL | **Probada con el agente** |
+| 4 | Factores de renuncia + simular +10 puntos de sueldo | RRHH, modelo | **Probada con el agente** |
 | 5 | Categoría que más vendió en 2025 y región | Supply, SQL | Sofi |
 | 6 | Cobre +20%: caída de Electro y Aires | Supply, modelo (simular) | Sofi |
 | 7 | Aires en Cuyo la semana que viene según pronóstico | Supply, modelo + MCP de clima | Sofi |
 | 8 | ¿Quién ganó el Mundial 2022? | Orquestador: fuera de alcance | Al unificar |
 
-Además hay que proponer al menos 2 consultas propias (por ejemplo, una que combine dos áreas).
+Consultas propias: RRHH ya tiene 3 (horas extra a la mitad, celular, fuera de alcance). Falta al
+menos una que **combine dos áreas**, que se arma en el orquestador al unificar.
 
-## 7. Decisiones que conviene leer antes de empezar
+## 10. Decisiones que conviene leer antes de empezar
 Están en `DECISIONES.md`, en la sección "Etapa 2: RRHH": el agente SQL como tool, el ahorro de
-llamadas, la base en solo lectura y el pase de "Si"/"No" a 1/0. Cada decisión que tome Supply
+llamadas, la base en solo lectura, el modelo (por qué regresión logística, métricas, umbral 0,7,
+"+10 con tope en 0"), las tools del modelo y la tabla de resultados. Cada decisión que tome Supply
 también va ahí, con fecha y alternativas descartadas: es el insumo del informe.

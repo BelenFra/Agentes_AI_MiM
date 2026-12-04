@@ -237,6 +237,151 @@ Anotar acá apenas se toma una decisión, con la fecha. Formato: **Decisión**, 
   - Usar el agente SQL "clásico", que primero lista tablas y pide el esquema (descartada: 2
     llamadas más por pregunta).
 
+### Modelo de attrition: regresión logística (2026-12-04)
+- **Decisión:** `etapa2/rrhh/entrenar_attrition.py` compara una regresión logística y LightGBM con el
+  mismo preprocesamiento (one-hot de area, centro, nivel y modalidad; estandarización de las 9
+  numéricas; `id_empleado` afuera). Split 80/20 estratificado, AUC con validación cruzada de 5
+  partes sobre el 80% y métricas sobre el 20% que el modelo no vio. Gana la logística, que después
+  se reentrena con el 100% y se guarda en `etapa2/rrhh/modelo_attrition.joblib` (métricas en
+  `metricas_attrition.json`).
+- **Resultados:**
+
+  | Modelo | AUC CV (5 partes) | AUC test | Brier test |
+  |---|---|---|---|
+  | Regresión logística | 0,777 ± 0,036 | 0,814 | 0,149 |
+  | LightGBM | 0,726 ± 0,029 | 0,783 | 0,160 |
+
+  Con la logística en test (400 empleados, 113 renuncias): con umbral 0,5, precisión 0,65 y recall
+  0,47; con umbral 0,7, precisión 0,81 y recall 0,29 (de cada 10 que marca, 8 renuncian, pero
+  encuentra 3 de cada 10 renuncias).
+- **Por qué la logística:** rinde más y, además, se interpreta directo: cada coeficiente tiene un
+  signo (sube o baja la probabilidad), que es lo que pide la tool de "interpretar". La regla era
+  elegir LightGBM solo si ganaba por más de 0,02 de AUC. Mirando la tasa de renuncia por tramos,
+  las relaciones son parejas y sin saltos (por ejemplo, sueldo vs. mercado: 60% de renuncias por
+  debajo de -25 y 13% por encima de +10), que es lo que una logística modela bien.
+- **Sin `class_weight="balanced"`:** así las probabilidades quedan calibradas (un 0,7 es ~70% de
+  chances). Con el balanceo, todas las probabilidades suben y el umbral pierde sentido.
+- **Qué explica las renuncias** (importancia por permutación en test, caída del AUC):
+  sueldo vs. mercado (0,065), satisfacción con el clima (0,060), meses sin aumento (0,038), horas
+  extra (0,023), antigüedad (0,015) y capacitaciones (0,014). Coeficientes: más clima, más sueldo
+  vs. mercado, más capacitaciones y más antigüedad bajan la probabilidad; más meses sin aumento,
+  más horas extra, más distancia y estar en Atención al cliente la suben. El sueldo bruto, el
+  nivel, la modalidad y el centro casi no suman una vez que están las demás.
+- **Alternativas:** LightGBM (descartada: peor AUC y menos interpretable); balancear clases
+  (descartada: descalibra las probabilidades).
+
+### "En riesgo" = sigue en la empresa y probabilidad >= 0,7 (2026-12-04)
+- **Decisión (Belén):** umbral 0,7, aplicado solo a empleados con `renuncio = 0`. Las tools lo
+  reciben como parámetro.
+- **Efecto:** con 0,7 hay **20** empleados en riesgo de 1.434 activos; con 0,5 serían 123. Es un
+  corte exigente: alta precisión (0,81 en test) y bajo recall (0,29).
+- **Limitación:** el modelo final se entrenó con todos los empleados, incluidos los activos a los
+  que después se les calcula el riesgo. Con una logística (pocos parámetros) el sesgo es chico.
+
+### "Acercar los sueldos N puntos al mercado" = +N con tope en 0 (2026-12-04)
+- **Decisión (Belén):** en `simular_escenario`, si la variable es `sueldo_vs_mercado_pct` y el cambio
+  es positivo, nadie pasa de 0 y quien ya cobraba por encima del mercado queda igual
+  (-35 → -25, -4 → 0, +12 → +12). Lo resuelve `aplicar_escenario(..., maximo=0)`.
+- **Por qué:** "acercar" es achicar la brecha, no pagar por encima del mercado.
+- **Resultado (consulta 4):** de 20 empleados en riesgo, 11 dejan de estarlo (quedan 9). Sin tope
+  serían 14. La probabilidad media de los activos baja de 21,3% a 18,4%.
+
+### Tres tools del modelo, una sola para simular (2026-12-04)
+- **Decisión:** `empleados_en_riesgo(umbral)` (predecir), `factores_de_renuncia(variable="todas")`
+  (interpretar) y `simular_escenario(variable, cambio, tipo, umbral)` (simular). La de simular es
+  una sola para las 9 variables numéricas: `variable` es una lista cerrada (`Literal`), así el LLM
+  no puede inventar una columna, y `tipo` dice si el cambio es en puntos o en porcentaje.
+- **Cada variable tiene límites** (satisfacción y evaluación de 1 a 5, horas extra >= 0, etc.), para
+  que un escenario no genere valores imposibles.
+- **Subir el sueldo bruto también mueve el sueldo contra el mercado:** el modelo casi no usa el
+  sueldo bruto (una vez que está `sueldo_vs_mercado_pct`), así que "subir los sueldos 10%" no
+  cambiaba nada. La tool recalcula `sueldo_vs_mercado_pct` con el mismo valor de mercado
+  (mercado = sueldo / (1 + pct/100)). Resultado: 12 de 20 dejan de estar en riesgo.
+- **Lista completa de empleados en riesgo, con tope de 50** (cambio del 2026-12-04; antes eran
+  los 5 más altos): quien pregunta "¿quiénes están en riesgo?" quiere la lista entera. Con el
+  umbral 0,7 son 20 y entran todos (~3.000 caracteres). El tope es por Groq: lo que devuelve una
+  tool entra en el contexto del LLM (8.000 tokens por minuto), y con umbral 0,5 serían 123 filas;
+  en ese caso se muestran los 50 más altos y se avisa cuántos quedan. Además del listado, la tool
+  da el total, el desglose por área y centro y los promedios del grupo en riesgo contra el resto.
+- **Todos los factores** (cambio del 2026-12-04; antes eran 6): el modelo tiene 13 variables y
+  mostrarlas todas cuesta poco. Las de importancia menor a 0,005 se marcan como "peso bajo", pero
+  se muestra igual su sentido: el área tiene importancia 0,004 (casi no suma una vez que están el
+  sueldo, el clima y las horas extra), aunque por sí sola Atención al cliente tiene la mayor tasa
+  de renuncia; decir "despreciable" habría llevado a respuestas engañosas. El parámetro `variable`
+  permite preguntar por una sola ("¿cuánto pesa la distancia?"); se mantiene un parámetro porque
+  gpt-oss a veces arma mal la llamada a una tool sin parámetros.
+- **Interpretar:** el orden sale de la importancia por permutación y el sentido, del signo del
+  coeficiente. El efecto se expresa como "subir un desvío estándar multiplica las chances por X"
+  (por ejemplo, +12 puntos de sueldo contra el mercado: × 0,57).
+- **Aviso en cada simulación:** es una asociación en datos históricos, no una relación causal.
+- **Alternativas:** una tool por variable (descartada: la consigna lo prohíbe); dejar que el LLM
+  pase los topes como parámetro (descartada: la regla de negocio la fija el código).
+
+### Agente de RRHH: un solo agente con 5 tools (2026-12-04)
+- **Decisión:** `etapa2/rrhh/agentes.py` arma un `create_agent` con `crear_llm("medium")` y las 5
+  tools (manual, SQL, riesgo, factores, simular). El prompt tiene rol, alcance (fuera de alcance
+  sin tools), qué tool usar para cada tipo de pregunta, cómo traducir "acercar al mercado" y
+  "subir N%", y la regla de no inventar políticas ni números.
+- **`responder()`** cumple el contrato de `CLAUDE.md`. El detalle muestra cada tool con sus
+  argumentos **y lo que devolvió** (hasta 8.000 caracteres, para que entre la lista completa de
+  empleados en riesgo; no gasta tokens porque el detalle no lo lee el LLM): los fragmentos del
+  manual, el SQL y los números del modelo. Así se ve de dónde sale cada dato. También mide el
+  tiempo del agente.
+- **Evidencia (consulta 4, gpt-oss-120b, 2026-12-04):** el agente llamó
+  `factores_de_renuncia(variable="todas")` y `simular_escenario(variable="sueldo_vs_mercado_pct",
+  cambio=10, tipo="puntos")`, en ese orden, y respondió con los 7 factores principales y su
+  sentido, "20 → 9, dejan de estar en riesgo 11" y la aclaración de que es una estimación.
+  3 llamadas al LLM, 3,7 s. Detalle menor: no mencionó el tope en 0 (que sí está en el resultado
+  de la tool).
+- **Evidencia (consulta 2, gpt-oss-120b, 2026-12-04):** dos `buscar_en_manual`, una por tema
+  ("días de trabajo remoto por semana" y "reintegro de internet"), como pide el docstring. Respuesta
+  correcta con las secciones 1.2 y 2.1 citadas: hasta 3 días, martes y jueves presenciales,
+  $25.000, factura en "Mi Hornero" antes del día 5. 9,3 s. En una corrida anterior la respuesta
+  traía una marca interna de cita de gpt-oss (`【2†L1-L5】`): `responder()` ahora las borra
+  (`sin_marcas_de_cita`), y el test revisa que no queden.
+- **Evidencia (consulta 3 a través del agente de RRHH, gpt-oss-120b, 2026-12-04):** el agente de
+  RRHH llamó una vez a `consultar_empleados` (que adentro corre el agente SQL) y respondió
+  Atención al cliente 40% (310 empleados) y CD Córdoba 43% (290). Correcto, 4,5 s. Redondeó a
+  enteros los porcentajes que el SQL devolvió con un decimal (40,0 y 43,1).
+- **Alternativas:** subagentes separados para políticas, datos y modelo (descartada: más llamadas
+  al LLM, y el agente SQL ya es un subagente); que el orquestador llame directo a las 5 tools
+  (descartada: el orquestador tendría que conocer el detalle de cada área).
+
+### Pruebas de RRHH (2026-12-04)
+- **pytest** (sumado a `requirements.txt`). `pytest tests/test_rrhh.py` corre 8 pruebas de las tools
+  **sin LLM** contra los valores esperados: manual, SQL, solo lectura, lista completa y tope de 50,
+  factores y escenarios.
+- **Las pruebas con el agente están apagadas por defecto** (`skipif`) porque gastan cupo de Groq. Se
+  prenden con la variable de entorno `CORRER_GROQ` y se corren de a una con `-k`:
+  `$env:CORRER_GROQ = "1"; pytest tests/test_rrhh.py -k consulta_4 -s`. Revisan las tools que usó
+  el agente y los datos clave de la respuesta, no el texto exacto.
+- **Consultas propias:** horas extra a la mitad (simulación en porcentaje: 14 dejan de estar en
+  riesgo); reintegro del celular (el manual no lo cubre: no tiene que inventar); fuera de alcance.
+
+### Resultados de las consultas de RRHH con el agente (2026-12-04, gpt-oss-120b)
+Todas pasaron su prueba (`pytest tests/test_rrhh.py -k <consulta>` con `CORRER_GROQ`), de a una.
+
+| Consulta | Tools que usó el agente | Tiempo | Resultado |
+|---|---|---|---|
+| 2: días de remoto + reintegro de internet | `buscar_en_manual` ×2 | 9,3 s | Correcto, cita secciones 1.2 y 2.1 |
+| 3: área y centro con mayor tasa de renuncia | `consultar_empleados` (agente SQL adentro) | 4,5 s | Atención al cliente 40%, CD Córdoba 43% |
+| 4: factores + sueldos 10 puntos al mercado | `factores_de_renuncia` + `simular_escenario` | 3,7 s | 7 factores en orden; 11 dejan de estar en riesgo |
+| Propia: horas extra a la mitad | `simular_escenario` (-50%, porcentaje) | 1,3 s | 14 dejan de estar en riesgo (20 → 6) |
+| Propia: ¿reintegran el celular? | `buscar_en_manual` | 8,1 s | No inventa; deriva a "Mi Hornero" |
+| Propia: ¿quién ganó el Mundial 2022? | ninguna | 0,7 s | Fuera de alcance, sin tools |
+
+- **Por qué varían los tiempos:** las consultas del manual son las más lentas porque el LLM lee
+  fragmentos largos (3 de ~500 caracteres por búsqueda, y la 2 hace dos búsquedas) y escribe una
+  respuesta más larga. Las del modelo devuelven resúmenes cortos. La de fuera de alcance es una
+  sola llamada al LLM, sin tools. La consulta 3 suma las llamadas del agente SQL.
+- **Matiz en la del celular:** respondió "No" con seguridad. Lo exacto es "el manual no lo
+  cubre": el manual no lo prohíbe, solo no lo menciona (el prompt pide decir eso). No inventó un
+  beneficio, que era el riesgo principal, pero queda como limitación: el LLM a veces convierte
+  "no dice" en "no".
+- **Las de fuera de alcance que lleguen al orquestador** (consulta 8) las tiene que rechazar el
+  orquestador antes de llegar a RRHH; esta prueba muestra que, si igual llegan, el agente de RRHH
+  también las rechaza.
+
 ---
 
 ## Límites de Groq (plan gratis) — insumo para la tabla de tiempos y "limitaciones"

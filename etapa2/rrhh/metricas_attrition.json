@@ -1,0 +1,74 @@
+{
+  "modelo_elegido": "regresion_logistica",
+  "n_empleados": 2000,
+  "tasa_renuncia": 0.283,
+  "comparacion": {
+    "regresion_logistica": {
+      "auc_cv_media": 0.777,
+      "auc_cv_desvio": 0.036,
+      "auc_test": 0.814,
+      "brier_test": 0.149,
+      "umbral_0.5": {
+        "matriz": {
+          "verdaderos_negativos": 258,
+          "falsos_positivos": 29,
+          "falsos_negativos": 60,
+          "verdaderos_positivos": 53
+        },
+        "precision": 0.646,
+        "recall": 0.469
+      },
+      "umbral_0.7": {
+        "matriz": {
+          "verdaderos_negativos": 279,
+          "falsos_positivos": 8,
+          "falsos_negativos": 80,
+          "verdaderos_positivos": 33
+        },
+        "precision": 0.805,
+        "recall": 0.292
+      }
+    },
+    "lightgbm": {
+      "auc_cv_media": 0.726,
+      "auc_cv_desvio": 0.029,
+      "auc_test": 0.783,
+      "brier_test": 0.16,
+      "umbral_0.5": {
+        "matriz": {
+          "verdaderos_negativos": 251,
+          "falsos_positivos": 36,
+          "falsos_negativos": 63,
+          "verdaderos_positivos": 50
+        },
+        "precision": 0.581,
+        "recall": 0.442
+      },
+      "umbral_0.7": {
+        "matriz": {
+          "verdaderos_negativos": 280,
+          "falsos_positivos": 7,
+          "falsos_negativos": 80,
+          "verdaderos_positivos": 33
+        },
+        "precision": 0.825,
+        "recall": 0.292
+      }
+    }
+  },
+  "importancia_permutacion_test": {
+    "sueldo_vs_mercado_pct": 0.0651,
+    "satisfaccion_clima": 0.0596,
+    "meses_sin_aumento": 0.0376,
+    "horas_extra_mes": 0.0231,
+    "antiguedad_anios": 0.0152,
+    "capacitaciones_ultimo_anio": 0.014,
+    "distancia_km": 0.006,
+    "area": 0.004,
+    "ultima_evaluacion": 0.0032,
+    "nivel": 0.0005,
+    "modalidad": 0.0004,
+    "sueldo_bruto": 0.0001,
+    "centro": -0.0016
+  }
+}

@@ -6,24 +6,31 @@ Por ahora:
 - consultar_empleados: un agente SQL (SQLDatabaseToolkit) sobre empleados.csv, pasado a SQLite
   en etapa2/rrhh/empleados.db y abierto en solo lectura.
 
-Después se suman las tools del modelo de attrition (predecir, interpretar y simular).
+- empleados_en_riesgo, factores_de_renuncia y simular_escenario: el modelo de attrition
+  (predecir, interpretar y simular). Se entrena aparte con entrenar_attrition.py.
 
 Mínimo privilegio: este archivo solo lee datos de RRHH (el manual y empleados.csv), y la base
 se abre en solo lectura.
 
 Prueba rápida, sin LLM (desde la raíz del repo):
     python -m etapa2.rrhh.tools
+Prueba de las tools del modelo de attrition, sin LLM:
+    python -m etapa2.rrhh.tools modelo
 Prueba del agente SQL con la consulta 3 (gasta cupo de Groq):
     python -m etapa2.rrhh.tools sql
 """
 
 from pathlib import Path
+from typing import Literal
 
+import numpy as np
+import pandas as pd
 from groq import BadRequestError
 from langchain_core.tools import tool
 
 from common.config import RUTA_DATOS, crear_llm
 from common.rag import buscar, cargar_o_crear_indice
+from etapa2.rrhh.ml_utils import aplicar_escenario, cargar_modelo
 from etapa2.rrhh.sql_utils import abrir_solo_lectura, crear_agente_sql, crear_base_sqlite
 
 CARPETA = Path(__file__).parent
@@ -134,6 +141,189 @@ def consultar_empleados(pregunta: str) -> str:
 
 
 # --------------------------------------------------------------------------
+# 3. Modelo de attrition: predecir, interpretar y simular
+# --------------------------------------------------------------------------
+# El modelo se entrena aparte (python -m etapa2.rrhh.entrenar_attrition) y acá solo se carga.
+# Es una regresión logística dentro de un Pipeline: recibe las columnas originales del CSV.
+
+MODELO_ATTRITION = cargar_modelo(CARPETA / "modelo_attrition.joblib")
+_PIPELINE = MODELO_ATTRITION["modelo"]
+_VARIABLES = MODELO_ATTRITION["variables"]
+UMBRAL_RIESGO = 0.7   # decisión de Belén (ver DECISIONES.md); las tools lo reciben como parámetro
+
+# Empleados que siguen en la empresa: son a los que tiene sentido calcularles el riesgo.
+_EMPLEADOS = pd.read_csv(RUTA_DATOS / "etapa2" / "empleados.csv")
+ACTIVOS = _EMPLEADOS[_EMPLEADOS["renuncio"] == "No"].reset_index(drop=True)
+
+# Variables que se pueden simular, con su unidad y sus límites posibles. Los límites evitan
+# escenarios imposibles (satisfacción 6 sobre 5, horas extra negativas).
+VARIABLES_SIMULABLES = {
+    "sueldo_vs_mercado_pct": ("puntos porcentuales contra el mercado", -100, None),
+    "sueldo_bruto": ("pesos", 0, None),
+    "meses_sin_aumento": ("meses", 0, None),
+    "horas_extra_mes": ("horas por mes", 0, None),
+    "satisfaccion_clima": ("puntos (escala 1 a 5)", 1, 5),
+    "capacitaciones_ultimo_anio": ("capacitaciones por año", 0, None),
+    "ultima_evaluacion": ("puntos (escala 1 a 5)", 1, 5),
+    "distancia_km": ("km", 0, None),
+    "antiguedad_anios": ("años", 0, None),
+}
+VariableSimulable = Literal[tuple(VARIABLES_SIMULABLES)]
+VariableDelModelo = Literal[tuple(["todas"] + _VARIABLES)]
+
+NOMBRES = {   # para que las respuestas hablen en castellano y no con nombres de columna
+    "sueldo_vs_mercado_pct": "sueldo contra el mercado", "satisfaccion_clima": "satisfacción con el clima",
+    "meses_sin_aumento": "meses sin aumento", "horas_extra_mes": "horas extra por mes",
+    "antiguedad_anios": "antigüedad", "capacitaciones_ultimo_anio": "capacitaciones en el último año",
+    "distancia_km": "distancia al trabajo", "ultima_evaluacion": "última evaluación",
+    "sueldo_bruto": "sueldo bruto", "area": "área", "centro": "centro", "nivel": "nivel",
+    "modalidad": "modalidad",
+}
+
+
+def probabilidades(datos: pd.DataFrame):
+    """Probabilidad de renuncia (0 a 1) de cada fila, según el modelo."""
+    return _PIPELINE.predict_proba(datos[_VARIABLES])[:, 1]
+
+
+# Tope de la lista individual de empleados en riesgo. Todo lo que devuelve una tool entra en el
+# contexto del LLM, y Groq permite 8.000 tokens por minuto: 50 filas son ~3.500 tokens. Con el
+# umbral 0,7 son 20 empleados y entran todos; con umbrales bajos (0,5 da 123) se muestran los 50
+# más altos y se avisa cuántos quedaron afuera.
+MAXIMO_LISTA = 50
+
+
+@tool
+def empleados_en_riesgo(umbral: float = UMBRAL_RIESGO) -> str:
+    """PREDECIR: usa el modelo de attrition (regresión logística entrenada con el histórico)
+    para estimar la probabilidad de renuncia de cada empleado que sigue en la empresa, y
+    devuelve cuántos están en riesgo, en qué áreas y centros, y la lista de esos empleados
+    (de mayor a menor probabilidad, con sus datos principales).
+    umbral: probabilidad desde la que se considera 'en riesgo' (por defecto 0.7)."""
+    cantidad = MAXIMO_LISTA
+    prob = probabilidades(ACTIVOS)
+    riesgo = ACTIVOS.assign(probabilidad=prob)[prob >= umbral]
+    if riesgo.empty:
+        return f"Ningún empleado activo supera una probabilidad de renuncia de {umbral:.0%}."
+
+    lineas = [f"Empleados activos: {len(ACTIVOS)}. En riesgo (probabilidad >= {umbral:.0%}): "
+              f"{len(riesgo)} ({len(riesgo) / len(ACTIVOS):.1%}).",
+              "Por área: " + ", ".join(f"{k} {v}" for k, v in riesgo["area"].value_counts().items()),
+              "Por centro: " + ", ".join(f"{k} {v}" for k, v in riesgo["centro"].value_counts().items()),
+              "Promedios del grupo en riesgo vs. resto de los activos:"]
+    resto = ACTIVOS[prob < umbral]
+    for var in ["sueldo_vs_mercado_pct", "satisfaccion_clima", "meses_sin_aumento", "horas_extra_mes"]:
+        lineas.append(f"- {NOMBRES[var]}: {riesgo[var].mean():.1f} vs. {resto[var].mean():.1f}")
+    if len(riesgo) <= cantidad:
+        lineas.append(f"Lista completa ({len(riesgo)} empleados):")
+    else:
+        lineas.append(f"Los {cantidad} casos más altos (quedan {len(riesgo) - cantidad} más; "
+                      f"para ver menos casos, subí el umbral):")
+    for fila in riesgo.sort_values("probabilidad", ascending=False).head(cantidad).itertuples():
+        lineas.append(f"- Empleado {fila.id_empleado} ({fila.area}, {fila.centro}, {fila.nivel}): "
+                      f"{fila.probabilidad:.0%} | sueldo vs. mercado {fila.sueldo_vs_mercado_pct:+.0f}, "
+                      f"clima {fila.satisfaccion_clima}, {fila.meses_sin_aumento} meses sin aumento, "
+                      f"{fila.horas_extra_mes} h extra")
+    return "\n".join(lineas)
+
+
+@tool
+def factores_de_renuncia(variable: VariableDelModelo = "todas") -> str:
+    """INTERPRETAR: explica qué variables pesan en la probabilidad de renuncia según el modelo
+    de attrition, ordenadas de mayor a menor peso, y en qué sentido (si la suben o la bajan).
+    Usala cuando pregunten qué factores explican las renuncias o por qué renuncia la gente.
+    variable: 'todas' (por defecto) para el ranking completo, o el nombre de una variable para
+    explicar solo esa (ej.: 'distancia_km')."""
+    metricas = MODELO_ATTRITION["metricas"]
+    importancia = metricas["importancia_permutacion_test"]   # caída del AUC al mezclar la variable
+    posiciones = {var: n for n, var in enumerate(importancia, start=1)}
+    elegidas = list(importancia) if variable == "todas" else [variable]
+    preprocesar = _PIPELINE.named_steps["preprocesar"]
+    coef = pd.Series(_PIPELINE.named_steps["modelo"].coef_[0],
+                     index=preprocesar.get_feature_names_out())
+    escalador = preprocesar.named_transformers_["numericas"]
+    desvios = dict(zip(MODELO_ATTRITION["numericas"], escalador.scale_))
+
+    lineas = [f"Modelo: regresión logística, AUC {metricas['comparacion']['regresion_logistica']['auc_test']} "
+              f"en datos de prueba. Factores de mayor a menor peso, de {len(importancia)} variables "
+              f"(importancia = cuánto empeora el AUC del modelo si esa variable se mezcla al azar; "
+              f"menos de 0.005 es un peso bajo: casi no suma una vez que el modelo tiene las "
+              f"demás variables, aunque por sí sola pueda mostrar diferencias):"]
+    for var in elegidas:
+        n, peso = posiciones[var], importancia[var]
+        etiqueta = f"{n}. {NOMBRES[var]} (importancia {peso:.3f}{', peso bajo' if peso < 0.005 else ''})"
+        if var in desvios:
+            c = coef[f"numericas__{var}"]
+            sentido = "más alto -> MÁS renuncias" if c > 0 else "más alto -> MENOS renuncias"
+            # Efecto de subir un desvío estándar: las chances (odds) se multiplican por e^coef
+            unidad = VARIABLES_SIMULABLES[var][0]
+            efecto = (f"subirla {desvios[var]:.1f} {unidad} multiplica las chances de "
+                      f"renunciar por {np.exp(c):.2f}")
+            lineas.append(f"{etiqueta}: {sentido}; {efecto}.")
+        else:   # categórica: se muestran las categorías que más suben y más bajan
+            cats = coef[coef.index.str.startswith(f"categoricas__{var}_")]
+            cats.index = cats.index.str.replace(f"categoricas__{var}_", "", regex=False)
+            lineas.append(f"{etiqueta}: más riesgo en {cats.idxmax()}, menos en {cats.idxmin()}.")
+    return "\n".join(lineas)
+
+
+@tool
+def simular_escenario(variable: VariableSimulable, cambio: float,
+                      tipo: Literal["puntos", "porcentaje"] = "puntos",
+                      umbral: float = UMBRAL_RIESGO) -> str:
+    """SIMULAR: cambia UNA variable para todos los empleados activos y compara, con el modelo
+    de attrition, la probabilidad de renuncia y la cantidad de empleados en riesgo antes y
+    después. Sirve para cualquier '¿qué pasa si...?' sobre una variable.
+    variable: la variable a cambiar.
+    cambio: cuánto cambia (positivo sube, negativo baja). Ej.: 10, -5, 20.
+    tipo: 'puntos' suma el cambio (ej.: +10 puntos de sueldo_vs_mercado_pct, -5 horas extra);
+          'porcentaje' cambia en % (ej.: sueldo_bruto +10%).
+    umbral: probabilidad desde la que se considera 'en riesgo' (por defecto 0.7).
+    Ejemplo: 'acercar los sueldos 10 puntos al mercado' = variable='sueldo_vs_mercado_pct',
+    cambio=10, tipo='puntos'."""
+    unidad, minimo, maximo = VARIABLES_SIMULABLES[variable]
+    aclaraciones = []
+
+    if variable == "sueldo_vs_mercado_pct" and cambio > 0:
+        # "Acercar al mercado" (decisión de Belén): nadie pasa de 0 y quien ya cobraba por
+        # encima del mercado queda igual.
+        maximo = 0
+        aclaraciones.append("Se acerca el sueldo al mercado sin superarlo: nadie pasa de 0 y "
+                            "quien ya cobraba por encima del mercado no cambia.")
+    nuevos = aplicar_escenario(ACTIVOS, variable, cambio, tipo, minimo=minimo, maximo=maximo)
+
+    if variable == "sueldo_bruto":
+        # Si sube el sueldo, también sube la posición contra el mercado (el mercado no cambia):
+        # mercado = sueldo / (1 + pct/100). Sin esto el modelo no vería el aumento, porque el
+        # sueldo bruto casi no pesa una vez que está sueldo_vs_mercado_pct.
+        mercado = ACTIVOS["sueldo_bruto"] / (1 + ACTIVOS["sueldo_vs_mercado_pct"] / 100)
+        nuevos["sueldo_vs_mercado_pct"] = (nuevos["sueldo_bruto"] / mercado - 1) * 100
+        aclaraciones.append("Subir el sueldo bruto también mejora el sueldo contra el mercado "
+                            "(se recalculó con el mismo valor de mercado).")
+
+    antes, despues = probabilidades(ACTIVOS), probabilidades(nuevos)
+    riesgo_antes, riesgo_despues = antes >= umbral, despues >= umbral
+    cambiados = (nuevos[variable] != ACTIVOS[variable]).sum()
+    signo = "+" if cambio >= 0 else ""
+    detalle_cambio = f"{signo}{cambio:g}%" if tipo == "porcentaje" else f"{signo}{cambio:g} {unidad}"
+
+    return "\n".join([
+        f"Escenario: {NOMBRES[variable]} {detalle_cambio}, aplicado a {len(ACTIVOS)} empleados "
+        f"activos ({cambiados} cambian de valor).",
+        *aclaraciones,
+        f"Empleados en riesgo (probabilidad >= {umbral:.0%}): {riesgo_antes.sum()} antes -> "
+        f"{riesgo_despues.sum()} después.",
+        f"- Dejan de estar en riesgo: {(riesgo_antes & ~riesgo_despues).sum()}",
+        f"- Pasan a estar en riesgo: {(~riesgo_antes & riesgo_despues).sum()}",
+        f"Probabilidad media de renuncia de los activos: {antes.mean():.1%} -> {despues.mean():.1%}.",
+        f"Renuncias esperadas entre los activos (suma de probabilidades): {antes.sum():.0f} -> "
+        f"{despues.sum():.0f}.",
+        "Es una estimación del modelo: muestra asociación en los datos históricos, no garantiza "
+        "que el cambio cause ese efecto.",
+    ])
+
+
+# --------------------------------------------------------------------------
 # Prueba rápida, sin LLM
 # --------------------------------------------------------------------------
 
@@ -153,6 +343,16 @@ if __name__ == "__main__":
             for tc in getattr(msg, "tool_calls", None) or []:
                 print(f"→ {tc['name']}: {tc['args']}")
         print(f"\n{respuesta}\n\n({time.perf_counter() - inicio:.1f} s)")
+        sys.exit()
+
+    if "modelo" in sys.argv:
+        # Tools del modelo de attrition, sin LLM (consulta 4 y otros escenarios)
+        print(empleados_en_riesgo.invoke({"umbral": 0.7}), "\n")
+        print(factores_de_renuncia.invoke({"variable": "todas"}), "\n")
+        print(simular_escenario.invoke({"variable": "sueldo_vs_mercado_pct", "cambio": 10}), "\n")
+        print(simular_escenario.invoke({"variable": "sueldo_bruto", "cambio": 10,
+                                        "tipo": "porcentaje"}), "\n")
+        print(simular_escenario.invoke({"variable": "satisfaccion_clima", "cambio": 1}))
         sys.exit()
 
     # ---- Base SQLite, sin LLM ----

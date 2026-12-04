@@ -31,3 +31,6 @@ joblib
 
 # App
 streamlit
+
+# Tests (tests/test_<area>.py): pytest tests/
+pytest

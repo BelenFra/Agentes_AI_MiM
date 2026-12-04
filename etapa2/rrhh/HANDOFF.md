@@ -7,7 +7,21 @@ Escrito el 2026-12-03. Entrega: **domingo 2026-12-06**. Unificar con Sofi: **jue
 
 ---
 
-## Estado al cierre del 2026-12-03 (leer primero)
+## Estado al 2026-12-04 (leer primero)
+Hechos los pasos 3, 4 y 5:
+- Modelo de attrition entrenado (`entrenar_attrition.py`): regresión logística, AUC 0,81 en test.
+  Utilidades en `ml_utils.py`.
+- Tools `empleados_en_riesgo`, `factores_de_renuncia` y `simular_escenario`, con umbral 0,7 y el
+  "+10 con tope en 0" (decisiones de Belén).
+- Agente y `responder()` en `etapa2/rrhh/agentes.py`.
+- `tests/test_rrhh.py` con pytest (`pytest tests/test_rrhh.py`): 8 pruebas sin LLM pasan; las 6
+  con Groq se prenden con `$env:CORRER_GROQ = "1"` y `-k consulta_4`.
+
+Consultas 2, 3, 4 y las 3 propias probadas con el agente (gpt-oss-120b): todas pasan (tabla en
+DECISIONES.md, "Resultados de las consultas de RRHH con el agente"). Falta: commit y unificar
+con Sofi (orquestador).
+
+## Estado al cierre del 2026-12-03
 Hechos los pasos 1 y 2 del plan de abajo. **Nada commiteado todavía** (`etapa2/`, `CLAUDE.md`,
 `DECISIONES.md` y el CSV de la etapa 1 están sin commitear).
 - **Paso 1 (RAG):** `buscar_en_manual(consulta)` en `etapa2/rrhh/tools.py`, índice propio

@@ -12,3 +12,6 @@ __pycache__/
 desktop.ini
 Thumbs.db
 *.tmp
+
+# Caché de pytest
+.pytest_cache/

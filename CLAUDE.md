@@ -63,7 +63,9 @@ Son las tres cosas que más cuesta cambiar al unificar. No cambiarlas sin avisar
 - **Pasos intermedios y trazabilidad de tools**: `pasos_para_la_app` (en `common/agent_utils.py`).
 - **Latencia** (obligatoria en la etapa 2, se muestra en el detalle de la app): medir con `time.perf_counter()` alrededor de la invocación. Si las dos la necesitan,
   se agrega como helper en `common/agent_utils.py` (anotarlo en "Pendiente de unificar").
-- **Testing de consultas**: `tests/test_<area>.py`, con las consultas de ejemplo de cada área.
+- **Testing de consultas**: `tests/test_<area>.py` con pytest (`pytest tests/`), con las consultas de ejemplo
+  de cada área. Las que llaman a Groq van con `skipif` y se prenden con `$env:CORRER_GROQ = "1"`
+  (ver `tests/test_rrhh.py`).
 
 ## Límites de Groq (leer antes de probar)
 
@@ -106,7 +108,14 @@ Unificar el jueves 3 o el viernes 4 de diciembre, no el domingo: después hay qu
 - Supply (Sofi): _pendiente_
 
 ### ML (guardar y cargar modelo, armar escenarios para simular) → `common/ml_utils.py`
-- RRHH (Belén): _pendiente_
+- RRHH (Belén): `etapa2/rrhh/ml_utils.py`, ya genérico:
+  - `guardar_modelo(modelo, ruta, **metadatos) -> Path`: guarda en un `.joblib` un dict con
+    `modelo`, `fecha` y los metadatos (variables, métricas...).
+  - `cargar_modelo(ruta) -> dict`: devuelve ese dict (error claro si no existe el archivo).
+  - `aplicar_escenario(datos, variable, cambio, tipo="puntos"|"porcentaje", minimo=None,
+    maximo=None) -> DataFrame`: copia de los datos con una variable cambiada (+N puntos o +N%),
+    con topes opcionales que no empeoran a quien ya estaba fuera del tope. Sirve para
+    "cobre +20%" (`tipo="porcentaje"`).
 - Supply (Sofi): _pendiente_
 - Ojo: el entrenamiento **no** se unifica (clasificación y regresión son problemas distintos). Solo se unifican las utilidades.
 
