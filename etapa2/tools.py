@@ -34,6 +34,11 @@ def decidir_area(pregunta: str) -> str | None:
     clima laboral es RRHH; una consulta de ventas con clima es Supply.
     """
     texto = _normalizar(pregunta)
+    if (re.search(r"\b(?:contacto|contactar|mail|correo|escrib|comunic)\w*\b", texto)
+            and re.search(r"\b(?:cliente|entrega|envio|pedido)\w*\b", texto)):
+        # Dudas sobre cómo contactar a un cliente o darle respuesta por una entrega
+        # son apoyo a comunicaciones, aun si no mencionan una pieza publicitaria.
+        return "Marketing"
     halladas = {area for area, patron in PATRONES.items() if patron.search(texto)}
     if "Marketing" in halladas:
         if re.search(r"\b(post|instagram|email|e-mail|whatsapp|push|linkedin|"
@@ -48,10 +53,14 @@ def decidir_area(pregunta: str) -> str | None:
     return "Ambigua" if halladas else None
 
 
-def delegar(area: str, pregunta: str) -> dict:
+def delegar(area: str, pregunta: str, *, modo: str | None = None,
+            guardar: bool | None = None, datos_confirmados: str | None = None) -> dict:
     """Carga solo el especialista elegido; nunca le da datos de otras áreas."""
     if area == "Marketing":
         from etapa1.agentes import responder
+        if modo is not None or guardar is not None or datos_confirmados is not None:
+            return responder(pregunta, modo=modo, quiere_guardar=guardar,
+                             datos_confirmados=datos_confirmados)
     elif area == "RRHH":
         from etapa2.rrhh.agentes import responder
     elif area == "Supply Chain":

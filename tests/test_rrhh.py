@@ -34,6 +34,28 @@ def test_manual_consulta_2():
     assert "$25.000" in buscar_en_manual.invoke({"consulta": "reintegro de internet"})
 
 
+def test_politica_compuesta_busca_ambos_temas_y_los_pasa_al_agente(monkeypatch):
+    from types import SimpleNamespace
+    from langchain_core.messages import AIMessage
+    from etapa2.rrhh import agentes as agente_rrhh
+
+    consultas, mensajes = [], []
+    monkeypatch.setattr(agente_rrhh, "buscar_en_manual", SimpleNamespace(
+        invoke=lambda argumentos: consultas.append(argumentos["consulta"])
+        or f"Fuente de {argumentos['consulta']}"))
+
+    def invocar(_, texto):
+        mensajes.append(texto)
+        return "Respuesta fundamentada", {"messages": [AIMessage(content="Respuesta fundamentada")]}
+
+    monkeypatch.setattr(agente_rrhh, "invocar", invocar)
+    salida = agente_rrhh.responder(
+        "¿Cuántos días puedo trabajar remoto y cómo pido el reintegro de internet?")
+    assert len(consultas) == 2
+    assert "Fuente de" in mensajes[0]
+    assert len([paso for paso in salida["detalle"] if "buscar_en_manual" in paso["titulo"]]) == 2
+
+
 def test_sql_consulta_3():
     area = DB_EMPLEADOS.run("SELECT area, ROUND(AVG(renuncio)*100,1) t FROM empleados "
                             "GROUP BY area ORDER BY t DESC LIMIT 1")
@@ -78,6 +100,83 @@ def test_simular_horas_extra_en_porcentaje():
     escenario = simular_escenario.invoke({"variable": "horas_extra_mes", "cambio": -50,
                                           "tipo": "porcentaje"})
     assert "Dejan de estar en riesgo: 14" in escenario
+
+
+def test_probabilidad_individual_no_confunde_importancia_global():
+    from etapa2.rrhh.tools import probabilidad_empleado
+
+    ficha = probabilidad_empleado.invoke({"id_empleado": 1001})
+    assert ficha["probabilidad_pct"] > ficha["umbral_pct"]
+    assert ficha["datos_observados"]["sueldo_vs_mercado_pct"] == -35
+    assert "No hay atribuciones individuales" in ficha["limite"]
+    assert "error" in probabilidad_empleado.invoke({"id_empleado": -1})
+
+
+def test_respuesta_individual_sale_de_tool_y_no_de_atribucion_inventada(monkeypatch):
+    import json
+    from langchain_core.messages import AIMessage, ToolMessage
+    from etapa2.rrhh import agentes as agente_rrhh
+    from etapa2.rrhh.tools import probabilidad_empleado
+
+    ficha = probabilidad_empleado.invoke({"id_empleado": 1001})
+    resultado = {"messages": [ToolMessage(content=json.dumps(ficha),
+                                           tool_call_id="individual",
+                                           name="probabilidad_empleado"),
+                            AIMessage(content="El clima explica exactamente el 50% del riesgo.")]}
+    monkeypatch.setattr(agente_rrhh, "invocar", lambda *_: (
+        resultado["messages"][-1].content, resultado))
+    salida = agente_rrhh.responder("¿Cuál es la probabilidad del empleado 1001?")
+    assert "76" in salida["respuesta"]
+    assert "No hay una atribución individual calculada" in salida["respuesta"]
+    assert "50%" not in salida["respuesta"]
+
+
+def test_escenario_preserva_poblacion_y_umbral_de_tool(monkeypatch):
+    from langchain_core.messages import AIMessage, ToolMessage
+    from etapa2.rrhh import agentes as agente_rrhh
+
+    escenario = simular_escenario.invoke({"variable": "sueldo_bruto", "cambio": 10,
+                                          "tipo": "porcentaje"})
+    resultado = {"messages": [ToolMessage(content=escenario, tool_call_id="s1",
+                                           name="simular_escenario"),
+                            AIMessage(content="Se evitaron 50 renuncias.")]}
+    monkeypatch.setattr(agente_rrhh, "invocar", lambda *_: (
+        resultado["messages"][-1].content, resultado))
+    salida = agente_rrhh.responder("¿Qué pasa si subimos los sueldos 10%?")
+    assert "1434 empleados" in salida["respuesta"]
+    assert "20 antes -> 8 después" in salida["respuesta"]
+    assert "Se evitaron 50" not in salida["respuesta"]
+
+
+def test_sql_rrhh_muestra_resultado_de_tool_no_cifra_inventada(monkeypatch):
+    from langchain_core.messages import AIMessage, ToolMessage
+    from etapa2.rrhh import agentes as agente_rrhh
+
+    resultado = {"messages": [ToolMessage(
+        content="Atención al cliente: 40,0%.\nSQL: SELECT ...", tool_call_id="sql",
+        name="consultar_empleados"), AIMessage(content="La tasa es 80%.")]}
+    monkeypatch.setattr(agente_rrhh, "invocar", lambda *_: (
+        resultado["messages"][-1].content, resultado))
+    salida = agente_rrhh.responder("¿Qué área tiene mayor tasa de renuncia?")
+    assert "40,0%" in salida["respuesta"]
+    assert "80%" not in salida["respuesta"]
+    assert "SQL:" not in salida["respuesta"]
+
+
+def test_factores_rrhh_salen_de_tool_no_de_explica_causal_inventada(monkeypatch):
+    from langchain_core.messages import AIMessage, ToolMessage
+    from etapa2.rrhh import agentes as agente_rrhh
+
+    factores = factores_de_renuncia.invoke({"variable": "todas"})
+    resultado = {"messages": [ToolMessage(content=factores, tool_call_id="factores",
+                                            name="factores_de_renuncia"),
+                            AIMessage(content="El sueldo causa el 100% de las renuncias.")]}
+    monkeypatch.setattr(agente_rrhh, "invocar", lambda *_: (
+        resultado["messages"][-1].content, resultado))
+    salida = agente_rrhh.responder("¿Qué factores explican más las renuncias?")
+    assert "sueldo contra el mercado" in salida["respuesta"]
+    assert "no es una contribución individual" in salida["respuesta"]
+    assert "causa el 100%" not in salida["respuesta"]
 
 
 # --------------------------------------------------------------------------

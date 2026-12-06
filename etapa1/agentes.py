@@ -4,8 +4,8 @@ agentes.py (etapa 1): pipeline de Marketing con tres agentes en secuencia, armad
     pedido ──> ESTRATEGA ──> brief ──> REDACTOR ──> borrador ──> REVISOR ──> pieza final
 
 - Estratega: lee el historial del segmento y la guía (RAG), y decide QUÉ comunicar (el brief).
-- Redactor: recibe SOLO el brief y las reglas fijas del canal, y escribe la pieza.
-- Revisor: recibe SOLO el brief, las reglas, el borrador y las medidas que tomó el código; corrige.
+- Redactor: recibe el pedido, el brief, fuentes recuperadas y reglas del canal.
+- Revisor: coteja la pieza contra el pedido, fuentes y medidas del código; corrige.
 - Si el pedido dice "guardá", el código guarda la pieza aprobada con la tool guardar_pieza.
 
 Para cuidar el límite de Groq (8000 tokens por minuto), solo el estratega busca información.
@@ -19,16 +19,17 @@ cambiar todo lo que hay detrás sin tocar la app de Streamlit.
 import operator
 import re
 import time
+import unicodedata
 from typing import Annotated, TypedDict
 
 from groq import APIStatusError, BadRequestError, RateLimitError
 from langchain.agents import create_agent
 from langgraph.graph import END, START, StateGraph
 
-from common.agent_utils import pasos_para_la_app
+from common.agent_utils import pasos_para_la_app, resultados_de_tools
 from common.config import crear_llm
-from etapa1.reglas_marca import controlar_pieza, reglas_de_marca, sin_imagen_sugerida
-from etapa1.tools import buscar_en_guia, guardar_pieza, leer_historial
+from etapa1.reglas_marca import DIRECCION, controlar_pieza, reglas_de_marca, sin_imagen_sugerida
+from etapa1.tools import buscar_en_guia, buscar_en_historial, guardar_pieza, leer_historial
 
 # "medium" para los agentes con tools: con "low", gpt-oss-20b a veces arma mal el nombre de la tool.
 # "low" para los que no usan tools: gasta menos tokens y responde más rápido.
@@ -70,6 +71,9 @@ Pasos:
 1. Identificá el canal (Instagram, Email, WhatsApp, Push o LinkedIn) y el segmento (Nuevos,
    Recurrentes, Premium o Todos). Si el pedido no dice el segmento, usá Todos.
 2. Usá leer_historial con ese segmento para ver qué se le comunicó hace poco y no repetirlo.
+   El historial sirve para evitar repeticiones: una oferta o característica pasada NO autoriza
+   anunciarla de nuevo. Si piden no repetir, contrastá la idea central y no solo las palabras.
+   Buscá un ángulo concreto distinto, sin copiar el ejemplo anterior.
 3. Usá buscar_en_guia UNA vez, para saber cómo hablarle a ese segmento en esa situación
    (por ejemplo, "cómo hablarle a clientes Premium" o "recuperación de clientes con problemas").
 Respondé SOLO con un brief con este formato:
@@ -79,6 +83,7 @@ SITUACIÓN: (promoción, lanzamiento, recuperación de clientes o contenido)
 OBJETIVO: ...
 MENSAJE CLAVE: ...
 DATOS DEL PEDIDO: (solo los que dio el usuario, como un descuento; si no hay, "ninguno")
+DATOS PENDIENTES: (lo que falta confirmar antes de publicar; si no falta nada, "ninguno")
 QUÉ NO REPETIR: (ángulos o frases que ya se usaron con este segmento)
 CÓMO HABLARLE: (lo que dice la guía para este segmento y esta situación)
 {NO_INVENTAR}""",
@@ -91,6 +96,16 @@ agente_redactor = create_agent(
 Tu tarea: escribir UNA pieza a partir del brief y las reglas que te pasan. No cambiás la estrategia.
 Cumplí todas las reglas del canal y las reglas generales al pie de la letra.
 Tono de Hornero: cercano, cálido, claro y práctico, sin exageraciones.
+Conservá exactamente los nombres propios, enlaces y datos que dio el usuario. Un enlace
+aportado por el usuario se escribe sin corchetes; eso NO confirma sus legales ni vigencia.
+Proponé una idea de campaña concreta y reconocible; adaptá el beneficio comunicativo al
+segmento sin convertir esa segmentación en exclusividad del producto. Evitá frases genéricas,
+corporativas o forzadas. Si es recuperación por un problema, reconocé lo sucedido y pedí
+disculpas explícitamente; no prometas una reparación o beneficio que no esté confirmado.
+Usá un único llamado principal a la acción. Una vía de asistencia puede aparecer aparte
+si fue confirmada, sin competir con el llamado comercial.
+No atribuyas ventajas exclusivas, promociones, disponibilidad ni beneficios de producto
+sin respaldo explícito en el brief. Un ejemplo histórico no es respaldo.
 {FORMATO_POR_CANAL}
 Respondé SOLO con la pieza lista para publicar y, al final, una línea "Imagen sugerida: ..." que
 describa la imagen que podría acompañarla.
@@ -107,6 +122,13 @@ Tu tarea: controlar que la pieza cumpla las reglas que te pasan y corregirla si 
 Revisá una por una: largo, hashtags, emojis, llamado a la acción, voseo, palabras prohibidas,
 plazos de entrega, legales (solo si hay promoción) y que no haya datos inventados que no estén
 en el brief (precios, plazos, fechas, códigos, características de productos).
+Comprobá además gramática, naturalidad, una idea propia y adaptación sustantiva al segmento.
+No cambies nombres propios ni pongas entre corchetes un enlace ya proporcionado.
+Si el usuario pidió no repetir, compará el concepto con el historial, no solo frases literales.
+En recuperación por una mala experiencia, exigí una disculpa explícita en el cuerpo; no
+agregues cupones, canales de contacto ni medidas correctivas que nadie confirmó.
+Comprobá también que no se haya convertido una sugerencia o ejemplo histórico en un hecho
+actual y que la pieza no prometa ventajas comerciales no confirmadas.
 {FORMATO_POR_CANAL}
 Respondé con este formato:
 VEREDICTO: Aprobada / Aprobada con cambios
@@ -117,6 +139,18 @@ PIEZA FINAL:
 {NO_INVENTAR}""",
 )
 
+agente_consultas = create_agent(
+    model=llm_con_tools,
+    tools=[buscar_en_guia, buscar_en_historial],
+    system_prompt="""Respondés dudas sobre comunicaciones de Marketing de Hornero usando
+la guía y, si es pertinente, el historial de piezas. No redactás una campaña nueva.
+Buscá evidencia antes de responder. El historial muestra campañas pasadas: no confirma
+direcciones, ofertas, canales ni políticas vigentes. Si no hay un dato de contacto
+verificado, decí explícitamente que no figura en las fuentes consultadas y qué dato
+se necesita confirmar. No inventes correos, enlaces, teléfonos ni medidas operativas.
+Respondé en español rioplatense, claro y breve; citá la fuente consultada por nombre.""",
+)
+
 
 # --------------------------------------------------------------------------
 # 2. El estado: lo que viaja de un agente al siguiente
@@ -125,8 +159,10 @@ PIEZA FINAL:
 class EstadoMarketing(TypedDict):
     pedido: str
     quiere_guardar: bool
+    datos_confirmados: str
     canal: str
     brief: str
+    fuentes: str
     reglas: str
     borrador: str
     pieza_final: str
@@ -134,7 +170,7 @@ class EstadoMarketing(TypedDict):
     detalle: Annotated[list[dict], operator.add]
 
 
-def invocar(agente, texto: str, intentos: int = 3):
+def invocar(agente, texto: str, intentos: int = 2):
     # Llama a un agente con un único mensaje y devuelve (respuesta, resultado completo).
     # gpt-oss-20b a veces falla de forma aleatoria: arma mal el nombre de una tool (Groq responde
     # 400 "tool_use_failed") o devuelve una respuesta vacía. Reintentar suele alcanzar.
@@ -146,8 +182,9 @@ def invocar(agente, texto: str, intentos: int = 3):
                 raise
             continue
         respuesta = resultado["messages"][-1].content
-        if respuesta.strip() or intento == intentos:
+        if isinstance(respuesta, str) and respuesta.strip():
             return respuesta, resultado
+    raise ValueError("El agente de Marketing no produjo una respuesta de texto")
 
 
 # --------------------------------------------------------------------------
@@ -170,7 +207,23 @@ def nodo_estratega(estado: EstadoMarketing) -> dict:
     encontrado = re.search(r"CANAL:\s*\**\s*(\w+)", brief)
     canal = encontrado.group(1).capitalize() if encontrado else ""
     canal = {"Whatsapp": "WhatsApp", "Linkedin": "LinkedIn"}.get(canal, canal)
-    return {"brief": brief, "canal": canal, "reglas": reglas_de_marca(canal), "detalle": pasos}
+    segmento = re.search(r"SEGMENTO:\s*\**\s*(\w+)", brief, re.IGNORECASE)
+    segmento = segmento.group(1).capitalize() if segmento else "Todos"
+    if segmento not in SEGMENTOS:
+        segmento = "Todos"
+    respuestas_tools = resultados_de_tools(resultado)
+    usadas = {nombre for nombre, _ in respuestas_tools}
+    fuentes = [f"{nombre}: {contenido}" for nombre, contenido in respuestas_tools]
+    if "leer_historial" not in usadas:
+        contenido = leer_historial.invoke({"segmento": segmento})
+        fuentes.append(f"leer_historial: {contenido}")
+        pasos.append({"titulo": "Tool llamada por el código: leer_historial", "contenido": contenido})
+    if "buscar_en_guia" not in usadas:
+        contenido = buscar_en_guia.invoke({"consulta": f"{canal} {segmento} {estado['pedido']}"})
+        fuentes.append(f"buscar_en_guia: {contenido}")
+        pasos.append({"titulo": "Tool llamada por el código: buscar_en_guia", "contenido": contenido})
+    return {"brief": brief, "canal": canal, "reglas": reglas_de_marca(canal),
+            "fuentes": "\n\n".join(fuentes)[:7000], "detalle": pasos}
 
 
 def despues_del_estratega(estado: EstadoMarketing) -> str:
@@ -179,8 +232,12 @@ def despues_del_estratega(estado: EstadoMarketing) -> str:
 
 
 def nodo_redactor(estado: EstadoMarketing) -> dict:
-    # Recibe SOLO el brief y las reglas: ni el historial ni el pedido original.
-    texto = f"BRIEF:\n{estado['brief']}\n\n{estado['reglas']}\n\nEscribí la pieza."
+    texto = (f"PEDIDO ORIGINAL:\n{estado['pedido']}\n\nBRIEF:\n{estado['brief']}\n\n"
+             f"FUENTES RECUPERADAS (antecedentes, no ofertas vigentes):\n"
+             f"{estado.get('fuentes', '')}\n\n{estado['reglas']}\n\n"
+             "Escribí la pieza con un ángulo propio, distinto de antecedentes similares. "
+             "Si el brief contradice el pedido, "
+             "seguí el pedido y no inventes datos.")
     borrador, resultado = invocar(agente_redactor, texto)
     return {"borrador": borrador,
             "detalle": [{"titulo": "Redactor: borrador", "contenido": borrador}]}
@@ -192,11 +249,106 @@ def solo_la_pieza(respuesta_revisor: str) -> str:
     return partes[-1].strip()
 
 
-def control_automatico(pieza: str, canal: str) -> tuple[str, list[str]]:
+def normalizar_direcciones_confirmadas(pieza: str, pedido: str) -> str:
+    """Quita corchetes editoriales de enlaces que el usuario ya proporcionó."""
+    for direccion in DIRECCION.findall(pedido):
+        pieza = pieza.replace(f"[{direccion}]", direccion)
+    return pieza
+
+
+def pendientes_publicacion(pieza: str, pedido: str, canal: str = "",
+                           datos_confirmados: str | None = None) -> list[str]:
+    """Condiciones comprobables que impiden guardar una pieza como aprobada."""
+    pieza = sin_imagen_sugerida(pieza)
+    # El pedido consolidado puede ser redactado por un resolvedor. Una condición
+    # comercial solo es autorizada si figura también en mensajes del usuario.
+    confirmados = pedido if datos_confirmados is None else datos_confirmados
+    pendientes = []
+    if re.search(r"\[[^\]\n]+\]|\bDD/MM\b|\$X\b", pieza, re.IGNORECASE):
+        pendientes.append("contiene marcadores o fechas/importes sin completar")
+    promocion = re.search(r"\b(?:\d+(?:[.,]\d+)?\s*%\s*(?:de\s*)?descuento|"
+                         r"descuento|cup[oó]n|bonificaci[oó]n|cuotas?\s+sin\s+inter[eé]s|"
+                         r"env[ií]o\s+sin\s+cargo)\b",
+                         pieza, re.IGNORECASE)
+    tipo_promo = (r"\b(?:descuento|cup[oó]n|bonificaci[oó]n|promo(?:ci[oó]n)?|oferta|"
+                  r"cuotas?\s+sin\s+inter[eé]s|env[ií]o\s+sin\s+cargo)\b")
+    if promocion and (not re.search(tipo_promo, pedido, re.IGNORECASE) or
+                      not re.search(tipo_promo, confirmados, re.IGNORECASE)):
+        pendientes.append("incluye una promoción no solicitada")
+    pieza_sin_legal_tasa = re.sub(r"CFTEA\s+0\s*%", "", pieza, flags=re.IGNORECASE)
+    porcentajes_pieza = set(re.findall(r"\b\d+(?:[.,]\d+)?\s*%", pieza_sin_legal_tasa))
+    porcentajes_pedido = set(re.findall(r"\b\d+(?:[.,]\d+)?\s*%", pedido))
+    porcentajes_confirmados = set(re.findall(r"\b\d+(?:[.,]\d+)?\s*%", confirmados))
+    normalizar = lambda valores: {re.sub(r"\s+", "", valor) for valor in valores}
+    if (normalizar(porcentajes_pieza) - normalizar(porcentajes_pedido) or
+            normalizar(porcentajes_pieza) - normalizar(porcentajes_confirmados)):
+        pendientes.append("incluye un porcentaje no confirmado en el pedido")
+    fechas = r"\b(?:\d{1,2}/\d{1,2}(?:/\d{2,4})?|20\d{2}-\d{2}-\d{2})\b"
+    if (set(re.findall(fechas, pieza)) - set(re.findall(fechas, pedido)) or
+            set(re.findall(fechas, pieza)) - set(re.findall(fechas, confirmados))):
+        pendientes.append("incluye fechas no confirmadas en el pedido")
+    if any(direccion not in confirmados for direccion in DIRECCION.findall(pieza)):
+        pendientes.append("incluye enlaces no confirmados por el usuario")
+    exclusividad = r"\b(?:exclusiv[oa]s?|solo para|únicamente para)\b"
+    if re.search(exclusividad, pieza, re.IGNORECASE) and (
+            not re.search(exclusividad, pedido, re.IGNORECASE) or
+            not re.search(exclusividad, confirmados, re.IGNORECASE)):
+        pendientes.append("afirma exclusividad no confirmada")
+    afirmaciones = {
+        "anuncia un lanzamiento no confirmado":
+            r"\b(?:nuev[oa]s?\s+(?:gama|l[ií]nea|colecci[oó]n)|lanzamiento)\b",
+        "atribuye características de producto no confirmadas":
+            r"\b(?:inverter|wi[ -]?fi|tecnolog[ií]a|innovaci[oó]n(?:es)?|"
+            r"rendimiento|inteligente|eficiencia(?:\s+energ[eé]tica)?|"
+            r"garant[ií]a\s+extendida)\b",
+        "afirma condiciones operativas no confirmadas":
+            r"\b(?:ya\s+(?:estamos\s+)?(?:reforzando|revisando|mejorando|"
+            r"implementando|reforzamos|revisamos|mejoramos|implementamos)|"
+            r"atenci[oó]n\s+(?:por\s+)?(?:chat|whatsapp)|"
+            r"(?:escrib[ií]|contact[aá]|consult[aá]).{0,25}(?:chat|whatsapp|mail)|"
+            r"todos\s+los\s+productos)\b",
+    }
+    for aviso, patron in afirmaciones.items():
+        if re.search(patron, pieza, re.IGNORECASE) and (
+                not re.search(patron, pedido, re.IGNORECASE) or
+                not re.search(patron, confirmados, re.IGNORECASE)):
+            pendientes.append(aviso)
+    if promocion and canal == "WhatsApp" and not re.search(
+            r"bases\s+y\s+condiciones\s*:?\s*(?:https?://\S+|\b\w+\.\w{2,}(?:/\S*)?)",
+            pieza, re.IGNORECASE):
+        pendientes.append("faltan las bases y condiciones en un enlace confirmado")
+    vigencia = (r"\b(?:\d{1,2}/\d{1,2}|20\d{2}-\d{2}-\d{2}|"
+                r"vigencia\s+confirmada|hasta\s+agotar\s+stock)\b")
+    if promocion and (not re.search(vigencia, pedido, re.IGNORECASE) or
+                      not re.search(vigencia, confirmados, re.IGNORECASE)):
+        pendientes.append("falta confirmar la vigencia de la promoción")
+    if promocion and canal == "WhatsApp":
+        vigencias = re.findall(r"\b(?:\d{1,2}/\d{1,2}(?:/\d{2,4})?|"
+                               r"20\d{2}-\d{2}-\d{2})\b", pedido)
+        if any(fecha not in pieza for fecha in vigencias):
+            pendientes.append("la pieza omite la vigencia confirmada")
+        if (re.search(r"\bhasta\s+agotar\s+stock\b", confirmados, re.IGNORECASE) and
+                not re.search(r"\bhasta\s+agotar\s+stock\b", pieza, re.IGNORECASE)):
+            pendientes.append("la pieza omite la condición de vigencia confirmada")
+        if re.search(r"\bdescuento\b", pieza, re.IGNORECASE) and not re.search(
+                r"\bno\s+acumulable\b", pieza, re.IGNORECASE):
+            pendientes.append("la pieza omite la condición legal de no acumulabilidad")
+    if promocion and canal in {"Email", "Instagram", "LinkedIn"} and not re.search(
+            r"v[aá]lido\s+del\s+\d{1,2}/\d{1,2}\s+al\s+\d{1,2}/\d{1,2}",
+            pieza, re.IGNORECASE):
+        pendientes.append("falta la vigencia confirmada de la promoción")
+    if canal == "WhatsApp" and "{nombre}" in pieza and len(
+            pieza.replace("{nombre}", "NombreDeClienteDeTreintaCaracteres")) > 300:
+        pendientes.append("el texto puede superar 300 caracteres al personalizar el nombre")
+    return pendientes
+
+
+def control_automatico(pieza: str, canal: str, pedido: str = "") -> tuple[str, list[str]]:
     # Mide la pieza en código (largos, emojis, hashtags) y arma el texto que se le pasa al revisor.
-    medidas, problemas = controlar_pieza(pieza, canal)
-    if not medidas:   # canal desconocido: no hay nada que medir
-        return "", []
+    medidas, problemas = controlar_pieza(pieza, canal, pedido)
+    if not medidas:
+        return "Canal no soportado: no se puede aprobar la pieza.", [
+            "El canal no es Instagram, Email, WhatsApp, Push ni LinkedIn."]
     texto = ("CONTROL AUTOMÁTICO (lo midió el código y es exacto: no lo vuelvas a contar vos):\n"
              + "\n".join(f"- {medida}" for medida in medidas) + "\n"
              + ("PROBLEMAS QUE TENÉS QUE CORREGIR:\n" + "\n".join(f"- {p}" for p in problemas)
@@ -206,8 +358,11 @@ def control_automatico(pieza: str, canal: str) -> tuple[str, list[str]]:
 
 def nodo_revisor(estado: EstadoMarketing) -> dict:
     # Recibe el brief, las reglas, el borrador y las medidas que tomó el código; no ve el historial.
-    control, _ = control_automatico(estado["borrador"], estado["canal"])
-    texto = (f"BRIEF:\n{estado['brief']}\n\n{estado['reglas']}\n\n{control}\n\n"
+    control, _ = control_automatico(estado["borrador"], estado["canal"], estado["pedido"])
+    texto = (f"PEDIDO ORIGINAL (fuente de hechos vigentes):\n{estado['pedido']}\n\n"
+             f"BRIEF:\n{estado['brief']}\n\nFUENTES RECUPERADAS (el historial NO "
+             f"autoriza ofertas actuales):\n{estado.get('fuentes', '')}\n\n"
+             f"{estado['reglas']}\n\n{control}\n\n"
              f"PIEZA A REVISAR:\n{estado['borrador']}")
     pieza_final, _ = invocar(agente_revisor, texto)
     detalle = [{"titulo": "Control automático del borrador", "contenido": control},
@@ -217,21 +372,47 @@ def nodo_revisor(estado: EstadoMarketing) -> dict:
     # El código vuelve a medir la pieza corregida. Si todavía no cumple, el revisor tiene UNA
     # oportunidad más (sin la tool de guardar: es solo para corregir). No se repite más para
     # cuidar el cupo de Groq.
-    control, problemas = control_automatico(solo_la_pieza(pieza_final), estado["canal"])
+    control, problemas = control_automatico(solo_la_pieza(pieza_final), estado["canal"],
+                                           estado["pedido"])
     detalle.append({"titulo": "Control automático de la pieza final", "contenido": control})
-    if problemas:
-        texto = (f"{estado['reglas']}\n\n{control}\n\nPIEZA A REVISAR:\n{solo_la_pieza(pieza_final)}")
+    alertas = [a for a in pendientes_publicacion(solo_la_pieza(pieza_final), estado["pedido"],
+                                                 estado["canal"], estado.get("datos_confirmados"))
+               if a != "contiene marcadores o fechas/importes sin completar"]
+    if problemas or alertas:
+        texto = (f"PEDIDO ORIGINAL:\n{estado['pedido']}\n\nBRIEF:\n{estado['brief']}\n\n"
+                 f"FUENTES:\n{estado.get('fuentes', '')}\n\n{estado['reglas']}\n\n"
+                 f"{control}\n\nAFIRMACIONES A QUITAR O CORREGIR:\n" +
+                 "\n".join(f"- {a}" for a in alertas) +
+                 f"\n\nPIEZA A REVISAR:\n{solo_la_pieza(pieza_final)}")
         pieza_final, _ = invocar(agente_revisor, texto)
-        control, problemas = control_automatico(solo_la_pieza(pieza_final), estado["canal"])
+        control, problemas = control_automatico(solo_la_pieza(pieza_final), estado["canal"],
+                                               estado["pedido"])
         detalle += [{"titulo": "Revisor: segunda corrección", "contenido": pieza_final},
                     {"titulo": "Control automático después de la segunda corrección", "contenido": control}]
 
+    # La sugerencia visual es metadato editorial: queda en el detalle del revisor,
+    # no mezclada con el texto que la persona copiaría para publicar.
+    pieza_visible = sin_imagen_sugerida(solo_la_pieza(pieza_final))
+    pieza_visible = normalizar_direcciones_confirmadas(
+        pieza_visible, estado.get("datos_confirmados", estado["pedido"]))
+    control_final, problemas = control_automatico(pieza_visible, estado["canal"], estado["pedido"])
+    detalle.append({"titulo": "Control automático del texto publicable", "contenido": control_final})
+    if not re.search(r"PIEZA FINAL\W*:", pieza_final, re.IGNORECASE):
+        problemas.append("El revisor no devolvió una PIEZA FINAL identificable.")
+        pieza_visible = "No pude obtener una pieza final confiable. Revisá el detalle e intentá de nuevo."
+    pendientes = pendientes_publicacion(pieza_visible, estado["pedido"], estado["canal"],
+                                       estado.get("datos_confirmados"))
     if estado["quiere_guardar"]:
+        nombre = re.search(r"NOMBRE INTERNO\W*:\**\s*(.+)", pieza_final, re.IGNORECASE)
         titulo = nombre.group(1).strip(" *") if nombre else estado["canal"]
-        aviso, pasos = guardar_si_corresponde(estado, solo_la_pieza(pieza_final), titulo, problemas)
-        pieza_final += "\n\n" + aviso
+        aviso, pasos = guardar_si_corresponde(estado, pieza_visible, titulo, problemas)
+        pieza_visible += "\n\n" + aviso
         detalle += pasos
-    return {"pieza_final": pieza_final, "detalle": detalle}
+    elif problemas or pendientes:
+        avisos = pendientes + (["todavía incumple las reglas del canal"] if problemas else [])
+        pieza_visible += ("\n\n⚠️ Borrador pendiente: " +
+                          "; ".join(avisos) + ". No está listo para publicar.")
+    return {"pieza_final": pieza_visible, "detalle": detalle}
 
 
 SEGMENTOS = ["Nuevos", "Recurrentes", "Premium", "Todos"]
@@ -247,6 +428,11 @@ def guardar_si_corresponde(estado: EstadoMarketing, pieza: str, titulo: str,
     if problemas:
         return ("⚠️ No la guardé en el historial porque todavía no cumple las reglas del canal "
                 "(ver el control automático en el detalle). Corregila y pedime que la guarde."), []
+    pendientes = pendientes_publicacion(pieza, estado["pedido"], estado["canal"],
+                                       estado.get("datos_confirmados"))
+    if pendientes:
+        return ("⚠️ No la guardé como aprobada: " + "; ".join(pendientes) +
+                ". Completá o confirmá esos datos y volvé a pedir el guardado."), []
     segmento = re.search(r"SEGMENTO:\s*\**\s*(\w+)", estado["brief"])
     segmento = segmento.group(1).capitalize() if segmento else "Todos"
     datos = {"canal": estado["canal"], "segmento": segmento if segmento in SEGMENTOS else "Todos",
@@ -271,7 +457,18 @@ grafo.add_edge("revisor", END)
 flujo_marketing = grafo.compile()
 
 
-def responder(pregunta: str) -> dict:
+def pide_guardado(mensaje: str) -> bool:
+    """Una escritura requiere una orden afirmativa en este mensaje del usuario."""
+    texto = unicodedata.normalize("NFKD", mensaje.casefold())
+    texto = "".join(c for c in texto if not unicodedata.combining(c))
+    orden = r"\bguard(?:a|alo|ala|ar|arlo|arla|ame|anos|en|emos(?:la|lo)?)\b"
+    negada = r"\b(?:no|sin)\b(?:\s+\w+){0,3}\s+guard\w*\b"
+    return bool(re.search(orden, texto) and not re.search(negada, texto))
+
+
+def responder(pregunta: str, *, modo: str | None = None,
+              quiere_guardar: bool | None = None,
+              datos_confirmados: str | None = None) -> dict:
     """Punto de entrada que usa main.py.
 
     Devuelve un diccionario con:
@@ -281,9 +478,32 @@ def responder(pregunta: str) -> dict:
     """
     inicio = time.perf_counter()
     try:
+        if modo == "consulta" or (modo is None and es_consulta_de_marketing(pregunta)):
+            guia = buscar_en_guia.invoke({"consulta": pregunta})
+            historial = buscar_en_historial.invoke({"consulta": pregunta})
+            consulta = (f"PREGUNTA:\n{pregunta}\n\nGUÍA DE MARCA:\n{guia}\n\n"
+                        f"HISTORIAL (no confirma vigencia):\n{historial}\n\n"
+                        "Respondé solo con datos respaldados. Si falta un correo o contacto "
+                        "vigente, decilo y pedí confirmar ese dato.")
+            respuesta, resultado = invocar(agente_consultas, consulta)
+            correos = re.findall(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", respuesta)
+            if any(correo not in pregunta and correo not in guia for correo in correos):
+                respuesta = ("No encontré un correo de contacto vigente confirmado en la "
+                             "guía para esa consulta. Un antecedente del historial no "
+                             "alcanza para afirmar una dirección actual; hace falta "
+                             "confirmar el canal con Marketing.")
+            detalle = [{"titulo": "Tool llamada por el código: buscar_en_guia",
+                        "contenido": guia},
+                       {"titulo": "Tool llamada por el código: buscar_en_historial",
+                        "contenido": historial}]
+            return {"respuesta": respuesta.strip(), "detalle": detalle + pasos_para_la_app(resultado) + [
+                {"titulo": "Tiempo de respuesta", "contenido":
+                 f"{time.perf_counter() - inicio:.1f} s"}], "modo": "consulta"}
         estado = flujo_marketing.invoke({
             "pedido": pregunta,
-            "quiere_guardar": "guard" in pregunta.lower(),   # "guardalo", "guardala", "guardar"...
+            "quiere_guardar": quiere_guardar if quiere_guardar is not None else
+                            pide_guardado(pregunta),
+            "datos_confirmados": datos_confirmados if datos_confirmados is not None else pregunta,
             "detalle": [],
         })
     except (RateLimitError, APIStatusError) as error:
@@ -291,9 +511,24 @@ def responder(pregunta: str) -> dict:
         return {"respuesta": "Se agotó el cupo de tokens de Groq. Probá de nuevo en unos minutos o "
                              "cambiá el modelo con GROQ_MODELO en el .env (ver CLAUDE.md).",
                 "detalle": [{"titulo": "Error de Groq", "contenido": str(error)[:500]}]}
+    except Exception as error:
+        return {"respuesta": "No pude completar la pieza con la información disponible. "
+                            "No voy a presentarla como aprobada ni guardarla.",
+                "detalle": [{"titulo": "Error de Marketing", "contenido": str(error)[:500]}]}
     segundos = time.perf_counter() - inicio
     detalle = estado["detalle"] + [{"titulo": "Tiempo de respuesta", "contenido": f"{segundos:.1f} s"}]
-    return {"respuesta": estado["pieza_final"], "detalle": detalle}
+    return {"respuesta": estado["pieza_final"], "detalle": detalle, "modo": "pieza"}
+
+
+def es_consulta_de_marketing(pregunta: str) -> bool:
+    """Distingue una duda de apoyo de un pedido de producir una pieza."""
+    if "?" not in pregunta:
+        return False
+    accion = r"\b(?:arm|hac|escrib|redact|propon|crea|gener|prepar|elabor|guard)\w*\b"
+    pieza = r"\b(?:post|email|e-mail|whatsapp|push|linkedin|pieza|mensaje|campaña|copy)\b"
+    return not (re.search(accion + r".{0,100}" + pieza, pregunta, re.IGNORECASE | re.DOTALL)
+                or re.search(pieza + r".{0,100}" + accion, pregunta,
+                             re.IGNORECASE | re.DOTALL))
 
 
 if __name__ == "__main__":

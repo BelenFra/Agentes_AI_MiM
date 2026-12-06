@@ -70,14 +70,16 @@ for mensaje in st.session_state.historial_etapa2:
 entrada = st.chat_input("Preguntale algo a Hornero...")
 pregunta = pregunta_ejemplo or entrada
 if pregunta:
+    historial_previo = list(st.session_state.historial_etapa2)
     st.session_state.historial_etapa2.append({"rol": "user", "contenido": pregunta})
     with st.chat_message("user"):
         st.markdown(pregunta)
     with st.chat_message("assistant"):
         with st.spinner("Consultando al especialista..."):
-            resultado = responder(pregunta)
+            resultado = responder(pregunta, historial=historial_previo)
         st.markdown(resultado["respuesta"])
         mostrar_detalle(resultado["detalle"])
     st.session_state.historial_etapa2.append({
         "rol": "assistant", "contenido": resultado["respuesta"], "detalle": resultado["detalle"],
+        "contexto": resultado.get("contexto"),
     })

@@ -31,3 +31,13 @@ def pasos_para_la_app(resultado) -> list[dict]:
     # Igual que mostrar_pasos, pero devuelve los pasos en el formato que muestra main.py
     return [{"titulo": f"Tool llamada: {tc['name']}", "contenido": str(tc["args"])}
             for msg in resultado["messages"] for tc in (getattr(msg, "tool_calls", None) or [])]
+
+
+def resultados_de_tools(resultado) -> list[tuple[str, object]]:
+    """Asocia cada respuesta de tool a su llamada, aun si ToolMessage no trae name."""
+    nombres = {tc["id"]: tc["name"] for mensaje in resultado["messages"]
+               for tc in (getattr(mensaje, "tool_calls", None) or [])
+               if tc.get("id") and tc.get("name")}
+    return [(getattr(mensaje, "name", None) or
+             nombres.get(getattr(mensaje, "tool_call_id", None), ""), mensaje.content)
+            for mensaje in resultado["messages"] if mensaje.type == "tool"]

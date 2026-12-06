@@ -5,6 +5,7 @@ Las tools de predicción, simulación e interpretación están en escenarios.py;
 la integración del clima corresponde al paso siguiente.
 """
 
+import ast
 from pathlib import Path
 
 from langchain_core.tools import tool
@@ -19,6 +20,8 @@ RUTA_DB = crear_base_sqlite(
     RUTA_DATOS / "etapa2" / "ventas.csv", CARPETA / "ventas.db", tabla="ventas"
 )
 DB_VENTAS = abrir_solo_lectura(RUTA_DB)
+CATEGORIAS_VENTAS = tuple(fila[0] for fila in ast.literal_eval(
+    DB_VENTAS.run("SELECT DISTINCT categoria FROM ventas ORDER BY categoria")))
 
 DESCRIPCION_VENTAS = """La tabla ventas tiene 7.200 filas: una por semana, región y categoría.
 Son 200 semanas, desde 2023-01-02 hasta 2026-10-26. No contiene pronósticos futuros.

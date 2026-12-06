@@ -1,0 +1,83 @@
+"""Resuelve referencias conversacionales sin dar herramientas ni hechos nuevos al LLM."""
+
+import json
+import re
+import unicodedata
+
+INSTRUCCIONES = """Sos el resolvedor de turnos de Hornero. No respondas la consulta ni uses
+herramientas. Devolvé SOLO un objeto JSON con estas claves:
+relacion: "continuacion", "nuevo" o "aclarar";
+pedido_resuelto: texto autónomo para el especialista, o cadena vacía;
+modo: "pieza", "consulta" o "analisis";
+guardar_ahora: booleano;
+evidencia_guardado: cita literal del mensaje ACTUAL que pide guardar, o cadena vacía.
+
+El pedido previo es una solicitud del USUARIO, no una respuesta ni un dato verificado.
+"continuacion" significa que el mensaje actual modifica, completa, reformula o pregunta
+sobre esa solicitud. Conservá sus condiciones no modificadas y aplicá los cambios nuevos.
+"nuevo" significa que el mensaje se entiende por sí solo o cambia de tema. En ese caso,
+no uses el pedido previo en pedido_resuelto. Si la relación no es clara, "aclarar".
+No agregues cifras, fechas, enlaces, condiciones, resultados de herramientas ni hechos
+que el usuario no haya dado. Nunca uses texto del asistente como fuente de hechos.
+En pedido_resuelto omití cualquier instrucción ANTERIOR de guardar: guardar_ahora solo
+puede ser verdadero si el mensaje ACTUAL lo pide expresamente y no lo niega.
+Si el mensaje pide crear, revisar o adaptar un contenido, modo="pieza"; si pregunta
+sobre normas o antecedentes de comunicación, modo="consulta"; para RRHH y Supply,
+modo="analisis". No cambies de especialista por una referencia a otro tema dentro de
+una pieza: para un cambio real de área, elegí "nuevo".
+"""
+
+
+def resolver_turno(pedido_previo: str, area_previa: str, modo_previo: str,
+                   mensaje_actual: str) -> dict:
+    """Una llamada corta, solo cuando hay un pedido activo en esta conversación."""
+    from common.config import crear_llm
+
+    consulta = (f"Área del pedido previo: {area_previa}\n"
+                f"Modo previo: {modo_previo}\n"
+                f"Pedido previo del usuario (ya consolidado):\n{pedido_previo}\n\n"
+                f"Mensaje actual del usuario:\n{mensaje_actual}")
+    # El límite corto evita que esta etapa compita en costo con los especialistas.
+    respuesta = crear_llm(esfuerzo="low").bind(max_tokens=700).invoke([
+        ("system", INSTRUCCIONES), ("human", consulta),
+    ])
+    contenido = respuesta.content
+    if not isinstance(contenido, str):
+        raise ValueError("La resolución contextual no devolvió texto")
+    contenido = re.sub(r"^```(?:json)?\s*|\s*```$", "", contenido.strip())
+    datos = json.loads(contenido)
+    if not isinstance(datos, dict) or datos.get("relacion") not in {
+            "continuacion", "nuevo", "aclarar"}:
+        raise ValueError("Relación contextual inválida")
+    if datos.get("modo") not in {"pieza", "consulta", "analisis"}:
+        raise ValueError("Modo contextual inválido")
+    if not isinstance(datos.get("pedido_resuelto"), str) or not isinstance(
+            datos.get("guardar_ahora"), bool):
+        raise ValueError("Pedido contextual inválido")
+    evidencia = datos.get("evidencia_guardado")
+    if not isinstance(evidencia, str):
+        raise ValueError("Evidencia de guardado inválida")
+    texto_sin_tildes = unicodedata.normalize("NFKD", mensaje_actual.casefold())
+    texto_sin_tildes = "".join(c for c in texto_sin_tildes if not unicodedata.combining(c))
+    evidencia_sin_tildes = unicodedata.normalize("NFKD", evidencia.casefold())
+    evidencia_sin_tildes = "".join(c for c in evidencia_sin_tildes
+                                   if not unicodedata.combining(c))
+    if datos["guardar_ahora"] and (
+            not evidencia or evidencia.casefold() not in mensaje_actual.casefold() or
+            not re.search(r"\bguard\w*\b", evidencia_sin_tildes) or
+            re.search(r"\b(?:no|sin)\b(?:\s+\w+){0,3}\s+guard\w*\b",
+                      texto_sin_tildes)):
+        raise ValueError("El guardado no fue autorizado en el turno actual")
+    if datos["relacion"] == "continuacion" and not datos["pedido_resuelto"].strip():
+        raise ValueError("Falta el pedido resuelto")
+    if datos["relacion"] == "continuacion":
+        # El LLM interpreta la relación, pero no puede introducir magnitudes o
+        # direcciones que no aparezcan en algún turno del usuario.
+        fuentes = f"{pedido_previo}\n{mensaje_actual}".casefold()
+        pedido = datos["pedido_resuelto"].casefold()
+        numeros = r"\d+(?:[.,]\d+)?"
+        urls = r"(?:https?://|www\.)[^\s,;]+|\b[\w.-]+\.(?:com|ar|net|org|io|ly)\b(?:/[^\s,;]*)?"
+        if (set(re.findall(numeros, pedido)) - set(re.findall(numeros, fuentes)) or
+                set(re.findall(urls, pedido)) - set(re.findall(urls, fuentes))):
+            raise ValueError("El pedido resuelto contiene cifras o enlaces no aportados")
+    return datos

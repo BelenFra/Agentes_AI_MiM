@@ -118,7 +118,7 @@ def test_agente_supply_contrato_y_acceso(monkeypatch):
     monkeypatch.setattr(agentes, "_invocar", lambda pregunta: (resultado["messages"][-1].content,
                                                            resultado))
     salida = agentes.responder("¿Qué pasa con el cobre?")
-    assert salida["respuesta"] == "Bajarían 3%."
+    assert salida["respuesta"] == "No pude verificar el resultado de la simulación."
     assert salida["detalle"][0]["titulo"] == "Tool llamada: simular_escenario_ventas"
     assert "Electro" in salida["detalle"][0]["contenido"]
     assert "Tiempo de respuesta" in salida["detalle"][-1]["titulo"]
