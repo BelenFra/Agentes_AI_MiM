@@ -177,6 +177,27 @@ Anotar acá apenas se toma una decisión, con la fecha. Formato: **Decisión**, 
 - **Por qué:** con 1 fragmento puede faltar contexto si el tema quedó partido en dos chunks; con
   más, cada búsqueda gasta más tokens y trae fragmentos que no tienen que ver.
 
+### App de la etapa 1: historial guardado y memoria de seguimiento (2026-12-06)
+- **Decisión:** la app usa el diseño de la etapa 2, guarda las conversaciones en
+  `etapa1/conversaciones.json` (fuera de git) y entiende pedidos de seguimiento ("hacela más
+  corta", "ahora guardala") con `etapa1/memoria.py`, que reusa `resolver_turno` de
+  `etapa2/contexto.py`.
+- **Cómo funciona la memoria:** cada conversación guarda su pedido activo (solo texto del usuario,
+  nunca del asistente). Desde el segundo mensaje, una llamada corta al LLM (esfuerzo low, hasta 700
+  tokens) decide si es continuación, pedido nuevo o ambiguo. En una continuación, el pipeline recibe
+  el pedido reescrito completo, y los datos confirmados salen de todos los mensajes del usuario. Si
+  el resolvedor agrega cifras o links que el usuario no dio, o un guardado que no pidió, el código lo
+  rechaza y no se llama al pipeline.
+- **Por qué:** sin memoria, cada mensaje se procesaba como el primero y "hacela más corta" generaba
+  una pieza nueva desde cero.
+- **Alternativas:** pasarle al estratega toda la conversación (descartada: más tokens en cada
+  llamada y se mezclaría texto del asistente con datos confirmados); checkpointer de LangGraph
+  (descartada: guarda el estado del grafo, pero igual hace falta decidir si el mensaje continúa el
+  pedido anterior); escribir un resolvedor propio (descartada: duplicaría el de la etapa 2).
+- **Costo:** una llamada extra al LLM por cada mensaje que no sea el primero de la conversación.
+- **Limitaciones:** el historial es local y compartido (no hay usuarios), y si dos personas
+  escriben a la vez una puede pisar lo de la otra. La etapa 1 importa de `etapa2/`.
+
 ### Esfuerzo de razonamiento distinto según el agente (2026-12-02)
 - **Decisión:** `medium` para los agentes con tools (estratega, revisor que guarda); `low` para
   los que no usan tools (redactor, revisor).

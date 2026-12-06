@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "etapa1",
+      "runtimeExecutable": "C:/Users/belen/Documents/Projects/Agentes_AI_MiM/venv/Scripts/python.exe",
+      "runtimeArgs": ["-m", "streamlit", "run", "etapa1/main.py", "--server.port", "8501", "--server.headless", "true"],
+      "port": 8501
+    },
+    {
+      "name": "etapa2",
+      "runtimeExecutable": "C:/Users/belen/Documents/Projects/Agentes_AI_MiM/venv/Scripts/python.exe",
+      "runtimeArgs": ["-m", "streamlit", "run", "etapa2/main.py", "--server.port", "8502", "--server.headless", "true"],
+      "port": 8502
+    }
+  ]
+}

@@ -123,6 +123,16 @@ Unificar el jueves 3 o el viernes 4 de diciembre, no el domingo: después hay qu
 - `invocar(agente, texto, intentos=3) -> (respuesta, resultado)`: reintenta ante 400
   `tool_use_failed` o respuesta vacía. Está en `etapa1/agentes.py` y copiada en
   `etapa2/rrhh/tools.py`. Moverla a `common/agent_utils.py`.
+- `resolver_turno(pedido_previo, area_previa, modo_previo, mensaje_actual) -> dict` (Sofi,
+  `etapa2/contexto.py`): ahora también la usa la app de la etapa 1 (`etapa1/memoria.py`, Belén,
+  2026-12-06). Como la etapa 1 importa de `etapa2/`, conviene moverla a `common/contexto.py`.
+- **Para Sofi:** `tests/test_marketing_local.py::test_app_etapa1_sigue_aceptando_mensajes` manda
+  dos mensajes seguidos a la app de la etapa 1; desde que la app tiene memoria, el segundo llama a
+  `resolver_turno` (Groq). Hay que sumarle
+  `monkeypatch.setattr(contexto, "resolver_turno", lambda *a: {"relacion": "nuevo", "modo": "pieza", "pedido_resuelto": "", "guardar_ahora": False, "evidencia_guardado": ""})`
+  (con `from etapa2 import contexto`) y reemplazar `lambda _:` por `lambda *_, **__:` en el
+  `responder` falso. Mientras tanto, correr la suite con
+  `--deselect tests/test_marketing_local.py::test_app_etapa1_sigue_aceptando_mensajes`.
 - _(anotar acá cualquier otra función que aparezca repetida)_
 
 ## Cómo trabajamos con git

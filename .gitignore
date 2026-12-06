@@ -15,3 +15,6 @@ Thumbs.db
 
 # Caché de pytest
 .pytest_cache/
+
+# Historial de conversaciones de la app de la etapa 1 (se genera al usarla)
+etapa1/conversaciones.json
