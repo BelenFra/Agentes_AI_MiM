@@ -92,7 +92,7 @@ def sin_imagen_sugerida(pieza: str) -> str:
                      if not re.match(r"^\W*imagen sugerida", linea, re.IGNORECASE)).strip()
 
 
-def controlar_pieza(pieza: str, canal: str) -> tuple[list[str], list[str]]:
+def controlar_pieza(pieza: str, canal: str, pedido: str = "") -> tuple[list[str], list[str]]:
     """Mide la pieza con las reglas del canal. No usa el LLM.
     Devuelve (medidas, problemas): todas las medidas, para mostrarlas, y solo lo que no cumple."""
     limites = LIMITES_POR_CANAL.get(canal)
@@ -109,10 +109,14 @@ def controlar_pieza(pieza: str, canal: str) -> tuple[list[str], list[str]]:
                              "(no borres palabras sueltas ni dejes frases cortadas).")
 
     if canal == "Push":
+        if not _campo(pieza, "t[ií]tulo") or not _campo(pieza, "texto"):
+            problemas.append("El push requiere Título y Texto completos.")
         medir("El título", _largo(_campo(pieza, "t[ií]tulo")), limites["titulo"], "caracteres")
         medir("El texto", _largo(_campo(pieza, "texto")), limites["texto"], "caracteres")
     elif canal == "Email":
         asunto = _campo(pieza, "asunto")
+        if not asunto:
+            problemas.append("El email requiere un asunto completo.")
         cuerpo = re.sub(r"^.*asunto\W*:.*$", "", pieza, count=1, flags=re.IGNORECASE | re.MULTILINE)
         medir("El asunto", _largo(asunto), limites["asunto"], "caracteres")
         medir("El cuerpo", len(cuerpo.split()), limites["palabras_cuerpo"], "palabras")
@@ -139,10 +143,13 @@ def controlar_pieza(pieza: str, canal: str) -> tuple[list[str], list[str]]:
         problemas.append("Falta el hashtag obligatorio #HorneroEnCasa.")
 
     direcciones = DIRECCION.findall(pieza)
-    medidas.append(f"Links o mails escritos: {len(direcciones)} {' '.join(direcciones)} (tiene que ser 0)")
-    if direcciones:
-        problemas.append(f"La pieza tiene links o mails inventados ({' '.join(direcciones)}): "
-                         "reemplazalos por el marcador [link] o [mail de contacto].")
+    no_confirmadas = [direccion for direccion in direcciones if direccion not in pedido]
+    medidas.append(f"Links o mails escritos: {len(direcciones)}; "
+                   f"no confirmados: {len(no_confirmadas)} {' '.join(no_confirmadas)}")
+    if no_confirmadas:
+        problemas.append(f"La pieza tiene links o mails no confirmados "
+                         f"({' '.join(no_confirmadas)}): usá solo direcciones provistas "
+                         "en el pedido o dejá un marcador para completar.")
     return medidas, problemas
 
 

@@ -69,7 +69,7 @@ def buscar_en_manual(consulta: str) -> str:
 # Helper: invocar un agente con reintentos
 # --------------------------------------------------------------------------
 
-def invocar(agente, texto: str, intentos: int = 3):
+def invocar(agente, texto: str, intentos: int = 2):
     # Copia de invocar() de etapa1/agentes.py (anotada en "Pendiente de unificar -> Otros").
     # Llama a un agente con un único mensaje y devuelve (respuesta, resultado completo).
     # gpt-oss a veces arma mal el nombre de una tool (Groq responde 400 "tool_use_failed") o
@@ -82,8 +82,9 @@ def invocar(agente, texto: str, intentos: int = 3):
                 raise
             continue
         respuesta = resultado["messages"][-1].content
-        if respuesta.strip() or intento == intentos:
+        if isinstance(respuesta, str) and respuesta.strip():
             return respuesta, resultado
+    raise ValueError("El agente de RRHH no produjo una respuesta de texto")
 
 
 # --------------------------------------------------------------------------
@@ -207,6 +208,37 @@ def validar_umbral(umbral: float) -> tuple[float | None, str]:
         return None, (f"Umbral inválido: {umbral:g}. Tiene que ser una probabilidad mayor que 0 y "
                       f"hasta 1 (por ejemplo, 0.7 para 70%).")
     return umbral, ""
+
+
+@tool
+def probabilidad_empleado(id_empleado: int, umbral: float = UMBRAL_RIESGO) -> dict:
+    """Predice la probabilidad de renuncia de UN empleado activo por id_empleado.
+    Devuelve sus datos observados y los factores globales del modelo, pero NO
+    atribuciones locales: la importancia global no explica cuánto aporta cada
+    variable a la probabilidad de esta persona."""
+    fila = ACTIVOS.loc[ACTIVOS["id_empleado"] == id_empleado]
+    if fila.empty:
+        return {"error": "No hay un empleado activo con ese identificador."}
+    persona = fila.iloc[0]
+    importancia = MODELO_ATTRITION["metricas"]["importancia_permutacion_test"]
+    principales = sorted(importancia, key=importancia.get, reverse=True)[:5]
+    return {
+        "id_empleado": id_empleado,
+        "probabilidad_pct": round(100 * float(probabilidades(fila)[0]), 1),
+        "umbral_pct": round(100 * umbral, 1),
+        "datos_observados": {
+            "area": persona["area"], "centro": persona["centro"],
+            "sueldo_vs_mercado_pct": float(persona["sueldo_vs_mercado_pct"]),
+            "satisfaccion_clima": float(persona["satisfaccion_clima"]),
+            "meses_sin_aumento": int(persona["meses_sin_aumento"]),
+            "horas_extra_mes": float(persona["horas_extra_mes"]),
+            "antiguedad_anios": float(persona["antiguedad_anios"]),
+        },
+        "factores_globales": [NOMBRES[var] for var in principales],
+        "limite": "No hay atribuciones individuales calculadas; estos factores "
+                  "son importantes para el modelo en general, no aportes medidos "
+                  "a la predicción de esta persona.",
+    }
 
 
 # Tope de la lista individual de empleados en riesgo. Todo lo que devuelve una tool entra en el

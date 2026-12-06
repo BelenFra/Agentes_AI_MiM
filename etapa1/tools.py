@@ -14,9 +14,12 @@ Recordatorios (Clase 4):
 """
 
 import csv
-from datetime import date, datetime
+import re
+import unicodedata
+from datetime import datetime
 from pathlib import Path
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 from langchain_core.tools import tool
@@ -46,7 +49,7 @@ MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto
 def fecha_de_hoy(formato: Literal["numerico", "texto"]) -> str:
     """Devuelve la fecha de hoy. formato='numerico' devuelve AAAA-MM-DD;
     formato='texto' devuelve, por ejemplo, 'sábado 7 de noviembre de 2026'."""
-    hoy = date.today()
+    hoy = datetime.now(ZoneInfo("America/Argentina/Buenos_Aires")).date()
     if formato == "texto":
         return f"{DIAS[hoy.weekday()]} {hoy.day} de {MESES[hoy.month - 1]} de {hoy.year}"
     return hoy.isoformat()
@@ -63,7 +66,8 @@ def leer_historial(segmento: Segmento, cantidad: int = 5) -> str:
     canal, título y texto. Incluye también las piezas enviadas a 'Todos', porque esas
     las recibió cualquier segmento.
     Usala para saber qué se le dijo hace poco a ese segmento y NO repetir el mismo
-    mensaje, y como ejemplo de piezas que cumplen la guía de marca.
+    mensaje. Un antecedente puede contener marcadores o condiciones vencidas:
+    NO lo uses como prueba de una oferta vigente ni como pieza lista para publicar.
     cantidad: cuántas piezas devolver (por defecto 5)."""
     historial = pd.read_csv(RUTA_HISTORIAL)
     filtro = historial[historial["segmento"].isin([segmento, "Todos"])]
@@ -72,9 +76,45 @@ def leer_historial(segmento: Segmento, cantidad: int = 5) -> str:
     if ultimas.empty:
         return f"No hay piezas anteriores para el segmento {segmento}."
 
-    piezas = [f"- {fila.fecha} | {fila.canal} | {fila.segmento} | {fila.titulo}\n  {fila.texto}"
-              for fila in ultimas.itertuples()]
-    return f"Últimas {len(piezas)} piezas para {segmento}:\n" + "\n".join(piezas)
+    piezas = []
+    for fila in ultimas.itertuples():
+        pendiente = " [contiene marcador pendiente]" if re.search(
+            r"\[[^\]]+\]|DD/MM", fila.texto) else ""
+        piezas.append(f"- {fila.fecha} | {fila.canal} | {fila.segmento} | "
+                      f"{fila.titulo}{pendiente}\n  {fila.texto}")
+    return (f"Últimos {len(piezas)} antecedentes para {segmento} "
+            "(no confirman vigencia ni aprobación editorial):\n" + "\n".join(piezas))
+
+
+@tool
+def buscar_en_historial(consulta: str, cantidad: int = 3) -> str:
+    """Busca antecedentes de comunicaciones de Marketing por tema, sin asumir que una
+    oferta, canal de contacto o condición de una campaña pasada sigue vigente."""
+    def terminos(texto):
+        normal = unicodedata.normalize("NFKD", texto.casefold())
+        normal = "".join(c for c in normal if not unicodedata.combining(c))
+        return {t for t in re.findall(r"[a-z]{4,}", normal)
+                if t not in {"para", "como", "donde", "puede", "persona", "cliente",
+                             "clientes", "hornero", "hacer", "tiene", "sobre", "cual"}}
+
+    buscados = terminos(consulta)
+    if not buscados:
+        return "La consulta no contiene términos suficientes para buscar antecedentes."
+    historial = pd.read_csv(RUTA_HISTORIAL)
+    encontrados = []
+    for fila in historial.itertuples():
+        coinciden = buscados & terminos(f"{fila.titulo} {fila.texto}")
+        if coinciden:
+            pendiente = " [contiene marcador pendiente]" if re.search(
+                r"\[[^\]]+\]|DD/MM", fila.texto) else ""
+            encontrados.append((len(coinciden), fila.fecha,
+                               f"{fila.fecha} | {fila.canal} | {fila.segmento} | "
+                               f"{fila.titulo}{pendiente}\n{fila.texto}"))
+    encontrados.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    if not encontrados:
+        return "No hay antecedentes relevantes en el historial."
+    return ("Antecedentes históricos, no confirmación de vigencia:\n" +
+            "\n\n".join(item[2] for item in encontrados[:max(1, min(cantidad, 5))]))
 
 
 @tool
@@ -87,13 +127,22 @@ def guardar_pieza(canal: Canal, segmento: Segmento, titulo: str, texto: str) -> 
     texto: el texto completo de la pieza, tal como se publicaría."""
     # Si la misma pieza ya está guardada, no se agrega otra vez. Así, aunque el agente llame a la
     # tool dos veces o se reintente, el historial no queda con filas duplicadas.
+    if not titulo.strip() or not texto.strip() or "\x00" in texto:
+        raise ValueError("La pieza y su título deben tener contenido válido")
     historial = pd.read_csv(RUTA_HISTORIAL)
+    columnas = ["fecha", "canal", "segmento", "titulo", "texto"]
+    if list(historial.columns) != columnas:
+        raise ValueError("El historial no tiene las cinco columnas esperadas")
     if (historial["texto"].str.strip() == texto.strip()).any():
         return "Esta pieza ya estaba guardada en el historial: no se agregó de nuevo."
 
     fecha = datetime.now().strftime("%Y-%m-%d %H:%M")   # la fecha la pone el código, no el LLM
     with open(RUTA_HISTORIAL, "a", newline="", encoding="utf-8") as f:
         csv.writer(f).writerow([fecha, canal, segmento, titulo, texto])
+    verificacion = pd.read_csv(RUTA_HISTORIAL)
+    if len(verificacion) != len(historial) + 1 or list(verificacion.iloc[-1][columnas]) != [
+        fecha, canal, segmento, titulo, texto]:
+        raise OSError("No se pudo verificar el guardado de la pieza en el historial")
     return f"Pieza guardada en el historial: {fecha} | {canal} | {segmento} | {titulo}"
 
 

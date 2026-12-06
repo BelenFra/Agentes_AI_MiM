@@ -1,0 +1,209 @@
+{
+  "modelo_elegido": "lightgbm",
+  "criterio": "Menor MAE en validación temporal 2025; 2026 no interviene en la selección.",
+  "filas": {
+    "entrenamiento_2023_2024": 3780,
+    "validacion_2025": 1872,
+    "prueba_2026": 1548
+  },
+  "comparacion": {
+    "ridge": {
+      "validacion_2025": {
+        "mae": 47.5,
+        "rmse": 79.99,
+        "wape_pct": 18.53,
+        "por_categoria": {
+          "Aires acondicionados": {
+            "mae": 50.08,
+            "rmse": 80.25,
+            "wape_pct": 40.86
+          },
+          "Calefacción": {
+            "mae": 46.2,
+            "rmse": 95.25,
+            "wape_pct": 36.58
+          },
+          "Cocina": {
+            "mae": 44.88,
+            "rmse": 69.31,
+            "wape_pct": 10.25
+          },
+          "Electro": {
+            "mae": 84.91,
+            "rmse": 123.37,
+            "wape_pct": 14.74
+          },
+          "Jardín": {
+            "mae": 30.63,
+            "rmse": 37.93,
+            "wape_pct": 31.83
+          },
+          "Muebles": {
+            "mae": 28.3,
+            "rmse": 37.66,
+            "wape_pct": 15.77
+          }
+        },
+        "aires_cuyo": {
+          "mae": 29.04,
+          "rmse": 41.81,
+          "wape_pct": 35.53
+        }
+      },
+      "cobre_mas_20pct_validacion": {
+        "maximo_cobre_entrenamiento": 9607.0,
+        "fraccion_fuera_de_rango": 1.0,
+        "categorias": {
+          "Electro": {
+            "unidades_base": 190815.5,
+            "unidades_cobre_mas_20pct": 184478.4,
+            "cambio_pct": -3.32
+          },
+          "Aires acondicionados": {
+            "unidades_base": 39802.1,
+            "unidades_cobre_mas_20pct": 23459.5,
+            "cambio_pct": -41.06
+          }
+        },
+        "aviso": "Extrapolación predictiva fuera del soporte histórico, no efecto causal."
+      }
+    },
+    "lightgbm": {
+      "validacion_2025": {
+        "mae": 30.12,
+        "rmse": 55.42,
+        "wape_pct": 11.75,
+        "por_categoria": {
+          "Aires acondicionados": {
+            "mae": 20.3,
+            "rmse": 36.71,
+            "wape_pct": 16.56
+          },
+          "Calefacción": {
+            "mae": 24.58,
+            "rmse": 62.65,
+            "wape_pct": 19.46
+          },
+          "Cocina": {
+            "mae": 39.34,
+            "rmse": 58.77,
+            "wape_pct": 8.99
+          },
+          "Electro": {
+            "mae": 61.45,
+            "rmse": 92.09,
+            "wape_pct": 10.67
+          },
+          "Jardín": {
+            "mae": 15.62,
+            "rmse": 22.15,
+            "wape_pct": 16.24
+          },
+          "Muebles": {
+            "mae": 19.41,
+            "rmse": 27.01,
+            "wape_pct": 10.82
+          }
+        },
+        "aires_cuyo": {
+          "mae": 14.92,
+          "rmse": 28.32,
+          "wape_pct": 18.25
+        }
+      },
+      "cobre_mas_20pct_validacion": {
+        "maximo_cobre_entrenamiento": 9607.0,
+        "fraccion_fuera_de_rango": 1.0,
+        "categorias": {
+          "Electro": {
+            "unidades_base": 186609.4,
+            "unidades_cobre_mas_20pct": 171581.3,
+            "cambio_pct": -8.05
+          },
+          "Aires acondicionados": {
+            "unidades_base": 38904.7,
+            "unidades_cobre_mas_20pct": 35650.0,
+            "cambio_pct": -8.37
+          }
+        },
+        "aviso": "Extrapolación predictiva fuera del soporte histórico, no efecto causal."
+      }
+    }
+  },
+  "test_2026": {
+    "mae": 27.03,
+    "rmse": 47.0,
+    "wape_pct": 10.84,
+    "por_categoria": {
+      "Aires acondicionados": {
+        "mae": 16.83,
+        "rmse": 33.33,
+        "wape_pct": 18.0
+      },
+      "Calefacción": {
+        "mae": 22.38,
+        "rmse": 42.08,
+        "wape_pct": 16.97
+      },
+      "Cocina": {
+        "mae": 42.33,
+        "rmse": 65.34,
+        "wape_pct": 9.62
+      },
+      "Electro": {
+        "mae": 47.35,
+        "rmse": 70.13,
+        "wape_pct": 8.48
+      },
+      "Jardín": {
+        "mae": 13.41,
+        "rmse": 18.92,
+        "wape_pct": 14.74
+      },
+      "Muebles": {
+        "mae": 19.86,
+        "rmse": 28.69,
+        "wape_pct": 10.91
+      }
+    },
+    "aires_cuyo": {
+      "mae": 9.11,
+      "rmse": 12.47,
+      "wape_pct": 17.74
+    }
+  },
+  "cobre_mas_20pct_test": {
+    "maximo_cobre_entrenamiento": 11160.0,
+    "fraccion_fuera_de_rango": 0.721,
+    "categorias": {
+      "Electro": {
+        "unidades_base": 145113.6,
+        "unidades_cobre_mas_20pct": 119232.7,
+        "cambio_pct": -17.83
+      },
+      "Aires acondicionados": {
+        "unidades_base": 23696.6,
+        "unidades_cobre_mas_20pct": 23379.6,
+        "cambio_pct": -1.34
+      }
+    },
+    "aviso": "Extrapolación predictiva fuera del soporte histórico, no efecto causal."
+  },
+  "importancia_permutacion_test_aumento_mae": {
+    "categoria": 185.51,
+    "region": 139.16,
+    "temperatura_media_c": 22.94,
+    "semana": 6.97,
+    "lluvia_mm": 2.57,
+    "precio_cobre_usd_ton": 0.79
+  },
+  "variables": [
+    "semana",
+    "region",
+    "categoria",
+    "temperatura_media_c",
+    "lluvia_mm",
+    "precio_cobre_usd_ton"
+  ],
+  "limitacion": "La validación temporal mide pronóstico histórico, no valida causalidad ni precisión para cobre por encima del rango observado."
+}
