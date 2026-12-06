@@ -277,6 +277,26 @@ Anotar acá apenas se toma una decisión, con la fecha. Formato: **Decisión**, 
   corte exigente: alta precisión (0,81 en test) y bajo recall (0,29).
 - **Limitación:** el modelo final se entrenó con todos los empleados, incluidos los activos a los
   que después se les calcula el riesgo. Con una logística (pocos parámetros) el sesgo es chico.
+  **Medido el 2026-12-06:** 20 en riesgo con el modelo final vs. 25 con predicciones fuera de
+  muestra (ver "Validación extra del modelo").
+- **Cambio (2026-12-06): el umbral pasa a 0,6 (decisión de Belén).** La validación extra mostró que
+  con 0,7 el modelo detectaba solo el 18% de las renuncias (recall fuera de muestra). 0,6 es un
+  punto intermedio: sigue priorizando acertar (precisión 0,73: de cada 4 marcados, 3 renuncian) pero
+  encuentra 3 de cada 10 renuncias (recall 0,30), contra menos de 2 con 0,7. Marca **57** empleados
+  activos en riesgo (4%). Se descartó 0,35 (F1 máximo, 292 marcados): para una lista que RRHH tiene
+  que revisar caso por caso, la mitad serían falsas alarmas.
+- **Efecto en las tools:**
+  - acercar sueldos 10 puntos al mercado: 57 → 29, **28 dejan de estar en riesgo** (con 0,7
+    eran 20 → 9, 11);
+  - horas extra a la mitad: 57 → 16, 41 dejan de estar en riesgo.
+
+  El umbral está en `tools.py` y en `entrenar_attrition.py` (para las métricas): hay que cambiarlo
+  en los dos.
+- **La lista de empleados en riesgo se achicó:** con 0,6 son 57 y el tope era 50. Además, la lista
+  de 50 ocupaba ~7.000 caracteres (~2.000 tokens), y prompt + tools + resultados + `max_tokens`
+  (4.096) quedaban al borde de los 8.000 tokens que acepta Groq por pedido. Ahora cada fila tiene
+  solo id, área, centro, nivel y probabilidad (los factores van como promedios del grupo), y el
+  tope es 60: los 57 ocupan ~3.600 caracteres. Hay un test que controla el largo.
 
 ### "Acercar los sueldos N puntos al mercado" = +N con tope en 0 (2026-12-04)
 - **Decisión (Belén):** en `simular_escenario`, si la variable es `sueldo_vs_mercado_pct` y el cambio
@@ -360,6 +380,8 @@ Anotar acá apenas se toma una decisión, con la fecha. Formato: **Decisión**, 
 
 ### Resultados de las consultas de RRHH con el agente (2026-12-04, gpt-oss-120b)
 Todas pasaron su prueba (`pytest tests/test_rrhh.py -k <consulta>` con `CORRER_GROQ`), de a una.
+**Ojo:** se corrieron con el umbral 0,7. Con 0,6 cambian los números de la consulta 4 (28 dejan de
+estar en riesgo) y de horas extra (41): hay que volver a correrlas para la tabla final.
 
 | Consulta | Tools que usó el agente | Tiempo | Resultado |
 |---|---|---|---|
@@ -381,6 +403,81 @@ Todas pasaron su prueba (`pytest tests/test_rrhh.py -k <consulta>` con `CORRER_G
 - **Las de fuera de alcance que lleguen al orquestador** (consulta 8) las tiene que rechazar el
   orquestador antes de llegar a RRHH; esta prueba muestra que, si igual llegan, el agente de RRHH
   también las rechaza.
+
+### Validación extra del modelo (2026-12-06) — PARA EL INFORME
+Script: `etapa2/rrhh/validar_attrition.py`. Tablas completas en `etapa2/rrhh/validacion_attrition.md`
+(y `.json`). Las métricas salen de **predicciones fuera de muestra**: validación cruzada de 5 partes
+sobre los 2.000 empleados, así cada empleado recibe la probabilidad de un modelo que no lo vio.
+
+1. **El AUC real es ~0,79-0,80, no 0,81.** Fuera de muestra da 0,787; repitiendo el split train/test
+   con 20 semillas, 0,796 ± 0,020 (de 0,754 a 0,844). El 0,814 de la primera partición estaba en la
+   parte alta: **una sola partición no alcanza para reportar el rendimiento**. Es el número que
+   conviene poner en el informe.
+2. **La elección de la logística es robusta:** gana a LightGBM en **20 de 20** particiones
+   (0,796 vs. 0,761 de AUC medio).
+3. **Las probabilidades están bien calibradas:** en cada tramo, la tasa real de renuncia está a
+   menos de 5 puntos de la probabilidad media que da el modelo (ej.: tramo 0,6-0,7 → modelo 0,65,
+   real 0,64; tramo 0,8-1 → 0,86 vs. 0,92). Por eso tiene sentido definir el riesgo con un umbral de
+   probabilidad. Lo explica no haber balanceado las clases.
+4. **El umbral 0,7 es muy exigente** (fuera de muestra):
+
+   | Umbral | Precisión | Recall | F1 | Activos en riesgo |
+   |---|---|---|---|---|
+   | 0,35 (F1 máximo) | 0,55 | 0,62 | 0,58 | 292 |
+   | 0,5 | 0,66 | 0,42 | 0,51 | 122 |
+   | **0,7 (elegido)** | **0,80** | **0,18** | **0,29** | **25** |
+
+   Con 0,7, de cada 10 empleados marcados renuncian 8, pero el modelo encuentra menos de 2 de cada
+   10 renuncias. Con 0,35 encuentra 6 de cada 10, con 1 de cada 2 marcados acertado. Cuál conviene
+   depende de qué haga RRHH con la lista: para una acción cara (aumento, contraoferta) sirve un umbral
+   alto; para una barata (charla con el líder, encuesta) conviene uno bajo. **Es la principal
+   decisión de negocio del modelo y hay que explicitarla en el informe.**
+5. **Los factores principales son estables:** sueldo vs. mercado, clima, meses sin aumento y horas
+   extra son los 4 primeros en 19 de 20 particiones. **Clima y sueldo están prácticamente empatados**
+   (puesto medio 1,4 y 2,0): en la partición que usa la tool sale primero el sueldo, en el promedio
+   el clima. En el informe conviene decir "sueldo y clima, casi empatados", no "el sueldo primero".
+6. **Las renuncias son multicausales:** ninguna variable sola predice bien (AUC con una sola
+   variable: clima 0,70, sueldo 0,66, horas extra 0,65, área 0,61, meses sin aumento 0,61); todas
+   juntas, 0,79.
+7. **Sesgo de evaluar con datos vistos, medido:** el modelo final (que vio a todos los empleados)
+   marca 20 activos en riesgo; con predicciones fuera de muestra son 25. La probabilidad media casi
+   no cambia (0,213 vs. 0,216). Es chico, como se esperaba de una logística.
+
+### Casos borde de las tools (2026-12-06) — PARA EL INFORME
+Probados sin LLM; quedaron como tests en `tests/test_rrhh.py` (21 pruebas sin LLM, todas pasan).
+- **Un error de argumentos no rompe al agente:** probado con un modelo simulado que pide simular la
+  variable "edad" (no existe). Como `variable` es un `Literal`, LangChain rechaza la llamada y le
+  devuelve el error al LLM como mensaje, para que corrija. Pero un error que la tool lanza **desde
+  adentro** sí corta al agente: por eso las validaciones nuevas **devuelven** un mensaje en vez de
+  lanzar una excepción.
+- **Umbral fuera de rango** (antes no se validaba): con 0 o -0,2 marcaba a los 1.434 activos; con
+  1,5 o 70 no marcaba a nadie. El LLM puede pasar "70" queriendo decir 70%, y la respuesta habría
+  sido "nadie está en riesgo", que es falsa. Ahora: entre 1 y 100 se interpreta como porcentaje y se
+  avisa; 0, negativos o más de 100 devuelven un mensaje de error. Si nadie supera el umbral, se
+  informa la probabilidad más alta.
+- **Extrapolación:** un escenario como "+20 años de antigüedad" saca al 67% de los activos del rango
+  con que se entrenó el modelo (0,1 a 22,7 años), y la logística extrapola la tendencia sin límite.
+  Ahora la simulación avisa cuántos empleados quedan fuera del rango y que para ellos el resultado
+  es poco confiable. "Acercar sueldos 10 puntos" no saca a nadie del rango.
+- **Límites de escala:** "+3 puntos de clima" deja a 1.381 empleados en 5 (el máximo). Ahora se avisa.
+- **Escenarios imposibles:** cambio 0 y bajas de 100% o más (sueldo en 0) devuelven un mensaje.
+- **Texto corregido:** bajar el sueldo bruto decía "subir el sueldo bruto también mejora...".
+- **Bajar el sueldo contra el mercado** no aplica el tope en 0 (es solo para acercar) y sube el
+  riesgo: 20 → 62 con -10 puntos (con el umbral 0,6: 57 → 135).
+- **Cómo llegan los avisos a la persona:** las validaciones y los avisos están en el código de las
+  tools, no en el prompt: la tool los escribe en el texto que devuelve, y el LLM lo lee. Pero en la
+  consulta 4 el agente omitió el tope en 0, aunque la tool lo informaba. Por eso el prompt suma
+  tres reglas: incluir en la respuesta las aclaraciones y avisos de las tools (tope en 0, umbral
+  reinterpretado, límites de escala, "ATENCIÓN" por extrapolación); ante un mensaje de error,
+  explicarlo o corregir la llamada sin inventar un resultado; y mostrar la lista de empleados en
+  riesgo completa.
+- **Evidencia (consulta 4 con umbral 0,6, gpt-oss-120b, 2026-12-06):** números correctos (57 → 29,
+  28 dejan de estar en riesgo, 2,5 s), pero **otra vez omitió el tope en 0**, pese a la regla nueva
+  del prompt. Igual que con los largos en la etapa 1: una instrucción en el prompt no garantiza que
+  el LLM la cumpla.
+- **`ml_utils` y `sql_utils`** probados con datos chiquitos: topes de `aplicar_escenario` (sin
+  empeorar a quien ya estaba fuera del tope), que no modifica los datos originales, guardar y cargar
+  el modelo, y que la base en solo lectura rechaza DELETE, DROP, INSERT y UPDATE.
 
 ---
 
@@ -406,3 +503,8 @@ Todas pasaron su prueba (`pytest tests/test_rrhh.py -k <consulta>` con `CORRER_G
   en el detalle de la app).
 - La primera consulta después de abrir la app puede esperar a que termine de cargar el modelo de
   embeddings (~25 s en frío) si se escribe muy rápido.
+- **RRHH, modelo de attrition:** AUC ~0,80 (fuera de muestra); con el umbral 0,6 detecta ~30%
+  de las renuncias. Las simulaciones muestran asociación, no causalidad, y fuera del rango de los
+  datos de entrenamiento el modelo extrapola (la tool lo avisa).
+- **RRHH, agente:** a veces convierte "el manual no lo dice" en "no" (consulta del celular), y
+  redondea porcentajes del SQL (43,1% → 43%).

@@ -1,0 +1,221 @@
+{
+  "auc_fuera_de_muestra": 0.787,
+  "brier_fuera_de_muestra": 0.157,
+  "calibracion": [
+    {
+      "tramo": "(-0.001, 0.1]",
+      "empleados": 524,
+      "prob_media": 0.055,
+      "tasa_real": 0.057
+    },
+    {
+      "tramo": "(0.1, 0.2]",
+      "empleados": 388,
+      "prob_media": 0.147,
+      "tasa_real": 0.186
+    },
+    {
+      "tramo": "(0.2, 0.3]",
+      "empleados": 315,
+      "prob_media": 0.246,
+      "tasa_real": 0.238
+    },
+    {
+      "tramo": "(0.3, 0.4]",
+      "empleados": 235,
+      "prob_media": 0.347,
+      "tasa_real": 0.328
+    },
+    {
+      "tramo": "(0.4, 0.5]",
+      "empleados": 178,
+      "prob_media": 0.454,
+      "tasa_real": 0.416
+    },
+    {
+      "tramo": "(0.5, 0.6]",
+      "empleados": 127,
+      "prob_media": 0.553,
+      "tasa_real": 0.535
+    },
+    {
+      "tramo": "(0.6, 0.7]",
+      "empleados": 106,
+      "prob_media": 0.648,
+      "tasa_real": 0.642
+    },
+    {
+      "tramo": "(0.7, 0.8]",
+      "empleados": 66,
+      "prob_media": 0.748,
+      "tasa_real": 0.697
+    },
+    {
+      "tramo": "(0.8, 1.0]",
+      "empleados": 61,
+      "prob_media": 0.862,
+      "tasa_real": 0.918
+    }
+  ],
+  "umbrales": [
+    {
+      "umbral": 0.2,
+      "precision": 0.426,
+      "recall": 0.82,
+      "f1": 0.561,
+      "activos_en_riesgo": 624
+    },
+    {
+      "umbral": 0.25,
+      "precision": 0.466,
+      "recall": 0.749,
+      "f1": 0.575,
+      "activos_en_riesgo": 486
+    },
+    {
+      "umbral": 0.3,
+      "precision": 0.503,
+      "recall": 0.687,
+      "f1": 0.581,
+      "activos_en_riesgo": 384
+    },
+    {
+      "umbral": 0.35,
+      "precision": 0.547,
+      "recall": 0.624,
+      "f1": 0.583,
+      "activos_en_riesgo": 292
+    },
+    {
+      "umbral": 0.4,
+      "precision": 0.58,
+      "recall": 0.551,
+      "f1": 0.565,
+      "activos_en_riesgo": 226
+    },
+    {
+      "umbral": 0.45,
+      "precision": 0.617,
+      "recall": 0.498,
+      "f1": 0.551,
+      "activos_en_riesgo": 175
+    },
+    {
+      "umbral": 0.5,
+      "precision": 0.661,
+      "recall": 0.42,
+      "f1": 0.514,
+      "activos_en_riesgo": 122
+    },
+    {
+      "umbral": 0.55,
+      "precision": 0.7,
+      "recall": 0.371,
+      "f1": 0.485,
+      "activos_en_riesgo": 90
+    },
+    {
+      "umbral": 0.6,
+      "precision": 0.73,
+      "recall": 0.3,
+      "f1": 0.426,
+      "activos_en_riesgo": 63
+    },
+    {
+      "umbral": 0.65,
+      "precision": 0.771,
+      "recall": 0.239,
+      "f1": 0.364,
+      "activos_en_riesgo": 40
+    },
+    {
+      "umbral": 0.7,
+      "precision": 0.803,
+      "recall": 0.18,
+      "f1": 0.294,
+      "activos_en_riesgo": 25
+    },
+    {
+      "umbral": 0.75,
+      "precision": 0.857,
+      "recall": 0.138,
+      "f1": 0.237,
+      "activos_en_riesgo": 13
+    },
+    {
+      "umbral": 0.8,
+      "precision": 0.918,
+      "recall": 0.099,
+      "f1": 0.179,
+      "activos_en_riesgo": 5
+    },
+    {
+      "umbral": 0.85,
+      "precision": 0.971,
+      "recall": 0.06,
+      "f1": 0.113,
+      "activos_en_riesgo": 1
+    }
+  ],
+  "sesgo_datos_vistos": {
+    "en_riesgo_modelo_final": 57,
+    "en_riesgo_fuera_de_muestra": 63,
+    "prob_media_activos_modelo_final": 0.213,
+    "prob_media_activos_fuera_de_muestra": 0.216
+  },
+  "umbral_max_f1": {
+    "umbral": 0.35,
+    "precision": 0.547,
+    "recall": 0.624,
+    "f1": 0.583,
+    "activos_en_riesgo": 292
+  },
+  "umbral_elegido": {
+    "umbral": 0.6,
+    "precision": 0.73,
+    "recall": 0.3,
+    "f1": 0.426,
+    "activos_en_riesgo": 63
+  },
+  "estabilidad": {
+    "particiones": 20,
+    "auc": {
+      "regresion_logistica": {
+        "media": 0.796,
+        "desvio": 0.02,
+        "min": 0.754,
+        "max": 0.844
+      },
+      "lightgbm": {
+        "media": 0.761,
+        "desvio": 0.02,
+        "min": 0.715,
+        "max": 0.791
+      }
+    },
+    "logistica_gana_en": 20,
+    "top4_igual_en": 19,
+    "puesto_medio_por_variable": {
+      "satisfaccion_clima": 1.4,
+      "sueldo_vs_mercado_pct": 2.0,
+      "meses_sin_aumento": 2.8,
+      "horas_extra_mes": 3.8,
+      "capacitaciones_ultimo_anio": 5.6,
+      "antiguedad_anios": 7.1,
+      "area": 7.4,
+      "distancia_km": 8.0,
+      "centro": 9.0,
+      "ultima_evaluacion": 9.4,
+      "sueldo_bruto": 11.1,
+      "nivel": 11.5,
+      "modalidad": 12.0
+    }
+  },
+  "auc_una_sola_variable": {
+    "sueldo_vs_mercado_pct": 0.656,
+    "satisfaccion_clima": 0.699,
+    "meses_sin_aumento": 0.608,
+    "horas_extra_mes": 0.653,
+    "area": 0.613
+  }
+}

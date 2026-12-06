@@ -18,15 +18,15 @@
         "precision": 0.646,
         "recall": 0.469
       },
-      "umbral_0.7": {
+      "umbral_0.6": {
         "matriz": {
-          "verdaderos_negativos": 279,
-          "falsos_positivos": 8,
-          "falsos_negativos": 80,
-          "verdaderos_positivos": 33
+          "verdaderos_negativos": 271,
+          "falsos_positivos": 16,
+          "falsos_negativos": 70,
+          "verdaderos_positivos": 43
         },
-        "precision": 0.805,
-        "recall": 0.292
+        "precision": 0.729,
+        "recall": 0.381
       }
     },
     "lightgbm": {
@@ -44,15 +44,15 @@
         "precision": 0.581,
         "recall": 0.442
       },
-      "umbral_0.7": {
+      "umbral_0.6": {
         "matriz": {
-          "verdaderos_negativos": 280,
-          "falsos_positivos": 7,
-          "falsos_negativos": 80,
-          "verdaderos_positivos": 33
+          "verdaderos_negativos": 267,
+          "falsos_positivos": 20,
+          "falsos_negativos": 75,
+          "verdaderos_positivos": 38
         },
-        "precision": 0.825,
-        "recall": 0.292
+        "precision": 0.655,
+        "recall": 0.336
       }
     }
   },

@@ -52,6 +52,13 @@ REGLAS:
   no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal "Mi Hornero".
 - Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.
 - Cuando des resultados del modelo, aclará que son estimaciones, no certezas.
+- Si el resultado de una tool trae una aclaración o un aviso, incluilo en la respuesta, porque
+  cambia cómo hay que leer los números: el tope en 0 al acercar sueldos al mercado, un umbral
+  que se interpretó como porcentaje, empleados que llegaron al límite de una escala, o un
+  "ATENCIÓN" porque el escenario sale del rango de los datos (el resultado es poco confiable).
+- Si una tool devuelve un mensaje de error (umbral inválido, escenario imposible), explicale a la
+  persona qué pasó o corregí la llamada; no inventes un resultado.
+- Si piden la lista de empleados en riesgo, mostrala completa, tal como la devuelve la tool.
 - Citá la sección del manual cuando respondas sobre políticas (por ejemplo, "según la sección 2.1")."""
 
 # medium: el agente usa tools (con low, gpt-oss arma mal el nombre de la tool; ver DECISIONES.md)

@@ -149,7 +149,8 @@ def consultar_empleados(pregunta: str) -> str:
 MODELO_ATTRITION = cargar_modelo(CARPETA / "modelo_attrition.joblib")
 _PIPELINE = MODELO_ATTRITION["modelo"]
 _VARIABLES = MODELO_ATTRITION["variables"]
-UMBRAL_RIESGO = 0.7   # decisión de Belén (ver DECISIONES.md); las tools lo reciben como parámetro
+UMBRAL_RIESGO = 0.6   # decisión de Belén (ver DECISIONES.md); las tools lo reciben como parámetro.
+# Si se cambia, cambiarlo también en entrenar_attrition.py (se usa para las métricas del informe).
 
 # Empleados que siguen en la empresa: son a los que tiene sentido calcularles el riesgo.
 _EMPLEADOS = pd.read_csv(RUTA_DATOS / "etapa2" / "empleados.csv")
@@ -181,16 +182,40 @@ NOMBRES = {   # para que las respuestas hablen en castellano y no con nombres de
 }
 
 
+# Rango de cada variable en los datos con que se entrenó el modelo. Fuera de ese rango, el modelo
+# extrapola: una regresión logística sigue la misma tendencia sin límite, aunque en la realidad el
+# efecto se aplane. Las simulaciones avisan cuando un escenario saca empleados de este rango.
+RANGOS_ENTRENAMIENTO = {var: (_EMPLEADOS[var].min(), _EMPLEADOS[var].max())
+                        for var in MODELO_ATTRITION["numericas"]}
+
+
 def probabilidades(datos: pd.DataFrame):
     """Probabilidad de renuncia (0 a 1) de cada fila, según el modelo."""
     return _PIPELINE.predict_proba(datos[_VARIABLES])[:, 1]
 
 
+def validar_umbral(umbral: float) -> tuple[float | None, str]:
+    """Devuelve (umbral entre 0 y 1, aclaración) o (None, mensaje de error).
+
+    Los errores se DEVUELVEN como texto, no se lanzan: si una tool lanza una excepción, corta al
+    agente entero; si devuelve un mensaje, el LLM lo lee y puede corregir la llamada.
+    El LLM a veces pasa el umbral como porcentaje ('70' por 70%): se interpreta así y se avisa."""
+    if 1 < umbral <= 100:
+        return umbral / 100, (f"El umbral {umbral:g} se interpretó como {umbral:g}% "
+                              f"(el umbral va de 0 a 1).")
+    if not 0 < umbral <= 1:
+        return None, (f"Umbral inválido: {umbral:g}. Tiene que ser una probabilidad mayor que 0 y "
+                      f"hasta 1 (por ejemplo, 0.7 para 70%).")
+    return umbral, ""
+
+
 # Tope de la lista individual de empleados en riesgo. Todo lo que devuelve una tool entra en el
-# contexto del LLM, y Groq permite 8.000 tokens por minuto: 50 filas son ~3.500 tokens. Con el
-# umbral 0,7 son 20 empleados y entran todos; con umbrales bajos (0,5 da 123) se muestran los 50
-# más altos y se avisa cuántos quedaron afuera.
-MAXIMO_LISTA = 50
+# contexto del LLM, y Groq rechaza un pedido si prompt + tools + resultados + max_tokens (4.096)
+# pasan de 8.000 tokens. Por eso cada fila es corta (~60 caracteres; los factores van como
+# promedios del grupo, no por persona): 60 filas son ~3.600 caracteres (~1.000 tokens).
+# Con el umbral 0,6 son 57 empleados y entran todos; con umbrales más bajos (0,5 da 123) se
+# muestran los 60 más altos y se avisa cuántos quedaron afuera.
+MAXIMO_LISTA = 60
 
 
 @tool
@@ -199,14 +224,19 @@ def empleados_en_riesgo(umbral: float = UMBRAL_RIESGO) -> str:
     para estimar la probabilidad de renuncia de cada empleado que sigue en la empresa, y
     devuelve cuántos están en riesgo, en qué áreas y centros, y la lista de esos empleados
     (de mayor a menor probabilidad, con sus datos principales).
-    umbral: probabilidad desde la que se considera 'en riesgo' (por defecto 0.7)."""
+    umbral: probabilidad desde la que se considera 'en riesgo', entre 0 y 1 (por defecto 0.6)."""
+    umbral, aclaracion = validar_umbral(umbral)
+    if umbral is None:
+        return aclaracion
     cantidad = MAXIMO_LISTA
     prob = probabilidades(ACTIVOS)
     riesgo = ACTIVOS.assign(probabilidad=prob)[prob >= umbral]
     if riesgo.empty:
-        return f"Ningún empleado activo supera una probabilidad de renuncia de {umbral:.0%}."
+        return (f"{aclaracion} Ningún empleado activo supera una probabilidad de renuncia de "
+                f"{umbral:.0%}. La más alta es {prob.max():.0%}.").strip()
 
-    lineas = [f"Empleados activos: {len(ACTIVOS)}. En riesgo (probabilidad >= {umbral:.0%}): "
+    lineas = [aclaracion] if aclaracion else []
+    lineas += [f"Empleados activos: {len(ACTIVOS)}. En riesgo (probabilidad >= {umbral:.0%}): "
               f"{len(riesgo)} ({len(riesgo) / len(ACTIVOS):.1%}).",
               "Por área: " + ", ".join(f"{k} {v}" for k, v in riesgo["area"].value_counts().items()),
               "Por centro: " + ", ".join(f"{k} {v}" for k, v in riesgo["centro"].value_counts().items()),
@@ -215,15 +245,15 @@ def empleados_en_riesgo(umbral: float = UMBRAL_RIESGO) -> str:
     for var in ["sueldo_vs_mercado_pct", "satisfaccion_clima", "meses_sin_aumento", "horas_extra_mes"]:
         lineas.append(f"- {NOMBRES[var]}: {riesgo[var].mean():.1f} vs. {resto[var].mean():.1f}")
     if len(riesgo) <= cantidad:
-        lineas.append(f"Lista completa ({len(riesgo)} empleados):")
+        lineas.append(f"Lista completa ({len(riesgo)} empleados), de mayor a menor probabilidad "
+                      f"(id | área | centro | nivel | probabilidad):")
     else:
         lineas.append(f"Los {cantidad} casos más altos (quedan {len(riesgo) - cantidad} más; "
-                      f"para ver menos casos, subí el umbral):")
+                      f"para ver menos casos, subí el umbral) (id | área | centro | nivel | "
+                      f"probabilidad):")
     for fila in riesgo.sort_values("probabilidad", ascending=False).head(cantidad).itertuples():
-        lineas.append(f"- Empleado {fila.id_empleado} ({fila.area}, {fila.centro}, {fila.nivel}): "
-                      f"{fila.probabilidad:.0%} | sueldo vs. mercado {fila.sueldo_vs_mercado_pct:+.0f}, "
-                      f"clima {fila.satisfaccion_clima}, {fila.meses_sin_aumento} meses sin aumento, "
-                      f"{fila.horas_extra_mes} h extra")
+        lineas.append(f"- {fila.id_empleado} | {fila.area} | {fila.centro} | {fila.nivel} | "
+                      f"{fila.probabilidad:.0%}")
     return "\n".join(lineas)
 
 
@@ -278,11 +308,19 @@ def simular_escenario(variable: VariableSimulable, cambio: float,
     cambio: cuánto cambia (positivo sube, negativo baja). Ej.: 10, -5, 20.
     tipo: 'puntos' suma el cambio (ej.: +10 puntos de sueldo_vs_mercado_pct, -5 horas extra);
           'porcentaje' cambia en % (ej.: sueldo_bruto +10%).
-    umbral: probabilidad desde la que se considera 'en riesgo' (por defecto 0.7).
+    umbral: probabilidad desde la que se considera 'en riesgo', entre 0 y 1 (por defecto 0.6).
     Ejemplo: 'acercar los sueldos 10 puntos al mercado' = variable='sueldo_vs_mercado_pct',
     cambio=10, tipo='puntos'."""
+    umbral, aclaracion = validar_umbral(umbral)
+    if umbral is None:
+        return aclaracion
+    if cambio == 0:
+        return "El cambio es 0: no hay nada que simular. Indicá cuánto cambia la variable."
+    if tipo == "porcentaje" and cambio <= -100:
+        return (f"Una baja de {abs(cambio):g}% deja la variable en 0 o negativa: no es un "
+                f"escenario posible. Usá una baja menor a 100%.")
     unidad, minimo, maximo = VARIABLES_SIMULABLES[variable]
-    aclaraciones = []
+    aclaraciones = [aclaracion] if aclaracion else []
 
     if variable == "sueldo_vs_mercado_pct" and cambio > 0:
         # "Acercar al mercado" (decisión de Belén): nadie pasa de 0 y quien ya cobraba por
@@ -291,15 +329,33 @@ def simular_escenario(variable: VariableSimulable, cambio: float,
         aclaraciones.append("Se acerca el sueldo al mercado sin superarlo: nadie pasa de 0 y "
                             "quien ya cobraba por encima del mercado no cambia.")
     nuevos = aplicar_escenario(ACTIVOS, variable, cambio, tipo, minimo=minimo, maximo=maximo)
+    sin_limites = aplicar_escenario(ACTIVOS, variable, cambio, tipo)
+    if variable != "sueldo_vs_mercado_pct" or cambio < 0:   # el tope en 0 ya está explicado arriba
+        topados = (nuevos[variable] != sin_limites[variable]).sum()
+        if topados:
+            limite = maximo if cambio > 0 else minimo
+            aclaraciones.append(f"{topados} empleados llegaron al límite posible de la variable "
+                                f"({limite:g}) y quedaron ahí.")
 
     if variable == "sueldo_bruto":
-        # Si sube el sueldo, también sube la posición contra el mercado (el mercado no cambia):
+        # Si cambia el sueldo, también cambia la posición contra el mercado (el mercado no cambia):
         # mercado = sueldo / (1 + pct/100). Sin esto el modelo no vería el aumento, porque el
         # sueldo bruto casi no pesa una vez que está sueldo_vs_mercado_pct.
         mercado = ACTIVOS["sueldo_bruto"] / (1 + ACTIVOS["sueldo_vs_mercado_pct"] / 100)
         nuevos["sueldo_vs_mercado_pct"] = (nuevos["sueldo_bruto"] / mercado - 1) * 100
-        aclaraciones.append("Subir el sueldo bruto también mejora el sueldo contra el mercado "
-                            "(se recalculó con el mismo valor de mercado).")
+        aclaraciones.append(f"{'Subir' if cambio > 0 else 'Bajar'} el sueldo bruto también "
+                            f"{'mejora' if cambio > 0 else 'empeora'} el sueldo contra el mercado "
+                            f"(se recalculó con el mismo valor de mercado).")
+
+    # ¿El escenario saca empleados del rango de los datos de entrenamiento? (extrapolación)
+    for var in {variable, "sueldo_vs_mercado_pct"} if variable == "sueldo_bruto" else {variable}:
+        bajo, alto = RANGOS_ENTRENAMIENTO[var]
+        afuera = ((nuevos[var] < bajo) | (nuevos[var] > alto)).sum()
+        if afuera:
+            aclaraciones.append(
+                f"ATENCIÓN: {afuera} empleados ({afuera / len(ACTIVOS):.0%}) quedan fuera del rango "
+                f"de {NOMBRES[var]} con que se entrenó el modelo ({bajo:g} a {alto:g}). Para ellos "
+                f"el modelo extrapola y el resultado es poco confiable.")
 
     antes, despues = probabilidades(ACTIVOS), probabilidades(nuevos)
     riesgo_antes, riesgo_despues = antes >= umbral, despues >= umbral

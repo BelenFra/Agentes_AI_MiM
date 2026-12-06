@@ -7,7 +7,16 @@ Escrito el 2026-12-03. Entrega: **domingo 2026-12-06**. Unificar con Sofi: **jue
 
 ---
 
-## Estado al 2026-12-04 (leer primero)
+## Estado al 2026-12-06 (leer primero)
+Pruebas extra sin Groq (bloque A): casos borde de las tools corregidos (umbral, extrapolación,
+límites), tests de `ml_utils` y `sql_utils` (21 pruebas sin LLM pasan) y validación extra del modelo
+(`validar_attrition.py` → `validacion_attrition.md`). Hallazgos en `DECISIONES.md` ("Validación
+extra del modelo" y "Casos borde"). Umbral: 0,7 tenía recall 18% (F1
+máximo en 0,35) → Belén eligió 0,6 (57 en riesgo); el prompt ahora pide transmitir los avisos de
+las tools. Sofi todavía no subió Supply Chain. Falta el bloque B (pruebas con Groq) y volver a
+correr la consulta 4 y la de horas extra con el umbral nuevo.
+
+## Estado al 2026-12-04
 Hechos los pasos 3, 4 y 5:
 - Modelo de attrition entrenado (`entrenar_attrition.py`): regresión logística, AUC 0,81 en test.
   Utilidades en `ml_utils.py`.

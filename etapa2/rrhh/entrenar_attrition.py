@@ -49,9 +49,10 @@ NUMERICAS = ["antiguedad_anios", "sueldo_bruto", "sueldo_vs_mercado_pct", "meses
              "capacitaciones_ultimo_anio", "satisfaccion_clima"]
 VARIABLES = CATEGORICAS + NUMERICAS
 
-# Umbral para decir "en riesgo" (decisión de Belén, 2026-12-04). Acá solo se usa para reportar
+# Umbral para decir "en riesgo" (decisión de Belén: 0,7 el 2026-12-04, 0,6 desde el 2026-12-06,
+# después de la validación extra). Tiene que ser igual al de tools.py. Acá solo se usa para reportar
 # la matriz de confusión con ese corte; las tools lo reciben como parámetro.
-UMBRAL_RIESGO = 0.7
+UMBRAL_RIESGO = 0.6
 
 
 def cargar_datos():

@@ -238,6 +238,6 @@ menos una que **combine dos áreas**, que se arma en el orquestador al unificar.
 
 ## 10. Decisiones que conviene leer antes de empezar
 Están en `DECISIONES.md`, en la sección "Etapa 2: RRHH": el agente SQL como tool, el ahorro de
-llamadas, la base en solo lectura, el modelo (por qué regresión logística, métricas, umbral 0,7,
+llamadas, la base en solo lectura, el modelo (por qué regresión logística, métricas, umbral 0,6 (antes 0,7),
 "+10 con tope en 0"), las tools del modelo y la tabla de resultados. Cada decisión que tome Supply
 también va ahí, con fecha y alternativas descartadas: es el insumo del informe.
