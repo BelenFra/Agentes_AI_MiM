@@ -5,13 +5,14 @@ import ast
 import json
 import re
 import time
-from types import SimpleNamespace
 
 from groq import APIStatusError, BadRequestError, RateLimitError
 from langchain.agents import create_agent
 
-from common.agent_utils import pasos_para_la_app, resultados_de_tools
+from common.agent_utils import evidencias_de_tools, pasos_para_la_app, resultados_de_tools
+from common.agent_utils import pasos_con_resultados
 from common.config import crear_llm
+from common.trazabilidad import invocar_observado, registrar, error_publico
 from etapa2.supply_chain.clima import pronosticar_ventas_con_clima
 from etapa2.supply_chain.escenarios import (
     interpretar_modelo_ventas, predecir_ventas_semana, simular_escenario_ventas,
@@ -34,19 +35,15 @@ Para una pregunta fuera de alcance, explicá el límite sin llamar herramientas.
 
 ELEGÍ LA HERRAMIENTA SEGÚN LA PREGUNTA:
 - Histórico, rankings, totales, categorías o regiones de años pasados: consultar_ventas.
-  Para "¿qué categoría vendió más unidades en 2025 y en qué región?", primero obtené
-  la categoría con más unidades de todo el país; luego la región donde MÁS vendió
-  ESA categoría. No confundas con la región que más vendió entre todas las categorías.
+  En consultas dependientes, obtené primero la entidad ganadora y después su desglose;
+  no confundas el desglose de esa entidad con un ranking del universo completo.
 - "¿Qué factores pesan?": interpretar_modelo_ventas. La importancia de permutación
   no da dirección ni demuestra causalidad.
-- "Si el cobre sube 20%" u otros cambios hipotéticos: simular_escenario_ventas.
-  Para cobre +20%, variable='precio_cobre_usd_ton', cambio=20,
-  tipo='porcentaje'. Si preguntan por Electro y Aires acondicionados, informá
-  los resultados de AMBAS categorías usando la misma simulación. No afirmes que
+- Cambios hipotéticos: simular_escenario_ventas, identificando variable, magnitud,
+  unidad y filtros del pedido. Informá TODAS las categorías solicitadas. No afirmes que
   "caen" si la herramienta indica aumento o ausencia de cambio.
 - Pronóstico para la semana que viene según el clima: pronosticar_ventas_con_clima.
-  Para aires en Cuyo: region='Cuyo', categoria='Aires acondicionados',
-  sin fecha ni fuente explícitas (usa próxima semana argentina y MCP).
+  Usá región y categoría del pedido; sin fecha ni fuente explícitas para próxima semana.
 - Predicción para una semana con temperatura, lluvia y cobre proporcionados por el
   usuario: predecir_ventas_semana. No inventes entradas faltantes.
 
@@ -65,6 +62,10 @@ REGLAS DE EVIDENCIA:
   pronóstico vigente ni lo uses automáticamente si falla el MCP.
 - Si una herramienta falla o no devuelve datos suficientes, decí que no pudiste
   calcular una cifra confiable; no la reemplaces por una estimación inventada.
+- Una simulación inequívoca requiere ejecutar la herramienta aunque sea un seguimiento
+  breve. Si faltan entradas esenciales, preguntá cuáles faltan; no describas una simulación
+  como ejecutada sin haberla llamado. Las referencias de una tarea sirven para resolver
+  el pedido, no para cambiar filtros o reusar resultados bajo parámetros diferentes.
 """
 
 agente_supply = create_agent(
@@ -77,30 +78,30 @@ def _invocar(pregunta: str, intentos: int = 2):
     """Reintenta solo el fallo de tool-call de Groq o una respuesta vacía."""
     for intento in range(intentos):
         try:
-            resultado = agente_supply.invoke({"messages": [{"role": "user", "content": pregunta}]})
+            resultado = invocar_observado(agente_supply, {"messages": [{"role": "user", "content": pregunta}]}, "supply")
         except BadRequestError as error:
             if "tool_use_failed" not in str(error) or intento == intentos - 1:
                 raise
+            registrar("reintento", agente="supply", intento=intento + 1, motivo="tool_use_failed")
             continue
         respuesta = resultado["messages"][-1].content
         if isinstance(respuesta, str) and respuesta.strip():
             return respuesta, resultado
+        if intento < intentos - 1:
+            registrar("reintento", agente="supply", intento=intento + 1, motivo="respuesta_vacia")
     raise ValueError("El agente no produjo una respuesta de texto")
 
 
 def _detalle(resultado):
-    pasos = pasos_para_la_app(resultado)
-    respuestas = [mensaje for mensaje in resultado["messages"] if mensaje.type == "tool"]
-    for paso, mensaje in zip(pasos, respuestas):
-        paso["contenido"] += f"\n\nResultado:\n{str(mensaje.content)[:8000]}"
-    return pasos
+    return pasos_con_resultados(resultado)
 
 
-def _datos_tool(resultado, nombre):
+def _datos_tool(resultado, nombre, indice=-1):
     """Lee el resultado estructurado de una tool; no acepta texto libre como dato."""
-    for nombre_tool, contenido in reversed(resultados_de_tools(resultado)):
-        if nombre_tool != nombre:
-            continue
+    contenidos = [contenido for nombre_tool, contenido in resultados_de_tools(resultado)
+                  if nombre_tool == nombre]
+    if contenidos:
+        contenido = contenidos[indice]
         if isinstance(contenido, dict):
             datos = contenido
         else:
@@ -172,9 +173,9 @@ def _resumen_escenario(resultado):
     return None
 
 
-def _resumen_pronostico(resultado):
+def _resumen_pronostico(resultado, indice=-1):
     """Muestra fecha, clima, cobre y predicción directamente desde la tool MCP."""
-    datos = _datos_tool(resultado, "pronosticar_ventas_con_clima")
+    datos = _datos_tool(resultado, "pronosticar_ventas_con_clima", indice)
     if not datos or not isinstance(datos.get("clima"), dict) or not isinstance(
             datos.get("supuesto_cobre"), dict):
         return None
@@ -191,9 +192,9 @@ def _resumen_pronostico(resultado):
             "estimación de ventas no es una garantía.")
 
 
-def _resumen_prediccion(resultado):
+def _resumen_prediccion(resultado, indice=-1):
     """La predicción puntual conserva las entradas y la salida real del modelo."""
-    datos = _datos_tool(resultado, "predecir_ventas_semana")
+    datos = _datos_tool(resultado, "predecir_ventas_semana", indice)
     if not datos or "unidades_predichas" not in datos:
         return None
     texto = (f"Para la semana del {datos['semana']}, en {datos['region']} y para "
@@ -206,9 +207,9 @@ def _resumen_prediccion(resultado):
     return texto
 
 
-def _resumen_interpretacion(resultado):
+def _resumen_interpretacion(resultado, indice=-1):
     """La importancia predictiva no se convierte en efectos causales."""
-    datos = _datos_tool(resultado, "interpretar_modelo_ventas")
+    datos = _datos_tool(resultado, "interpretar_modelo_ventas", indice)
     if not datos or not isinstance(datos.get("importancia_permutacion_aumento_mae"), dict):
         return None
     ranking = sorted(datos["importancia_permutacion_aumento_mae"].items(),
@@ -226,10 +227,13 @@ def _respuesta_sql(resultado):
                 if nombre == "consultar_ventas"]
     if not mensajes:
         return None
-    contenido = str(mensajes[-1])
-    if "SQL:" not in contenido:
-        return "No pude verificar la consulta histórica con SQL."
-    return contenido.split("SQL:", 1)[0].strip() or "No pude verificar el resultado de SQL."
+    partes = []
+    for mensaje in mensajes:
+        contenido = str(mensaje)
+        if "SQL:" not in contenido:
+            return "No pude verificar la consulta histórica con SQL."
+        partes.append(contenido.split("SQL:", 1)[0].strip())
+    return "\n\n".join(partes) or "No pude verificar el resultado de SQL."
 
 
 def _handoff_categoria(texto: str) -> dict | None:
@@ -239,17 +243,6 @@ def _handoff_categoria(texto: str) -> dict | None:
     return {"categoria": encontradas[0]} if len(encontradas) == 1 else None
 
 
-def _cambio_cobre_explicito(pregunta: str) -> float | None:
-    """Reconoce un cambio porcentual inequívoco; no adivina escenarios ambiguos."""
-    match = re.search(r"\bcobre\b.{0,55}?\b"
-                      r"(sube|aumenta|incrementa|baja|cae|disminuye)\s+"
-                      r"(\d+(?:[.,]\d+)?)\s*%", pregunta.casefold())
-    if not match:
-        return None
-    cambio = float(match.group(2).replace(",", "."))
-    return -cambio if match.group(1) in {"baja", "cae", "disminuye"} else cambio
-
-
 def responder(pregunta: str) -> dict:
     """Devuelve {'respuesta': str, 'detalle': [{'titulo': str, 'contenido': str}]}.
 
@@ -257,54 +250,55 @@ def responder(pregunta: str) -> dict:
     """
     if not isinstance(pregunta, str) or not pregunta.strip():
         return {"respuesta": "Escribí una pregunta sobre ventas o clima de Hornero.",
-                "detalle": []}
+                "detalle": [], "estado": "pendiente"}
     inicio = time.perf_counter()
     try:
         respuesta, resultado = _invocar(pregunta)
-    except (RateLimitError, APIStatusError):
+    except (RateLimitError, APIStatusError) as error:
+        registrar("especialista_error", agente="supply", **error_publico(error))
         return {"respuesta": "No pude consultar Groq en este momento. Probá más tarde.",
-                "detalle": [{"titulo": "Error de Groq", "contenido": "Servicio no disponible o cupo agotado."}]}
-    except Exception:
+                "detalle": [{"titulo": "Error de Groq", "contenido": "Servicio no disponible o cupo agotado."}], "estado": "error"}
+    except Exception as error:
+        registrar("especialista_error", agente="supply", **error_publico(error))
         # Puede fallar el MCP, el agente SQL o el artefacto del modelo: no inventar cifras.
         LOGGER.exception("No se pudo responder la consulta de Supply")
         return {"respuesta": "No pude completar la consulta con los datos disponibles. "
                             "No voy a dar una cifra sin verificarla.",
                 "detalle": [{"titulo": "Error de herramienta", "contenido":
-                             "Falló una consulta o predicción; revisar el registro local."}]}
+                             "Falló una consulta o predicción; revisar el registro local."}], "estado": "error"}
     texto = re.sub(r"\s*【[^】]*】", "", respuesta).strip()
     herramientas_usadas = {nombre for nombre, _ in resultados_de_tools(resultado)}
-    detalle_fallback = []
-    if not herramientas_usadas and (cambio_cobre := _cambio_cobre_explicito(pregunta)) is not None:
-        try:
-            datos = simular_escenario_ventas.invoke({
-                "variable": "precio_cobre_usd_ton", "cambio": cambio_cobre,
-                "tipo": "porcentaje"})
-            resultado = {"messages": [*resultado["messages"], SimpleNamespace(
-                type="tool", name="simular_escenario_ventas", content=json.dumps(datos))]}
-            herramientas_usadas = {"simular_escenario_ventas"}
-            detalle_fallback = [{"titulo": "Tool llamada por el código: simular_escenario_ventas",
-                                 "contenido": str(datos)[:8000]}]
-        except Exception:
-            LOGGER.exception("Falló la simulación obligatoria de cobre")
-            texto = "No pude verificar la simulación de cobre con el modelo."
-            detalle_fallback = [{"titulo": "Error de herramienta", "contenido":
-                                 "Falló la simulación de cobre; revisar el registro local."}]
-    if "simular_escenario_ventas" in herramientas_usadas:
-        texto = _resumen_escenario(resultado) or "No pude verificar el resultado de la simulación."
-    elif "pronosticar_ventas_con_clima" in herramientas_usadas:
-        texto = _resumen_pronostico(resultado) or "No pude verificar el pronóstico meteorológico."
-    elif "consultar_ventas" in herramientas_usadas:
-        texto = _respuesta_sql(resultado)
-    elif "predecir_ventas_semana" in herramientas_usadas:
-        texto = _resumen_prediccion(resultado) or "No pude verificar la predicción del modelo."
-    elif "interpretar_modelo_ventas" in herramientas_usadas:
-        texto = (_resumen_interpretacion(resultado)
-                 or "No pude verificar la interpretación del modelo.")
+    bloques = []
+    estado = "ok" if herramientas_usadas else "pendiente"
+    evidencias = evidencias_de_tools(resultado)
+    if any(e["estado"] == "error" or (e["herramienta"] == "consultar_ventas" and
+            "SQL:" not in str(e["contenido"])) for e in evidencias):
+        estado = "error"
+    for nombre, resumir in (("consultar_ventas", _respuesta_sql),
+                            ("interpretar_modelo_ventas", _resumen_interpretacion),
+                            ("simular_escenario_ventas", _resumen_escenario),
+                            ("predecir_ventas_semana", _resumen_prediccion),
+                            ("pronosticar_ventas_con_clima", _resumen_pronostico)):
+        if nombre in herramientas_usadas:
+            cantidad = sum(n == nombre for n, _ in resultados_de_tools(resultado))
+            grupos = ([resumir(resultado)] if nombre in {"consultar_ventas", "simular_escenario_ventas"}
+                      else [resumir(resultado, i) for i in range(cantidad)])
+            for bloque in grupos:
+                if not bloque:
+                    estado = "error"
+                    bloque = "No pude verificar una parte del resultado con la herramienta."
+                bloques.append(bloque)
+    if bloques:
+        texto = "\n\n".join(bloques)
     elif not herramientas_usadas and re.search(r"\d", texto):
         texto = "No pude verificar esas cifras con las herramientas de Supply Chain."
-    salida = {"respuesta": texto, "detalle": _detalle(resultado) + detalle_fallback + [
+        estado = "error"
+    salida = {"respuesta": texto, "estado": estado, "detalle": _detalle(resultado) + [
         {"titulo": "Tiempo de respuesta (agente de Supply)",
-         "contenido": f"{time.perf_counter() - inicio:.1f} s"}]}
+         "contenido": f"{time.perf_counter() - inicio:.1f} s"}],
+         "evidencias": evidencias}
     if "consultar_ventas" in herramientas_usadas and isinstance(texto, str):
         salida["dato_para_marketing"] = _handoff_categoria(texto)
+        if salida["dato_para_marketing"] and estado == "ok":
+            salida["compartible"] = {"Marketing": salida["dato_para_marketing"]}
     return salida

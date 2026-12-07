@@ -1,0 +1,26 @@
+{
+  "prueba": 5,
+  "turnos": [
+    {
+      "pregunta": "¿Cuál es la capital de Japón?",
+      "respuesta": "Lo siento, pero esa consulta está fuera del alcance de mis funciones.",
+      "segundos": 12.2,
+      "tokens": 1965,
+      "pasos": [
+        {
+          "titulo": "Supervisor · llamada 1",
+          "contenido": "{\"segundos\": 11.82, \"tokens\": {\"input_tokens\": 1887, \"output_tokens\": 78, \"total_tokens\": 1965, \"input_token_details\": {\"cache_read\": 768}, \"output_token_details\": {\"reasoning\": 55}}, \"herramientas\": []}"
+        },
+        {
+          "titulo": "Tiempo total de respuesta (Etapa 2)",
+          "contenido": "12.2 s"
+        }
+      ]
+    }
+  ],
+  "filas_csv_copia": [
+    23,
+    23
+  ],
+  "ultima_fila_copia": null
+}

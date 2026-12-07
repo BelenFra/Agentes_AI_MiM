@@ -1,0 +1,54 @@
+{
+  "prueba": 4,
+  "turnos": [
+    {
+      "pregunta": "¿Cuántos días por semana puedo trabajar remoto y cómo solicito el reintegro de internet?",
+      "respuesta": "Podés trabajar remoto **hasta 3 días por semana**; los martes y jueves son “días de equipo” obligatorios y, durante los primeros 3 meses, se requiere al menos 4 días presenciales.\n\nPara solicitar el **reintegro del gasto de internet**:\n\n1. Ten la factura a tu nombre (o de un integrante del hogar) con el valor de $25.000 mensuales.  \n2. Ingresá al portal “Mi Hornero” → **Gastos** → **Conectividad**.  \n3. Cargá la factura antes del día 5 de cada mes.  \n\nEl reintegro se incluye en la nómina del mes siguiente. Si necesitás más detalle del proceso o tenés alguna duda, avisame.",
+      "segundos": 87.7,
+      "tokens": 12341,
+      "pasos": [
+        {
+          "titulo": "Supervisor · llamada 1",
+          "contenido": "{\"segundos\": 11.08, \"tokens\": {\"input_tokens\": 1899, \"output_tokens\": 133, \"total_tokens\": 2032, \"output_token_details\": {\"reasoning\": 84}}, \"herramientas\": [\"delegar_rrhh\"]}"
+        },
+        {
+          "titulo": "Delegado a RRHH · t1",
+          "contenido": "¿Cuántos días por semana puedo trabajar remoto y cómo solicito el reintegro de internet?"
+        },
+        {
+          "titulo": "Contexto de la tarea",
+          "contenido": "{\"condiciones\": {}, \"dependencias\": [], \"guardar_autorizado\": false, \"solo_guardar\": false}"
+        },
+        {
+          "titulo": "Tool llamada: buscar_en_manual",
+          "contenido": "{\"call_id\": \"fc_56ada2c7-5731-4982-8b44-731202d3a093\", \"argumentos\": {\"consulta\": \"días de trabajo remoto por semana\"}, \"estado\": \"success\", \"resultado\": \"[Fragmento 1]\\npresenciales.\\n1.2 Días de trabajo remoto\\n• Los roles de oficina pueden trabajar hasta 3 días por semana en forma remota.\\n• Martes y jueves son días presenciales obligatorios para todos los equipos de oficina (\\\"días de\\nequipo\\\").\\n• Durante los primeros 3 meses desde el ingreso, el colaborador trabaja de forma presencial al\\nmenos 4 días por semana.\\n• El líder puede pedir presencialidad adicional para eventos, capacitaciones o cierres, con al menos\\n48 horas de aviso.\\n1.3 Trabajo desde otra ciudad\\nS\\n\\n---\\n\\n[Fragmento 2]\\niones o cierres, con al menos\\n48 horas de aviso.\\n1.3 Trabajo desde otra ciudad\\nSe puede trabajar desde otra ciudad del país hasta 20 días hábiles por año, con aprobación del\\nlíder. No se permite trabajar desde el exterior, salvo autorización expresa de RRHH.\\n1.4 Horario de conexión\\nEl horario núcleo de conexión es de 10 a 16 h. Fuera de ese horario se respeta el derecho a la\\ndesconexión: nadie está obligado a responder mensajes después de las 19 h ni durante los fines de\\nsemana, salvo guardias p\\n\\n---\\n\\n[Fragmento 3]\\nl día 5 de cada mes.\\n• El reintegro se paga junto con el sueldo del mes siguiente.\\n• Si no se presenta la factura en dos meses seguidos, el beneficio se suspende hasta que se\\nregularice.\\n2.2 Equipamiento para trabajo remoto\\nPor única vez, cada colaborador con esquema híbrido puede pedir un kit de home office (silla\\nergonómica o monitor, a elección) desde \\\"Mi Hornero\\\" → Beneficios. El equipamiento queda en\\ncomodato y se devuelve si termina la relación laboral.\\n2.3 Viáticos y viajes de trabajo\\nHor\"}"
+        },
+        {
+          "titulo": "Tool llamada: buscar_en_manual",
+          "contenido": "{\"call_id\": \"fc_c0b3263d-a82a-430f-bdae-6b17dcc95152\", \"argumentos\": {\"consulta\": \"reintegro internet\"}, \"estado\": \"success\", \"resultado\": \"[Fragmento 1]\\ner mensajes después de las 19 h ni durante los fines de\\nsemana, salvo guardias previamente acordadas.\\n2. Reintegro de gastos\\n2.1 Gastos de conectividad (internet)\\n• Los colaboradores con esquema híbrido reciben un reintegro mensual de internet de $25.000.\\n• Para cobrarlo, se carga la factura del servicio a nombre del colaborador o de un integrante de su\\nhogar en el portal \\\"Mi Hornero\\\" → Gastos → Conectividad antes del día 5 de cada mes.\\n• El reintegro se paga junto con el sueldo del mes siguient\\n\\n---\\n\\n[Fragmento 2]\\nl día 5 de cada mes.\\n• El reintegro se paga junto con el sueldo del mes siguiente.\\n• Si no se presenta la factura en dos meses seguidos, el beneficio se suspende hasta que se\\nregularice.\\n2.2 Equipamiento para trabajo remoto\\nPor única vez, cada colaborador con esquema híbrido puede pedir un kit de home office (silla\\nergonómica o monitor, a elección) desde \\\"Mi Hornero\\\" → Beneficios. El equipamiento queda en\\ncomodato y se devuelve si termina la relación laboral.\\n2.3 Viáticos y viajes de trabajo\\nHor\\n\\n---\\n\\n[Fragmento 3]\\nto de\\ninterés debe declararse a RRHH. No se aceptan regalos de proveedores por más de $50.000.\\n6.3 Uso de datos de clientes\\nLos datos de clientes se usan solo para la tarea asignada. Está prohibido compartirlos por canales\\npersonales, descargarlos en dispositivos no corporativos o usarlos con herramientas de IA no\\nautorizadas por Tecnología.\\n6.4 Canal de denuncias\\nLas denuncias se hacen en forma anónima por la Línea Ética Hornero (formulario web o teléfono\\n0800-HORNERO). Están prohibidas las rep\"}"
+        },
+        {
+          "titulo": "Tiempo de respuesta (agente de RRHH)",
+          "contenido": "57.3 s"
+        },
+        {
+          "titulo": "Tiempo de delegación",
+          "contenido": "58.2 s"
+        },
+        {
+          "titulo": "Supervisor · llamada 2",
+          "contenido": "{\"segundos\": 18.08, \"tokens\": {\"input_tokens\": 2243, \"output_tokens\": 218, \"total_tokens\": 2461, \"output_token_details\": {\"reasoning\": 44}}, \"herramientas\": []}"
+        },
+        {
+          "titulo": "Tiempo total de respuesta (Etapa 2)",
+          "contenido": "87.7 s"
+        }
+      ]
+    }
+  ],
+  "filas_csv_copia": [
+    23,
+    23
+  ],
+  "ultima_fila_copia": null
+}

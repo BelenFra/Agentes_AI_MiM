@@ -2,8 +2,9 @@
 memoria.py (etapa 1): permite pedidos de seguimiento en la app de Marketing.
 
 Sin esto, cada mensaje se procesa como si fuera el primero: después de una pieza, "hacela más
-corta" o "ahora guardala" no sabe a qué pieza se refiere. La etapa 2 ya lo resuelve en el
-orquestador con etapa2/contexto.py; acá se reusa ese mismo resolvedor, sin duplicarlo.
+corta" o "ahora guardala" no sabe a qué pieza se refiere. El resolvedor está en
+etapa1/resolvedor.py (antes vivía en etapa2/contexto.py; el orquestador nuevo de la etapa 2 ya
+no lo usa, así que se trajo acá para que la etapa 1 no dependa de la etapa 2).
 
 Cómo funciona:
 1. Cada conversación guarda su "contexto": el último pedido del USUARIO ya consolidado, el modo
@@ -18,7 +19,7 @@ El primer mensaje de una conversación no gasta la llamada extra.
 """
 
 from etapa1 import agentes
-from etapa2 import contexto as resolvedor
+from etapa1 import resolvedor
 
 # Se llaman a través del módulo (agentes.responder, resolvedor.resolver_turno) y no importándolas
 # sueltas: así los tests pueden reemplazarlas por funciones falsas y no gastar cupo de Groq.

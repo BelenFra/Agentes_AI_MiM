@@ -1,0 +1,98 @@
+{
+  "prueba": 3,
+  "turnos": [
+    {
+      "pregunta": "¿Cuál es el empleado con mayor antigüedad? Mostrame solo su ID y los años de antigüedad.",
+      "respuesta": "El empleado con mayor antigüedad es el **ID 2871**, con **22,7 años** en la empresa.",
+      "segundos": 55.1,
+      "tokens": 11333,
+      "pasos": [
+        {
+          "titulo": "Supervisor · llamada 1",
+          "contenido": "{\"segundos\": 0.91, \"tokens\": {\"input_tokens\": 1903, \"output_tokens\": 167, \"total_tokens\": 2070, \"input_token_details\": {\"cache_read\": 1024}, \"output_token_details\": {\"reasoning\": 115}}, \"herramientas\": [\"delegar_rrhh\"]}"
+        },
+        {
+          "titulo": "Delegado a RRHH · t1",
+          "contenido": "¿Cuál es el empleado con mayor antigüedad? Mostrame solo su ID y los años de antigüedad."
+        },
+        {
+          "titulo": "Contexto de la tarea",
+          "contenido": "{\"condiciones\": {}, \"dependencias\": [], \"guardar_autorizado\": false, \"solo_guardar\": false}"
+        },
+        {
+          "titulo": "Tool llamada: consultar_empleados",
+          "contenido": "{\"call_id\": \"fc_40f8e1d3-fcca-4d94-83f4-cf52ac002a30\", \"argumentos\": {\"pregunta\": \"¿Cuál es el empleado con mayor antigüedad? Mostrar ID y años de antigüedad.\"}, \"estado\": \"success\", \"resultado\": \"El empleado con mayor antigüedad es el **ID 2871**, con **22.7 años** en la empresa.\\n\\nSQL:\\n```sql\\nSELECT id_empleado, antiguedad_anios\\nFROM empleados\\nORDER BY antiguedad_anios DESC\\nLIMIT 1;\\n```\"}"
+        },
+        {
+          "titulo": "Tiempo de respuesta (agente de RRHH)",
+          "contenido": "38.0 s"
+        },
+        {
+          "titulo": "Tiempo de delegación",
+          "contenido": "39.2 s"
+        },
+        {
+          "titulo": "Supervisor · llamada 2",
+          "contenido": "{\"segundos\": 14.73, \"tokens\": {\"input_tokens\": 2108, \"output_tokens\": 84, \"total_tokens\": 2192, \"output_token_details\": {\"reasoning\": 48}}, \"herramientas\": []}"
+        },
+        {
+          "titulo": "Tiempo total de respuesta (Etapa 2)",
+          "contenido": "55.1 s"
+        }
+      ]
+    },
+    {
+      "pregunta": "¿Y el de menor antigüedad?",
+      "respuesta": "El empleado con menor antigüedad es el **ID 1592**, con **0,1 años** en la empresa.",
+      "segundos": 96.2,
+      "tokens": 14501,
+      "pasos": [
+        {
+          "titulo": "Supervisor · llamada 1",
+          "contenido": "{\"segundos\": 18.48, \"tokens\": {\"input_tokens\": 2079, \"output_tokens\": 375, \"total_tokens\": 2454, \"output_token_details\": {\"reasoning\": 315}}, \"herramientas\": [\"delegar_rrhh\"]}"
+        },
+        {
+          "titulo": "Control de delegación",
+          "contenido": "{\"motivo\": \"La delegación requiere una cita del usuario actual, no hechos agregados\", \"herramienta\": \"delegar_rrhh\", \"argumentos\": {\"pedido\": \"¿Cuál es el empleado con menor antigüedad? Mostrame solo su ID y los años de antigüedad.\", \"tarea_id\": null}}"
+        },
+        {
+          "titulo": "Supervisor · llamada 2",
+          "contenido": "{\"segundos\": 19.01, \"tokens\": {\"input_tokens\": 2224, \"output_tokens\": 105, \"total_tokens\": 2329, \"output_token_details\": {\"reasoning\": 65}}, \"herramientas\": [\"delegar_rrhh\"]}"
+        },
+        {
+          "titulo": "Delegado a RRHH · t2",
+          "contenido": "¿Y el de menor antigüedad?"
+        },
+        {
+          "titulo": "Contexto de la tarea",
+          "contenido": "{\"condiciones\": {}, \"dependencias\": [], \"guardar_autorizado\": false, \"solo_guardar\": false}"
+        },
+        {
+          "titulo": "Tool llamada: consultar_empleados",
+          "contenido": "{\"call_id\": \"fc_65547e32-f489-4030-99f6-87ae16af8c15\", \"argumentos\": {\"pregunta\": \"¿Cuál es el empleado con menor antigüedad (antigüedad en años) en la empresa?\"}, \"estado\": \"success\", \"resultado\": \"El empleado con menor antigüedad es el **id 1592**, con **0.1 años** en la empresa.\\n\\nSQL:\\n```sql\\nSELECT id_empleado, antiguedad_anios\\nFROM empleados\\nORDER BY antiguedad_anios ASC\\nLIMIT 1;\\n```\"}"
+        },
+        {
+          "titulo": "Tiempo de respuesta (agente de RRHH)",
+          "contenido": "52.7 s"
+        },
+        {
+          "titulo": "Tiempo de delegación",
+          "contenido": "52.7 s"
+        },
+        {
+          "titulo": "Supervisor · llamada 3",
+          "contenido": "{\"segundos\": 5.79, \"tokens\": {\"input_tokens\": 2422, \"output_tokens\": 80, \"total_tokens\": 2502, \"output_token_details\": {\"reasoning\": 44}}, \"herramientas\": []}"
+        },
+        {
+          "titulo": "Tiempo total de respuesta (Etapa 2)",
+          "contenido": "96.2 s"
+        }
+      ]
+    }
+  ],
+  "filas_csv_copia": [
+    23,
+    23
+  ],
+  "ultima_fila_copia": null
+}

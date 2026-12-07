@@ -26,6 +26,7 @@ from langchain_core.tools import tool
 
 from common.config import RUTA_DATOS
 from common.rag import buscar, cargar_o_crear_indice
+from common.trazabilidad import registrar
 
 CARPETA = Path(__file__).parent
 # Se carga una sola vez, al importar el archivo, y no en cada consulta
@@ -131,9 +132,14 @@ def guardar_pieza(canal: Canal, segmento: Segmento, titulo: str, texto: str) -> 
         raise ValueError("La pieza y su título deben tener contenido válido")
     historial = pd.read_csv(RUTA_HISTORIAL)
     columnas = ["fecha", "canal", "segmento", "titulo", "texto"]
+    registrar("persistencia_entrada", herramienta="guardar_pieza", ruta=str(RUTA_HISTORIAL),
+              filas_antes=len(historial), datos={"canal": canal, "segmento": segmento,
+                                               "titulo": titulo, "texto": texto})
     if list(historial.columns) != columnas:
         raise ValueError("El historial no tiene las cinco columnas esperadas")
     if (historial["texto"].str.strip() == texto.strip()).any():
+        registrar("persistencia_salida", herramienta="guardar_pieza", ruta=str(RUTA_HISTORIAL),
+                  estado="ya_existente", filas_despues=len(historial))
         return "Esta pieza ya estaba guardada en el historial: no se agregó de nuevo."
 
     fecha = datetime.now().strftime("%Y-%m-%d %H:%M")   # la fecha la pone el código, no el LLM
@@ -143,6 +149,8 @@ def guardar_pieza(canal: Canal, segmento: Segmento, titulo: str, texto: str) -> 
     if len(verificacion) != len(historial) + 1 or list(verificacion.iloc[-1][columnas]) != [
         fecha, canal, segmento, titulo, texto]:
         raise OSError("No se pudo verificar el guardado de la pieza en el historial")
+    registrar("persistencia_salida", herramienta="guardar_pieza", ruta=str(RUTA_HISTORIAL),
+              estado="verificado", filas_despues=len(verificacion))
     return f"Pieza guardada en el historial: {fecha} | {canal} | {segmento} | {titulo}"
 
 

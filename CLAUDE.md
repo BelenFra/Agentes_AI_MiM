@@ -120,19 +120,21 @@ Unificar el jueves 3 o el viernes 4 de diciembre, no el domingo: después hay qu
 - Ojo: el entrenamiento **no** se unifica (clasificación y regresión son problemas distintos). Solo se unifican las utilidades.
 
 ### Otros
+- `common/agent_utils.py`: `pide_guardado(mensaje) -> bool`, barrera compartida de orden
+  afirmativa y negación para escrituras; `evidencias_de_tools(resultado) -> list[dict]`,
+  con herramienta, parámetros, contenido, estado y fecha. La refactorización de Etapa 2
+  está documentada en la última sección de `DECISIONES.md`.
 - `invocar(agente, texto, intentos=3) -> (respuesta, resultado)`: reintenta ante 400
   `tool_use_failed` o respuesta vacía. Está en `etapa1/agentes.py` y copiada en
   `etapa2/rrhh/tools.py`. Moverla a `common/agent_utils.py`.
-- `resolver_turno(pedido_previo, area_previa, modo_previo, mensaje_actual) -> dict` (Sofi,
-  `etapa2/contexto.py`): ahora también la usa la app de la etapa 1 (`etapa1/memoria.py`, Belén,
-  2026-12-06). Como la etapa 1 importa de `etapa2/`, conviene moverla a `common/contexto.py`.
-- **Para Sofi:** `tests/test_marketing_local.py::test_app_etapa1_sigue_aceptando_mensajes` manda
-  dos mensajes seguidos a la app de la etapa 1; desde que la app tiene memoria, el segundo llama a
-  `resolver_turno` (Groq). Hay que sumarle
-  `monkeypatch.setattr(contexto, "resolver_turno", lambda *a: {"relacion": "nuevo", "modo": "pieza", "pedido_resuelto": "", "guardar_ahora": False, "evidencia_guardado": ""})`
-  (con `from etapa2 import contexto`) y reemplazar `lambda _:` por `lambda *_, **__:` en el
-  `responder` falso. Mientras tanto, correr la suite con
-  `--deselect tests/test_marketing_local.py::test_app_etapa1_sigue_aceptando_mensajes`.
+- `resolver_turno(...)`: el orquestador nuevo de la etapa 2 (Sofi, 2026-12-07) ya no lo usa; se
+  movió a `etapa1/resolvedor.py` (lo usa la memoria de la app de la etapa 1, `etapa1/memoria.py`).
+  `etapa2/contexto.py` ahora es la memoria de tareas del supervisor.
+- **Unificación 2026-12-07 (Belén):** se unió la rama `sofi` (orquestador nuevo y trazabilidad)
+  con `main`. `crear_llm` conserva `temperatura` (Sofi) y `max_retries=5` (Belén).
+  `tests/test_contratos_locales.py` ahora copia también las constantes de `etapa1/agentes.py`
+  (PROMOCION, TIPO_PROMO...) y las funciones nuevas de legales; el verificador LLM se apaga ahí.
+  El test de la app de la etapa 1 simula `etapa1.resolvedor.resolver_turno`.
 - **Para Sofi, cambios de Belén en archivos compartidos (2026-12-06):**
   - `common/config.py`: `max_retries` vuelve de 1 a 5. Con 1, la librería no esperaba ante el
     429 por tokens por minuto, y las consultas de la etapa 1 (5 a 7 llamadas seguidas) cortaban

@@ -578,3 +578,196 @@ Probados sin LLM; quedaron como tests en `tests/test_rrhh.py` (21 pruebas sin LL
   datos de entrenamiento el modelo extrapola (la tool lo avisa).
 - **RRHH, agente:** a veces convierte "el manual no lo dice" en "no" (consulta del celular), y
   redondea porcentajes del SQL (43,1% → 43%).
+
+## Refactorización de la conversación de Etapa 2 (2026-12-06)
+
+Esta sección reemplaza las decisiones de integración anteriores que dependían de clasificación
+por palabras o de una única tarea activa; las decisiones estadísticas y de acceso a datos no cambian.
+
+- **Supervisor semántico único:** `etapa2/agentes.py` usa tool calling de LangChain/Groq para
+  delegar a Marketing, RRHH o Supply, recuperar tareas/versiones, leer mensajes de esta sesión,
+  consultar la fecha o rechazar consultas ajenas. Se eliminan el clasificador regex, el separador
+  por puntuación y el resolvedor LLM separado. No tiene herramientas SQL, RAG o ML directamente.
+- **Memoria de tareas:** `etapa2/contexto.py` conserva varias tareas con ids, instrucciones del
+  usuario en orden, condiciones actualizadas parcialmente, pendientes, versiones y evidencias
+  de herramientas con parámetros y fecha. Cambiar de dominio, consultar la fecha o rechazar
+  una pregunta no elimina las tareas anteriores. La memoria vive en `session_state`, no se
+  comparte entre sesiones ni se persiste en disco. Nuevo chat la limpia.
+- **No reformular como única memoria:** el supervisor delega un tramo literal del mensaje actual;
+  el código agrega solo la tarea seleccionada. Los cambios de condiciones tienen evidencia
+  literal del usuario y se aplican como deltas: no se borran campos omitidos. Las instrucciones
+  originales sobreviven aunque un campo no haya sido extraído. La interpretación sigue siendo
+  responsabilidad del LLM; los controles de procedencia no usan listas de preguntas o magnitudes.
+  La validación conserva también la solicitud literal inicial y excluye valores reemplazados
+  por cambios explícitos: un delta parcial de segmento no elimina descuentos o fechas iniciales
+  del control, y quitar una condición no la vuelve a habilitar desde el historial.
+  Las citas son evidencia, no bloques a borrar: una cita amplia no elimina datos independientes.
+  El estado de una promoción se conserva como dato explícito con evidencia del turno que la
+  crea o retira; no se infiere de una palabra que quedó en las instrucciones históricas.
+- **Dependencias y confidencialidad:** los resultados permanecen en su tarea. El código aplica
+  una política de transferencia por origen/destino/campo: Supply puede compartir una etiqueta
+  de categoría con Marketing, no métricas, SQL ni respuestas completas. RRHH no exporta datos
+  de empleados a Marketing. La política puede extenderse por necesidad de negocio, no por una
+  frase de test. Los resultados de error no habilitan tareas dependientes.
+- **Contrato compatible:** `respuesta` y `detalle` permanecen. Los especialistas agregan `estado`,
+  `evidencias` y, cuando corresponde, `pieza`, `pendientes`, `metadatos` y datos `compartible`.
+  No se deduce éxito de cómo empieza una respuesta. El supervisor devuelve además `memoria`.
+- **Guardado:** se mantiene la revisión y el control determinista antes de escribir. Una pieza
+  existente puede guardarse sin regenerarse: se valida y escribe el texto exacto. La orden de
+  guardar no se hereda a turnos posteriores. Completar enlaces no confirma vigencia. Eliminar
+  una promoción del copy no permite eludir los requisitos de la promoción pedida. Las condiciones
+  vigentes se validan separadas de las instrucciones históricas, para no aceptar un descuento viejo.
+  La barrera compartida también rechaza órdenes negadas aunque el supervisor pida escribir.
+  Una consulta de reglas no convierte una pieza anterior en una adaptación: si hay cambios
+  pendientes, esa pieza se marca desactualizada y no se permite guardarla sin adaptarla.
+- **Especialistas:** se retira el fallback regex específico del cobre y la preconsulta de RRHH
+  basada en dividir por `y`. El LLM selecciona herramientas dentro del área. Se conservan los
+  renderizadores de cifras calculadas pero se combinan los bloques, en lugar de descartar uno
+  por prioridad. No se cambia ni reentrena ningún modelo predictivo.
+- **Latencia y consumo:** máximo seis llamadas al supervisor y cuatro delegaciones por turno;
+  índices de tareas paginados, historial recuperado bajo demanda y contexto aislado por tarea.
+  Se registran tokens reales informados por Groq, tiempos del supervisor y de delegaciones,
+  herramientas y errores en el desplegable. Etapa 2 precarga embeddings en segundo plano.
+  Estas decisiones limitan trabajo; no se afirma una mejora de latencia sin medición real.
+- **Creatividad acotada:** estratega 0,2; redactor 0,5; revisor, consultas y analíticos 0.
+
+### Verificación de esta refactorización
+
+`python -m unittest tests.test_etapa2 tests.test_contratos_locales -v` ejecuta pruebas sin red:
+estado, cambios de área, recuperación, dependencias, confidencialidad, errores, versiones,
+autorización de guardado y validaciones comerciales. Los contratos aislados compilan las
+funciones originales sin importar RAG/Groq; NO son pruebas del entorno integrado. También
+hay pruebas de UI con AppTest y regresiones de especialistas para el entorno completo.
+
+No se presentará una suite con mocks como evidencia de comprensión del LLM. En el entorno de
+esta edición no están disponibles pytest, Streamlit ni el venv habitual; por eso quedan pendientes
+la suite integrada y la ronda real en UI/Groq. No se consumió Groq ni se modificó el CSV real.
+La ronda real debe incluir modificaciones sucesivas sin repetir todo el pedido, cambio de tema
+y regreso, recuperación de versiones, consulta combinada con distinta puntuación, error de
+herramienta, promoción pendiente y consultas ajenas. No se exige un copy literal ni una cifra
+predictiva de ejecuciones anteriores.
+
+## Interlocutor principal e historial abierto (2026-12-07)
+
+Esta revisión modifica el flujo anterior; no basta con una memoria de tareas:
+
+- El principal recibe mensajes de usuario **y asistente**, con sus roles y orden, y conserva
+  su propia respuesta final. Los resultados de especialistas son evidencia para elaborar esa
+  respuesta, no una salida que reemplaza automáticamente al interlocutor.
+- Se envía una sola instrucción de sistema con metadatos de sesión delimitados como datos.
+  No se depende de cómo el proveedor interprete varios mensajes de sistema consecutivos.
+- El historial íntegro sigue en la sesión abierta. Se envía una ventana reciente de hasta
+  18.000 caracteres para controlar consumo; mensajes anteriores pueden buscarse y recuperarse
+  por índice y por páginas de caracteres. Esto no equivale a meter una conversación ilimitada
+  en una sola llamada, ni a recordar otras sesiones después de Nuevo chat.
+- No hay un resolvedor contextual LLM adicional ni un clasificador léxico. El mismo principal
+  razona, conversa y decide las delegaciones. Se retiró la herramienta de rechazo: rechazar un
+  tema ajeno no requiere una operación ni otra llamada. RRHH/Supply reciben esquemas de
+  delegación mínimos; los controles comerciales corresponden a Marketing.
+- Una edición editorial se transmite en el pedido, no necesita inventar valores de campos.
+  Los deltas comerciales contienen solo cambios actuales. La validación recibe **todos** los
+  pedidos de esa tarea, excluyendo valores reemplazados, no solo el inicial y campos extraídos.
+- Las piezas se presentan mediante referencias inmutables por resultado. Se insertan los
+  textos exactos revisados y sus advertencias de pendiente/desactualización. Un control de
+  integridad solicita corregir una salida que omitió sus referencias; no deja una reescritura
+  del principal como sustituto silencioso de un copy revisado/guardado.
+- Se mantienen permisos, proyecciones de datos por destino, autorizaciones de escritura,
+  modelos predictivos y desplegable de pasos/tiempos. El CSV real no se usa para escrituras
+  de prueba: el ejecutor integrado trabaja sobre una copia temporal.
+
+### Evidencia y límites de la ronda real
+
+Se habilitó un entorno temporal con dependencias, embeddings y SDK reales. El ejecutor
+opt-in [verificar_conversacion_groq.py](tests/verificar_conversacion_groq.py) registra uso
+acumulado, desactiva reintentos ocultos del SDK y reserva una cota conservadora antes de
+cada llamada, también las de especialistas. No se activa mediante pytest.
+
+Groq informó **80.964 tokens** en 29 llamadas completadas. Hubo además un error 400 sin
+reporte de uso: se conserva una reserva de **10.537 tokens**. Máximo contabilizado:
+**91.501 / 100.000**. El fallo DNS inicial ocurrió antes de establecer conexión, sin consumo.
+No se realizaron más llamadas después de la sonda final.
+
+En una conversación diferente de la ilustrativa del usuario, el modelo recordó una iniciativa
+y sus condiciones tras cambiar de dominio y relacionó ambas discusiones sin nuevas consultas
+de datos. Marketing se ejecutó realmente con su pipeline y RAG. La ronda también detectó:
+rechazo incorrecto de ventas, reenvío inválido de condiciones anteriores, un rechazo mostrado
+como JSON y una adaptación escrita por el principal sin revisión. Estos resultados **no se
+consideran aprobados**; motivaron los cambios de instrucciones, esquema, mensaje de sistema
+único y control de integridad descritos arriba.
+
+La sonda final real eligió correctamente `delegar_supply` para una pregunta de unidades
+vendidas, sin exigir nombrar Hornero. Esa sonda solo verifica la decisión de delegar, **no**
+el SQL ni la respuesta final. La repetición completa de esa consulta y la aprobación real
+de todas las adaptaciones posteriores quedaron pendientes por el control de presupuesto.
+Las pruebas locales de memoria, versiones, guardado, permisos, integridad y UI no sustituyen
+esa comprobación semántica de punta a punta. No se afirma que todos los problemas estén
+resueltos a partir de mocks ni que todas las conversaciones futuras estén garantizadas.
+
+## Paso acotado: trazabilidad de ejecución (2026-12-07)
+
+Se instrumenta el flujo existente, sin modificar prompts, ruteo, herramientas autorizadas,
+validaciones de negocio, modelos ni límites de ejecución. No es la reparación funcional
+de los errores de la ronda 6: permite observarlos y separar sus causas.
+
+- `common/trazabilidad.py` mantiene un observador por turno mediante ContextVar, con UUID,
+  secuencia, hora UTC y tiempos relativos. La huella de fuentes Python identifica también
+  cambios sin commit; para probar una versión nueva se debe reiniciar el proceso.
+- El principal registra contexto realmente enviado, respuesta pública, herramientas,
+  argumentos/resultados, repeticiones observadas, estado antes/después y cierre: respuesta
+  final, entrada vacía, límite de rondas o excepción. Registra correcciones por referencias
+  faltantes y respuestas vacías, sin intervenir en esas decisiones.
+- Las invocaciones de especialistas y SQL agregan callbacks de LangChain para capturar
+  mensajes públicos, uso, finalización, cadenas y herramientas internas. Los resultados
+  se vinculan por run_id/parent_run_id y tool_call_id, no por orden de llegada. El detalle
+  anterior de RRHH/Supply también deja de asociar resultados por posición.
+- El guardado registra solicitud, ruta real del CSV y resultado de la verificación ya
+  existente (o duplicado ya presente), sin agregar lecturas ni escrituras de negocio.
+- No se capturan campos de razonamiento, credenciales de configuración ni cuerpos crudos
+  de errores del proveedor. Sí se conservan clase de excepción, HTTP y código de proveedor.
+  La traza contiene información interna de negocio: solo debe compartirse para debugging
+  autorizado. No se envía al LLM ni se persiste automáticamente fuera de la sesión.
+- El desplegable existente conserva pasos y tiempos y agrega la traza y su descarga JSON.
+  Nuevo chat borra la sesión; una traza descargada permite conservar evidencia antes de eso.
+
+La sonda real opt-in `tests/verificar_traza_groq.py` usó un agente LangGraph, Groq y una
+herramienta sintética de solo lectura: dos llamadas al modelo, una herramienta completada,
+16 eventos correlacionados y 463 tokens. Comprueba integración de observación; no aprueba
+la conversación de negocio ni modifica el CSV real. Reutilizó el registro de consumo:
+81.427 tokens confirmados + 10.537 reservados por el error anterior = 91.964 / 100.000.
+Las pruebas locales incluyen errores, límites, repetición sin intervención, credenciales,
+separación de turnos, callbacks anidados y respuestas de herramientas fuera de orden.
+
+## Unificación y prueba del orquestador nuevo con Groq (2026-12-07, Belén)
+
+Al unir la rama `sofi` con `main` se resolvieron 4 conflictos (`common/config.py`,
+`etapa1/agentes.py`, `etapa2/contexto.py`, `DECISIONES.md`) conservando lo de las dos.
+`resolver_turno` pasó a `etapa1/resolvedor.py`: el supervisor nuevo no lo usa y la memoria de la
+app de la etapa 1 sí. Después se probaron 5 conversaciones con Groq (gpt-oss-120b), con el
+historial de Marketing en una copia temporal del CSV.
+
+Problemas encontrados y arreglos:
+- **Marketing no corría desde la etapa 2.** El modelo manda `null` en `evidencia_guardado` y
+  `promocion` cuando no aplican, y el esquema no lo aceptaba: Groq devolvía 400. Ahora el
+  esquema acepta `null`; el código ya lo trataba como "no hay" (sin evidencia no se guarda).
+- **El supervisor agotaba sus 6 rondas.** Reescribía el pedido con datos de otra tarea ("Electro,
+  que vendió 179 728 unidades") o ponía la pieza inventada en `cambios`. Los controles lo
+  rechazaban bien, pero el modelo repetía la misma llamada. Ahora el rechazo trae una pista
+  (`como_corregir`) con los fragmentos literales del mensaje que puede copiar, y el prompt dice que
+  la pieza nunca va en `cambios`. Con la pista corrigió al primer reintento. El control no se
+  relajó: el pedido sigue teniendo que ser literal.
+- **Decía "guardada" sin haber guardado** y copiaba el post además de insertar la referencia.
+  Se aclaró en el prompt (después del cambio no se volvió a probar ese caso).
+
+| # | Conversación | Resultado | Tiempo | Tokens |
+|---|---|---|---|---|
+| 1 | Post Premium de aires, sin ofertas, no guardar; luego "guardá exactamente ese post" | Pieza revisada; guardada tal cual en el 2.º turno. Antes de la pista: 5 rechazos y aviso de límite | 168,3 s y 28,5 s | 31.260 y 4.906 |
+| 2 | Categoría más vendida en 2025 + post sobre ella | Electro; a Marketing solo llega la categoría, no la cifra | 133,0 s | 25.730 |
+| 3 | Empleado de mayor antigüedad; "¿y el de menor?" | ID 2871 (22,7 años); ID 1592 (0,1). Hay empate con 2642 y no lo menciona | 55,1 s y 96,2 s | 11.333 y 14.501 |
+| 4 | Días de remoto + reintegro de internet | 3 días, días de equipo y regla de los primeros 3 meses; pasos del reintegro. Un "Ten" (tuteo) | 87,7 s | 12.341 |
+| 5 | Capital de Japón | Rechazada | 12,2 s | 1.965 |
+
+Limitaciones: la prueba 1 se corrió antes de la pista y del cambio en el prompt; no se repitió
+para cuidar el cupo. Una pieza desde la etapa 2 tarda ~2 minutos (supervisor + 5 a 7 llamadas
+de Marketing). Las pruebas locales (152) no reemplazan estas conversaciones reales.
+Script: `tests/probar_orquestador_groq.py N`; respuestas, pasos, tiempos y tokens de cada
+conversación en `tests/resultados_groq/prueba_N.json`.

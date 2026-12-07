@@ -35,26 +35,27 @@ def test_manual_consulta_2():
     assert "$25.000" in buscar_en_manual.invoke({"consulta": "reintegro de internet"})
 
 
-def test_politica_compuesta_busca_ambos_temas_y_los_pasa_al_agente(monkeypatch):
-    from types import SimpleNamespace
-    from langchain_core.messages import AIMessage
+def test_politica_compuesta_preserva_fuentes_de_ambos_temas(monkeypatch):
+    from langchain_core.messages import AIMessage, ToolMessage
     from etapa2.rrhh import agentes as agente_rrhh
 
-    consultas, mensajes = [], []
-    monkeypatch.setattr(agente_rrhh, "buscar_en_manual", SimpleNamespace(
-        invoke=lambda argumentos: consultas.append(argumentos["consulta"])
-        or f"Fuente de {argumentos['consulta']}"))
+    mensajes = []
 
     def invocar(_, texto):
         mensajes.append(texto)
-        return "Respuesta fundamentada", {"messages": [AIMessage(content="Respuesta fundamentada")]}
+        llamadas = [{"name": "buscar_en_manual", "args": {"consulta": tema}, "id": str(i)}
+                    for i, tema in enumerate(("trabajo remoto", "reintegro de internet"))]
+        return "Respuesta fundamentada", {"messages": [AIMessage(content="", tool_calls=llamadas),
+            *[ToolMessage(content=f"Fuente de {tc['args']['consulta']}", name=tc["name"],
+                          tool_call_id=tc["id"]) for tc in llamadas],
+            AIMessage(content="Respuesta fundamentada")]}
 
     monkeypatch.setattr(agente_rrhh, "invocar", invocar)
     salida = agente_rrhh.responder(
         "¿Cuántos días puedo trabajar remoto y cómo pido el reintegro de internet?")
-    assert len(consultas) == 2
-    assert "Fuente de" in mensajes[0]
+    assert mensajes == ["¿Cuántos días puedo trabajar remoto y cómo pido el reintegro de internet?"]
     assert len([paso for paso in salida["detalle"] if "buscar_en_manual" in paso["titulo"]]) == 2
+    assert len(salida["evidencias"]) == 2
 
 
 def test_sql_consulta_3():

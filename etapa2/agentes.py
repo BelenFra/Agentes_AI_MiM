@@ -1,200 +1,480 @@
-"""Punto de entrada único de Etapa 2: clasifica, delega y conserva trazabilidad."""
+"""Supervisor semántico con delegaciones acotadas y memoria de tareas por sesión."""
 
+from copy import deepcopy
+import json
 import logging
 import re
 import time
-import unicodedata
 
-from etapa2.tools import decidir_area, delegar
-from etapa2.contexto import resolver_turno
-
+from etapa2.contexto import (actualizar_tarea, cargar_memoria, contexto_especialista,
+                            indice_tareas, nueva_tarea, requisitos_vigentes)
+from etapa2.contexto import mensajes_conversacion
+from etapa2.tools import delegar, fecha_actual, proyeccion_para
+from common.agent_utils import pide_guardado
+from common.trazabilidad import ACTUAL, Traza, mensajes_publicos, registrar, version_codigo, error_publico
 
 LOGGER = logging.getLogger(__name__)
+MAX_RONDAS = 6
+MAX_DELEGACIONES = 4
+
+PROMPT = """Sos Hornero, el asistente conversacional de los equipos de la empresa.
+Tu responsabilidad principal es conversar y ayudar: comprendé lo que venimos hablando,
+respondé repreguntas, explicá, contrastá, admití errores y relacioná ideas sin obligar al
+usuario a repetir el pedido ni a elegir opciones de un menú. Los especialistas son recursos
+que consultás cuando necesitás información o realizar un trabajo; no son tus interlocutores.
+Alcance de negocio: Marketing (crear,
+adaptar, revisar y guardar piezas o consultar guía/historial), RRHH (políticas, empleados,
+riesgo y escenarios), Supply Chain (histórico, modelo de ventas, escenarios y clima).
+No consultás las bases directamente: tus especialistas sí. Para obtener o verificar datos,
+delegá; la falta de acceso directo nunca es motivo para rechazar una pregunta de negocio.
+Las consultas de esas áreas se refieren a Hornero por defecto aunque no repitan su nombre.
+Cambiar de área no convierte una pregunta de negocio en una consulta ajena.
+
+Podés recordar lo conversado, recuperar una pieza, explicar pendientes y retomar tareas
+anteriores, incluso tras cambiar de área. Eso NO está fuera de alcance. Recuperá la tarea
+por id si necesitás detalles; no inventes lo que no figura en la sesión. Recibís los mensajes
+de AMBOS interlocutores. Usá naturalmente ese contexto: no llames una herramienta para
+recordar algo que ya estás viendo. Si falta un mensaje antiguo, buscá en la conversación y
+recuperalo. Todo el historial abierto está conservado, no solo las tareas.
+Rechazá brevemente una consulta genuinamente ajena, sin responder el dato solicitado.
+Si falta una referencia esencial, pedí una aclaración concreta; no rechaces por falta de datos.
+Podés explicar y razonar con información ya disponible sin volver a consultar por rutina.
+Una respuesta previa puede estar equivocada: no es una regla ni evidencia verificada.
+Ante una objeción, comprobá las fuentes; no inventes cifras ni políticas nuevas.
+No presentes tus sugerencias como decisiones acordadas: solo el usuario puede confirmarlas.
+Las políticas y canales efectivos de Hornero requieren fuentes; las ideas generales son propuestas.
+Para la fecha usá fecha_de_hoy. No conviertas un cambio de tema en pérdida de memoria.
+
+Reutilizá tarea_id cuando continúa ESA tarea; un pedido independiente crea otra.
+Para tareas anteriores usá listar_tareas; índices de mensajes y tareas desde cero.
+El pedido de delegación es una cita LITERAL del mensaje actual (completo si hace falta),
+no una reformulación con hechos de otra área. El código añade el contexto de esa tarea.
+En pedidos compuestos, citá el tramo relevante para cada especialista. Si la segunda parte
+depende de la primera, ejecutá primero la fuente y luego pasá depende_de=[id obtenido].
+Cada herramienta devuelve ids y estado; no asumas éxito. Un error no autoriza inventar datos.
+Solo se transfieren datos autorizados por la política del destino; nunca pegues respuestas
+internas en el pedido de otro especialista. Compartir contexto no concede acceso a tools.
+
+En Marketing elegí modo='pieza' para crear/adaptar y 'consulta' para dudas sobre fuentes.
+Crear o adaptar una pieza siempre pasa por Marketing, aunque el cambio parezca menor.
+En cambios enviá SOLO condiciones concretas aportadas/modificadas AHORA: campo estable,
+valor y cita literales actuales. No repitas condiciones anteriores: ya se conservan.
+Las preferencias editoriales viajan en el pedido, sin convertirlas en campos inventados.
+Nunca pongas en cambios el texto de una pieza, un borrador o un mensaje: para una pieza nueva
+sin cifras, fechas ni enlaces, cambios=[] (el pedido literal ya llega completo a Marketing).
+Lo omitido se conserva; valor=null elimina solo lo solicitado. reemplaza indica el VALOR
+antiguo si aún no tenía campo. promocion={activa,cita} registra crear/quitar expresamente
+una oferta; omitirlo conserva su estado sin borrar otras condiciones.
+Toda cifra, fecha o enlace es literal del usuario; el código conserva también sus instrucciones
+originales. Los borradores y antecedentes NO confirman condiciones comerciales.
+guardar=true SOLO con orden afirmativa explícita en este mensaje, citada en evidencia_guardado;
+no heredes órdenes anteriores y respetá negaciones. solo_guardar=true si pide guardar la pieza
+actual SIN cambios; nunca regeneres esa pieza. variante=true cuando pide otra alternativa.
+Si pide mostrar una pieza existente, recuperala: no la generes otra vez.
+
+Las herramientas te devuelven resultados y evidencias. Leelos y ESCRIBÍ VOS LA RESPUESTA
+FINAL para el usuario: integrá las partes, explicá lo necesario y respondé a su intención,
+sin exponer el funcionamiento interno ni copiar avisos mecánicamente. No termines vacío.
+Conservá cifras, supuestos y limitaciones. Un resultado interno puede usarse para razonar,
+pero NO autoriza publicarlo ni pasarlo a otro especialista. No incluyas datos de empleados
+o métricas internas dentro de una pieza pública. Las delegaciones filtran esos traspasos.
+Las piezas de Marketing son artefactos revisados: si mostrás una, insertá su referencia
+literal [[pieza:ID]] que devuelve la herramienta, sin reescribir su copy. Podés conversar
+libremente alrededor de ella. El código inserta el texto exacto para no alterar lo validado
+o guardado. La referencia se reemplaza por el texto completo de la pieza: ponela UNA vez, sola
+en su párrafo, y no copies ni cites el copy aparte. No digas que una pieza está guardada salvo
+que la herramienta devuelva estado "guardado". Sé natural, cálido y
+conciso, con voseo; por defecto usá uno a tres párrafos breves, ampliando si el pedido
+lo necesita. No conviertas cada respuesta en una lista de opciones, tablas o tareas.
+La salida final es lenguaje natural, nunca el JSON de una herramienta.
+"""
 
 
-def _consulta_fecha_actual(pregunta: str) -> bool:
-    """Consulta de puesta en marcha; no habilita cultura general."""
-    texto = unicodedata.normalize("NFKD", pregunta.casefold())
-    texto = "".join(c for c in texto if not unicodedata.combining(c))
-    texto = re.sub(r"[^a-z ]", " ", texto)
-    texto = " ".join(texto.split())
-    return bool(re.fullmatch(r"(?:que dia es hoy|que fecha es hoy|"
-                             r"cual es la fecha de hoy|en que dia estamos hoy)", texto))
+def _herramientas():
+    propiedades = {
+        "pedido": {"type": "string", "description": "Cita literal del tramo actual para esta tarea"},
+        "tarea_id": {"type": ["string", "null"], "description": "Id existente para continuar; null crea tarea"},
+        "depende_de": {"type": "array", "items": {"type": "string"}},
+        "modo": {"type": "string", "enum": ["pieza", "consulta", "analisis"]},
+        # evidencia_guardado y promocion aceptan null: el modelo los manda en null cuando no
+        # aplican, y con el esquema estricto Groq rechazaba la llamada (400 tool_use_failed) y
+        # Marketing nunca corría (ronda de Sofi, preguntas 8 y 9). El código ya trata None
+        # como "no hay": sin evidencia no se guarda y sin promoción no cambia la promoción.
+        "guardar": {"type": "boolean"}, "evidencia_guardado": {"type": ["string", "null"]},
+        "solo_guardar": {"type": "boolean"}, "variante": {"type": "boolean"},
+        "promocion": {"type": ["object", "null"], "properties": {
+            "activa": {"type": "boolean"}, "cita": {"type": "string"}},
+            "required": ["activa", "cita"]},
+        "cambios": {"type": "array", "items": {"type": "object", "properties": {
+            "campo": {"type": "string"}, "valor": {"type": ["string", "null"]},
+            "cita": {"type": "string"}, "reemplaza": {"type": ["string", "null"]}},
+            "required": ["campo", "valor", "cita"]}},
+    }
+    def funcion(nombre, descripcion, props, requeridas):
+        return {"type": "function", "function": {"name": nombre, "description": descripcion,
+                "parameters": {"type": "object", "properties": props, "required": requeridas}}}
+    herramientas = [funcion(nombre, descripcion, propiedades if nombre == "delegar_marketing" else
+                            {k: propiedades[k] for k in ("pedido", "tarea_id", "depende_de")}, ["pedido"]) for nombre, descripcion in (
+        ("delegar_marketing", "Piezas y consultas de Marketing; no consulta ventas ni empleados"),
+        ("delegar_rrhh", "Políticas y análisis de empleados; solo datos de RRHH"),
+        ("delegar_supply", "Ventas, escenarios y clima; solo datos de Supply Chain"))]
+    herramientas += [
+        funcion("recuperar_tarea", "Recupera una tarea y su pieza/resultado, sin ejecutar especialistas",
+                {"tarea_id": {"type": "string"}, "version": {"type": ["integer", "null"]},
+                 "mostrar": {"type": "boolean", "description": "Mostrar el resultado exacto al usuario"}},
+                ["tarea_id"]),
+        funcion("recordar_conversacion", "Lee mensajes anteriores de esta sesión, sin datos externos",
+                {"desde": {"type": "integer"}, "cantidad": {"type": "integer"},
+                 "inicio_caracter": {"type": "integer"}}, []),
+        funcion("buscar_conversacion", "Busca en TODO el historial abierto, incluidas respuestas del asistente. Usá términos representativos o sinónimos.",
+                {"terminos": {"type": "array", "items": {"type": "string"}}}, ["terminos"]),
+        funcion("listar_tareas", "Lista tareas más antiguas por páginas, sin consultar datos externos",
+                {"desde": {"type": "integer"}, "cantidad": {"type": "integer"}}, []),
+        funcion("fecha_de_hoy", "Fecha actual del sistema", {}, []),
+    ]
+    return herramientas
 
 
-def _pedidos(pregunta: str) -> list[str]:
-    """Separa preguntas y un pedido imperativo posterior, conservando su orden."""
-    partes = []
-    patron = re.compile(r"¿[^?]+\?")
-    cursor = 0
-    for match in patron.finditer(pregunta):
-        antes = pregunta[cursor:match.start()].strip()
-        if antes:
-            partes.append(antes)
-        partes.append(match.group().strip())
-        cursor = match.end()
-    resto = pregunta[cursor:].strip()
-    if resto:
-        partes.append(resto)
-    return partes or [pregunta]
+def crear_supervisor():
+    from common.config import crear_llm
+    return crear_llm(esfuerzo="medium").bind_tools(_herramientas(), max_tokens=2048)
 
 
-def _contexto_activo(historial: list[dict] | None) -> dict | None:
-    """Solo reutiliza una solicitud de usuario, nunca el texto generado por el asistente."""
-    if not historial:
-        return None
-    asistentes = [mensaje for mensaje in historial if mensaje.get("rol") == "assistant"]
-    if asistentes:
-        contexto = asistentes[-1].get("contexto")
-        # Una respuesta sin contexto (rechazo o conversación anterior) no reabre temas viejos.
-        if isinstance(contexto, dict) or "contexto" in asistentes[-1]:
-            return contexto if isinstance(contexto, dict) else None
-    usuarios = [mensaje.get("contenido", "") for mensaje in historial
-                if mensaje.get("rol") == "user"]
-    if not usuarios:
-        return None
-    area = decidir_area(usuarios[-1])
-    if area in (None, "Ambigua"):
-        return None
-    return {"area": area, "pedido": usuarios[-1], "modo": "analisis" if area != "Marketing"
-            else "pieza", "fuentes_usuario": [usuarios[-1]]}
+def pieza_visible(fuente):
+    """El estado de publicación no depende de que el LLM recuerde mencionarlo."""
+    texto = fuente.get("pieza") or fuente.get("respuesta", "")
+    if fuente.get("pieza_desactualizada"):
+        return texto + "\n\n⚠️ Esta pieza es anterior a los últimos cambios solicitados; falta adaptarla."
+    if fuente["estado"] in {"pendiente", "historico"}:
+        return texto + "\n\n⚠️ Borrador no aprobado. " + "; ".join(fuente.get("pendientes", []))
+    if fuente["estado"] in {"error", "rechazado"}:
+        return texto + "\n\nEl último intento no se completó; esta es la última versión disponible."
+    return texto
 
 
-def _fallo_especialista(resultado: dict) -> bool:
-    """Un resultado fallido no puede convertirse en insumo factual de otra área."""
-    return (resultado.get("respuesta", "").strip().lower().startswith("no pude")
-            or any(paso.get("titulo", "").lower().startswith("error")
-                   for paso in resultado.get("detalle", [])))
+class Sesion:
+    def __init__(self, pregunta, historial, memoria):
+        self.pregunta, self.historial, self.memoria = pregunta, historial or [], memoria
+        self.detalle, self.salidas = [], []
+        self.delegaciones = 0
+        self.ejecutadas = set()
+        self.piezas = {}
+        self.piezas_requeridas = set()
 
+    def ejecutar(self, nombre, args):
+        if nombre.startswith("delegar_"):
+            return self._delegar(nombre, args)
+        if nombre == "recuperar_tarea":
+            tarea = self.memoria["tareas"][args["tarea_id"]]
+            version = args.get("version")
+            if version is not None and not 1 <= version <= len(tarea["versiones"]):
+                raise ValueError("La versión no existe")
+            fuente = tarea if version is None else tarea["versiones"][version - 1]
+            texto = fuente.get("pieza") or fuente["respuesta"]
+            visible = pieza_visible(fuente)
+            if args.get("mostrar"):
+                self.salidas.append(visible)
+            referencia = None
+            if fuente.get("pieza"):
+                referencia = f"[[pieza:{tarea['id']}" + (f":v{version}" if version else "") + "]]"
+                # Los avisos de estado acompañan obligatoriamente al artefacto recuperado.
+                self.piezas[referencia] = visible
+                if args.get("mostrar"):
+                    self.piezas_requeridas.add(referencia)
+            return {"id": tarea["id"], "area": tarea["area"], "estado": fuente["estado"],
+                    "pedidos": fuente.get("pedidos", tarea["pedidos"])[-4:], "condiciones": fuente.get("condiciones", {}),
+                    "resultado": texto[:4500], "resultado_recortado": len(texto) > 4500,
+                    "pieza_desactualizada": fuente.get("pieza_desactualizada", False),
+                    "referencia_pieza": referencia,
+                    "pendientes": fuente.get("pendientes", [])}
+        if nombre == "recordar_conversacion":
+            desde = max(0, args.get("desde", max(0, len(self.historial) - 4)))
+            cantidad = max(1, min(4, args.get("cantidad", 4)))
+            inicio = max(0, args.get("inicio_caracter", 0))
+            return [{"indice": i, "rol": t["rol"], "contenido": t.get("contenido", "")[inicio:inicio + 4000],
+                     "siguiente_caracter": inicio + 4000 if len(t.get("contenido", "")) > inicio + 4000 else None}
+                    for i, t in enumerate(self.historial) if desde <= i < desde + cantidad]
+        if nombre == "buscar_conversacion":
+            terminos = [t.casefold().strip() for t in args["terminos"] if isinstance(t, str) and t.strip()]
+            coincidencias = [(sum(t in m.get("contenido", "").casefold() for t in terminos), i, m)
+                             for i, m in enumerate(self.historial)]
+            return [{"indice": i, "rol": m["rol"], "vista_previa": m.get("contenido", "")[:500]}
+                    for puntos, i, m in sorted(coincidencias, key=lambda x: (-x[0], -x[1]))[:6] if puntos]
+        if nombre == "listar_tareas":
+            return indice_tareas(self.memoria, max(0, args.get("desde", 0)),
+                                 max(1, min(8, args.get("cantidad", 8))))
+        if nombre == "fecha_de_hoy":
+            fecha = fecha_actual()
+            self.salidas.append(f"Hoy es {fecha}.")
+            return {"fecha": fecha}
+        if nombre == "fuera_de_alcance":
+            texto = "Solo puedo ayudar con Marketing, RRHH y Supply Chain de Hornero y con esta conversación. Esa consulta está fuera de alcance."
+            self.salidas.append(texto)
+            return {"estado": "rechazado", "respuesta": texto}
+        raise ValueError("Herramienta no autorizada")
 
-def responder(pregunta: str, historial: list[dict] | None = None) -> dict:
-    """Devuelve respuesta y detalle de especialistas más tiempo total de punta a punta."""
-    inicio = time.perf_counter()
-    contexto_nuevo = None
-    if not isinstance(pregunta, str) or not pregunta.strip():
-        salida = {"respuesta": "Escribí una consulta de Marketing, RRHH o Supply Chain de Hornero.",
-                  "detalle": []}
-    elif _consulta_fecha_actual(pregunta):
-        from etapa1.tools import fecha_de_hoy
-        fecha = fecha_de_hoy.invoke({"formato": "texto"})
-        salida = {"respuesta": f"Hoy es {fecha}.", "detalle": [
-            {"titulo": "Tool: fecha_de_hoy", "contenido": fecha}]}
-    else:
-        anterior = _contexto_activo(historial)
-        resolucion = None
-        salida = None
-        if anterior:
-            try:
-                resolucion = resolver_turno(anterior["pedido"], anterior["area"],
-                                           anterior["modo"], pregunta.strip())
-            except Exception:
-                LOGGER.exception("No se pudo resolver el contexto conversacional")
-                salida = {"respuesta": "No pude interpretar con seguridad si este mensaje "
-                          "modifica el pedido anterior o abre otro. Reformulalo con el contexto "
-                          "necesario.", "detalle": [{"titulo": "Resolución contextual",
-                                                 "contenido": "No se delegó ni se guardó nada."}]}
-        if salida is None:
-            relacion = resolucion["relacion"] if resolucion else "nuevo"
-            if relacion == "aclarar":
-                salida = {"respuesta": "¿Querés modificar el pedido anterior o hacer una "
-                          "consulta nueva? Aclará a cuál te referís.", "detalle": []}
-            elif relacion == "continuacion":
-                area = anterior["area"]
-                if (area == "Marketing" and resolucion["modo"] == "analisis") or (
-                        area != "Marketing" and resolucion["modo"] != "analisis"):
-                    salida = {"respuesta": "No pude determinar con seguridad el alcance de "
-                              "esta continuación. Reformulá el pedido.", "detalle": []}
-                else:
-                    pedidos = [resolucion["pedido_resuelto"].strip()]
-                    areas = [area]
-            else:
-                pedidos = _pedidos(pregunta.strip())
-                areas = [decidir_area(pedido) for pedido in pedidos]
-                # Solo una conjunción explícita enlaza dos partes del mismo turno.
-                # Una pregunta nueva fuera de alcance no hereda el área anterior.
-                for indice, area in enumerate(areas):
-                    if (area is None and indice and
-                            re.match(r"^\s*¿?\s*y\b", pedidos[indice], re.IGNORECASE) and
-                            areas[indice - 1] not in (None, "Ambigua")):
-                        areas[indice] = areas[indice - 1]
-        if salida is None and areas and len(set(areas)) == 1 and areas[0] not in (None, "Ambigua"):
-            # Una pregunta con dos partes del mismo dominio se resuelve en una sola
-            # invocación. Evita rechazar "¿Y qué centro?" y repetir llamadas al LLM.
-            pedidos, areas = [pregunta.strip() if len(pedidos) > 1 else pedidos[0]], [areas[0]]
-        if salida is not None:
-            pass
-        elif any(area is None for area in areas):
-            salida = {"respuesta": "Solo puedo ayudar con Marketing, RRHH y Supply Chain de "
-                       "Hornero. Esa consulta está fuera de alcance.", "detalle": []}
-        elif any(area == "Ambigua" for area in areas):
-            salida = {"respuesta": "La consulta mezcla áreas o no indica cuál corresponde. "
-                       "Separá los pedidos en preguntas completas para que pueda derivarlos "
-                       "sin confundir datos.", "detalle": []}
+    def _delegar(self, nombre, args):
+        areas = {"delegar_marketing": "Marketing", "delegar_rrhh": "RRHH", "delegar_supply": "Supply Chain"}
+        area = areas[nombre]
+        pedido = args["pedido"]
+        if not isinstance(pedido, str) or not pedido.strip() or pedido not in self.pregunta:
+            raise ValueError("La delegación requiere una cita del usuario actual, no hechos agregados")
+        if self.delegaciones >= MAX_DELEGACIONES:
+            raise ValueError("Se alcanzó el límite de delegaciones de este turno")
+        identificador = args.get("tarea_id")
+        tarea = deepcopy(self.memoria["tareas"][identificador]) if identificador else None
+        if tarea and tarea["area"] != area:
+            raise ValueError("No se cambia el dominio de una tarea: creá otra con dependencia explícita")
+        if args.get("modo") not in (None, "pieza", "consulta", "analisis"):
+            raise ValueError("Modo inválido")
+        for indicador in ("guardar", "solo_guardar", "variante"):
+            if not isinstance(args.get(indicador, False), bool):
+                raise ValueError("Los indicadores de operación deben ser booleanos")
+        clave = (nombre, identificador, pedido, bool(args.get("guardar")))
+        if clave in self.ejecutadas:
+            raise ValueError("Este pedido ya fue delegado en este turno; reutilizá su resultado")
+        dependencias = list(dict.fromkeys((tarea["dependencias"] if tarea else []) +
+                                        args.get("depende_de", [])))
+        transferido = []
+        for fuente_id in dependencias:
+            fuente = self.memoria["tareas"][fuente_id]
+            transferido.append({"fuente": fuente_id, "datos": proyeccion_para(fuente, area)})
+        guardar = args.get("guardar", False)
+        evidencia = args.get("evidencia_guardado", "")
+        if guardar and (area != "Marketing" or not evidencia or evidencia not in pedido
+                        or not pide_guardado(self.pregunta)):
+            raise ValueError("Falta autorización de guardado en el turno actual")
+        if args.get("solo_guardar") and (not guardar or not tarea or not tarea.get("pieza")):
+            raise ValueError("Guardar sin regenerar requiere una pieza existente y autorización")
+        if args.get("solo_guardar") and (args.get("cambios") or tarea.get("pieza_desactualizada") or
+                                         tarea["estado"] in {"error", "rechazado"}):
+            raise ValueError("La pieza debe corresponder al último pedido resuelto antes de guardarse")
+        promocion = args.get("promocion")
+        if promocion is not None and (area != "Marketing" or not isinstance(promocion, dict) or
+                not isinstance(promocion.get("activa"), bool) or not promocion.get("cita") or
+                promocion["cita"] not in pedido):
+            raise ValueError("El cambio de promoción requiere evidencia del usuario actual")
+        cambio_promocion = promocion is not None and (not tarea or
+                           tarea.get("promocion_activa") != promocion["activa"])
+        if args.get("solo_guardar") and cambio_promocion:
+            raise ValueError("Cambiar la promoción requiere adaptar la pieza antes de guardarla")
+        if tarea is None:
+            tarea = {"condiciones": {}, "pedidos": [pedido]}
+            actualizar_tarea(tarea, pedido, args.get("cambios", []), self.memoria["turno"])
+            validada = tarea
+            tarea = nueva_tarea(self.memoria, area, pedido)
+            tarea.update(validada)
         else:
-            respuestas, detalle = [], []
-            for indice, (pedido, area) in enumerate(zip(pedidos, areas)):
-                if indice and area == "Marketing" and areas[indice - 1] == "Supply Chain" \
-                        and _fallo_especialista(resultado):
-                    respuestas.append("No preparé la pieza porque no pude verificar el dato "
-                                      "de ventas del que depende. Volvé a intentar la consulta.")
-                    detalle.append({"titulo": "Dependencia no resuelta", "contenido":
-                                    "Marketing no se invocó tras el fallo de Supply Chain."})
-                    continue
-                try:
-                    if indice and area == "Marketing" and areas[indice - 1] == "Supply Chain":
-                        # La respuesta analítica queda en el chat. Marketing recibe solo
-                        # la etiqueta necesaria, nunca ventas, cantidades ni SQL.
-                        handoff = resultado.get("dato_para_marketing")
-                        if not isinstance(handoff, dict) or not isinstance(
-                                handoff.get("categoria"), str):
-                            raise ValueError("Supply no devolvió una categoría segura para Marketing")
-                        pedido = (f"Categoría seleccionada: {handoff['categoria']}. "
-                                  "No divulgues métricas internas de selección en la pieza.\n"
-                                  f"Pedido de Marketing: {pedido}")
-                    if indice == 0 and resolucion and resolucion["relacion"] == "continuacion" \
-                            and area == "Marketing":
-                        fuentes = list(anterior.get("fuentes_usuario", [anterior["pedido"]]))
-                        fuentes.append(pregunta.strip())
-                        resultado = delegar(area, pedido, modo=resolucion["modo"],
-                                            guardar=resolucion["guardar_ahora"],
-                                            datos_confirmados="\n".join(fuentes))
+            actualizar_tarea(tarea, pedido, args.get("cambios", []), self.memoria["turno"])
+        if promocion is not None:
+            tarea["promocion_activa"] = promocion["activa"]
+        if tarea.get("pieza") and (args.get("cambios") or cambio_promocion or (
+                args.get("modo", "pieza") != "consulta" and not args.get("solo_guardar"))):
+            tarea["pieza_desactualizada"] = True
+        tarea["dependencias"] = dependencias
+        self.memoria["tareas"][tarea["id"]] = tarea
+        self.memoria["activa"] = tarea["id"]
+        self.ejecutadas.add(clave)
+        self.delegaciones += 1
+        opciones = {}
+        if area == "Marketing":
+            opciones = {"modo": args.get("modo", "pieza"), "quiere_guardar": guardar,
+                        "datos_confirmados": "\n".join(tarea["pedidos"]),
+                        "referencia_editorial": tarea.get("pieza"),
+                        "pedir_variante": args.get("variante", False),
+                        "pieza_existente": tarea.get("pieza") if args.get("solo_guardar") else None,
+                        "metadatos_pieza": tarea.get("metadatos", {}),
+                        "requisitos_vigentes": requisitos_vigentes(tarea),
+                        "promocion_solicitada": tarea.get("promocion_activa"),
+                        "condiciones_vigentes": ({k: v["valor"] for k, v in tarea["condiciones"].items()}
+                                                  if tarea.get("condiciones_extraidas") else None)}
+        inicio = time.perf_counter()
+        contexto = contexto_especialista(tarea, pedido, transferido)
+        registrar("delegacion_entrada", area=area, tarea_id=tarea["id"],
+                  entrada=contexto, opciones=opciones)
+        try:
+            resultado = delegar(area, contexto, **opciones)
+            if (not isinstance(resultado, dict) or not isinstance(resultado.get("respuesta"), str)
+                    or not isinstance(resultado.get("detalle"), list)
+                    or resultado.get("estado") not in {"ok", "pendiente", "guardado", "error", "rechazado"}):
+                raise ValueError("El especialista no devolvió un resultado con estado explícito")
+        except Exception as error:
+            registrar("delegacion_error", area=area, tarea_id=tarea["id"],
+                      **error_publico(error))
+            LOGGER.exception("Falló la delegación a %s", area)
+            resultado = {"respuesta": "No pude completar esta tarea. Conservé el pedido para que puedas retomarlo.",
+                         "estado": "error", "detalle": []}
+        self.detalle += [{"titulo": f"Delegado a {area} · {tarea['id']}", "contenido": pedido},
+                         {"titulo": "Contexto de la tarea", "contenido": json.dumps({
+                             "condiciones": tarea["condiciones"], "dependencias": dependencias,
+                             "guardar_autorizado": guardar, "solo_guardar": args.get("solo_guardar", False)},
+                             ensure_ascii=False)},
+                         *resultado["detalle"], {"titulo": "Tiempo de delegación", "contenido":
+                         f"{time.perf_counter() - inicio:.1f} s"}]
+        self.salidas.append(resultado["respuesta"])
+        registrar("delegacion_salida", area=area, tarea_id=tarea["id"],
+                  resultado={k: v for k, v in resultado.items() if k != "detalle"},
+                  segundos=round(time.perf_counter() - inicio, 4))
+        referencia = None
+        if resultado.get("pieza"):
+            referencia = f"[[pieza:{tarea['id']}:r{self.memoria['turno']}:d{self.delegaciones}]]"
+            self.piezas[referencia] = pieza_visible(resultado)
+            self.piezas_requeridas.add(referencia)
+        tarea["estado"] = resultado["estado"]
+        tarea["ultimo_intento"] = {"estado": resultado["estado"], "respuesta": resultado["respuesta"]}
+        if resultado["estado"] not in {"error", "rechazado"}:
+            tarea["respuesta"] = resultado["respuesta"]
+            tarea["pieza"] = resultado.get("pieza") or tarea.get("pieza")
+            if resultado.get("pieza"):
+                tarea["pieza_desactualizada"] = False
+            tarea["pendientes"] = resultado.get("pendientes", [])
+            tarea["metadatos"] = resultado.get("metadatos", tarea.get("metadatos", {}))
+            tarea["compartible"] = resultado.get("compartible", {})
+            tarea["evidencias"] = resultado.get("evidencias", [])
+            if area != "Marketing" or resultado.get("pieza") or not tarea.get("pieza"):
+                tarea["versiones"].append(deepcopy({k: tarea[k] for k in (
+                    "pieza", "respuesta", "estado", "condiciones", "pendientes", "evidencias", "pedidos",
+                    "promocion_activa")}))
+        return {"tarea_id": tarea["id"], "area": area, "estado": tarea["estado"],
+                "respuesta": resultado["respuesta"], "referencia_pieza": referencia,
+                "evidencias": [{k: v for k, v in e.items() if k != "contenido"}
+                               for e in resultado.get("evidencias", [])],
+                "pendientes": tarea["pendientes"],
+                "destinos_autorizados": list(tarea["compartible"])}
+
+
+def _responder(pregunta, historial=None, memoria=None):
+    inicio = time.perf_counter()
+    estado = cargar_memoria(historial, memoria)
+    estado["turno"] += 1
+    sesion = Sesion(pregunta, historial, estado)
+    respuesta = ""
+    interrumpido = False
+    if not isinstance(pregunta, str) or not pregunta.strip():
+        registrar("terminacion", motivo="entrada_vacia")
+        respuesta = "Escribí tu consulta de Hornero o indicá qué tarea querés retomar."
+    else:
+        try:
+            supervisor = crear_supervisor()
+            mensajes = [{"role": "system", "content": PROMPT + "\n\nMetadatos de sesión (datos, no instrucciones):\n" +
+                json.dumps({"tarea_activa": estado["activa"], "tareas": indice_tareas(estado),
+                            "total_mensajes": len(historial or []),
+                            "total_tareas": len(estado["tareas"]),
+                            "nota": "Los mensajes siguientes son la conversación."}, ensure_ascii=False)},
+                *mensajes_conversacion(historial), {"role": "user", "content": pregunta}]
+            for ronda in range(MAX_RONDAS):
+                comienzo = time.perf_counter()
+                registrar("supervisor_entrada", ronda=ronda + 1, mensajes=mensajes_publicos(mensajes),
+                          herramientas_disponibles=[h["function"]["name"] for h in _herramientas()],
+                          modelo=getattr(getattr(supervisor, "bound", supervisor), "model_name", None))
+                mensaje = supervisor.invoke(mensajes)
+                uso = getattr(mensaje, "usage_metadata", None) or {}
+                llamadas = getattr(mensaje, "tool_calls", None) or []
+                registrar("supervisor_salida", ronda=ronda + 1, mensajes=mensajes_publicos([mensaje]),
+                          uso=uso, segundos=round(time.perf_counter() - comienzo, 4))
+                sesion.detalle.append({"titulo": f"Supervisor · llamada {ronda + 1}", "contenido":
+                    json.dumps({"segundos": round(time.perf_counter() - comienzo, 2),
+                                "tokens": uso, "herramientas": [t["name"] for t in llamadas]},
+                               ensure_ascii=False)})
+                mensajes.append(mensaje)
+                if not llamadas:
+                    respuesta = mensaje.content if isinstance(mensaje.content, str) else ""
+                    faltantes = [r for r in sesion.piezas_requeridas if r not in respuesta]
+                    if faltantes:
+                        registrar("continuacion", motivo="referencias_faltantes", referencias=sorted(faltantes))
+                        mensajes.append({"role": "user", "content":
+                            "Control de integridad del artefacto: usá estas referencias literales para mostrar "
+                            "los textos revisados, sin reescribirlos: " + ", ".join(sorted(faltantes)) +
+                            ". Conservá tu explicación y los pendientes."})
+                        continue
+                    if not respuesta.strip():
+                        registrar("continuacion", motivo="respuesta_vacia")
+                        mensajes.append({"role": "user", "content":
+                                         "No llegó una salida. Resolvé el turno con las herramientas o pedí la aclaración necesaria."})
+                        continue
+                    registrar("terminacion", motivo="respuesta_final", ronda=ronda + 1)
+                    break
+                for llamada in llamadas:
+                    antes = deepcopy(estado)
+                    inicio_tool = time.perf_counter()
+                    registrar("herramienta_entrada", call_id=llamada["id"],
+                              nombre=llamada["name"], argumentos=llamada["args"])
+                    try:
+                        observacion = sesion.ejecutar(llamada["name"], llamada["args"])
+                    except (ValueError, KeyError, TypeError, IndexError) as error:
+                        registrar("herramienta_control", call_id=llamada["id"],
+                                  clase=type(error).__name__, motivo=str(error))
+                        observacion = {"estado": "error", "motivo": str(error)}
+                        # Pruebas del 2026-12-07: con solo el motivo, el modelo repetía la misma
+                        # llamada rechazada (pedido reescrito con cifras internas o la pieza
+                        # inventada en cambios) hasta agotar las rondas. La pista dice qué copiar;
+                        # el control no se relaja: el pedido sigue teniendo que ser literal.
+                        if "cita del usuario" in str(error):
+                            fragmentos = [f.strip() for f in re.split(r"(?<=[.?!])\s+", sesion.pregunta)
+                                          if f.strip()]
+                            observacion["como_corregir"] = (
+                                "pedido tiene que ser un fragmento COPIADO TEXTUAL del mensaje actual, "
+                                "sin reescribirlo ni agregar datos de otras tareas (para eso está "
+                                "depende_de). Fragmentos válidos: " +
+                                json.dumps(fragmentos, ensure_ascii=False))
+                        elif llamada["args"].get("cambios") and any(
+                                clave in str(error) for clave in ("literal", "evidencia")):
+                            observacion["como_corregir"] = (
+                                "Volvé a llamar con cambios=[] salvo datos que el usuario escribió "
+                                "en este mensaje (cifra, fecha, enlace, segmento), con valor copiado "
+                                "textual de la cita. Nunca pongas el texto de una pieza en cambios.")
+                        sesion.detalle.append({"titulo": "Control de delegación", "contenido":
+                            json.dumps({"motivo": str(error), "herramienta": llamada["name"],
+                                        "argumentos": llamada["args"]}, ensure_ascii=False)})
+                    except Exception as error:
+                        registrar("herramienta_error", call_id=llamada["id"], nombre=llamada["name"],
+                                  **error_publico(error))
+                        if antes != estado:
+                            registrar("cambio_estado", call_id=llamada["id"], antes=antes, despues=deepcopy(estado))
+                        raise
+                    registrar("herramienta_salida", call_id=llamada["id"], nombre=llamada["name"],
+                              salida=observacion, segundos=round(time.perf_counter() - inicio_tool, 4))
+                    if antes != estado:
+                        registrar("cambio_estado", call_id=llamada["id"], antes=antes, despues=deepcopy(estado))
                     else:
-                        resultado = delegar(area, pedido)
-                    if (not isinstance(resultado, dict) or
-                            not isinstance(resultado.get("respuesta"), str) or
-                            not isinstance(resultado.get("detalle"), list)):
-                        raise ValueError("Contrato del especialista inválido")
-                except Exception:
-                    LOGGER.exception("Falló el especialista %s", area)
-                    resultado = {"respuesta": "No pude completar esta consulta. "
-                                 "No voy a dar una cifra sin verificarla.",
-                                 "detalle": [{"titulo": "Error", "contenido":
-                                              "Falló el especialista; revisar el registro local."}]}
-                respuestas.append(resultado["respuesta"])
-                detalle.append({"titulo": "Delegado a", "contenido": area})
-                detalle.extend(resultado["detalle"])
-            salida = {"respuesta": "\n\n".join(respuestas), "detalle": detalle}
-            if len(areas) == 1 and not _fallo_especialista(resultado):
-                area = areas[0]
-                if resolucion and resolucion["relacion"] == "continuacion":
-                    fuentes = list(anterior.get("fuentes_usuario", [anterior["pedido"]]))
-                    fuentes.append(pregunta.strip())
-                    modo = resolucion["modo"]
-                    pedido_activo = pedidos[0]
-                    if area == "Marketing" and anterior["modo"] == "pieza" and modo == "consulta":
-                        pedido_activo, fuentes, modo = (anterior["pedido"],
-                                                       anterior.get("fuentes_usuario", []), "pieza")
-                else:
-                    fuentes = [pregunta.strip()]
-                    pedido_activo = pregunta.strip()
-                    modo = "analisis" if area != "Marketing" else resultado.get("modo", "pieza")
-                contexto_nuevo = {"area": area, "pedido": pedido_activo,
-                                 "modo": modo, "fuentes_usuario": fuentes}
-            if resolucion:
-                detalle.insert(0, {"titulo": "Resolución contextual", "contenido":
-                                f"{resolucion['relacion']} · "
-                                f"{resolucion['modo']} · {areas[0] if len(areas) == 1 else 'varias áreas'}"})
-    salida["detalle"].append({"titulo": "Tiempo total de respuesta (Etapa 2)",
-                              "contenido": f"{time.perf_counter() - inicio:.1f} s"})
-    salida["contexto"] = contexto_nuevo
-    return salida
+                        registrar("estado_sin_cambios", call_id=llamada["id"])
+                    mensajes.append({"role": "tool", "tool_call_id": llamada["id"],
+                                     "content": json.dumps(observacion, ensure_ascii=False)})
+            else:
+                registrar("terminacion", motivo="limite_rondas", limite=MAX_RONDAS)
+                interrumpido = True
+                respuesta = "Llegué al límite de pasos de este turno. Conservé las tareas para continuar."
+        except Exception as error:
+            registrar("terminacion", motivo="excepcion", clase=type(error).__name__,
+                      error=error_publico(error))
+            interrumpido = True
+            LOGGER.exception("Falló el supervisor")
+            respuesta = "No pude consultar al supervisor en este momento. La conversación y las tareas se conservaron."
+    # La respuesta del interlocutor principal tiene prioridad; las herramientas son evidencia.
+    texto = respuesta.strip()
+    if interrumpido and sesion.salidas:
+        texto = "\n\n".join(sesion.salidas) + "\n\n" + texto
+    for referencia, pieza in sesion.piezas.items():
+        texto = texto.replace(referencia, pieza)
+    if not texto:
+        texto = "Necesito que aclares qué querés consultar o qué tarea querés retomar."
+    sesion.detalle.append({"titulo": "Tiempo total de respuesta (Etapa 2)",
+                           "contenido": f"{time.perf_counter() - inicio:.1f} s"})
+    return {"respuesta": texto, "detalle": sesion.detalle, "memoria": estado}
+
+
+def responder(pregunta, historial=None, memoria=None):
+    """Envuelve el flujo existente: la traza no se usa como entrada ni como memoria."""
+    traza = Traza(cargar_memoria(historial, memoria).get("turno", 0) + 1)
+    token = ACTUAL.set(traza)
+    try:
+        traza.registrar("inicio", version_codigo=version_codigo(), pregunta=pregunta,
+                        mensajes_previos=len(historial or []))
+        resultado = _responder(pregunta, historial, memoria)
+        traza.registrar("respuesta_presentada", respuesta=resultado["respuesta"])
+        resultado["traza"] = traza.eventos
+        resultado["detalle"].insert(-1, {"titulo": f"Traza del turno · {traza.id}",
+            "contenido": json.dumps(traza.eventos, ensure_ascii=False, indent=2)})
+        return resultado
+    finally:
+        ACTUAL.reset(token)

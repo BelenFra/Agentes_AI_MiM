@@ -29,6 +29,7 @@ from groq import BadRequestError
 from langchain_core.tools import tool
 
 from common.config import RUTA_DATOS, crear_llm
+from common.trazabilidad import invocar_observado, registrar
 from common.rag import buscar, cargar_o_crear_indice
 from etapa2.rrhh.ml_utils import aplicar_escenario, cargar_modelo
 from etapa2.rrhh.sql_utils import abrir_solo_lectura, crear_agente_sql, crear_base_sqlite
@@ -76,14 +77,18 @@ def invocar(agente, texto: str, intentos: int = 2):
     # devuelve una respuesta vacía. Reintentar suele alcanzar.
     for intento in range(1, intentos + 1):
         try:
-            resultado = agente.invoke({"messages": [{"role": "user", "content": texto}]})
+            resultado = invocar_observado(agente, {"messages": [{"role": "user", "content": texto}]},
+                                         "sql.empleados" if agente is agente_sql else "rrhh")
         except BadRequestError as error:
             if "tool_use_failed" not in str(error) or intento == intentos:
                 raise
+            registrar("reintento", agente="rrhh_o_sql_empleados", intento=intento, motivo="tool_use_failed")
             continue
         respuesta = resultado["messages"][-1].content
         if isinstance(respuesta, str) and respuesta.strip():
             return respuesta, resultado
+        if intento < intentos:
+            registrar("reintento", agente="rrhh_o_sql_empleados", intento=intento, motivo="respuesta_vacia")
     raise ValueError("El agente de RRHH no produjo una respuesta de texto")
 
 
