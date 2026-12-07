@@ -26,15 +26,18 @@ from groq import APIStatusError, BadRequestError, RateLimitError
 from langchain.agents import create_agent
 from langgraph.graph import END, START, StateGraph
 
-from common.agent_utils import pasos_para_la_app, resultados_de_tools
+from common.agent_utils import pasos_para_la_app, pide_guardado, resultados_de_tools
 from common.config import crear_llm
+from common.trazabilidad import invocar_observado, registrar, error_publico
 from etapa1.reglas_marca import DIRECCION, controlar_pieza, reglas_de_marca, sin_imagen_sugerida
 from etapa1.tools import buscar_en_guia, buscar_en_historial, guardar_pieza, leer_historial
 
 # "medium" para los agentes con tools: con "low", gpt-oss-20b a veces arma mal el nombre de la tool.
 # "low" para los que no usan tools: gasta menos tokens y responde más rápido.
 llm_con_tools = crear_llm(esfuerzo="medium")
+llm_estratega = crear_llm(esfuerzo="medium", temperatura=0.2)
 llm_sin_tools = crear_llm(esfuerzo="low")
+llm_redactor = crear_llm(esfuerzo="low", temperatura=0.5)
 
 NO_INVENTAR = (
     "Nunca inventes datos: precios, porcentajes, plazos de entrega, fechas, códigos de descuento, "
@@ -59,7 +62,7 @@ FORMATO_POR_CANAL = (
 # --------------------------------------------------------------------------
 
 agente_estratega = create_agent(
-    model=llm_con_tools,
+    model=llm_estratega,
     tools=[leer_historial, buscar_en_guia],
     system_prompt=f"""Sos el estratega de contenidos del equipo de Marketing de Hornero, un e-commerce
 argentino de artículos para el hogar y electro.
@@ -90,7 +93,7 @@ CÓMO HABLARLE: (lo que dice la guía para este segmento y esta situación)
 )
 
 agente_redactor = create_agent(
-    model=llm_sin_tools,
+    model=llm_redactor,
     tools=[],
     system_prompt=f"""Sos el redactor del equipo de Marketing de Hornero.
 Tu tarea: escribir UNA pieza a partir del brief y las reglas que te pasan. No cambiás la estrategia.
@@ -160,12 +163,20 @@ class EstadoMarketing(TypedDict):
     pedido: str
     quiere_guardar: bool
     datos_confirmados: str
+    referencia_editorial: str
+    pedir_variante: bool
     canal: str
     brief: str
     fuentes: str
     reglas: str
     borrador: str
     pieza_final: str
+    pieza_publicable: str
+    pedido_validacion: str
+    estado: str
+    pendientes: list[str]
+    metadatos: dict
+    promocion_solicitada: bool | None
     # Annotated + operator.add: cada nodo SUMA sus pasos a la lista en vez de reemplazarla
     detalle: Annotated[list[dict], operator.add]
 
@@ -176,14 +187,19 @@ def invocar(agente, texto: str, intentos: int = 2):
     # 400 "tool_use_failed") o devuelve una respuesta vacía. Reintentar suele alcanzar.
     for intento in range(1, intentos + 1):
         try:
-            resultado = agente.invoke({"messages": [{"role": "user", "content": texto}]})
+            nombre = {id(agente_estratega): "marketing.estratega", id(agente_redactor): "marketing.redactor",
+                      id(agente_revisor): "marketing.revisor", id(agente_consultas): "marketing.consultas"}.get(id(agente), "marketing")
+            resultado = invocar_observado(agente, {"messages": [{"role": "user", "content": texto}]}, nombre)
         except BadRequestError as error:
             if "tool_use_failed" not in str(error) or intento == intentos:
                 raise
+            registrar("reintento", agente="marketing", intento=intento, motivo="tool_use_failed")
             continue
         respuesta = resultado["messages"][-1].content
         if isinstance(respuesta, str) and respuesta.strip():
             return respuesta, resultado
+        if intento < intentos:
+            registrar("reintento", agente="marketing", intento=intento, motivo="respuesta_vacia")
     raise ValueError("El agente de Marketing no produjo una respuesta de texto")
 
 
@@ -201,7 +217,8 @@ def nodo_estratega(estado: EstadoMarketing) -> dict:
         motivo = brief.split(":", 1)[-1].strip()
         respuesta = ("Solo puedo ayudarte con piezas de marketing de Hornero: posts de Instagram, "
                      "emails, mensajes de WhatsApp, push o LinkedIn. " + motivo[:1].upper() + motivo[1:])
-        return {"brief": brief, "pieza_final": respuesta, "detalle": pasos}
+        return {"brief": brief, "pieza_final": respuesta, "detalle": pasos,
+                "estado": "rechazado"}
 
     # El código lee el canal del brief y agrega las reglas fijas de ese canal
     encontrado = re.search(r"CANAL:\s*\**\s*(\w+)", brief)
@@ -238,6 +255,16 @@ def nodo_redactor(estado: EstadoMarketing) -> dict:
              "Escribí la pieza con un ángulo propio, distinto de antecedentes similares. "
              "Si el brief contradice el pedido, "
              "seguí el pedido y no inventes datos.")
+    if estado.get("referencia_editorial"):
+        texto += ("\n\nPIEZA ANTERIOR (solo referencia editorial; NO confirma ofertas, "
+                  "vigencia, enlaces ni hechos):\n" + estado["referencia_editorial"])
+        if estado.get("pedir_variante"):
+            texto += ("\nEscribí una alternativa con otro enfoque o idea central, "
+                      "manteniendo las condiciones confirmadas del pedido actual; "
+                      "no parafrasees la pieza anterior.")
+        else:
+            texto += ("\nAdaptá la pieza al pedido actual conservando las condiciones "
+                      "que el usuario no haya cambiado.")
     borrador, resultado = invocar(agente_redactor, texto)
     return {"borrador": borrador,
             "detalle": [{"titulo": "Redactor: borrador", "contenido": borrador}]}
@@ -257,7 +284,8 @@ def normalizar_direcciones_confirmadas(pieza: str, pedido: str) -> str:
 
 
 def pendientes_publicacion(pieza: str, pedido: str, canal: str = "",
-                           datos_confirmados: str | None = None) -> list[str]:
+                           datos_confirmados: str | None = None,
+                           promocion_solicitada: bool | None = None) -> list[str]:
     """Condiciones comprobables que impiden guardar una pieza como aprobada."""
     pieza = sin_imagen_sugerida(pieza)
     # El pedido consolidado puede ser redactado por un resolvedor. Una condición
@@ -266,13 +294,19 @@ def pendientes_publicacion(pieza: str, pedido: str, canal: str = "",
     pendientes = []
     if re.search(r"\[[^\]\n]+\]|\bDD/MM\b|\$X\b", pieza, re.IGNORECASE):
         pendientes.append("contiene marcadores o fechas/importes sin completar")
-    promocion = re.search(r"\b(?:\d+(?:[.,]\d+)?\s*%\s*(?:de\s*)?descuento|"
+    promocion_pieza = re.search(r"\b(?:\d+(?:[.,]\d+)?\s*%\s*(?:de\s*)?descuento|"
                          r"descuento|cup[oó]n|bonificaci[oó]n|cuotas?\s+sin\s+inter[eé]s|"
                          r"env[ií]o\s+sin\s+cargo)\b",
                          pieza, re.IGNORECASE)
     tipo_promo = (r"\b(?:descuento|cup[oó]n|bonificaci[oó]n|promo(?:ci[oó]n)?|oferta|"
                   r"cuotas?\s+sin\s+inter[eé]s|env[ií]o\s+sin\s+cargo)\b")
-    if promocion and (not re.search(tipo_promo, pedido, re.IGNORECASE) or
+    promocion_pedida = re.search(tipo_promo, pedido, re.IGNORECASE)
+    if promocion_solicitada is not None:
+        promocion_pedida = promocion_solicitada
+    promocion = promocion_pieza or promocion_pedida
+    if promocion_pedida and not promocion_pieza:
+        pendientes.append("la pieza omite la promoción solicitada")
+    if promocion_pieza and (not promocion_pedida or
                       not re.search(tipo_promo, confirmados, re.IGNORECASE)):
         pendientes.append("incluye una promoción no solicitada")
     pieza_sin_legal_tasa = re.sub(r"CFTEA\s+0\s*%", "", pieza, flags=re.IGNORECASE)
@@ -283,6 +317,8 @@ def pendientes_publicacion(pieza: str, pedido: str, canal: str = "",
     if (normalizar(porcentajes_pieza) - normalizar(porcentajes_pedido) or
             normalizar(porcentajes_pieza) - normalizar(porcentajes_confirmados)):
         pendientes.append("incluye un porcentaje no confirmado en el pedido")
+    if promocion_pedida and normalizar(porcentajes_pedido) - normalizar(porcentajes_pieza):
+        pendientes.append("la pieza omite el porcentaje vigente solicitado")
     fechas = r"\b(?:\d{1,2}/\d{1,2}(?:/\d{2,4})?|20\d{2}-\d{2}-\d{2})\b"
     if (set(re.findall(fechas, pieza)) - set(re.findall(fechas, pedido)) or
             set(re.findall(fechas, pieza)) - set(re.findall(fechas, confirmados))):
@@ -358,12 +394,18 @@ def control_automatico(pieza: str, canal: str, pedido: str = "") -> tuple[str, l
 
 def nodo_revisor(estado: EstadoMarketing) -> dict:
     # Recibe el brief, las reglas, el borrador y las medidas que tomó el código; no ve el historial.
-    control, _ = control_automatico(estado["borrador"], estado["canal"], estado["pedido"])
+    pedido_validacion = estado.get("pedido_validacion", estado["pedido"])
+    control, _ = control_automatico(estado["borrador"], estado["canal"], pedido_validacion)
     texto = (f"PEDIDO ORIGINAL (fuente de hechos vigentes):\n{estado['pedido']}\n\n"
              f"BRIEF:\n{estado['brief']}\n\nFUENTES RECUPERADAS (el historial NO "
              f"autoriza ofertas actuales):\n{estado.get('fuentes', '')}\n\n"
              f"{estado['reglas']}\n\n{control}\n\n"
              f"PIEZA A REVISAR:\n{estado['borrador']}")
+    if estado.get("pedir_variante") and estado.get("referencia_editorial"):
+        texto += ("\n\nPIEZA ANTERIOR (referencia editorial, NO fuente de hechos):\n" +
+                  estado["referencia_editorial"] +
+                  "\nLa nueva versión debe tener una idea central diferente, "
+                  "sin cambiar las condiciones confirmadas.")
     pieza_final, _ = invocar(agente_revisor, texto)
     detalle = [{"titulo": "Control automático del borrador", "contenido": control},
                {"titulo": "Revisor: pieza final", "contenido": pieza_final}]
@@ -373,20 +415,31 @@ def nodo_revisor(estado: EstadoMarketing) -> dict:
     # oportunidad más (sin la tool de guardar: es solo para corregir). No se repite más para
     # cuidar el cupo de Groq.
     control, problemas = control_automatico(solo_la_pieza(pieza_final), estado["canal"],
-                                           estado["pedido"])
+                                           pedido_validacion)
     detalle.append({"titulo": "Control automático de la pieza final", "contenido": control})
-    alertas = [a for a in pendientes_publicacion(solo_la_pieza(pieza_final), estado["pedido"],
-                                                 estado["canal"], estado.get("datos_confirmados"))
+    alertas = [a for a in pendientes_publicacion(solo_la_pieza(pieza_final), pedido_validacion,
+                                                 estado["canal"], estado.get("datos_confirmados"),
+                                                 estado.get("promocion_solicitada"))
                if a != "contiene marcadores o fechas/importes sin completar"]
+    anterior = estado.get("referencia_editorial", "") if estado.get("pedir_variante") else ""
+    def es_copia(texto: str) -> bool:
+        return bool(anterior and " ".join(sin_imagen_sugerida(texto).casefold().split()) ==
+                    " ".join(sin_imagen_sugerida(anterior).casefold().split()))
+
+    if es_copia(solo_la_pieza(pieza_final)):
+        alertas.append("la pieza repite exactamente la anterior")
     if problemas or alertas:
         texto = (f"PEDIDO ORIGINAL:\n{estado['pedido']}\n\nBRIEF:\n{estado['brief']}\n\n"
                  f"FUENTES:\n{estado.get('fuentes', '')}\n\n{estado['reglas']}\n\n"
                  f"{control}\n\nAFIRMACIONES A QUITAR O CORREGIR:\n" +
                  "\n".join(f"- {a}" for a in alertas) +
                  f"\n\nPIEZA A REVISAR:\n{solo_la_pieza(pieza_final)}")
+        if anterior:
+            texto += ("\n\nPIEZA ANTERIOR (solo referencia editorial, no fuente de hechos):\n" +
+                      anterior + "\nLa alternativa no debe repetir esta pieza.")
         pieza_final, _ = invocar(agente_revisor, texto)
         control, problemas = control_automatico(solo_la_pieza(pieza_final), estado["canal"],
-                                               estado["pedido"])
+                                               pedido_validacion)
         detalle += [{"titulo": "Revisor: segunda corrección", "contenido": pieza_final},
                     {"titulo": "Control automático después de la segunda corrección", "contenido": control}]
 
@@ -395,24 +448,35 @@ def nodo_revisor(estado: EstadoMarketing) -> dict:
     pieza_visible = sin_imagen_sugerida(solo_la_pieza(pieza_final))
     pieza_visible = normalizar_direcciones_confirmadas(
         pieza_visible, estado.get("datos_confirmados", estado["pedido"]))
-    control_final, problemas = control_automatico(pieza_visible, estado["canal"], estado["pedido"])
+    control_final, problemas = control_automatico(pieza_visible, estado["canal"], pedido_validacion)
+    if es_copia(pieza_visible):
+        problemas.append("La alternativa repite exactamente la pieza anterior.")
+        detalle.append({"titulo": "Control de variante", "contenido": problemas[-1]})
     detalle.append({"titulo": "Control automático del texto publicable", "contenido": control_final})
     if not re.search(r"PIEZA FINAL\W*:", pieza_final, re.IGNORECASE):
         problemas.append("El revisor no devolvió una PIEZA FINAL identificable.")
         pieza_visible = "No pude obtener una pieza final confiable. Revisá el detalle e intentá de nuevo."
-    pendientes = pendientes_publicacion(pieza_visible, estado["pedido"], estado["canal"],
-                                       estado.get("datos_confirmados"))
+    pieza_publicable = pieza_visible
+    pendientes = pendientes_publicacion(pieza_visible, pedido_validacion, estado["canal"],
+                                       estado.get("datos_confirmados"), estado.get("promocion_solicitada"))
+    nombre = re.search(r"NOMBRE INTERNO\W*:\**\s*(.+)", pieza_final, re.IGNORECASE)
+    titulo = nombre.group(1).strip(" *") if nombre else estado["canal"]
+    segmento = re.search(r"SEGMENTO:\s*\**\s*(\w+)", estado["brief"])
+    segmento = segmento.group(1).capitalize() if segmento else "Todos"
+    estado_resultado = "pendiente" if problemas or pendientes else "ok"
     if estado["quiere_guardar"]:
-        nombre = re.search(r"NOMBRE INTERNO\W*:\**\s*(.+)", pieza_final, re.IGNORECASE)
-        titulo = nombre.group(1).strip(" *") if nombre else estado["canal"]
         aviso, pasos = guardar_si_corresponde(estado, pieza_visible, titulo, problemas)
         pieza_visible += "\n\n" + aviso
         detalle += pasos
+        if pasos:
+            estado_resultado = "guardado"
     elif problemas or pendientes:
         avisos = pendientes + (["todavía incumple las reglas del canal"] if problemas else [])
         pieza_visible += ("\n\n⚠️ Borrador pendiente: " +
                           "; ".join(avisos) + ". No está listo para publicar.")
-    return {"pieza_final": pieza_visible, "detalle": detalle}
+    return {"pieza_final": pieza_visible, "pieza_publicable": pieza_publicable,
+            "detalle": detalle, "estado": estado_resultado, "pendientes": pendientes + problemas,
+            "metadatos": {"canal": estado["canal"], "segmento": segmento, "titulo": titulo}}
 
 
 SEGMENTOS = ["Nuevos", "Recurrentes", "Premium", "Todos"]
@@ -428,8 +492,8 @@ def guardar_si_corresponde(estado: EstadoMarketing, pieza: str, titulo: str,
     if problemas:
         return ("⚠️ No la guardé en el historial porque todavía no cumple las reglas del canal "
                 "(ver el control automático en el detalle). Corregila y pedime que la guarde."), []
-    pendientes = pendientes_publicacion(pieza, estado["pedido"], estado["canal"],
-                                       estado.get("datos_confirmados"))
+    pendientes = pendientes_publicacion(pieza, estado.get("pedido_validacion", estado["pedido"]), estado["canal"],
+                                       estado.get("datos_confirmados"), estado.get("promocion_solicitada"))
     if pendientes:
         return ("⚠️ No la guardé como aprobada: " + "; ".join(pendientes) +
                 ". Completá o confirmá esos datos y volvé a pedir el guardado."), []
@@ -437,7 +501,9 @@ def guardar_si_corresponde(estado: EstadoMarketing, pieza: str, titulo: str,
     segmento = segmento.group(1).capitalize() if segmento else "Todos"
     datos = {"canal": estado["canal"], "segmento": segmento if segmento in SEGMENTOS else "Todos",
              "titulo": titulo, "texto": sin_imagen_sugerida(pieza)}
+    registrar("escritura_entrada", herramienta="guardar_pieza", datos=datos)
     resultado = guardar_pieza.invoke(datos)
+    registrar("escritura_salida", herramienta="guardar_pieza", resultado=resultado)
     return f"✅ {resultado}", [{"titulo": "Tool llamada por el código: guardar_pieza",
                                "contenido": f"{datos}\n→ {resultado}"}]
 
@@ -457,18 +523,15 @@ grafo.add_edge("revisor", END)
 flujo_marketing = grafo.compile()
 
 
-def pide_guardado(mensaje: str) -> bool:
-    """Una escritura requiere una orden afirmativa en este mensaje del usuario."""
-    texto = unicodedata.normalize("NFKD", mensaje.casefold())
-    texto = "".join(c for c in texto if not unicodedata.combining(c))
-    orden = r"\bguard(?:a|alo|ala|ar|arlo|arla|ame|anos|en|emos(?:la|lo)?)\b"
-    negada = r"\b(?:no|sin)\b(?:\s+\w+){0,3}\s+guard\w*\b"
-    return bool(re.search(orden, texto) and not re.search(negada, texto))
-
-
 def responder(pregunta: str, *, modo: str | None = None,
               quiere_guardar: bool | None = None,
-              datos_confirmados: str | None = None) -> dict:
+              datos_confirmados: str | None = None,
+              referencia_editorial: str | None = None,
+              pedir_variante: bool = False, pieza_existente: str | None = None,
+              metadatos_pieza: dict | None = None,
+              condiciones_vigentes: dict | None = None,
+              requisitos_vigentes: str | None = None,
+              promocion_solicitada: bool | None = None) -> dict:
     """Punto de entrada que usa main.py.
 
     Devuelve un diccionario con:
@@ -477,7 +540,30 @@ def responder(pregunta: str, *, modo: str | None = None,
         {"titulo": str, "contenido": str}. Sirve para ver qué agente o tool actuó.
     """
     inicio = time.perf_counter()
+    pedido_validacion = ("\n".join(f"{campo}: {valor}" for campo, valor in condiciones_vigentes.items())
+                         if condiciones_vigentes is not None else pregunta)
+    if requisitos_vigentes is not None:
+        pedido_validacion = requisitos_vigentes
     try:
+        if pieza_existente is not None:
+            if not quiere_guardar:
+                raise ValueError("Falta autorización para guardar la pieza existente")
+            meta = metadatos_pieza or {}
+            canal = meta.get("canal", "")
+            _, problemas = control_automatico(pieza_existente, canal, pedido_validacion)
+            estado_guardado = {"pedido": pregunta, "pedido_validacion": pedido_validacion,
+                               "promocion_solicitada": promocion_solicitada,
+                               "datos_confirmados": datos_confirmados if datos_confirmados is not None else pregunta,
+                               "canal": canal, "brief": f"SEGMENTO: {meta.get('segmento', 'Todos')}"}
+            aviso, pasos = guardar_si_corresponde(estado_guardado, pieza_existente,
+                                                 meta.get("titulo", canal), problemas)
+            pendientes = pendientes_publicacion(pieza_existente, pedido_validacion, canal,
+                                                datos_confirmados, promocion_solicitada) + problemas
+            return {"respuesta": pieza_existente + "\n\n" + aviso, "pieza": pieza_existente,
+                    "detalle": pasos + [{"titulo": "Tiempo de respuesta", "contenido":
+                                         f"{time.perf_counter() - inicio:.1f} s"}],
+                    "modo": "pieza", "estado": "guardado" if pasos else "pendiente",
+                    "pendientes": pendientes, "metadatos": meta}
         if modo == "consulta" or (modo is None and es_consulta_de_marketing(pregunta)):
             guia = buscar_en_guia.invoke({"consulta": pregunta})
             historial = buscar_en_historial.invoke({"consulta": pregunta})
@@ -498,26 +584,36 @@ def responder(pregunta: str, *, modo: str | None = None,
                         "contenido": historial}]
             return {"respuesta": respuesta.strip(), "detalle": detalle + pasos_para_la_app(resultado) + [
                 {"titulo": "Tiempo de respuesta", "contenido":
-                 f"{time.perf_counter() - inicio:.1f} s"}], "modo": "consulta"}
+                 f"{time.perf_counter() - inicio:.1f} s"}], "modo": "consulta", "estado": "ok",
+                    "evidencias": [{"herramienta": "buscar_en_guia", "contenido": guia},
+                                    {"herramienta": "buscar_en_historial", "contenido": historial}]}
         estado = flujo_marketing.invoke({
             "pedido": pregunta,
             "quiere_guardar": quiere_guardar if quiere_guardar is not None else
                             pide_guardado(pregunta),
             "datos_confirmados": datos_confirmados if datos_confirmados is not None else pregunta,
+            "pedido_validacion": pedido_validacion,
+            "promocion_solicitada": promocion_solicitada,
+            "referencia_editorial": referencia_editorial or "",
+            "pedir_variante": pedir_variante,
             "detalle": [],
         })
     except (RateLimitError, APIStatusError) as error:
+        registrar("especialista_error", agente="marketing", **error_publico(error))
         # Límite de Groq (429 por minuto o por día, 413 pedido muy grande): mensaje claro en vez del error
         return {"respuesta": "Se agotó el cupo de tokens de Groq. Probá de nuevo en unos minutos o "
                              "cambiá el modelo con GROQ_MODELO en el .env (ver CLAUDE.md).",
-                "detalle": [{"titulo": "Error de Groq", "contenido": str(error)[:500]}]}
+                "detalle": [{"titulo": "Error de Groq", "contenido": str(error)[:500]}], "estado": "error"}
     except Exception as error:
+        registrar("especialista_error", agente="marketing", **error_publico(error))
         return {"respuesta": "No pude completar la pieza con la información disponible. "
                             "No voy a presentarla como aprobada ni guardarla.",
-                "detalle": [{"titulo": "Error de Marketing", "contenido": str(error)[:500]}]}
+                "detalle": [{"titulo": "Error de Marketing", "contenido": str(error)[:500]}], "estado": "error"}
     segundos = time.perf_counter() - inicio
     detalle = estado["detalle"] + [{"titulo": "Tiempo de respuesta", "contenido": f"{segundos:.1f} s"}]
-    return {"respuesta": estado["pieza_final"], "detalle": detalle, "modo": "pieza"}
+    return {"respuesta": estado["pieza_final"], "detalle": detalle, "modo": "pieza",
+            "pieza": estado.get("pieza_publicable"), "estado": estado.get("estado", "pendiente"),
+            "pendientes": estado.get("pendientes", []), "metadatos": estado.get("metadatos", {})}
 
 
 def es_consulta_de_marketing(pregunta: str) -> bool:

@@ -120,6 +120,10 @@ Unificar el jueves 3 o el viernes 4 de diciembre, no el domingo: después hay qu
 - Ojo: el entrenamiento **no** se unifica (clasificación y regresión son problemas distintos). Solo se unifican las utilidades.
 
 ### Otros
+- `common/agent_utils.py`: `pide_guardado(mensaje) -> bool`, barrera compartida de orden
+  afirmativa y negación para escrituras; `evidencias_de_tools(resultado) -> list[dict]`,
+  con herramienta, parámetros, contenido, estado y fecha. La refactorización de Etapa 2
+  está documentada en la última sección de `DECISIONES.md`.
 - `invocar(agente, texto, intentos=3) -> (respuesta, resultado)`: reintenta ante 400
   `tool_use_failed` o respuesta vacía. Está en `etapa1/agentes.py` y copiada en
   `etapa2/rrhh/tools.py`. Moverla a `common/agent_utils.py`.

@@ -112,6 +112,38 @@ def test_redactor_recibe_fuentes_recuperadas(monkeypatch):
     assert "concepto usado previamente" in recibido[0]
 
 
+def test_variante_recibe_pieza_anterior_sin_convertirla_en_hecho(monkeypatch):
+    recibido = []
+    monkeypatch.setattr(agentes, "invocar", lambda _, texto: (
+        recibido.append(texto) or "Nueva pieza", {}))
+    agentes.nodo_redactor({"pedido": "Armá otra opción de post", "brief": "CANAL: Instagram",
+                          "fuentes": "", "reglas": "", "pedir_variante": True,
+                          "referencia_editorial": "Conocé la línea. Link en la bio."})
+    assert "Conocé la línea. Link en la bio." in recibido[0]
+    assert "NO confirma ofertas" in recibido[0]
+    assert "otro enfoque" in recibido[0]
+
+
+def test_variante_identica_no_se_guarda(monkeypatch):
+    respuesta = ("VEREDICTO: Aprobada\nCORRECCIONES: ninguna\n"
+                 "NOMBRE INTERNO: Pieza de prueba\nPIEZA FINAL:\nConocé Hornero.")
+    llamadas = []
+    monkeypatch.setattr(agentes, "invocar", lambda _, texto: (
+        llamadas.append(texto) or respuesta, {}))
+    monkeypatch.setattr(agentes, "guardar_pieza", SimpleNamespace(invoke=lambda *_: (
+        pytest.fail("No debía guardar una copia"))))
+    estado = {"brief": "CANAL: WhatsApp\nSEGMENTO: Todos", "reglas": "",
+              "borrador": "Conocé Hornero.", "canal": "WhatsApp",
+              "quiere_guardar": True, "pedido": "Armá otra opción de WhatsApp y guardala",
+              "referencia_editorial": "Conocé Hornero.", "pedir_variante": True}
+    salida = agentes.nodo_revisor(estado)
+    assert len(llamadas) == 2
+    assert "PIEZA ANTERIOR" in llamadas[1]
+    assert "No la guardé" in salida["pieza_final"]
+    assert any("repite exactamente" in paso["contenido"] for paso in salida["detalle"])
+    assert not any("guardar_pieza" in paso["titulo"] for paso in salida["detalle"])
+
+
 def test_promocion_sin_vigencia_confirmada_no_se_guarda(monkeypatch):
     monkeypatch.setattr(agentes, "guardar_pieza", SimpleNamespace(invoke=lambda *_: 1 / 0))
     estado = {"pedido": "Guardá un WhatsApp con 15% de descuento en Cocina y link "
@@ -221,3 +253,29 @@ def test_app_etapa1_sigue_aceptando_mensajes(monkeypatch):
     app.chat_input[0].set_value("Ahora un email").run()
     assert not app.exception
     assert len(app.chat_message) == 4
+
+
+def test_app_etapa2_pasa_memoria_y_nuevo_chat_la_limpia(monkeypatch):
+    from streamlit.testing.v1 import AppTest
+    from common import rag
+    from etapa2 import agentes as supervisor
+
+    recibidas = []
+    def responder(pregunta, historial=None, memoria=None):
+        recibidas.append((pregunta, historial, memoria))
+        return {"respuesta": "Salida simulada", "detalle": [],
+                "memoria": {"version": 2, "tareas": {}, "turno": len(recibidas)}}
+
+    monkeypatch.setattr(rag, "precargar_modelo", lambda: None)
+    monkeypatch.setattr(supervisor, "responder", responder)
+    app = AppTest.from_file(Path(__file__).resolve().parent.parent / "etapa2" / "main.py",
+                            default_timeout=20).run()
+    app.chat_input[0].set_value("Primer pedido").run()
+    app.chat_input[0].set_value("Continuación").run()
+    assert not app.exception
+    assert recibidas[1][2]["turno"] == 1
+    assert len(recibidas[1][1]) == 2
+    assert len(app.chat_message) == 4
+    app.button[0].click().run()
+    assert not app.exception
+    assert app.session_state["memoria_etapa2"] is None

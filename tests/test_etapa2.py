@@ -1,360 +1,379 @@
-"""Orquestador y app de Etapa 2 sin invocaciones de Groq."""
+"""Invariantes del supervisor, sin Groq ni dependencias de los especialistas.
 
-import pytest
-from pathlib import Path
-from types import SimpleNamespace
+python -m unittest tests.test_etapa2 -v
+Estas pruebas NO afirman que el LLM comprenda: prueban estado, permisos y ejecución.
+"""
+
+from copy import deepcopy
 import json
-
-from etapa2 import agentes, contexto, tools
-
-
-@pytest.mark.parametrize(("pregunta", "area"), [
-    ("Armá un post de Instagram para clientes Premium sobre aires acondicionados", "Marketing"),
-    ("¿Qué factores explican más las renuncias?", "RRHH"),
-    ("¿Cuántos días puedo trabajar remoto y cómo pido un reintegro?", "RRHH"),
-    ("¿Qué categoría vendió más unidades en 2025 y en qué región?", "Supply Chain"),
-    ("Si el precio del cobre sube 20%, ¿cuánto caerían las ventas de Electro?", "Supply Chain"),
-    ("¿Cuántos aires acondicionados esperamos vender la semana que viene en Cuyo?", "Supply Chain"),
-    ("¿Cómo afecta el clima laboral a los empleados?", "RRHH"),
-    ("¿A qué mail escribe un cliente si tiene problemas con su envío?", "Marketing"),
-    ("¿Quién ganó el Mundial 2022?", None),
-    ("¿Qué dicen las ventas y las renuncias?", "Ambigua"),
-])
-def test_clasificacion(pregunta, area):
-    assert tools.decidir_area(pregunta) == area
-
-
-def test_orquestador_delega_y_preserva_detalle(monkeypatch):
-    llamadas = []
-
-    def especialista(area, pregunta):
-        llamadas.append((area, pregunta))
-        return {"respuesta": f"Respuesta de {area}",
-                "detalle": [{"titulo": "Tool llamada: ejemplo", "contenido": "dato 42"}]}
-
-    monkeypatch.setattr(agentes, "delegar", especialista)
-    salida = agentes.responder("¿Qué categoría vendió más unidades en 2025?")
-    assert llamadas == [("Supply Chain", "¿Qué categoría vendió más unidades en 2025?")]
-    assert salida["respuesta"] == "Respuesta de Supply Chain"
-    assert salida["detalle"][0] == {"titulo": "Delegado a", "contenido": "Supply Chain"}
-    assert salida["detalle"][1]["contenido"] == "dato 42"
-    assert salida["detalle"][-1]["titulo"] == "Tiempo total de respuesta (Etapa 2)"
-
-
-def test_orquestador_dos_pedidos_separados(monkeypatch):
-    llamadas = []
-
-    def especialista(area, pregunta):
-        llamadas.append(area)
-        return {"respuesta": area, "detalle": []}
-
-    monkeypatch.setattr(agentes, "delegar", especialista)
-    salida = agentes.responder("¿Cuántos empleados renunciaron? ¿Qué categoría vendió más?")
-    assert llamadas == ["RRHH", "Supply Chain"]
-    assert salida["respuesta"] == "RRHH\n\nSupply Chain"
-
-
-def test_pregunta_analitica_rrhh_con_seguimiento_interno(monkeypatch):
-    llamadas = []
-
-    def especialista(area, pregunta):
-        llamadas.append((area, pregunta))
-        return {"respuesta": "Resultado SQL", "detalle": []}
-
-    monkeypatch.setattr(agentes, "delegar", especialista)
-    pregunta = "¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?"
-    salida = agentes.responder(pregunta)
-    assert llamadas == [("RRHH", pregunta)]
-    assert salida["respuesta"] == "Resultado SQL"
-
-
-def test_pedido_supply_seguido_de_marketing(monkeypatch):
-    llamadas = []
-
-    def especialista(area, pregunta):
-        llamadas.append((area, pregunta))
-        return {"respuesta": "Electro vendió 179728 unidades" if area == "Supply Chain"
-                else "Post para Electro", "detalle": [],
-                "dato_para_marketing": {"categoria": "Electro"} if area == "Supply Chain" else None}
-
-    monkeypatch.setattr(agentes, "delegar", especialista)
-    salida = agentes.responder("¿Qué categoría vendió más unidades en 2025? "
-                              "Armá un post de Instagram promocionando esa categoría.")
-    assert [area for area, _ in llamadas] == ["Supply Chain", "Marketing"]
-    assert "Categoría seleccionada: Electro" in llamadas[1][1]
-    assert "179728" not in llamadas[1][1]
-    assert "Post para Electro" in salida["respuesta"]
-
-
-def test_no_crea_pieza_si_falla_el_dato_del_que_depende(monkeypatch):
-    llamadas = []
-
-    def especialista(area, pregunta):
-        llamadas.append(area)
-        return {"respuesta": "No pude consultar ventas", "detalle": [
-            {"titulo": "Error de herramienta", "contenido": "SQL no disponible"}]}
-
-    monkeypatch.setattr(agentes, "delegar", especialista)
-    salida = agentes.responder("¿Qué categoría vendió más en 2025? "
-                              "Armá un post de Instagram sobre esa categoría.")
-    assert llamadas == ["Supply Chain"]
-    assert "No preparé la pieza" in salida["respuesta"]
-
-
-def test_no_crea_pieza_si_supply_rechaza_resultado_no_verificado(monkeypatch):
-    llamadas = []
-
-    def especialista(area, pregunta):
-        llamadas.append(area)
-        return {"respuesta": "No pude verificar el resultado de SQL.", "detalle": []}
-
-    monkeypatch.setattr(agentes, "delegar", especialista)
-    salida = agentes.responder("¿Qué categoría vendió más en 2025? "
-                              "Armá un post sobre esa categoría.")
-    assert llamadas == ["Supply Chain"]
-    assert "No preparé la pieza" in salida["respuesta"]
-
-
-def test_seguimiento_de_anio_usa_historial_sin_hardcodear(monkeypatch):
-    llamadas = []
-
-    def especialista(area, pregunta):
-        llamadas.append((area, pregunta))
-        return {"respuesta": "Resultado", "detalle": []}
-
-    monkeypatch.setattr(agentes, "delegar", especialista)
-    monkeypatch.setattr(agentes, "resolver_turno", lambda *_: {
-        "relacion": "continuacion", "pedido_resuelto":
-        "¿Qué categoría vendió más unidades en 2026?", "modo": "analisis",
-        "guardar_ahora": False})
-    previo = [{"rol": "assistant", "contenido": "Resultado de ventas",
-               "contexto": {"area": "Supply Chain",
-                            "pedido": "¿Qué categoría vendió más unidades en 2025?",
-                            "modo": "analisis", "fuentes_usuario": [
-                                "¿Qué categoría vendió más unidades en 2025?"]}}]
-    salida = agentes.responder("y los del 2026?", historial=previo)
-    assert llamadas == [("Supply Chain", "¿Qué categoría vendió más unidades en 2026?")]
-    assert salida["respuesta"] == "Resultado"
-
-
-def test_consulta_de_contacto_sigue_contexto_marketing(monkeypatch):
-    llamadas = []
-
-    def especialista(area, pregunta, **_opciones):
-        llamadas.append((area, pregunta))
-        return {"respuesta": "No hay correo confirmado", "detalle": []}
-
-    monkeypatch.setattr(agentes, "delegar", especialista)
-    monkeypatch.setattr(agentes, "resolver_turno", lambda *_: {
-        "relacion": "continuacion", "pedido_resuelto":
-        "¿A dónde escribe un cliente de Hornero con problemas de envío?",
-        "modo": "consulta", "guardar_ahora": False})
-    previo = [{"rol": "user", "contenido": "Escribí un email para recuperar clientes con una entrega"}]
-    salida = agentes.responder("¿A dónde puede escribir una persona con problemas de envío?",
-                              historial=previo)
-    assert llamadas[0][0] == "Marketing"
-    assert "No hay correo confirmado" in salida["respuesta"]
-
-
-def test_datos_para_completar_borrador_se_delegan_con_contexto(monkeypatch):
-    llamadas = []
-
-    def especialista(area, pregunta, **opciones):
-        llamadas.append((area, pregunta, opciones))
-        return {"respuesta": "Borrador actualizado, aún pendiente", "detalle": []}
-
-    monkeypatch.setattr(agentes, "delegar", especialista)
-    monkeypatch.setattr(agentes, "resolver_turno", lambda *_: {
-        "relacion": "continuacion", "pedido_resuelto":
-        "Proponé un WhatsApp con 15% en Cocina, nombre Sofia, link1.com y bases.com",
-        "modo": "pieza", "guardar_ahora": False})
-    previo = [
-        {"rol": "user", "contenido": "Proponé un WhatsApp con 15% en Cocina y guardalo"},
-        {"rol": "assistant", "contenido": "Hola {nombre}. [link corto] "
-         "Bases y condiciones: [link]\n\n⚠️ No la guardé como aprobada."},
-    ]
-    salida = agentes.responder(
-        'el nomre es "Sofia", el primer link es "link1.com" y el segundo "bases.com"',
-        historial=previo)
-    assert llamadas[0][0] == "Marketing"
-    assert "15% en Cocina" in llamadas[0][1]
-    assert "link1.com" in llamadas[0][1]
-    assert llamadas[0][2]["guardar"] is False
-    assert "Borrador anterior" not in llamadas[0][1]
-    assert "Borrador actualizado" in salida["respuesta"]
-
-
-def test_secuencia_contextual_conserva_pedido_sin_heredar_guardado(monkeypatch):
-    llamadas = []
-    resueltas = iter([
-        ("WhatsApp para Nuevos con 15% en Cocina, Sofia, link1.com y bases.com", "pieza"),
-        ("WhatsApp para Recurrentes con 15% en Cocina, Sofia, link1.com y bases.com", "pieza"),
-        ("WhatsApp para Recurrentes con 20% en Cocina, Sofia, link1.com y bases.com, "
-         "válido hasta el 31/12", "pieza"),
-        ("Post de Instagram para Recurrentes con 20% en Cocina, válido hasta el 31/12", "pieza"),
-    ])
-
-    def resolver(precio, area, modo, actual):
-        assert "Borrador inventado" not in precio
-        pedido, modo_nuevo = next(resueltas)
-        return {"relacion": "continuacion", "pedido_resuelto": pedido,
-                "modo": modo_nuevo, "guardar_ahora": False}
-
-    def especialista(area, pedido, **opciones):
-        llamadas.append((area, pedido, opciones))
-        return {"respuesta": "Borrador inventado. ⚠️ Aún pendiente", "detalle": [],
-                "modo": "pieza"}
-
-    monkeypatch.setattr(agentes, "resolver_turno", resolver)
-    monkeypatch.setattr(agentes, "delegar", especialista)
-    historial = []
-    mensajes = ["Proponé un WhatsApp para Nuevos con 15% en Cocina y guardalo",
-                'Mi nombre es Sofia; los enlaces son link1.com y bases.com',
-                "Ahora hacelo para Recurrentes", "Que sea del 20% y válido hasta el 31/12",
-                "¿Y cómo quedaría para Instagram?"]
-    for mensaje in mensajes:
-        salida = agentes.responder(mensaje, historial=historial)
-        historial.extend([{"rol": "user", "contenido": mensaje},
-                         {"rol": "assistant", "contenido": salida["respuesta"],
-                          "contexto": salida["contexto"]}])
-    assert [area for area, _, _ in llamadas] == ["Marketing"] * 5
-    assert [opciones["guardar"] for _, _, opciones in llamadas[1:]] == [False] * 4
-    assert "Instagram" in llamadas[-1][1] and "20%" in llamadas[-1][1]
-    assert "Borrador inventado" not in llamadas[-1][1]
-    assert salida["contexto"]["area"] == "Marketing"
-
-
-@pytest.mark.parametrize("area,pregunta,seguimiento,pedido_resuelto", [
-    ("RRHH", "¿Cuántos empleados trabajan remoto?", "¿Y en el centro Norte?",
-     "¿Cuántos empleados trabajan remoto en el centro Norte?"),
-    ("Supply Chain", "¿Cuántas unidades se vendieron en Cuyo en 2025?",
-     "¿Y en Patagonia?", "¿Cuántas unidades se vendieron en Patagonia en 2025?"),
-])
-def test_contexto_analitico_no_comparte_herramientas(monkeypatch, area, pregunta,
-                                                     seguimiento, pedido_resuelto):
-    llamadas = []
-    monkeypatch.setattr(agentes, "delegar", lambda a, p: (
-        llamadas.append((a, p)) or {"respuesta": "Resultado", "detalle": []}))
-    monkeypatch.setattr(agentes, "resolver_turno", lambda *_: {
-        "relacion": "continuacion", "pedido_resuelto": pedido_resuelto,
-        "modo": "analisis", "guardar_ahora": False})
-    previo = agentes.responder(pregunta)
-    historial = [{"rol": "user", "contenido": pregunta},
-                 {"rol": "assistant", "contenido": previo["respuesta"],
-                  "contexto": previo["contexto"]}]
-    siguiente = agentes.responder(seguimiento, historial=historial)
-    assert llamadas == [(area, pregunta), (area, pedido_resuelto)]
-    assert siguiente["contexto"]["area"] == area
-
-
-def test_cambio_de_tema_no_hereda_contexto(monkeypatch):
-    llamadas = []
-    monkeypatch.setattr(agentes, "delegar", lambda area, pedido: (
-        llamadas.append((area, pedido)) or {"respuesta": "OK", "detalle": []}))
-    monkeypatch.setattr(agentes, "resolver_turno", lambda *_: {
-        "relacion": "nuevo", "pedido_resuelto": "", "modo": "analisis",
-        "guardar_ahora": False})
-    previo = [{"rol": "assistant", "contenido": "Mensaje anterior",
-               "contexto": {"area": "Marketing", "pedido": "Armá un WhatsApp",
-                            "modo": "pieza", "fuentes_usuario": ["Armá un WhatsApp"]}}]
-    assert "fuera de alcance" in agentes.responder(
-        "¿Quién ganó el Mundial 2022?", historial=previo)["respuesta"]
-    assert not llamadas
-    salida = agentes.responder("¿Qué factores explican las renuncias?", historial=previo)
-    assert llamadas == [("RRHH", "¿Qué factores explican las renuncias?")]
-    assert salida["contexto"]["area"] == "RRHH"
-
-
-def test_resolvedor_rechaza_datos_inventados_y_guardado_heredado(monkeypatch):
-    from common import config
-
-    class LLMFalso:
-        def __init__(self, datos):
-            self.datos = datos
-
-        def bind(self, **_):
-            return self
-
-        def invoke(self, _):
-            return SimpleNamespace(content=json.dumps(self.datos))
-
-    datos = {"relacion": "continuacion", "pedido_resuelto":
-             "WhatsApp con 15% en Cocina, válido hasta el 31/12",
-             "modo": "pieza", "guardar_ahora": False, "evidencia_guardado": ""}
-    monkeypatch.setattr(config, "crear_llm", lambda **_: LLMFalso(datos))
-    with pytest.raises(ValueError, match="cifras"):
-        contexto.resolver_turno("WhatsApp con 15% en Cocina", "Marketing", "pieza",
-                                "Hacelo para Recurrentes")
-    datos["pedido_resuelto"] = "WhatsApp con 15% en Cocina para Recurrentes"
-    datos["guardar_ahora"] = True
-    datos["evidencia_guardado"] = "guardalo"
-    with pytest.raises(ValueError, match="autorizado"):
-        contexto.resolver_turno("WhatsApp con 15% en Cocina y guardalo", "Marketing", "pieza",
-                                "Hacelo para Recurrentes")
-    datos["guardar_ahora"] = False
-    datos["evidencia_guardado"] = ""
-    assert contexto.resolver_turno("WhatsApp con 15% en Cocina", "Marketing", "pieza",
-                                  "Hacelo para Recurrentes")["relacion"] == "continuacion"
-
-
-def test_no_pasa_resultado_sql_completo_a_marketing(monkeypatch):
-    llamadas = []
-
-    def especialista(area, pregunta):
-        llamadas.append((area, pregunta))
-        if area == "Supply Chain":
-            return {"respuesta": "Electro: 179.728 unidades vendidas en 2025.",
-                    "detalle": [], "dato_para_marketing": {"categoria": "Electro"}}
-        return {"respuesta": "Post de Electro", "detalle": []}
-
-    monkeypatch.setattr(agentes, "delegar", especialista)
-    salida = agentes.responder("¿Qué categoría vendió más unidades en 2025? "
-                              "Armá un post de Instagram sobre esa categoría.")
-    assert "179.728" in salida["respuesta"]
-    assert "179.728" not in llamadas[1][1]
-    assert "Electro" in llamadas[1][1]
-
-
-def test_orquestador_rechaza_sin_delegar(monkeypatch):
-    monkeypatch.setattr(agentes, "delegar", lambda *_: pytest.fail("No debía delegar"))
-    assert "fuera de alcance" in agentes.responder("¿Quién ganó el Mundial 2022?")["respuesta"]
-    assert "Separá" in agentes.responder("¿Qué dicen las ventas y las renuncias?")["respuesta"]
-    assert "Escribí" in agentes.responder(" ")["respuesta"]
-
-
-def test_fecha_actual_usa_tool_y_no_abre_alcance(monkeypatch):
-    from etapa1.tools import fecha_de_hoy
-
-    monkeypatch.setattr(agentes, "delegar", lambda *_: pytest.fail("No debía delegar"))
-    fecha = fecha_de_hoy.invoke({"formato": "texto"})
-    salida = agentes.responder("¿Qué día es hoy?")
-    assert salida["respuesta"] == f"Hoy es {fecha}."
-    assert salida["detalle"][0] == {"titulo": "Tool: fecha_de_hoy", "contenido": fecha}
-    assert "fuera de alcance" in agentes.responder("¿Quién ganó el Mundial 2022?")["respuesta"]
-
-
-def test_orquestador_fallo_especialista_sin_cifras(monkeypatch):
-    def falla(*_):
-        raise RuntimeError("Especialista inaccesible")
-
-    monkeypatch.setattr(agentes, "delegar", falla)
-    salida = agentes.responder("¿Qué ventas hubo?")
-    assert "No pude" in salida["respuesta"]
-    assert not any(c.isdigit() for c in salida["respuesta"])
-    assert salida["detalle"][1]["titulo"] == "Error"
-
-
-def test_app_permite_seguir_tras_sugerencia(monkeypatch):
-    from streamlit.testing.v1 import AppTest
-
-    monkeypatch.setattr(agentes, "responder", lambda _pregunta, historial=None: {
-        "respuesta": "Respuesta simulada", "detalle": [],
-    })
-    app = AppTest.from_file(Path(__file__).resolve().parent.parent / "etapa2" / "main.py",
-                            default_timeout=20).run()
-    app.button[3].click().run()
-    assert not app.exception
-    assert len(app.chat_input) == 1
-    app.chat_input[0].set_value("Otra pregunta").run()
-    assert not app.exception
-    assert len(app.chat_message) == 4
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from etapa2 import agentes
+from etapa2.contexto import actualizar_tarea, cargar_memoria, nueva_tarea, requisitos_vigentes
+from etapa2.tools import proyeccion_para
+
+
+def mensaje(nombre=None, argumentos=None, contenido=""):
+    return SimpleNamespace(content=contenido or ("Necesito aclarar el pedido." if nombre is None else ""),
+                           usage_metadata={"total_tokens": 12},
+                           tool_calls=[] if nombre is None else [
+                               {"name": nombre, "args": argumentos or {}, "id": "call"}])
+
+
+class SupervisorFalso:
+    def __init__(self, *mensajes):
+        self.mensajes = iter(mensajes)
+        self.entradas = []
+
+    def invoke(self, mensajes):
+        self.entradas.append(list(mensajes))
+        return next(self.mensajes)
+
+
+def resultado(texto="Respuesta contrastada", **extras):
+    return {"respuesta": texto, "detalle": [{"titulo": "Tool", "contenido": "Evidencia"}],
+            "estado": "ok", **extras}
+
+
+class MemoriaTests(unittest.TestCase):
+    def test_condiciones_parciales_conservan_requisitos_originales(self):
+        tarea = nueva_tarea(cargar_memoria(), "Marketing", "WhatsApp con 15% de descuento hasta el 31/12; bases.com")
+        actualizar_tarea(tarea, "Ahora para Premium", [
+            {"campo": "segmento", "valor": "Premium", "cita": "para Premium"}], 2)
+        requisitos = requisitos_vigentes(tarea)
+        self.assertIn("15% de descuento", requisitos)
+        self.assertIn("31/12", requisitos)
+        self.assertIn("bases.com", requisitos)
+
+    def test_instruccion_intermedia_no_extraida_llega_a_validacion(self):
+        tarea = nueva_tarea(cargar_memoria(), "Marketing", "Un mensaje de lanzamiento")
+        actualizar_tarea(tarea, "Incluí 12% hasta el 20/12, bases.test", [], 2)
+        actualizar_tarea(tarea, "Más breve", [], 3)
+        self.assertIn("12% hasta el 20/12, bases.test", requisitos_vigentes(tarea))
+
+    def test_reemplaza_condicion_que_no_habia_sido_extraida(self):
+        tarea = nueva_tarea(cargar_memoria(), "Marketing", "WhatsApp con 15% de descuento hasta el 31/12")
+        actualizar_tarea(tarea, "Ahora 20%", [{"campo": "descuento", "valor": "20%",
+            "cita": "Ahora 20%", "reemplaza": "15%"}], 2)
+        self.assertNotIn("15%", requisitos_vigentes(tarea))
+        self.assertIn("20%", requisitos_vigentes(tarea))
+        self.assertIn("31/12", requisitos_vigentes(tarea))
+
+    def test_quitar_ultima_condicion_no_resucita_promocion(self):
+        tarea = nueva_tarea(cargar_memoria(), "Marketing", "Un WhatsApp con 15% de descuento")
+        actualizar_tarea(tarea, tarea["pedidos"][0], [{"campo": "descuento", "valor": "15%",
+            "cita": "15% de descuento"}], 1)
+        actualizar_tarea(tarea, "Quitá la promoción", [{"campo": "descuento", "valor": None,
+            "cita": "Quitá la promoción"}], 2)
+        self.assertFalse(tarea["condiciones"])
+        self.assertNotIn("15%", requisitos_vigentes(tarea))
+
+    def test_eliminar_campo_con_cita_amplia_no_borra_otros_datos(self):
+        base = "WhatsApp con 15% de descuento hasta el 31/12; bases.com"
+        tarea = nueva_tarea(cargar_memoria(), "Marketing", base)
+        actualizar_tarea(tarea, base, [{"campo": "descuento", "valor": "15%", "cita": base}], 1)
+        actualizar_tarea(tarea, "Quitá el descuento", [{"campo": "descuento", "valor": None,
+                                                      "cita": "Quitá el descuento"}], 2)
+        requisitos = requisitos_vigentes(tarea)
+        self.assertIn("WhatsApp", requisitos)
+        self.assertIn("31/12", requisitos)
+        self.assertIn("bases.com", requisitos)
+        self.assertNotIn("15%", requisitos)
+
+    def test_deltas_conservan_condiciones_y_procedencia(self):
+        memoria = cargar_memoria()
+        tarea = nueva_tarea(memoria, "Marketing", "WhatsApp con 15% de descuento hasta el 31/12")
+        actualizar_tarea(tarea, tarea["pedidos"][0], [
+            {"campo": "descuento", "valor": "15%", "cita": "15% de descuento"},
+            {"campo": "vigencia", "valor": "31/12", "cita": "hasta el 31/12"}], 1)
+        actualizar_tarea(tarea, "Ahora para Recurrentes", [
+            {"campo": "segmento", "valor": "Recurrentes", "cita": "para Recurrentes"}], 2)
+        self.assertEqual(tarea["condiciones"]["descuento"]["valor"], "15%")
+        self.assertEqual(tarea["condiciones"]["vigencia"]["turno"], 1)
+        actualizar_tarea(tarea, "Que sea del 20%", [
+            {"campo": "descuento", "valor": "20%", "cita": "del 20%"}], 3)
+        self.assertEqual(tarea["condiciones"]["descuento"]["valor"], "20%")
+
+    def test_dato_inventado_no_modifica_estado(self):
+        tarea = nueva_tarea(cargar_memoria(), "Marketing", "Un post")
+        previo = deepcopy(tarea)
+        with self.assertRaises(ValueError):
+            actualizar_tarea(tarea, "Ahora para Recurrentes", [
+                {"campo": "vigencia", "valor": "31/12", "cita": "Recurrentes"}], 2)
+        self.assertEqual(tarea, previo)
+
+    def test_memoria_no_se_comparte_por_referencia(self):
+        original = cargar_memoria()
+        nueva_tarea(original, "RRHH", "Políticas")
+        copia = cargar_memoria(memoria=original)
+        copia["tareas"]["t1"]["pedidos"].append("Otra consulta")
+        self.assertEqual(original["tareas"]["t1"]["pedidos"], ["Políticas"])
+
+    def test_migra_tareas_antiguas_sin_reabrir_permisos_de_guardado(self):
+        memoria = cargar_memoria([{"rol": "assistant", "contenido": "Borrador",
+            "contexto": {"area": "Marketing", "pedido": "WhatsApp", "pieza_ultima": "Hola"}},
+            {"rol": "assistant", "contenido": "Otra área", "contexto": None}])
+        self.assertEqual(memoria["tareas"]["t1"]["pieza"], "Hola")
+        self.assertEqual(memoria["tareas"]["t1"]["estado"], "historico")
+
+
+class SupervisorTests(unittest.TestCase):
+    def test_negacion_no_habilita_guardado_aunque_llm_se_equivoque(self):
+        memoria = cargar_memoria()
+        tarea = nueva_tarea(memoria, "Marketing", "Un mensaje")
+        tarea.update(pieza="Texto", estado="ok")
+        salida = self.ejecutar("No la guardes", SupervisorFalso(mensaje("delegar_marketing", {
+            "pedido": "No la guardes", "tarea_id": "t1", "guardar": True,
+            "evidencia_guardado": "No la guardes", "solo_guardar": True}), mensaje()),
+            lambda *a, **kw: self.fail("La negación debe bloquear la escritura"), memoria=memoria)
+        self.assertTrue(any(p["titulo"] == "Control de delegación" for p in salida["detalle"]))
+
+    def test_consulta_con_cambios_no_habilita_guardar_pieza_anterior(self):
+        memoria = cargar_memoria()
+        tarea = nueva_tarea(memoria, "Marketing", "Push para Nuevos")
+        tarea.update(pieza="Pieza para Nuevos", estado="ok")
+        consulta = self.ejecutar("Ahora para Premium, ¿qué reglas aplican?", SupervisorFalso(
+            mensaje("delegar_marketing", {"pedido": "Ahora para Premium, ¿qué reglas aplican?",
+                "tarea_id": "t1", "modo": "consulta", "cambios": [
+                    {"campo": "segmento", "valor": "Premium", "cita": "para Premium"}]}), mensaje()),
+            lambda *a, **kw: resultado("Reglas del canal"), memoria=memoria)
+        self.assertTrue(consulta["memoria"]["tareas"]["t1"]["pieza_desactualizada"])
+        guardado = self.ejecutar("Guardala", SupervisorFalso(mensaje("delegar_marketing", {
+            "pedido": "Guardala", "tarea_id": "t1", "guardar": True,
+            "evidencia_guardado": "Guardala", "solo_guardar": True}), mensaje()),
+            lambda *a, **kw: self.fail("No se debe guardar una pieza sin adaptar"), memoria=consulta["memoria"])
+        self.assertTrue(any(p["titulo"] == "Control de delegación" for p in guardado["detalle"]))
+
+    def ejecutar(self, pregunta, supervisor, especialista=None, memoria=None, historial=None):
+        with patch.object(agentes, "crear_supervisor", return_value=supervisor), \
+                patch.object(agentes, "delegar", side_effect=especialista or (lambda *a, **kw: resultado())):
+            return agentes.responder(pregunta, historial=historial, memoria=memoria)
+
+    def test_cambio_de_area_y_regreso_conserva_tarea(self):
+        primero = self.ejecutar("Armá un WhatsApp con 15% de descuento", SupervisorFalso(
+            mensaje("delegar_marketing", {"pedido": "Armá un WhatsApp con 15% de descuento",
+                "cambios": [{"campo": "descuento", "valor": "15%", "cita": "15% de descuento"}]}), mensaje(contenido="[[pieza:t1:r1:d1]]")),
+            lambda *a, **kw: resultado("Hola", pieza="Hola", pendientes=["falta vigencia"], estado="pendiente"))
+        segundo = self.ejecutar("Consultá las renuncias", SupervisorFalso(
+            mensaje("delegar_rrhh", {"pedido": "Consultá las renuncias"}), mensaje()), memoria=primero["memoria"])
+        llamadas = []
+        tercero = self.ejecutar("Volvamos al WhatsApp, ahora para Recurrentes", SupervisorFalso(
+            mensaje("delegar_marketing", {"pedido": "Volvamos al WhatsApp, ahora para Recurrentes",
+                "tarea_id": "t1", "cambios": [{"campo": "segmento", "valor": "Recurrentes",
+                                               "cita": "para Recurrentes"}]}), mensaje(contenido="[[pieza:t1:r3:d1]]")),
+            lambda area, pedido, **kw: llamadas.append((area, pedido, kw)) or resultado("Adaptado", pieza="Adaptado"),
+            memoria=segundo["memoria"])
+        self.assertEqual(len(tercero["memoria"]["tareas"]), 2)
+        self.assertEqual(tercero["memoria"]["activa"], "t1")
+        self.assertIn("15%", llamadas[0][1])
+        self.assertNotIn("Consultá las renuncias", llamadas[0][1])
+        self.assertFalse(llamadas[0][2]["quiere_guardar"])
+        self.assertEqual(llamadas[0][2]["referencia_editorial"], "Hola")
+        self.assertIn("falta vigencia", llamadas[0][1])
+
+    def test_fecha_no_borra_memoria(self):
+        memoria = cargar_memoria()
+        tarea = nueva_tarea(memoria, "Marketing", "WhatsApp")
+        memoria["activa"] = tarea["id"]
+        with patch.object(agentes, "fecha_actual", return_value="fecha real de la tool"):
+            salida = self.ejecutar("¿Qué fecha es hoy?", SupervisorFalso(mensaje("fecha_de_hoy"), mensaje(contenido="Hoy es fecha real de la tool.")),
+                                   memoria=memoria)
+        self.assertIn("fecha real de la tool", salida["respuesta"])
+        self.assertEqual(salida["memoria"]["activa"], "t1")
+
+    def test_recupera_pieza_antigua_sin_regenerar_y_con_version(self):
+        memoria = cargar_memoria()
+        tarea = nueva_tarea(memoria, "Marketing", "Una campaña")
+        tarea.update(pieza="Segunda pieza", estado="ok", respuesta="Segunda pieza",
+                     versiones=[{"pieza": "Primera pieza", "respuesta": "Primera pieza", "estado": "ok"}])
+        salida = self.ejecutar("Mostrame la primera versión", SupervisorFalso(
+            mensaje("recuperar_tarea", {"tarea_id": "t1", "version": 1, "mostrar": True}), mensaje(contenido="[[pieza:t1:v1]]")),
+            lambda *a, **kw: self.fail("No debe invocar un especialista"), memoria=memoria)
+        self.assertEqual(salida["respuesta"], "Primera pieza")
+
+    def test_recuerda_mensajes_de_la_sesion(self):
+        supervisor = SupervisorFalso(mensaje("recordar_conversacion", {"desde": 0}),
+                                    mensaje(contenido="Antes me pediste una campaña."))
+        salida = self.ejecutar("¿Qué te pregunté antes?", supervisor, historial=[
+            {"rol": "user", "contenido": "Prepará una campaña"}])
+        self.assertIn("campaña", salida["respuesta"])
+        observacion = json.loads(supervisor.entradas[1][-1]["content"])
+        self.assertEqual(observacion[0]["contenido"], "Prepará una campaña")
+
+    def test_dependencia_pasa_categoria_pero_no_metricas(self):
+        llamadas = []
+        def especialista(area, pedido, **kw):
+            llamadas.append((area, pedido))
+            if area == "Supply Chain":
+                return resultado("Categoría ganadora: Jardín, 12345 unidades",
+                                 compartible={"Marketing": {"categoria": "Jardín", "unidades": 12345}})
+            return resultado("Post de Jardín", pieza="Post de Jardín")
+        supervisor = SupervisorFalso(
+            mensaje("delegar_supply", {"pedido": "Buscá la categoría ganadora"}),
+            mensaje("delegar_marketing", {"pedido": "creá un post sobre ella", "depende_de": ["t1"]}), mensaje(contenido="[[pieza:t2:r1:d2]]"))
+        salida = self.ejecutar("Buscá la categoría ganadora y creá un post sobre ella", supervisor, especialista)
+        self.assertIn("Jardín", llamadas[1][1])
+        self.assertNotIn("12345", llamadas[1][1])
+        self.assertEqual(salida["memoria"]["tareas"]["t2"]["dependencias"], ["t1"])
+
+    def test_dependencia_se_conserva_al_adaptar(self):
+        memoria = cargar_memoria()
+        fuente = nueva_tarea(memoria, "Supply Chain", "Ventas")
+        fuente.update(estado="ok", compartible={"Marketing": {"categoria": "Muebles"}})
+        tarea = nueva_tarea(memoria, "Marketing", "Un post")
+        tarea["dependencias"] = [fuente["id"]]
+        llamadas = []
+        self.ejecutar("Ahora para otro segmento", SupervisorFalso(
+            mensaje("delegar_marketing", {"pedido": "Ahora para otro segmento", "tarea_id": "t2"}), mensaje()),
+            lambda a, p, **kw: llamadas.append(p) or resultado(), memoria=memoria)
+        self.assertIn("Muebles", llamadas[0])
+
+    def test_dependencia_fallida_no_ejecuta_marketing(self):
+        llamadas = []
+        def especialista(area, pedido, **kw):
+            llamadas.append(area)
+            return resultado("Falló SQL", estado="error")
+        supervisor = SupervisorFalso(
+            mensaje("delegar_supply", {"pedido": "Consultá ventas"}),
+            mensaje("delegar_marketing", {"pedido": "armá el post", "depende_de": ["t1"]}),
+            mensaje(contenido="No pude verificar la categoría."))
+        salida = self.ejecutar("Consultá ventas y armá el post", supervisor, especialista)
+        self.assertEqual(llamadas, ["Supply Chain"])
+        self.assertEqual(len(salida["memoria"]["tareas"]), 1)
+        self.assertTrue(any(p["titulo"] == "Control de delegación" for p in salida["detalle"]))
+
+    def test_no_permite_copiar_resultado_interno_en_instruccion(self):
+        salida = self.ejecutar("Prepará un post", SupervisorFalso(
+            mensaje("delegar_marketing", {"pedido": "Prepará un post con 12345 unidades"}),
+            mensaje(contenido="Necesito aclarar el pedido.")),
+            lambda *a, **kw: self.fail("No debe delegar datos agregados"))
+        self.assertFalse(salida["memoria"]["tareas"])
+
+    def test_fallo_del_supervisor_preserva_memoria(self):
+        memoria = cargar_memoria()
+        nueva_tarea(memoria, "Supply Chain", "Ventas")
+        with patch.object(agentes, "crear_supervisor", side_effect=RuntimeError("No disponible")):
+            salida = agentes.responder("Continuemos", memoria=memoria)
+        self.assertEqual(salida["memoria"]["tareas"], memoria["tareas"])
+        self.assertIn("conservaron", salida["respuesta"])
+
+    def test_fallo_del_especialista_conserva_cambios_y_ultima_pieza(self):
+        memoria = cargar_memoria()
+        tarea = nueva_tarea(memoria, "Marketing", "WhatsApp")
+        tarea.update(pieza="Versión anterior", estado="ok")
+        salida = self.ejecutar("Ahora para Premium", SupervisorFalso(mensaje("delegar_marketing", {
+            "pedido": "Ahora para Premium", "tarea_id": "t1", "cambios": [
+                {"campo": "segmento", "valor": "Premium", "cita": "para Premium"}]}), mensaje()),
+            lambda *a, **kw: (_ for _ in ()).throw(RuntimeError("Sin conexión")), memoria=memoria)
+        tarea = salida["memoria"]["tareas"]["t1"]
+        self.assertEqual(tarea["pieza"], "Versión anterior")
+        self.assertEqual(tarea["estado"], "error")
+        self.assertEqual(tarea["condiciones"]["segmento"]["valor"], "Premium")
+
+    def test_guardado_solo_usa_pieza_exacta_y_autorizacion_actual(self):
+        memoria = cargar_memoria()
+        tarea = nueva_tarea(memoria, "Marketing", "Un mensaje")
+        tarea.update(pieza="Texto exacto revisado", estado="ok", metadatos={"canal": "WhatsApp"})
+        opciones = []
+        self.ejecutar("Guardá la pieza", SupervisorFalso(mensaje("delegar_marketing", {
+            "pedido": "Guardá la pieza", "tarea_id": "t1", "guardar": True,
+            "evidencia_guardado": "Guardá la pieza", "solo_guardar": True}), mensaje()),
+            lambda a, p, **kw: opciones.append(kw) or resultado(estado="guardado"), memoria=memoria)
+        self.assertEqual(opciones[0]["pieza_existente"], "Texto exacto revisado")
+
+    def test_guardado_heredado_se_bloquea(self):
+        salida = self.ejecutar("Cambialo", SupervisorFalso(mensaje("delegar_marketing", {
+            "pedido": "Cambialo", "guardar": True, "evidencia_guardado": "guardalo"}), mensaje()),
+            lambda *a, **kw: self.fail("No debía guardar"))
+        self.assertFalse(salida["memoria"]["tareas"])
+
+    def test_rechazo_no_borra_tareas_ni_ejecuta_especialistas(self):
+        memoria = cargar_memoria()
+        nueva_tarea(memoria, "RRHH", "Una consulta")
+        salida = self.ejecutar("Consulta ajena", SupervisorFalso(mensaje("fuera_de_alcance"), mensaje(contenido="Esa consulta está fuera de alcance.")),
+                              lambda *a, **kw: self.fail("No debía delegar"), memoria=memoria)
+        self.assertIn("fuera de alcance", salida["respuesta"])
+        self.assertIn("t1", salida["memoria"]["tareas"])
+
+    def test_interlocutor_recibe_ambos_roles_y_redacta_sin_delegar(self):
+        supervisor = SupervisorFalso(mensaje(contenido="Podemos discutir esa limitación."))
+        historial = [{"rol": "user", "contenido": "Analizá los supuestos"},
+                     {"rol": "assistant", "contenido": "La correlación no implica causalidad."}]
+        salida = self.ejecutar("¿Por qué decís eso?", supervisor,
+            lambda *a, **kw: self.fail("No necesita otra consulta"), historial=historial)
+        entradas = supervisor.entradas[0]
+        self.assertEqual([m["role"] for m in entradas[-3:]], ["user", "assistant", "user"])
+        self.assertEqual(sum(m["role"] == "system" for m in entradas), 1)
+        self.assertIn("causalidad", entradas[-2]["content"])
+        self.assertEqual(salida["respuesta"], "Podemos discutir esa limitación.")
+
+    def test_resultado_es_evidencia_no_reemplaza_respuesta_final(self):
+        supervisor = SupervisorFalso(mensaje("delegar_rrhh", {"pedido": "Revisá políticas"}),
+                                    mensaje(contenido="Te explico el alcance de lo encontrado."))
+        salida = self.ejecutar("Revisá políticas", supervisor,
+                              lambda *a, **kw: resultado("Resultado documentado"))
+        observacion = json.loads(supervisor.entradas[1][-1]["content"])
+        self.assertEqual(observacion["respuesta"], "Resultado documentado")
+        self.assertEqual(salida["respuesta"], "Te explico el alcance de lo encontrado.")
+
+    def test_pieza_revisada_se_inserta_exacta_en_respuesta_natural(self):
+        supervisor = SupervisorFalso(mensaje("delegar_marketing", {"pedido": "Un post"}),
+                                    mensaje(contenido="Te propongo esto:\n[[pieza:t1:r1:d1]]\n¿Lo ajustamos?"))
+        salida = self.ejecutar("Un post", supervisor,
+                              lambda *a, **kw: resultado("Revisión", pieza="Copy EXACTO: áé 42."))
+        self.assertEqual(salida["respuesta"], "Te propongo esto:\nCopy EXACTO: áé 42.\n¿Lo ajustamos?")
+
+    def test_reescritura_no_revisada_dispara_control_de_integridad(self):
+        supervisor = SupervisorFalso(mensaje("delegar_marketing", {"pedido": "Un post"}),
+            mensaje(contenido="Copy alterado sin revisión"), mensaje(contenido="Te propongo [[pieza:t1:r1:d1]]"))
+        salida = self.ejecutar("Un post", supervisor,
+                              lambda *a, **kw: resultado("Revisión", pieza="Copy revisado"))
+        self.assertEqual(len(supervisor.entradas), 3)
+        self.assertIn("Control de integridad", supervisor.entradas[2][-1]["content"])
+        self.assertEqual(salida["respuesta"], "Te propongo Copy revisado")
+
+    def test_busca_historia_completa_y_recupera_final_de_mensaje_largo(self):
+        historial = [{"rol": "assistant", "contenido": "Inicio " + "x" * 19000 + " presupuesto=7"},
+                     {"rol": "user", "contenido": "Otro asunto"}]
+        sesion = agentes.Sesion("Recordá", historial, cargar_memoria())
+        encontrados = sesion.ejecutar("buscar_conversacion", {"terminos": ["presupuesto"]})
+        self.assertEqual(encontrados[0]["indice"], 0)
+        pagina = sesion.ejecutar("recordar_conversacion", {"desde": 0, "cantidad": 1,
+                                                        "inicio_caracter": 19000})
+        self.assertIn("presupuesto=7", pagina[0]["contenido"])
+
+    def test_referencias_de_alternativas_son_inmutables(self):
+        sesion = agentes.Sesion("Una pieza; otra alternativa", [], cargar_memoria())
+        with patch.object(agentes, "delegar", side_effect=[resultado("A", pieza="A"), resultado("B", pieza="B")]):
+            primera = sesion.ejecutar("delegar_marketing", {"pedido": "Una pieza"})
+            segunda = sesion.ejecutar("delegar_marketing", {"pedido": "otra alternativa", "tarea_id": "t1", "variante": True})
+        self.assertNotEqual(primera["referencia_pieza"], segunda["referencia_pieza"])
+        self.assertEqual(sesion.piezas[primera["referencia_pieza"]], "A")
+
+    def test_referencia_recuperada_conserva_aviso_de_estado(self):
+        memoria = cargar_memoria()
+        tarea = nueva_tarea(memoria, "Marketing", "Una pieza")
+        tarea.update(pieza="Copy anterior", estado="ok", pieza_desactualizada=True)
+        sesion = agentes.Sesion("Mostramela", [], memoria)
+        observacion = sesion.ejecutar("recuperar_tarea", {"tarea_id": "t1"})
+        self.assertIn("falta adaptarla", sesion.piezas[observacion["referencia_pieza"]])
+
+    def test_limita_bucles_y_registra_tokens_tiempos(self):
+        supervisor = SupervisorFalso(*[mensaje("recordar_conversacion") for _ in range(agentes.MAX_RONDAS)])
+        salida = self.ejecutar("Recordá", supervisor)
+        self.assertIn("límite", salida["respuesta"])
+        self.assertEqual(len(supervisor.entradas), agentes.MAX_RONDAS)
+        self.assertIn("tokens", salida["detalle"][0]["contenido"])
+        self.assertIn("Tiempo total", salida["detalle"][-1]["titulo"])
+
+    def test_proyeccion_nunca_transfiere_empleados(self):
+        tarea = nueva_tarea(cargar_memoria(), "RRHH", "Riesgo")
+        tarea.update(estado="ok", compartible={"Marketing": {"categoria": "Empleado 1001"}})
+        with self.assertRaises(ValueError):
+            proyeccion_para(tarea, "Marketing")
+
+
+if __name__ == "__main__":
+    unittest.main()

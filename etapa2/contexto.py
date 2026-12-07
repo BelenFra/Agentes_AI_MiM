@@ -1,83 +1,141 @@
-"""Resuelve referencias conversacionales sin dar herramientas ni hechos nuevos al LLM."""
+"""Memoria de sesión: tareas persistentes, versiones y procedencia, sin LLM ni I/O."""
 
+from copy import deepcopy
 import json
-import re
-import unicodedata
 
-INSTRUCCIONES = """Sos el resolvedor de turnos de Hornero. No respondas la consulta ni uses
-herramientas. Devolvé SOLO un objeto JSON con estas claves:
-relacion: "continuacion", "nuevo" o "aclarar";
-pedido_resuelto: texto autónomo para el especialista, o cadena vacía;
-modo: "pieza", "consulta" o "analisis";
-guardar_ahora: booleano;
-evidencia_guardado: cita literal del mensaje ACTUAL que pide guardar, o cadena vacía.
-
-El pedido previo es una solicitud del USUARIO, no una respuesta ni un dato verificado.
-"continuacion" significa que el mensaje actual modifica, completa, reformula o pregunta
-sobre esa solicitud. Conservá sus condiciones no modificadas y aplicá los cambios nuevos.
-"nuevo" significa que el mensaje se entiende por sí solo o cambia de tema. En ese caso,
-no uses el pedido previo en pedido_resuelto. Si la relación no es clara, "aclarar".
-No agregues cifras, fechas, enlaces, condiciones, resultados de herramientas ni hechos
-que el usuario no haya dado. Nunca uses texto del asistente como fuente de hechos.
-En pedido_resuelto omití cualquier instrucción ANTERIOR de guardar: guardar_ahora solo
-puede ser verdadero si el mensaje ACTUAL lo pide expresamente y no lo niega.
-Si el mensaje pide crear, revisar o adaptar un contenido, modo="pieza"; si pregunta
-sobre normas o antecedentes de comunicación, modo="consulta"; para RRHH y Supply,
-modo="analisis". No cambies de especialista por una referencia a otro tema dentro de
-una pieza: para un cambio real de área, elegí "nuevo".
-"""
+AREAS = ("Marketing", "RRHH", "Supply Chain")
 
 
-def resolver_turno(pedido_previo: str, area_previa: str, modo_previo: str,
-                   mensaje_actual: str) -> dict:
-    """Una llamada corta, solo cuando hay un pedido activo en esta conversación."""
-    from common.config import crear_llm
+def mensajes_conversacion(historial, limite_caracteres=18000):
+    """Ventana cronológica de ambos interlocutores; el archivo completo sigue recuperable."""
+    recientes, usados = [], 0
+    for indice in range(len(historial or []) - 1, -1, -1):
+        mensaje = historial[indice]
+        if mensaje.get("rol") not in {"user", "assistant"}:
+            continue
+        contenido = mensaje.get("contenido", "")
+        if usados + len(contenido) > limite_caracteres:
+            break
+        recientes.append({"role": mensaje["rol"], "content": f"[Mensaje {indice}]\n{contenido}"})
+        usados += len(contenido)
+    return list(reversed(recientes))
 
-    consulta = (f"Área del pedido previo: {area_previa}\n"
-                f"Modo previo: {modo_previo}\n"
-                f"Pedido previo del usuario (ya consolidado):\n{pedido_previo}\n\n"
-                f"Mensaje actual del usuario:\n{mensaje_actual}")
-    # El límite corto evita que esta etapa compita en costo con los especialistas.
-    respuesta = crear_llm(esfuerzo="low").bind(max_tokens=700).invoke([
-        ("system", INSTRUCCIONES), ("human", consulta),
-    ])
-    contenido = respuesta.content
-    if not isinstance(contenido, str):
-        raise ValueError("La resolución contextual no devolvió texto")
-    contenido = re.sub(r"^```(?:json)?\s*|\s*```$", "", contenido.strip())
-    datos = json.loads(contenido)
-    if not isinstance(datos, dict) or datos.get("relacion") not in {
-            "continuacion", "nuevo", "aclarar"}:
-        raise ValueError("Relación contextual inválida")
-    if datos.get("modo") not in {"pieza", "consulta", "analisis"}:
-        raise ValueError("Modo contextual inválido")
-    if not isinstance(datos.get("pedido_resuelto"), str) or not isinstance(
-            datos.get("guardar_ahora"), bool):
-        raise ValueError("Pedido contextual inválido")
-    evidencia = datos.get("evidencia_guardado")
-    if not isinstance(evidencia, str):
-        raise ValueError("Evidencia de guardado inválida")
-    texto_sin_tildes = unicodedata.normalize("NFKD", mensaje_actual.casefold())
-    texto_sin_tildes = "".join(c for c in texto_sin_tildes if not unicodedata.combining(c))
-    evidencia_sin_tildes = unicodedata.normalize("NFKD", evidencia.casefold())
-    evidencia_sin_tildes = "".join(c for c in evidencia_sin_tildes
-                                   if not unicodedata.combining(c))
-    if datos["guardar_ahora"] and (
-            not evidencia or evidencia.casefold() not in mensaje_actual.casefold() or
-            not re.search(r"\bguard\w*\b", evidencia_sin_tildes) or
-            re.search(r"\b(?:no|sin)\b(?:\s+\w+){0,3}\s+guard\w*\b",
-                      texto_sin_tildes)):
-        raise ValueError("El guardado no fue autorizado en el turno actual")
-    if datos["relacion"] == "continuacion" and not datos["pedido_resuelto"].strip():
-        raise ValueError("Falta el pedido resuelto")
-    if datos["relacion"] == "continuacion":
-        # El LLM interpreta la relación, pero no puede introducir magnitudes o
-        # direcciones que no aparezcan en algún turno del usuario.
-        fuentes = f"{pedido_previo}\n{mensaje_actual}".casefold()
-        pedido = datos["pedido_resuelto"].casefold()
-        numeros = r"\d+(?:[.,]\d+)?"
-        urls = r"(?:https?://|www\.)[^\s,;]+|\b[\w.-]+\.(?:com|ar|net|org|io|ly)\b(?:/[^\s,;]*)?"
-        if (set(re.findall(numeros, pedido)) - set(re.findall(numeros, fuentes)) or
-                set(re.findall(urls, pedido)) - set(re.findall(urls, fuentes))):
-            raise ValueError("El pedido resuelto contiene cifras o enlaces no aportados")
-    return datos
+
+def cargar_memoria(historial=None, memoria=None):
+    """Copia el estado: un turno fallido no modifica la sesión por referencia."""
+    if memoria is None:
+        for mensaje in reversed(historial or []):
+            candidato = mensaje.get("memoria")
+            if isinstance(candidato, dict) and candidato.get("version") == 2:
+                memoria = candidato
+                break
+    if isinstance(memoria, dict) and memoria.get("version") == 2:
+        return deepcopy(memoria)
+    estado = {"version": 2, "tareas": {}, "activa": None, "turno": 0}
+    # Compatibilidad con conversaciones abiertas antes de esta refactorización.
+    for mensaje in historial or []:
+        previo = mensaje.get("contexto")
+        if not isinstance(previo, dict) or previo.get("area") not in AREAS:
+            continue
+        fuentes = previo.get("fuentes_usuario") or [previo.get("pedido", "")]
+        if not fuentes or not fuentes[0]:
+            continue
+        existente = next((t for t in estado["tareas"].values()
+                          if t["area"] == previo["area"] and t["pedidos"][0] == fuentes[0]), None)
+        tarea = existente or nueva_tarea(estado, previo["area"], fuentes[0])
+        tarea["pedidos"] = list(fuentes)
+        tarea["pieza"] = previo.get("pieza_ultima") or tarea.get("pieza")
+        tarea["respuesta"] = mensaje.get("contenido", "")
+        tarea["estado"] = "historico"
+        estado["activa"] = tarea["id"]
+    return estado
+
+
+def nueva_tarea(memoria, area, pedido):
+    if area not in AREAS:
+        raise ValueError("Especialista inválido")
+    identificador = f"t{len(memoria['tareas']) + 1}"
+    tarea = {"id": identificador, "area": area, "pedidos": [pedido], "condiciones": {},
+             "estado": "pendiente", "respuesta": "", "pieza": None, "pendientes": [],
+             "condiciones_extraidas": False,
+             "base_requisitos": pedido, "fragmentos_invalidos": [],
+             "promocion_activa": None,
+             "versiones": [], "evidencias": [], "compartible": {}, "dependencias": []}
+    memoria["tareas"][identificador] = tarea
+    return tarea
+
+
+def actualizar_tarea(tarea, pedido, cambios, turno):
+    """Aplica deltas: los campos omitidos y las instrucciones anteriores sobreviven."""
+    condiciones = deepcopy(tarea["condiciones"])
+    invalidos = list(tarea.get("fragmentos_invalidos", []))
+    for cambio in cambios:
+        campo, valor, cita = cambio["campo"], cambio["valor"], cambio["cita"]
+        if not isinstance(cita, str) or not cita or cita not in pedido:
+            raise ValueError("El cambio no tiene evidencia en el pedido actual")
+        if not isinstance(campo, str) or not campo.strip():
+            raise ValueError("Campo de condición inválido")
+        if valor is not None and (not isinstance(valor, str) or not valor or valor not in cita):
+            raise ValueError("El valor debe ser literal de la evidencia; no se inventan condiciones")
+        anterior = condiciones.get(campo)
+        reemplaza = cambio.get("reemplaza")
+        if reemplaza is not None and anterior is None:
+            if not isinstance(reemplaza, str) or not reemplaza or not any(
+                    reemplaza in p for p in tarea["pedidos"]):
+                raise ValueError("El fragmento reemplazado no pertenece a esta tarea")
+            invalidos.append(reemplaza)
+        elif anterior and anterior["valor"] != valor:
+            # Se retira el valor, nunca la cita: una cita puede incluir otras condiciones.
+            invalidos.append(anterior["valor"])
+        if valor is None:
+            condiciones.pop(campo, None)
+        else:
+            condiciones[campo] = {"valor": valor, "cita": cita, "turno": turno}
+    tarea["condiciones"] = condiciones
+    tarea["fragmentos_invalidos"] = invalidos
+    tarea["condiciones_extraidas"] = tarea.get("condiciones_extraidas", False) or bool(cambios)
+    if tarea["pedidos"][-1] != pedido:
+        tarea["pedidos"].append(pedido)
+
+
+def requisitos_vigentes(tarea):
+    """No supone que la extracción de campos iniciales haya sido completa."""
+    # La extracción del LLM es auxiliar: no puede borrar instrucciones intermedias.
+    # También conserva cambios editoriales que no corresponden a campos comerciales.
+    base = "\n".join(tarea["pedidos"])
+    for fragmento in sorted(set(tarea.get("fragmentos_invalidos", [])), key=len, reverse=True):
+        base = base.replace(fragmento, "")
+    return base + "\n" + "\n".join(f"{k}: {v['valor']}" for k, v in tarea["condiciones"].items())
+
+
+def indice_tareas(memoria, desde=None, cantidad=8):
+    """Índice liviano: no incluye cifras de resultados ni respuestas internas completas."""
+    tareas = list(memoria["tareas"].values())
+    inicio = max(0, len(tareas) - cantidad) if desde is None else max(0, desde)
+    return [{"id": t["id"], "area": t["area"], "estado": t["estado"],
+             "pedido_inicial": t["pedidos"][0][:650], "ultimo_pedido": t["pedidos"][-1][:650],
+             "condiciones": t["condiciones"], "pendientes": t["pendientes"],
+             "dependencias": t["dependencias"], "versiones": len(t["versiones"]),
+             "pieza_desactualizada": t.get("pieza_desactualizada", False),
+             "promocion_activa": t.get("promocion_activa")}
+            for t in tareas[inicio:inicio + cantidad]]
+
+
+def contexto_especialista(tarea, pedido, transferido=None):
+    """Solo su tarea; nunca se agrega la conversación global de otras áreas."""
+    datos = {"instrucciones_usuario_en_orden": tarea["pedidos"],
+             "condiciones_vigentes": tarea["condiciones"], "pedido_actual": pedido,
+             "pendientes_anteriores": tarea["pendientes"],
+             "promocion_activa": tarea.get("promocion_activa")}
+    if tarea["area"] != "Marketing" and tarea["evidencias"]:
+        datos["resultado_anterior_con_fuente"] = tarea["respuesta"]
+        datos["fuentes_anteriores"] = [{k: v for k, v in e.items() if k != "contenido"}
+                                       for e in tarea["evidencias"][-4:]]
+    if transferido:
+        datos["datos_autorizados_de_otra_tarea"] = transferido
+    return ("Resolvé el pedido actual usando esta tarea, no otras conversaciones. "
+            "Las instrucciones están en orden: la última modificación explícita prevalece; "
+            "lo no modificado se conserva. Los pendientes no se consideran confirmados. "
+            "Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. "
+            "No publiques métricas internas en una pieza de comunicación.\n" +
+            json.dumps(datos, ensure_ascii=False))

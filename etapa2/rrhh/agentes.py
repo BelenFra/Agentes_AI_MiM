@@ -24,8 +24,10 @@ import time
 from groq import APIStatusError, RateLimitError
 from langchain.agents import create_agent
 
-from common.agent_utils import pasos_para_la_app, resultados_de_tools
+from common.agent_utils import evidencias_de_tools, pasos_para_la_app, resultados_de_tools
+from common.agent_utils import pasos_con_resultados
 from common.config import crear_llm
+from common.trazabilidad import registrar, error_publico
 from etapa2.rrhh.tools import (buscar_en_manual, consultar_empleados, empleados_en_riesgo,
                                factores_de_renuncia, invocar, probabilidad_empleado,
                                simular_escenario)
@@ -85,22 +87,17 @@ agente_rrhh = create_agent(
 def detalle_con_resultados(resultado) -> list[dict]:
     """Como pasos_para_la_app, pero suma lo que devolvió cada tool (recortado), para que en la
     app se vea de dónde salió cada número: los fragmentos del manual, el SQL, el escenario.
-    El recorte (8.000 caracteres) no gasta tokens: el detalle lo lee la persona, no el LLM, y
-    alcanza para la lista de empleados en riesgo más larga (50 filas, ~7.000 caracteres)."""
-    pasos = pasos_para_la_app(resultado)
-    respuestas = [m for m in resultado["messages"] if m.type == "tool"]
-    for paso, msg in zip(pasos, respuestas):
-        paso["contenido"] += f"\n\nResultado:\n{str(msg.content)[:8000]}"
-    return pasos
+    Los resultados se asocian por tool_call_id, no por orden de llegada."""
+    return pasos_con_resultados(resultado)
 
 
-def _ficha_individual(resultado) -> str | None:
+def _ficha_individual(resultado, indice=-1) -> str | None:
     """Evita convertir importancias globales en explicaciones individuales inventadas."""
     mensajes = [contenido for nombre, contenido in resultados_de_tools(resultado)
                 if nombre == "probabilidad_empleado"]
     if not mensajes:
         return None
-    contenido = mensajes[-1]
+    contenido = mensajes[indice]
     try:
         datos = json.loads(contenido) if isinstance(contenido, str) else contenido
     except (ValueError, TypeError):
@@ -131,17 +128,17 @@ def _ficha_individual(resultado) -> str | None:
 
 def _respuesta_escenario(resultado) -> str | None:
     """Conserva población, umbral y transiciones exactas de la simulación."""
-    mensajes = {nombre: contenido for nombre, contenido in resultados_de_tools(resultado)
-                if nombre in
-                {"simular_escenario", "factores_de_renuncia"}}
-    if "simular_escenario" not in mensajes:
+    usadas = resultados_de_tools(resultado)
+    escenarios = [str(contenido) for nombre, contenido in usadas if nombre == "simular_escenario"]
+    if not escenarios:
         return None
-    escenario = str(mensajes["simular_escenario"])
-    if not escenario.startswith("Escenario:"):
+    if any(not escenario.startswith("Escenario:") for escenario in escenarios):
         return "No pude verificar la simulación de RRHH con la herramienta."
-    if "factores_de_renuncia" not in mensajes:
+    escenario = "\n\n".join(escenarios)
+    mensajes_factores = [str(contenido) for nombre, contenido in usadas if nombre == "factores_de_renuncia"]
+    if not mensajes_factores:
         return escenario
-    factores = str(mensajes["factores_de_renuncia"]).splitlines()
+    factores = "\n".join(mensajes_factores).splitlines()
     if not factores or not factores[0].startswith("Modelo:"):
         return escenario
     principales = [linea for linea in factores[1:] if re.match(r"\d+\.", linea)][:5]
@@ -152,8 +149,6 @@ def _respuesta_escenario(resultado) -> str | None:
 
 def _respuesta_sql(resultado) -> str | None:
     """No permite que el agente exterior reinterprete cifras del agente SQL."""
-    if any(nombre != "consultar_empleados" for nombre, _ in resultados_de_tools(resultado)):
-        return None
     mensajes = [contenido for nombre, contenido in resultados_de_tools(resultado)
                 if nombre == "consultar_empleados"]
     if not mensajes:
@@ -170,13 +165,11 @@ def _respuesta_sql(resultado) -> str | None:
 def _respuesta_factores(resultado) -> str | None:
     """Resume el ranking global desde la tool, sin inventar aportes locales."""
     usadas = resultados_de_tools(resultado)
-    if any(nombre != "factores_de_renuncia" for nombre, _ in usadas):
-        return None
     mensajes = [contenido for nombre, contenido in usadas
                 if nombre == "factores_de_renuncia"]
     if not mensajes:
         return None
-    lineas = str(mensajes[-1]).splitlines()
+    lineas = "\n".join(str(m) for m in mensajes).splitlines()
     if not lineas or not lineas[0].startswith("Modelo:"):
         return "No pude verificar los factores del modelo de RRHH."
     principales = [linea for linea in lineas[1:] if re.match(r"\d+\.", linea)][:5]
@@ -186,20 +179,6 @@ def _respuesta_factores(resultado) -> str | None:
             "no es una contribución individual ni demuestra causalidad.")
 
 
-def _fuentes_politicas_compuestas(pregunta: str) -> list[dict]:
-    """Busca por separado cada tema de una pregunta de políticas con varias partes."""
-    partes = [parte.strip(" ¿?.,") for parte in re.split(r"\s+y\s+", pregunta,
-                                                    flags=re.IGNORECASE)]
-    temas = [parte for parte in partes if re.search(
-        r"\b(?:remoto|h[ií]brid|reintegro|internet|licencia|vacaciones|"
-        r"beneficio|capacitaci[oó]n|vi[aá]tico|factura|sueldo)\w*\b",
-        parte, re.IGNORECASE)]
-    if len(temas) < 2:
-        return []
-    return [{"titulo": f"Tool llamada por el código: buscar_en_manual ({tema})",
-             "contenido": buscar_en_manual.invoke({"consulta": tema})} for tema in temas]
-
-
 def responder(pregunta: str) -> dict:
     """Punto de entrada del área de RRHH (lo usa el orquestador de la etapa 2).
 
@@ -207,28 +186,33 @@ def responder(pregunta: str) -> dict:
     """
     inicio = time.perf_counter()
     try:
-        fuentes = _fuentes_politicas_compuestas(pregunta)
-        consulta = pregunta
-        if fuentes:
-            consulta += ("\n\nFUENTES PRECONSULTADAS POR TEMA (manual de RRHH):\n" +
-                         "\n\n".join(f"{paso['titulo']}:\n{paso['contenido']}"
-                                     for paso in fuentes) +
-                         "\n\nUsá los datos exactos de cada sección para responder todas "
-                         "las partes. No confundas reintegro de conectividad con equipamiento.")
-        respuesta, resultado = invocar(agente_rrhh, consulta)
+        respuesta, resultado = invocar(agente_rrhh, pregunta)
     except (RateLimitError, APIStatusError) as error:
+        registrar("especialista_error", agente="rrhh", **error_publico(error))
         # Límite de Groq: mensaje claro en vez de la traza de Python (igual que en la etapa 1)
         return {"respuesta": "Se agotó el cupo de tokens de Groq. Probá de nuevo en unos minutos o "
                              "cambiá el modelo con GROQ_MODELO en el .env (ver CLAUDE.md).",
-                "detalle": [{"titulo": "Error de Groq", "contenido": str(error)[:500]}]}
+                "detalle": [{"titulo": "Error de Groq", "contenido": str(error)[:500]}], "estado": "error"}
     segundos = time.perf_counter() - inicio
-    detalle = fuentes + detalle_con_resultados(resultado) + [
+    detalle = detalle_con_resultados(resultado) + [
         {"titulo": "Tiempo de respuesta (agente de RRHH)", "contenido": f"{segundos:.1f} s"}]
-    texto = (_ficha_individual(resultado) or _respuesta_escenario(resultado)
-             or _respuesta_sql(resultado) or _respuesta_factores(resultado)
-             or sin_marcas_de_cita(respuesta))
+    usadas = resultados_de_tools(resultado)
+    nombres = {nombre for nombre, _ in usadas}
+    # Conservar cada bloque calculado, no elegir uno descartando los restantes.
+    bloques = [_ficha_individual(resultado, i) for i in range(sum(
+        nombre == "probabilidad_empleado" for nombre, _ in usadas))]
+    bloques += [_respuesta_escenario(resultado), _respuesta_sql(resultado)]
+    if "simular_escenario" not in nombres:
+        bloques.append(_respuesta_factores(resultado))
+    if "buscar_en_manual" in nombres or not any(bloques):
+        bloques.append(sin_marcas_de_cita(respuesta))
+    texto = "\n\n".join(bloque for bloque in bloques if bloque)
+    evidencias = evidencias_de_tools(resultado)
+    error = any(e["estado"] == "error" or (e["herramienta"] == "consultar_empleados" and
+                    "SQL:" not in str(e["contenido"])) for e in evidencias)
     return {"respuesta": vosear(texto),
-            "detalle": detalle}
+            "detalle": detalle, "estado": "error" if error else "ok" if usadas else "pendiente",
+            "evidencias": evidencias}
 
 
 def vosear(texto: str) -> str:

@@ -63,24 +63,18 @@ def test_escenario_combina_dos_llamadas_y_no_pierde_la_primera(monkeypatch):
     assert "372 de 516" in salida["respuesta"]
 
 
-def test_escenario_cobre_ejecuta_tool_si_agente_la_omite(monkeypatch):
+def test_no_inventa_escenario_ni_filtros_si_agente_omite_tool(monkeypatch):
     from langchain_core.messages import AIMessage
 
     llamados = []
-    datos = {"variable": "precio_cobre_usd_ton", "cambio": 20, "tipo": "porcentaje",
-             "semanas": 1, "periodo": "2026-01-05 a 2026-01-05", "filas": 1,
-             "filas_fuera_de_rango": 0, "porcentaje_fuera_de_rango": 0,
-             "rango_historico": [7000, 12000], "categorias": {
-                 "Electro": {"unidades_base": 10, "unidades_escenario": 8,
-                             "diferencia_unidades": -2, "cambio_pct": -20}}}
     monkeypatch.setattr(agentes, "_invocar", lambda _: (
         "Puede caer 20%", {"messages": [AIMessage(content="Puede caer 20%")] }))
     monkeypatch.setattr(agentes, "simular_escenario_ventas", SimpleNamespace(
-        invoke=lambda argumentos: llamados.append(argumentos) or datos))
-    salida = agentes.responder("¿Y si el cobre sube 20%?")
-    assert llamados[0]["cambio"] == 20
-    assert "Electro" in salida["respuesta"]
-    assert any("por el código" in paso["titulo"] for paso in salida["detalle"])
+        invoke=lambda argumentos: llamados.append(argumentos)))
+    salida = agentes.responder("¿Y si el cobre sube 20% para Jardín en Cuyo?")
+    assert not llamados
+    assert salida["estado"] == "error"
+    assert "No pude verificar" in salida["respuesta"]
 
 
 def test_pronostico_muestra_datos_verificados_de_la_tool(monkeypatch):

@@ -1,6 +1,7 @@
 """Chat funcional de Etapa 2. Desde esta carpeta: streamlit run main.py."""
 
 import sys
+import json
 from pathlib import Path
 
 import streamlit as st
@@ -8,9 +9,18 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from etapa2.agentes import responder
+from common.rag import precargar_modelo
 
 
 st.set_page_config(page_title="Hornero · Asistente interno", page_icon="🏠", layout="centered")
+
+
+@st.cache_resource
+def arrancar_precarga():
+    precargar_modelo()
+
+
+arrancar_precarga()
 
 st.markdown("""<style>
     .stApp {background: radial-gradient(ellipse at 50% 12%, #25213b 0%, #151620 42%, #101119 82%);
@@ -28,6 +38,8 @@ st.markdown("""<style>
 
 if "historial_etapa2" not in st.session_state:
     st.session_state.historial_etapa2 = []
+if "memoria_etapa2" not in st.session_state:
+    st.session_state.memoria_etapa2 = None
 
 encabezado, nuevo = st.columns([5, 1])
 with encabezado:
@@ -36,6 +48,7 @@ with encabezado:
 with nuevo:
     if st.button("Nuevo chat", help="Borrar esta conversación", use_container_width=True):
         st.session_state.historial_etapa2 = []
+        st.session_state.memoria_etapa2 = None
         st.rerun()
 
 
@@ -46,12 +59,19 @@ def mostrar_detalle(detalle):
         for paso in detalle:
             st.markdown(f"**{paso['titulo']}**")
             st.text(paso["contenido"])
+            if paso["titulo"].startswith("Traza del turno · "):
+                eventos = json.loads(paso["contenido"])
+                turno_id = eventos[0]["turno_id"]
+                st.caption("La traza contiene datos de negocio de este turno; compartila solo para debugging autorizado.")
+                st.download_button("Descargar traza (JSON)", paso["contenido"],
+                    file_name=f"hornero-traza-{turno_id}.json", mime="application/json",
+                    key=f"traza-{turno_id}")
 
 
 pregunta_ejemplo = None
 if not st.session_state.historial_etapa2:
     st.subheader("¿Qué resolvemos hoy?")
-    st.write("Hacé una consulta y la derivamos automáticamente al área correspondiente.")
+    st.write("Conversá sobre Hornero: podemos explorar ideas, consultar datos y retomar lo que venimos hablando.")
     ejemplos = [
         "Armá un post de Instagram para clientes Premium sobre la nueva línea de aires acondicionados.",
         "¿Qué factores explican más las renuncias?",
@@ -75,11 +95,12 @@ if pregunta:
     with st.chat_message("user"):
         st.markdown(pregunta)
     with st.chat_message("assistant"):
-        with st.spinner("Consultando al especialista..."):
-            resultado = responder(pregunta, historial=historial_previo)
+        with st.spinner("Hornero está pensando..."):
+            resultado = responder(pregunta, historial=historial_previo,
+                                  memoria=st.session_state.memoria_etapa2)
         st.markdown(resultado["respuesta"])
         mostrar_detalle(resultado["detalle"])
     st.session_state.historial_etapa2.append({
         "rol": "assistant", "contenido": resultado["respuesta"], "detalle": resultado["detalle"],
-        "contexto": resultado.get("contexto"),
     })
+    st.session_state.memoria_etapa2 = resultado["memoria"]
