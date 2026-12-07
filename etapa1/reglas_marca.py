@@ -24,7 +24,9 @@ REGLAS_POR_CANAL = {
                  "hashtags": "no lleva",
                  "emojis": "hasta 2",
                  "llamado": "un link corto",
-                 "extra": 'los legales van como link a "Bases y condiciones"'},
+                 "extra": 'si hay promoción, los legales (vigencia, "No acumulable" y link a "Bases y '
+                          'condiciones") los agrega el código en la última línea: no los escribas ni '
+                          'los cambies, y dejá el resto del texto lo bastante corto para que entren'},
     "Push": {"largo": "título de hasta 40 caracteres y texto de hasta 90",
              "hashtags": "no lleva",
              "emojis": "hasta 1",
@@ -73,6 +75,22 @@ HASHTAG = re.compile(r"#\w+")
 # marcador ([link], [mail de contacto]), que completa el equipo antes de publicar.
 DIRECCION = re.compile(r"https?://\S+|www\.\S+|[\w.-]+@[\w-]+\.\w+|\b[\w-]+\.(?:com|ar|ly|net|org|io)\b(?:/\S*)?",
                        re.IGNORECASE)
+
+
+# Teléfonos: un "+" opcional y al menos 8 dígitos, con espacios, guiones, puntos o paréntesis en el
+# medio (+54 9 11 1234 5678, 0800-222-3333, (011) 4444-5555). Ningún pedido de la consigna trae
+# teléfonos: si aparece uno, es inventado. No toma precios ($25.000) ni fechas (31/12).
+TELEFONO = re.compile(r"(?<![\w$.,/])\+?\(?\d(?:[\s().-]{0,2}\d){7,}")
+
+
+def _solo_digitos(texto: str) -> str:
+    return re.sub(r"\D", "", texto)
+
+
+def telefonos_no_confirmados(pieza: str, confirmados: str) -> list[str]:
+    """Teléfonos de la pieza que no figuran (con los mismos dígitos) en el texto confirmado."""
+    conocidos = {_solo_digitos(t) for t in TELEFONO.findall(confirmados)}
+    return [t.strip() for t in TELEFONO.findall(pieza) if _solo_digitos(t) not in conocidos]
 
 
 def _largo(texto: str) -> int:
@@ -150,6 +168,11 @@ def controlar_pieza(pieza: str, canal: str, pedido: str = "") -> tuple[list[str]
         problemas.append(f"La pieza tiene links o mails no confirmados "
                          f"({' '.join(no_confirmadas)}): usá solo direcciones provistas "
                          "en el pedido o dejá un marcador para completar.")
+    telefonos = telefonos_no_confirmados(pieza, pedido)
+    medidas.append(f"Teléfonos no confirmados: {len(telefonos)} {' / '.join(telefonos)}")
+    if telefonos:
+        problemas.append(f"La pieza tiene teléfonos que el pedido no trae ({' / '.join(telefonos)}): "
+                         "reemplazalos por el marcador [teléfono].")
     return medidas, problemas
 
 

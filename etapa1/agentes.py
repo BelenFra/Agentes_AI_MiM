@@ -17,6 +17,7 @@ cambiar todo lo que hay detrás sin tocar la app de Streamlit.
 """
 
 import operator
+import json
 import re
 import time
 import unicodedata
@@ -28,7 +29,8 @@ from langgraph.graph import END, START, StateGraph
 
 from common.agent_utils import pasos_para_la_app, resultados_de_tools
 from common.config import crear_llm
-from etapa1.reglas_marca import DIRECCION, controlar_pieza, reglas_de_marca, sin_imagen_sugerida
+from etapa1.reglas_marca import (DIRECCION, controlar_pieza, reglas_de_marca,
+                                 sin_imagen_sugerida, telefonos_no_confirmados)
 from etapa1.tools import buscar_en_guia, buscar_en_historial, guardar_pieza, leer_historial
 
 # "medium" para los agentes con tools: con "low", gpt-oss-20b a veces arma mal el nombre de la tool.
@@ -156,6 +158,171 @@ Respondé en español rioplatense, claro y breve; citá la fuente consultada por
 # 2. El estado: lo que viaja de un agente al siguiente
 # --------------------------------------------------------------------------
 
+# --------------------------------------------------------------------------
+# Patrones de datos que una pieza no puede afirmar si el pedido no los trae
+# --------------------------------------------------------------------------
+
+# Promociones y beneficios. "Sin cargo" suelto cuenta: "tu próxima compra, sin cargo" promete un
+# beneficio aunque no diga "envío" (pasó en la consulta 2 del 2026-12-06).
+PROMOCION = (r"\b(?:\d+(?:[.,]\d+)?\s*%\s*(?:de\s*)?descuento|descuento|cup[oó]n|"
+             r"bonificaci[oó]n|bonificad[oa]s?|cuotas?\s+sin\s+inter[eé]s|sin\s+cargo|"
+             r"sin\s+costo|gratis|de\s+regalo|te\s+regalamos|reintegro)\b")
+TIPO_PROMO = (r"\b(?:descuento|cup[oó]n|bonificaci[oó]n|promo(?:ci[oó]n)?|oferta|"
+              r"cuotas?\s+sin\s+inter[eé]s|sin\s+cargo|sin\s+costo|gratis|regalo|reintegro)\b")
+
+AFIRMACIONES = {
+    "anuncia un lanzamiento no confirmado":
+        r"\b(?:nuev[oa]s?\s+(?:gama|l[ií]nea|colecci[oó]n|generaci[oó]n|modelos?)|lanzamiento)\b",
+    "atribuye características de producto no confirmadas":
+        r"\b(?:inverter|wi[ -]?fi|tecnolog[ií]a|innovaci[oó]n(?:es)?|rendimiento|inteligentes?|"
+        r"eficiencia(?:\s+energ[eé]tica)?|ahorr(?:o|[aá]s|a)\s+(?:de\s+)?energ[ií]a|"
+        r"desde\s+(?:el|tu)\s+(?:m[oó]vil|celular|tel[eé]fono)|garant[ií]a\s+extendida)\b",
+    # Sin exigir "ya": "mejoramos la coordinación con el transportista" también afirma algo de la
+    # operación que nadie confirmó (consulta 2 del 2026-12-06).
+    "afirma condiciones operativas no confirmadas":
+        r"\b(?:(?:ya\s+)?(?:estamos\s+)?(?:reforzando|revisando|mejorando|implementando|"
+        r"optimizando)|reforzamos|revisamos|mejoramos|implementamos|optimizamos|incorporamos|"
+        r"atenci[oó]n\s+(?:por\s+)?(?:chat|whatsapp)|"
+        r"(?:escrib[ií]|contact[aá]|consult[aá]).{0,25}(?:chat|whatsapp|mail)|"
+        r"todos\s+los\s+productos)\b",
+}
+
+
+def afirmaciones_sin_confirmar(patron: str, texto: str, confirmado: str) -> list[str]:
+    """Frases del texto que cumplen el patrón y no aparecen tal cual en lo confirmado.
+
+    Se compara frase por frase y no por categoría: antes, "Escribí un email" en el pedido cumplía
+    una parte del patrón de condiciones operativas y eso alcanzaba para dar por confirmado
+    "mejoramos la coordinación con el transportista" (consulta 2 del 2026-12-06)."""
+    confirmado = confirmado.casefold()
+    return [m.group(0) for m in re.finditer(patron, texto, re.IGNORECASE)
+            if m.group(0).casefold() not in confirmado]
+
+
+def control_del_brief(brief: str, pedido: str) -> list[str]:
+    """Afirmaciones del brief que el pedido no trae (sin LLM).
+
+    El revisor toma el brief como verdadero: si el estratega inventa "una nueva línea de aires
+    inteligentes", el revisor no la saca aunque el control de la pieza la marque (consulta 4 del
+    2026-12-06). Por eso el código revisa el brief antes de que llegue al redactor."""
+    avisos = []
+    for aviso, patron in AFIRMACIONES.items():
+        frases = afirmaciones_sin_confirmar(patron, brief, pedido)
+        if frases:
+            avisos.append(f'{aviso} ("{frases[0]}")')
+    promo = re.search(PROMOCION, brief, re.IGNORECASE)
+    if promo and not re.search(TIPO_PROMO, pedido, re.IGNORECASE):
+        avisos.append(f'propone una promoción que el pedido no trae ("{promo.group(0)}")')
+    for telefono in telefonos_no_confirmados(brief, pedido):
+        avisos.append(f'incluye un teléfono que el pedido no trae ("{telefono}")')
+    return avisos
+
+
+# --------------------------------------------------------------------------
+# Verificador: la parte "agente" del control de datos no confirmados
+# --------------------------------------------------------------------------
+
+VERIFICADOR = """Sos el verificador de datos de Hornero. Comparás una pieza de marketing con lo que
+el usuario confirmó y listás las AFIRMACIONES DE LA PIEZA QUE EL USUARIO NO CONFIRMÓ:
+beneficios o promociones (aunque usen sinónimos: "sin costo", "de regalo", "te lo bonificamos"),
+características o funciones de productos, lanzamientos o productos nuevos, medidas de la empresa
+("mejoramos", "sumamos controles"), plazos, precios, porcentajes, fechas, stock, datos de contacto.
+
+NO marques:
+- lo que está en lo confirmado, aunque esté dicho con otras palabras ("15% en Cocina" confirma
+  "15 % de descuento en la categoría Cocina");
+- marcadores entre corchetes ([link], [DD/MM], [beneficio]): son huecos para completar, no datos;
+- la línea de legales ("Válido hasta...", "No acumulable", "Bases y condiciones: ..."): la arma el
+  código con los datos confirmados;
+- invitaciones o frases de tono sin datos concretos ("descubrí", "comprá fácil", "pensada para vos").
+Ante la duda, no marques: solo afirmaciones concretas que alguien podría reclamar.
+
+Respondé SOLO un array JSON de strings, cada uno con la frase textual de la pieza y entre
+paréntesis qué afirma. Si no hay nada que marcar, respondé []."""
+
+
+def verificar_afirmaciones(pieza: str, confirmados: str) -> tuple[list[str], str]:
+    """Pide al LLM las afirmaciones de la pieza que el usuario no confirmó.
+
+    El código busca palabras exactas ("envío sin cargo"); el LLM entiende sinónimos ("sin costo",
+    "de regalo"). Devuelve (dudas, texto para el detalle). Lo que marca va al revisor como
+    corrección pendiente, pero no bloquea el guardado. Si falla, lo deja escrito en el detalle."""
+    mensajes = [{"role": "system", "content": VERIFICADOR},
+                {"role": "user", "content": f"LO QUE EL USUARIO CONFIRMÓ:\n{confirmados}\n\n"
+                                            f"PIEZA:\n{sin_imagen_sugerida(pieza)}"}]
+    try:
+        respuesta = llm_sin_tools.invoke(mensajes).content
+        lista = json.loads(re.search(r"\[.*\]", respuesta, re.DOTALL).group(0))
+        dudas = [str(d).strip() for d in lista if str(d).strip()]
+    except Exception as error:  # noqa: BLE001 - el verificador es una ayuda, no un requisito
+        return [], f"No se pudo verificar ({type(error).__name__}); queda el control por código."
+    return dudas, ("\n".join(f"- {d}" for d in dudas) if dudas else
+                   "Ninguna afirmación sin confirmar.")
+
+
+# --------------------------------------------------------------------------
+# Legales de WhatsApp: los arma el código
+# --------------------------------------------------------------------------
+
+# Sacar los legales de un texto: marcadores tipo "[link a bases y condiciones]" y oraciones con
+# vigencia, "no acumulable", "bases y condiciones" o "agotar stock".
+_MARCADOR_LEGAL = re.compile(r"\[[^\]\n]*(?:bases|condiciones|legal|vigencia|DD/MM)[^\]\n]*\]",
+                             re.IGNORECASE)
+# Una oración termina en ".", "!" o "?" seguido de espacio o del final: así un link como
+# "hornero.com.ar/bases" no se corta en el primer punto.
+_LETRA = r"(?:[^.!?\n]|[.!?](?=[^\s.!?]))"
+_ORACION_LEGAL = re.compile(_LETRA + r"*\b(?:v[aá]lid[oa]s?\s+(?:del?|hasta)|vigencia|no\s+acumulable|"
+                            r"bases\s+y\s+condiciones|agotar\s+stock|t[eé]rminos\s+y\s+condiciones)"
+                            + _LETRA + r"*[.!?]?", re.IGNORECASE)
+_FECHA = r"\b\d{1,2}/\d{1,2}(?:/\d{2,4})?\b"
+_LINK = re.compile(r"(?:https?://)?(?<![@\w])[\w-]+(?:\.[\w-]+)+/\S*|https?://\S+", re.IGNORECASE)
+
+
+def linea_legal_whatsapp(confirmados: str) -> str:
+    """Arma los legales cortos de un WhatsApp con promoción, solo con datos confirmados."""
+    fechas = list(dict.fromkeys(re.findall(_FECHA, confirmados)))  # sin repetidas, en orden
+    if len(fechas) >= 2:
+        vigencia = f"Válido del {fechas[0]} al {fechas[1]}"
+    else:
+        vigencia = f"Válido hasta {fechas[0] if fechas else '[DD/MM]'}"
+    if re.search(r"agotar\s+stock", confirmados, re.IGNORECASE):
+        vigencia += " o hasta agotar stock"
+    links = [l.rstrip(".,;") for l in _LINK.findall(confirmados)]
+    # Si el usuario dio varios links, va el de las bases (el otro es el del llamado a la acción).
+    link = next((l for l in links if re.search(r"bases|condiciones|legales", l, re.IGNORECASE)),
+                links[0] if len(links) == 1 else "[link]")
+    return f"{vigencia}. No acumulable. Bases y condiciones: {link}"
+
+
+def con_legales_whatsapp(pieza: str, confirmados: str) -> str:
+    """Reemplaza los legales que haya escrito el LLM por la línea fija que arma el código.
+
+    Antes, el revisor agregaba los legales completos de la guía y la pieza pasaba de 300
+    caracteres (302 en la consulta 3 del 2026-12-06); la segunda corrección no la acortaba porque
+    el LLM no cuenta caracteres. Ahora los legales son siempre los mismos y el control le dice al
+    revisor cuántos caracteres le quedan para el resto."""
+    if not re.search(PROMOCION, pieza, re.IGNORECASE):
+        return pieza
+    lineas = pieza.strip().splitlines()
+    imagen = [l for l in lineas if re.match(r"^\W*imagen sugerida", l, re.IGNORECASE)]
+    texto = "\n".join(l for l in lineas if l not in imagen)
+    texto = _ORACION_LEGAL.sub("", _MARCADOR_LEGAL.sub("", texto))
+    texto = "\n".join(re.sub(r"[ \t]+", " ", l).strip().rstrip(" 👉→").strip() for l in texto.splitlines())
+    texto = re.sub(r"\n{3,}", "\n\n", texto).strip()
+    return "\n\n".join([texto, linea_legal_whatsapp(confirmados)] + imagen)
+
+
+def _legales_en_respuesta(respuesta: str, estado: "EstadoMarketing") -> str:
+    # Aplica los legales fijos solo a la parte "PIEZA FINAL" de la respuesta del revisor.
+    if estado.get("canal") != "WhatsApp":
+        return respuesta
+    confirmados = estado["pedido"] + "\n" + (estado.get("datos_confirmados") or "")
+    partes = re.split(r"(PIEZA FINAL\W*:\**)", respuesta, maxsplit=1, flags=re.IGNORECASE)
+    if len(partes) == 3:
+        return partes[0] + partes[1] + "\n" + con_legales_whatsapp(partes[2], confirmados)
+    return con_legales_whatsapp(respuesta, confirmados)
+
+
 class EstadoMarketing(TypedDict):
     pedido: str
     quiere_guardar: bool
@@ -211,6 +378,13 @@ def nodo_estratega(estado: EstadoMarketing) -> dict:
     segmento = segmento.group(1).capitalize() if segmento else "Todos"
     if segmento not in SEGMENTOS:
         segmento = "Todos"
+    avisos = control_del_brief(brief, estado["pedido"] + "\n" + (estado.get("datos_confirmados") or ""))
+    if avisos:
+        control = ("CONTROL DEL CÓDIGO SOBRE EL BRIEF: el pedido no confirma lo siguiente. "
+                   "NO lo uses en la pieza; si hace falta, dejá un marcador entre corchetes.\n"
+                   + "\n".join(f"- {a}" for a in avisos))
+        brief = f"{brief}\n\n{control}"
+        pasos.append({"titulo": "Control automático del brief", "contenido": control})
     respuestas_tools = resultados_de_tools(resultado)
     usadas = {nombre for nombre, _ in respuestas_tools}
     fuentes = [f"{nombre}: {contenido}" for nombre, contenido in respuestas_tools]
@@ -239,6 +413,7 @@ def nodo_redactor(estado: EstadoMarketing) -> dict:
              "Si el brief contradice el pedido, "
              "seguí el pedido y no inventes datos.")
     borrador, resultado = invocar(agente_redactor, texto)
+    borrador = _legales_en_respuesta(borrador, estado)
     return {"borrador": borrador,
             "detalle": [{"titulo": "Redactor: borrador", "contenido": borrador}]}
 
@@ -266,14 +441,9 @@ def pendientes_publicacion(pieza: str, pedido: str, canal: str = "",
     pendientes = []
     if re.search(r"\[[^\]\n]+\]|\bDD/MM\b|\$X\b", pieza, re.IGNORECASE):
         pendientes.append("contiene marcadores o fechas/importes sin completar")
-    promocion = re.search(r"\b(?:\d+(?:[.,]\d+)?\s*%\s*(?:de\s*)?descuento|"
-                         r"descuento|cup[oó]n|bonificaci[oó]n|cuotas?\s+sin\s+inter[eé]s|"
-                         r"env[ií]o\s+sin\s+cargo)\b",
-                         pieza, re.IGNORECASE)
-    tipo_promo = (r"\b(?:descuento|cup[oó]n|bonificaci[oó]n|promo(?:ci[oó]n)?|oferta|"
-                  r"cuotas?\s+sin\s+inter[eé]s|env[ií]o\s+sin\s+cargo)\b")
-    if promocion and (not re.search(tipo_promo, pedido, re.IGNORECASE) or
-                      not re.search(tipo_promo, confirmados, re.IGNORECASE)):
+    promocion = re.search(PROMOCION, pieza, re.IGNORECASE)
+    if promocion and (not re.search(TIPO_PROMO, pedido, re.IGNORECASE) or
+                      not re.search(TIPO_PROMO, confirmados, re.IGNORECASE)):
         pendientes.append("incluye una promoción no solicitada")
     pieza_sin_legal_tasa = re.sub(r"CFTEA\s+0\s*%", "", pieza, flags=re.IGNORECASE)
     porcentajes_pieza = set(re.findall(r"\b\d+(?:[.,]\d+)?\s*%", pieza_sin_legal_tasa))
@@ -289,29 +459,16 @@ def pendientes_publicacion(pieza: str, pedido: str, canal: str = "",
         pendientes.append("incluye fechas no confirmadas en el pedido")
     if any(direccion not in confirmados for direccion in DIRECCION.findall(pieza)):
         pendientes.append("incluye enlaces no confirmados por el usuario")
+    if telefonos_no_confirmados(pieza, confirmados):
+        pendientes.append("incluye teléfonos no confirmados por el usuario")
     exclusividad = r"\b(?:exclusiv[oa]s?|solo para|únicamente para)\b"
     if re.search(exclusividad, pieza, re.IGNORECASE) and (
             not re.search(exclusividad, pedido, re.IGNORECASE) or
             not re.search(exclusividad, confirmados, re.IGNORECASE)):
         pendientes.append("afirma exclusividad no confirmada")
-    afirmaciones = {
-        "anuncia un lanzamiento no confirmado":
-            r"\b(?:nuev[oa]s?\s+(?:gama|l[ií]nea|colecci[oó]n)|lanzamiento)\b",
-        "atribuye características de producto no confirmadas":
-            r"\b(?:inverter|wi[ -]?fi|tecnolog[ií]a|innovaci[oó]n(?:es)?|"
-            r"rendimiento|inteligente|eficiencia(?:\s+energ[eé]tica)?|"
-            r"garant[ií]a\s+extendida)\b",
-        "afirma condiciones operativas no confirmadas":
-            r"\b(?:ya\s+(?:estamos\s+)?(?:reforzando|revisando|mejorando|"
-            r"implementando|reforzamos|revisamos|mejoramos|implementamos)|"
-            r"atenci[oó]n\s+(?:por\s+)?(?:chat|whatsapp)|"
-            r"(?:escrib[ií]|contact[aá]|consult[aá]).{0,25}(?:chat|whatsapp|mail)|"
-            r"todos\s+los\s+productos)\b",
-    }
-    for aviso, patron in afirmaciones.items():
-        if re.search(patron, pieza, re.IGNORECASE) and (
-                not re.search(patron, pedido, re.IGNORECASE) or
-                not re.search(patron, confirmados, re.IGNORECASE)):
+    for aviso, patron in AFIRMACIONES.items():
+        if (afirmaciones_sin_confirmar(patron, pieza, pedido) or
+                afirmaciones_sin_confirmar(patron, pieza, confirmados)):
             pendientes.append(aviso)
     if promocion and canal == "WhatsApp" and not re.search(
             r"bases\s+y\s+condiciones\s*:?\s*(?:https?://\S+|\b\w+\.\w{2,}(?:/\S*)?)",
@@ -365,8 +522,10 @@ def nodo_revisor(estado: EstadoMarketing) -> dict:
              f"{estado['reglas']}\n\n{control}\n\n"
              f"PIEZA A REVISAR:\n{estado['borrador']}")
     pieza_final, _ = invocar(agente_revisor, texto)
+    pieza_final = _legales_en_respuesta(pieza_final, estado)
     detalle = [{"titulo": "Control automático del borrador", "contenido": control},
                {"titulo": "Revisor: pieza final", "contenido": pieza_final}]
+    confirmados = estado["pedido"] + "\n" + (estado.get("datos_confirmados") or "")
     nombre = re.search(r"NOMBRE INTERNO\W*:\**\s*(.+)", pieza_final, re.IGNORECASE)
 
     # El código vuelve a medir la pieza corregida. Si todavía no cumple, el revisor tiene UNA
@@ -378,6 +537,14 @@ def nodo_revisor(estado: EstadoMarketing) -> dict:
     alertas = [a for a in pendientes_publicacion(solo_la_pieza(pieza_final), estado["pedido"],
                                                  estado["canal"], estado.get("datos_confirmados"))
                if a != "contiene marcadores o fechas/importes sin completar"]
+    # Verificador (LLM): encuentra afirmaciones sin confirmar que el código no ve por palabras
+    # exactas (sinónimos de "sin cargo", medidas de la empresa dichas de otra forma). Es un
+    # consejero: lo que marca va al revisor para que lo corrija, pero NO bloquea el guardado.
+    # En la prueba del 2026-12-07 marcó cosas confirmadas (el 15% del pedido, "No acumulable"):
+    # como bloqueo, ninguna pieza se habría guardado. El guardado lo deciden los controles por código.
+    dudas, texto_dudas = verificar_afirmaciones(solo_la_pieza(pieza_final), confirmados)
+    detalle.append({"titulo": "Verificador de datos (LLM)", "contenido": texto_dudas})
+    alertas += [f"afirmación no confirmada: {d}" for d in dudas]
     if problemas or alertas:
         texto = (f"PEDIDO ORIGINAL:\n{estado['pedido']}\n\nBRIEF:\n{estado['brief']}\n\n"
                  f"FUENTES:\n{estado.get('fuentes', '')}\n\n{estado['reglas']}\n\n"
@@ -385,6 +552,7 @@ def nodo_revisor(estado: EstadoMarketing) -> dict:
                  "\n".join(f"- {a}" for a in alertas) +
                  f"\n\nPIEZA A REVISAR:\n{solo_la_pieza(pieza_final)}")
         pieza_final, _ = invocar(agente_revisor, texto)
+        pieza_final = _legales_en_respuesta(pieza_final, estado)
         control, problemas = control_automatico(solo_la_pieza(pieza_final), estado["canal"],
                                                estado["pedido"])
         detalle += [{"titulo": "Revisor: segunda corrección", "contenido": pieza_final},

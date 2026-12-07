@@ -198,6 +198,55 @@ Anotar acá apenas se toma una decisión, con la fecha. Formato: **Decisión**, 
 - **Limitaciones:** el historial es local y compartido (no hay usuarios), y si dos personas
   escriben a la vez una puede pisar lo de la otra. La etapa 1 importa de `etapa2/`.
 
+### Controles nuevos tras correr las consultas finales (2026-12-07) — PARA EL INFORME
+Al correr las 4 consultas para el informe (6/12) aparecieron tres problemas:
+- **Consulta 2 (email):** un WhatsApp inventado (+54 9 11 1234 5678), "tu próxima compra, sin
+  cargo" en el asunto y "mejoramos la coordinación con el transportista". El código no detectaba
+  teléfonos ni "sin cargo" suelto, y el patrón de medidas operativas exigía "ya". Peor: "Escribí un
+  **email**" en el pedido cumplía una parte del patrón y daba por confirmada toda la categoría.
+- **Consulta 3 (WhatsApp):** el revisor agregó los legales completos y la pieza quedó en 302
+  caracteres (máximo 300); la segunda corrección no la acortó. Aunque entrara, no se habría
+  guardado: el pedido no trae vigencia ni link de bases y condiciones.
+- **Consulta 4 (push):** el estratega inventó "una nueva línea de aires inteligentes con
+  eficiencia energética". El control la marcó en la pieza, pero el revisor no la sacó: toma el
+  brief como cierto.
+
+**Decisiones:**
+- **Teléfonos** (`TELEFONO` y `telefonos_no_confirmados` en `reglas_marca.py`): 8 o más dígitos;
+  si no vinieron en el pedido, el revisor los cambia por `[teléfono]` y la pieza no se guarda.
+- **Sinónimos de promociones** ("sin cargo", "sin costo", "gratis", "de regalo") y medidas
+  operativas sin "ya". La comparación con el pedido es **frase por frase**, no por categoría.
+- **Control del brief** (`control_del_brief`): las mismas reglas, sin LLM, sobre el brief. Lo que
+  encuentra se agrega al brief como "no lo uses". En la consulta 4 sacó "inteligente".
+- **Legales de WhatsApp armados por código** (`con_legales_whatsapp`): el LLM escribe el texto y
+  el código reemplaza los legales por una línea fija con los datos confirmados ("Válido hasta
+  31/12. No acumulable. Bases y condiciones: hornero.com.ar/bases"); si falta un dato, queda el
+  marcador. Así el control le dice al revisor cuántos caracteres le quedan.
+- **Consulta 3 en dos mensajes:** la consigna no da vigencia ni link, así que la pieza sale con
+  marcadores y no se guarda; un seguimiento ("vale hasta el 31/12, el link es…, guardala") la
+  completa y se guarda, usando la memoria de la app.
+- **Verificador con LLM** (`verificar_afirmaciones`, propuesta de Belén): una llamada corta, sin
+  tools, que lista las afirmaciones de la pieza que el usuario no confirmó, incluidos sinónimos que
+  el código no ve. Lo que marca va al revisor en la segunda corrección. **No bloquea el guardado:**
+  probado como bloqueo, marcó cosas confirmadas (el 15% del pedido, "No acumulable", "comprá
+  fácil") y ninguna pieza se guardaba. Guardar sigue dependiendo solo de controles por código,
+  que son comprobables.
+- **Alternativas descartadas:** verificador que bloquea (falsos positivos); verificador con más
+  razonamiento (más tokens con el cupo casi agotado); que el estratega vuelva a escribir el brief
+  si inventa (una llamada más por consulta).
+
+**Resultados (gpt-oss-120b, 7/12):**
+
+| Consulta | Resultado | Tiempo |
+|---|---|---|
+| 2 | Sin teléfono ni "sin cargo"; beneficio y contacto como marcadores. Marcó "estamos revisando nuestros procesos" | 23,8 s |
+| 3, primer mensaje | Con `[DD/MM]` y `[link]`; no se guarda | 19,2 s |
+| 3, seguimiento | Completa y guardada en `contenidos_aprobados.csv` | 73,6 s |
+| 4 | Sin "inteligente" ni "bajan el consumo"; quedó "los nuevos aires" | 85,2 s |
+
+**Limitaciones:** "los nuevos aires acondicionados" no lo marca ningún control (el patrón pide
+"nueva línea/colección/modelos"); el verificador suma una llamada por pieza (~2.000 tokens).
+
 ### Esfuerzo de razonamiento distinto según el agente (2026-12-02)
 - **Decisión:** `medium` para los agentes con tools (estratega, revisor que guarda); `low` para
   los que no usan tools (redactor, revisor).

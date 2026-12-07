@@ -133,6 +133,14 @@ Unificar el jueves 3 o el viernes 4 de diciembre, no el domingo: después hay qu
   (con `from etapa2 import contexto`) y reemplazar `lambda _:` por `lambda *_, **__:` en el
   `responder` falso. Mientras tanto, correr la suite con
   `--deselect tests/test_marketing_local.py::test_app_etapa1_sigue_aceptando_mensajes`.
+- **Para Sofi, cambios de Belén en archivos compartidos (2026-12-06):**
+  - `common/config.py`: `max_retries` vuelve de 1 a 5. Con 1, la librería no esperaba ante el
+    429 por tokens por minuto, y las consultas de la etapa 1 (5 a 7 llamadas seguidas) cortaban
+    con error. Se mantiene `request_timeout=60`. Si lo bajaste por otro motivo, avisá.
+  - `etapa2/contexto.py`: en `INSTRUCCIONES` se aclara que `pedido_resuelto` es la instrucción
+    para el especialista, escrita como un pedido, y nunca la pieza. En una prueba, el resolvedor
+    devolvió la pieza entera con un 15% inventado; tu control la rechazó, pero el seguimiento
+    fallaba. Con la aclaración, la misma prueba devolvió un pedido.
 - _(anotar acá cualquier otra función que aparezca repetida)_
 
 ## Cómo trabajamos con git

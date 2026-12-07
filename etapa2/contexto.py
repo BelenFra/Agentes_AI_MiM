@@ -15,6 +15,9 @@ evidencia_guardado: cita literal del mensaje ACTUAL que pide guardar, o cadena v
 El pedido previo es una solicitud del USUARIO, no una respuesta ni un dato verificado.
 "continuacion" significa que el mensaje actual modifica, completa, reformula o pregunta
 sobre esa solicitud. Conservá sus condiciones no modificadas y aplicá los cambios nuevos.
+pedido_resuelto es la INSTRUCCIÓN que recibe el especialista, escrita como un pedido del
+usuario (por ejemplo: "Escribí un push para clientes Premium sobre heladeras, más corto").
+NUNCA escribas la pieza, el texto final ni la respuesta del especialista.
 "nuevo" significa que el mensaje se entiende por sí solo o cambia de tema. En ese caso,
 no uses el pedido previo en pedido_resuelto. Si la relación no es clara, "aclarar".
 No agregues cifras, fechas, enlaces, condiciones, resultados de herramientas ni hechos

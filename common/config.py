@@ -38,5 +38,9 @@ def crear_llm(esfuerzo: str = "low") -> ChatGroq:
     # a veces gasta todo razonando y devuelve una respuesta vacía. No subirlo más: el plan gratis de
     # Groq permite 8000 tokens por minuto y cuenta prompt + max_tokens en cada pedido.
     return ChatGroq(api_key=os.getenv("GROQ_API_KEY"), model=MODELO, temperature=0.0,
-                    max_retries=1, request_timeout=60,
+                    # max_retries=5: ante un 429 por tokens por minuto, la librería espera y
+                    # reintenta. Con 1, las consultas de la etapa 1 (5 a 7 llamadas seguidas)
+                    # cortaban con error (probado el 2026-12-06). Un 429 por cupo diario no se
+                    # arregla esperando: ese error se muestra igual, solo tarda un poco más.
+                    max_retries=5, request_timeout=60,
                     reasoning_effort=esfuerzo, max_tokens=4096)
