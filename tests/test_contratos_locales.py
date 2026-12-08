@@ -17,7 +17,7 @@ import unittest
 
 from common.agent_utils import evidencias_de_tools, pasos_para_la_app, pide_guardado, resultados_de_tools
 from common.trazabilidad import registrar, error_publico
-from etapa1.reglas_marca import (DIRECCION, controlar_pieza, sin_imagen_sugerida,
+from etapa1.reglas_marca import (DIRECCION, controlar_pieza, linea_de_imagen, sin_imagen_sugerida,
                                  telefonos_no_confirmados)
 from etapa2.contexto import actualizar_tarea, cargar_memoria, nueva_tarea, requisitos_vigentes
 
@@ -52,10 +52,14 @@ def marketing(**extras):
         "control_automatico", "responder", "solo_la_pieza", "normalizar_direcciones_confirmadas",
         "nodo_revisor", "afirmaciones_sin_confirmar", "linea_legal_whatsapp",
         "con_legales_whatsapp", "_legales_en_respuesta", "dato_literal", "_comparable",
-        "_nucleo_vigencia", "_vigencia_legible"},
+        "_nucleo_vigencia", "_vigencia_legible", "fechas_mencionadas", "motivos"},
         DIRECCION=DIRECCION, controlar_pieza=controlar_pieza, sin_imagen_sugerida=sin_imagen_sugerida,
-        telefonos_no_confirmados=telefonos_no_confirmados,
-        verificar_afirmaciones=lambda pieza, confirmados: ([], "Verificador apagado en la prueba"),
+        telefonos_no_confirmados=telefonos_no_confirmados, linea_de_imagen=linea_de_imagen,
+        MESES={m: i for i, m in enumerate(("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
+                                            "agosto", "septiembre", "octubre", "noviembre", "diciembre"), 1)},
+        # El control de repetición lee el historial real: en estas pruebas se apaga.
+        frases_del_historial=lambda *a, **k: [],
+        verificar_afirmaciones=lambda *a, **k: ([], "Verificador apagado en la prueba"),
         SEGMENTOS=["Nuevos", "Recurrentes", "Premium", "Todos"], **extras)
 
 

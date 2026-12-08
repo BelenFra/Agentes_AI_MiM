@@ -306,6 +306,59 @@ tests locales.
 historial que el brief pedía no repetir ("15 % de descuento… comprá fácil"); ningún control compara
 la pieza con el historial. En la 2, el redactor supuso que el problema fue un "retraso". El
 verificador sigue marcando frases obvias en algunas corridas (en la 4 sacó "refrescan cada ambiente").
+(Las dos primeras se arreglaron en la tercera ronda, abajo.)
+
+### Consultas de la etapa 1, tercera ronda (2026-12-08) — PARA LA TABLA DEL INFORME
+
+Con el cupo pago de Groq (5 M tokens por día) se corrió cada consulta varias veces, en paralelo,
+igual que la ronda anterior (`responder_con_memoria`, copia del CSV, gpt-oss-120b). La consulta
+débil era la 4 (push para Recurrentes sobre aires): en 5 corridas, solo 2 salían bien.
+
+**Qué falló y qué se decidió:**
+- **Afirmaciones de producto que el pedido no trae (consulta 4).** El estratega ponía en el brief
+  "MENSAJE CLAVE: aires de alta eficiencia energética" o "SITUACIÓN: Lanzamiento"; aunque el código
+  avisaba "no lo uses", el redactor y el revisor lo volvían a escribir. **Decisión:** el código
+  **tacha** esas frases del brief (`TACHADO = "[dato no confirmado]"`) antes de pasárselo al
+  redactor, y si marca un lanzamiento reescribe la línea SITUACIÓN. Se tacha antes de reescribir,
+  para no tachar la aclaración del código. Si el redactor copia el marcador en la pieza, es una
+  alerta corregible ("sacá esa idea y el marcador"). Se sumaron a `AFIRMACIONES` las frases que
+  aparecieron en las corridas: "gestionalo desde la app", "última generación", "silencioso",
+  "confort y ahorro", "cuida tu bolsillo", "menor consumo"/"consumo bajo", "control total",
+  "controlá tu clima", "con un toque", "cuidan el planeta".
+  Descartado: solo avisar (no alcanzaba) y frenar la pieza sin corregirla (quedaba pendiente siempre).
+- **El revisor corrige con la frase exacta.** Con la alerta "atribuye características no confirmadas"
+  a secas, dejó "cuida tu bolsillo" en tres vueltas. Ahora la alerta cita las frases y, si la
+  corrección agrega un problema nuevo, hay otra vuelta (`MAX_CORRECCIONES = 2`, o sea hasta tres
+  versiones). Lo que el usuario tiene que completar (vigencia, bases) no dispara otra vuelta
+  (`NO_CORREGIBLES`): el revisor no puede inventarlo.
+- **Repetición con el historial** (`frases_del_historial`): compara la pieza con las del mismo
+  segmento (todas si el segmento es "Todos") por secuencias de 6 palabras. No cuentan las frases de
+  la guía (la de recuperación "Sabemos que tu experiencia no fue la que esperabas" la recomienda la
+  guía), las del usuario ni las oraciones de la oferta. La alerta cita la pieza y la frase del
+  historial. En la consulta 2 detectó un asunto copiado de un email del 2026-10-23.
+- **Problema supuesto en la consulta 2:** "retraso", "demora", "llegó dañado" pasan a ser una
+  afirmación no confirmada (el pedido dice "problemas con una entrega", no cuál).
+- **Push sin botón ni links:** la guía dice que el push abre la app. El código saca las líneas
+  "Botón:", cambia "Entrá [link]" por "Entrá a la app", saca marcadores al final de una línea, las
+  líneas que solo tienen marcadores y signos ("[texto del botón CTA] –") y las viñetas sueltas.
+- **Marca mal escrita:** "Hornro", "Honero" o "Orner" son un problema (los links y hashtags no cuentan).
+- **El aviso de no guardado dice el motivo** (`motivos`), no solo "no la guardé".
+
+**Resultados (gpt-oss-120b), corridas de la tercera ronda:**
+
+| Consulta | Corridas | Resultado |
+|---|---|---|
+| 1 | 4 | 2 listas para publicar; 2 pendientes con motivo correcto ("acceso anticipado" inventado, un `[hashtag oficial]`) |
+| 2 | 3 | 3 pendientes, todas por motivos correctos: faltan el beneficio y el contacto (marcadores), y en dos casos el código detectó "estamos trabajando para…" (medida no confirmada) o un asunto repetido del historial |
+| 3 + seguimiento | 4 | 3 guardadas en el CSV; 1 no se guardó porque superaba 300 caracteres con el nombre (el control lo vio) |
+| 4, antes de tachar el brief | 5 | 2 bien |
+| 4, con el brief tachado | 21 | 14 bien (contando las pendientes por un motivo correcto); 7 con defectos que llevaron a los últimos arreglos (marcador copiado del brief, "control total", "controlá tu clima", "consumo bajo", líneas sueltas `[texto del botón CTA] –` y `•`) |
+| 4, después de esos arreglos | 4 | 4 bien |
+
+**Limitaciones que quedan:** son de redacción, no de datos: CTAs flojos ("Explorá la selección"),
+alguna frase rara ("aires que cuidan el clima") y la descripción de la imagen puede mencionar cosas
+que el texto no afirma (un celular con la app). La lista de `AFIRMACIONES` es por palabras: una
+afirmación dicha con otras palabras solo la ve el verificador LLM, que es consejero y no bloquea.
 
 ### Esfuerzo de razonamiento distinto según el agente (2026-12-02)
 - **Decisión:** `medium` para los agentes con tools (estratega, revisor que guarda); `low` para

@@ -75,7 +75,11 @@ HASHTAG = re.compile(r"#\w+")
 # Links, dominios y mails escritos en la pieza (http://..., www..., bit.ly/..., hornero.com, x@y.com).
 # Ningún pedido trae links ni mails, así que si aparecen son inventados: tienen que ir como
 # marcador ([link], [mail de contacto]), que completa el equipo antes de publicar.
-DIRECCION = re.compile(r"https?://\S+|www\.\S+|[\w.-]+@[\w-]+\.\w+|\b[\w-]+\.(?:com|ar|ly|net|org|io)\b(?:/\S*)?",
+# Dominios con más de un punto ("hornero.com.ar/cocina") van enteros: antes se cortaban en
+# "hornero.com", que estaba en "hornero.com.ar/bases" del usuario, y un link copiado del historial
+# pasaba como confirmado (consulta 3 del 2026-12-08).
+DIRECCION = re.compile(r"https?://\S+|www\.\S+|[\w.-]+@[\w-]+(?:\.[\w-]+)+|"
+                       r"\b[\w-]+(?:\.[\w-]+)*\.(?:com|ar|ly|net|org|io)\b(?:/[^\s.,;:)]*)?",
                        re.IGNORECASE)
 
 
@@ -117,7 +121,8 @@ def linea_de_imagen(pieza: str) -> str:
     for linea in pieza.strip().splitlines():
         if re.match(r"^\W*imagen sugerida", linea, re.IGNORECASE):
             texto = re.sub(r"^\W*imagen sugerida\W*:?\**\s*", "", linea.strip(), flags=re.IGNORECASE)
-            return f"Imagen sugerida: {texto.strip(' *_')}" if texto.strip(" *_") else ""
+            texto = texto.strip(" *_[]")  # "[imagen de un ambiente ...]" (consulta 4 del 2026-12-08)
+            return f"Imagen sugerida: {texto}" if texto else ""
     return ""
 
 
@@ -179,6 +184,14 @@ def controlar_pieza(pieza: str, canal: str, pedido: str = "") -> tuple[list[str]
         problemas.append(f"La pieza tiene links o mails no confirmados "
                          f"({' '.join(no_confirmadas)}): usá solo direcciones provistas "
                          "en el pedido o dejá un marcador para completar.")
+    # El modelo escribió "Horhornero" y la pieza se guardó (consulta 3 del 2026-12-08). Se buscan
+    # palabras parecidas a la marca, fuera de links y hashtags (#HorneroEnCasa está bien).
+    texto_suelto = HASHTAG.sub(" ", DIRECCION.sub(" ", pieza))
+    mal_escrita = sorted({palabra for palabra in re.findall(r"\w*[oe]rner\w*|\bh\w?rn\w?ro\w*", texto_suelto,
+                                                             re.IGNORECASE)
+                          if palabra.casefold() != "hornero"})
+    if mal_escrita:
+        problemas.append(f"La marca está mal escrita ({', '.join(mal_escrita)}): se escribe \"Hornero\".")
     telefonos = telefonos_no_confirmados(pieza, pedido)
     medidas.append(f"Teléfonos no confirmados: {len(telefonos)} {' / '.join(telefonos)}")
     if telefonos:

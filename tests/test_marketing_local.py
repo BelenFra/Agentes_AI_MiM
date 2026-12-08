@@ -140,7 +140,8 @@ def test_variante_identica_no_se_guarda(monkeypatch):
               "quiere_guardar": True, "pedido": "Armá otra opción de WhatsApp y guardala",
               "referencia_editorial": "Conocé Hornero.", "pedir_variante": True}
     salida = agentes.nodo_revisor(estado)
-    assert len(llamadas) == 2
+    # Revisión y dos correcciones (MAX_CORRECCIONES): la copia es algo que el revisor puede arreglar.
+    assert len(llamadas) == 1 + agentes.MAX_CORRECCIONES
     assert "PIEZA ANTERIOR" in llamadas[1]
     assert "No la guardé" in salida["pieza_final"]
     assert any("repite exactamente" in paso["contenido"] for paso in salida["detalle"])

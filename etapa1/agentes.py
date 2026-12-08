@@ -56,7 +56,8 @@ FUERA_DE_ALCANCE = "FUERA DE ALCANCE"
 
 FORMATO_POR_CANAL = (
     "Formato según el canal: Email = 'Asunto: ...' y después el cuerpo; Push = 'Título: ...' y "
-    "después 'Texto: ...'; Instagram, WhatsApp y LinkedIn = solo el texto."
+    "después 'Texto: ...', sin botón ni links (el push abre la app); Instagram, WhatsApp y LinkedIn = solo "
+    "el texto."
 )
 
 
@@ -182,7 +183,22 @@ AFIRMACIONES = {
     "atribuye características de producto no confirmadas":
         r"\b(?:inverter|wi[ -]?fi|tecnolog[ií]a|innovaci[oó]n(?:es)?|rendimiento|inteligentes?|"
         r"eficiencia(?:\s+energ[eé]tica)?|ahorr(?:o|[aá]s|a)\s+(?:de\s+)?energ[ií]a|"
-        r"desde\s+(?:el|tu)\s+(?:m[oó]vil|celular|tel[eé]fono)|garant[ií]a\s+extendida)\b",
+        r"desde\s+(?:el|tu)\s+(?:m[oó]vil|celular|tel[eé]fono)|garant[ií]a\s+extendida|"
+        # "la línea de aires que podés gestionar desde la app" (consulta 4 del 2026-12-08)
+        r"(?:control\w*|gestion\w*|manej\w*|program\w*)(?:\s+\w+){0,2}\s+desde\s+(?:la\s+|el\s+|tu\s+)?"
+        r"(?:app|aplicaci[oó]n|m[oó]vil|celular)|"
+        # "aires de última generación", "más silenciosos", "menos ruido" (2026-12-08)
+        r"[uú]ltima\s+generaci[oó]n|silencios[oa]s?|silencio|(?:menos|bajo)\s+ruido|"
+        # "Descubrí nuevas ventajas y control total" en un push de aires (2026-12-08)
+        r"control\s+total|"
+        # "Controlá tu clima con un toque" (2026-12-08)
+        r"control\w*\s+(?:tu|el)\s+clima|con\s+un\s+toque|"
+        # "Aire fresco, consumo bajo" y "aires que cuidan tu confort y el planeta" (2026-12-08)
+        r"consumo\s+(?:bajo|reducido|menor|m[ií]nimo)|cuid\w*(?:\s+\w+){0,4}\s+(?:el\s+)?planeta|"
+        # "confort y ahorro", "cuida tu bolsillo" en un push de aires (2026-12-08). "15 % de ahorro"
+        # no entra: es el descuento (PROMOCION).
+        r"(?:confort|frescura|consumo)\s+y\s+ahorro|ahorro\s+y\s+(?:confort|frescura)|"
+        r"cuid\w*\s+(?:tu|el)\s+bolsillo|(?:menos|menor|bajo)\s+consumo|ahorr\w*\s+energ[ií]a)\b",
     # Sin exigir "ya": "mejoramos la coordinación con el transportista" también afirma algo de la
     # operación que nadie confirmó (consulta 2 del 2026-12-06).
     "afirma condiciones operativas no confirmadas":
@@ -191,14 +207,27 @@ AFIRMACIONES = {
         r"atenci[oó]n\s+(?:por\s+)?(?:chat|whatsapp)|"
         r"(?:escrib[ií]|contact[aá]|consult[aá]).{0,25}(?:chat|whatsapp|mail)|"
         r"todos\s+los\s+productos)\b",
+    # Qué le pasó al cliente: el pedido de la consulta 2 dice "problemas con una entrega" y el
+    # redactor escribió "El retraso en la entrega fue un error" (2026-12-08). No sabemos si fue una
+    # demora, un producto dañado o un extravío.
+    "supone qué problema tuvo el cliente":
+        r"\b(?:retras(?:o|os|ad[oa]s?)|demor(?:a|as|ad[oa]s?)|lleg[oó]\s+tarde|"
+        r"lleg[oó]\s+(?:da[ñn]ad[oa]|rot[oa]|incomplet[oa])|no\s+lleg[oó]|extravi[oó]|"
+        r"se\s+perdi[oó]|producto\s+equivocado)\b",
     # Restricciones que achican la promoción: "15 % de descuento en tu primera compra" cuando el
     # pedido solo decía "15% de descuento en Cocina" (consulta 3 del 2026-12-08). Solo las frases
     # que condicionan el beneficio: "motivar la primera compra" en el objetivo del brief no cuenta.
     "agrega condiciones de la promoción no confirmadas":
         # No incluye "compras superiores a" ni "con tarjetas de": son parte de los legales de la
         # guía (envío sin cargo y cuotas) y se marcarían en piezas correctas.
-        r"\b(?:(?:en|para|con)\s+(?:tu|su|la)\s+primera\s+compra|(?:compra|monto)\s+m[ií]nim[oa]|"
-        r"solo\s+(?:por\s+)?(?:hoy|esta\s+semana|este\s+fin\s+de\s+semana))\b",
+        # "Tu primera compra en Cocina tiene 15 %" también (consulta 3, segunda ronda). "Motivar la
+        # primera compra" (objetivo del brief) no.
+        r"\b(?:(?:tu|su)\s+primera\s+compra|(?:en|para|con)\s+la\s+primera\s+compra|"
+        r"(?:compra|monto)\s+m[ií]nim[oa]|"
+        r"solo\s+(?:por\s+)?(?:hoy|esta\s+semana|este\s+fin\s+de\s+semana)|"
+        # Condiciones de pago: "pagá en cuotas" se guardó sin que nadie confirmara cuotas
+        # (consulta 3 del 2026-12-08). Si el pedido trae cuotas, la frase está en lo confirmado.
+        r"(?:pag[aá]|pagar|pag[aá]s|pagalo)\s+en\s+cuotas|en\s+cuotas)\b",
 }
 
 
@@ -208,9 +237,19 @@ def afirmaciones_sin_confirmar(patron: str, texto: str, confirmado: str) -> list
     Se compara frase por frase y no por categoría: antes, "Escribí un email" en el pedido cumplía
     una parte del patrón de condiciones operativas y eso alcanzaba para dar por confirmado
     "mejoramos la coordinación con el transportista" (consulta 2 del 2026-12-06)."""
+    # Excepción: los lanzamientos se comparan por categoría. Si el pedido ya anuncia algo nuevo
+    # ("la nueva colección"), decir "la nueva línea" o "el lanzamiento" no agrega un dato; frase por
+    # frase, la consulta 1 quedaba pendiente (2026-12-08).
+    if (patron == AFIRMACIONES["anuncia un lanzamiento no confirmado"]
+            and re.search(patron, confirmado, re.IGNORECASE)):
+        return []
     confirmado = confirmado.casefold()
     return [m.group(0) for m in re.finditer(patron, texto, re.IGNORECASE)
             if m.group(0).casefold() not in confirmado]
+
+
+# Lo que el código tacha del brief: una afirmación que el pedido no confirma.
+TACHADO = "[dato no confirmado]"
 
 
 def control_del_brief(brief: str, pedido: str) -> list[str]:
@@ -440,6 +479,10 @@ def con_legales_whatsapp(pieza: str, confirmados: str, datos: dict | None = None
     if not link_bases.startswith("["):
         texto = "\n".join(l for l in texto.splitlines()
                           if link_bases.casefold() not in l.casefold() or len(l) > 80)
+        # En una oración larga se saca el link con su 👉: "...seguí tu pedido. 👉 hornero.com.ar/bases"
+        # (consulta 3, ronda final del 2026-12-08).
+        texto = re.sub(r"[ \t]*(?:👉|→)?[ \t]*(?:https?://)?" + re.escape(link_bases) + r"(?![\w/])",
+                       "", texto, flags=re.IGNORECASE)
     texto = re.sub(r"\n{3,}", "\n\n", texto).strip()
     return "\n\n".join([texto, legales] + imagen)
 
@@ -527,6 +570,25 @@ def nodo_estratega(estado: EstadoMarketing) -> dict:
     if segmento not in SEGMENTOS:
         segmento = "Todos"
     avisos = control_del_brief(brief, estado["pedido"] + "\n" + (estado.get("datos_confirmados") or ""))
+    # Las afirmaciones no confirmadas se tachan del brief, no solo se avisan: con "MENSAJE CLAVE:
+    # aires de alta eficiencia energética" y un "no lo uses" al pie, el redactor y el revisor la
+    # volvían a escribir en 3 de 5 corridas de la consulta 4 (2026-12-08). Se tacha antes de
+    # reescribir la situación, para no tachar la aclaración que agrega el código.
+    confirmados_brief = estado["pedido"] + "\n" + (estado.get("datos_confirmados") or "")
+    tachadas = []
+    for patron in AFIRMACIONES.values():
+        for frase in afirmaciones_sin_confirmar(patron, brief, confirmados_brief):
+            tachadas.append(frase)
+    for frase in dict.fromkeys(tachadas):
+        brief = re.sub(re.escape(frase), TACHADO, brief, flags=re.IGNORECASE)
+    if tachadas:
+        avisos.append(f"lo que dice {TACHADO} en el brief: es una afirmación que el pedido no confirma. "
+                      "Dejá esa idea afuera de la pieza y NO copies ese marcador")
+    if any(a.startswith("anuncia un lanzamiento") for a in avisos):
+        # El estratega escribía "SITUACIÓN: Lanzamiento" y, aunque el control lo marcaba, el redactor
+        # y el revisor seguían anunciando "la nueva generación de aires" (consulta 4 del 2026-12-08).
+        brief = re.sub(r"(?im)^(\W*SITUACI[OÓ]N\W*:\**).*$",
+                       r"\1 contenido (el pedido NO anuncia un lanzamiento ni productos nuevos)", brief)
     if avisos:
         control = ("CONTROL DEL CÓDIGO SOBRE EL BRIEF: el pedido no confirma lo siguiente. "
                    "NO lo uses en la pieza; si hace falta, dejá un marcador entre corchetes.\n"
@@ -600,6 +662,29 @@ def normalizar_direcciones_confirmadas(pieza: str, pedido: str) -> str:
     return pieza
 
 
+# "Como cliente Premium, tenés la primicia" promete acceso anticipado: la guía lo sugiere para
+# Premium, pero solo vale si el pedido lo confirma (consulta 1 del 2026-12-08).
+EXCLUSIVIDAD = (r"\b(?:exclusiv[oa]s?|solo para|únicamente para|primicia|"
+                r"acceso\s+anticipado|antes\s+que\s+nadie|preventa)\b")
+
+MESES = {m: i for i, m in enumerate(("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
+                                     "agosto", "septiembre", "octubre", "noviembre", "diciembre"), 1)}
+
+
+def fechas_mencionadas(texto: str) -> set[str]:
+    """Las fechas del texto como "día/mes", escritas con números o con palabras.
+
+    "del 1 al 31 de diciembre de 2026" da {"1/12", "31/12"}, igual que "del 01/12 al 31/12": antes
+    la pieza con números se rechazaba por "fechas no confirmadas" (consulta 3 del 2026-12-08)."""
+    fechas = {f"{int(d)}/{int(m)}" for d, m in re.findall(r"\b(\d{1,2})/(\d{1,2})(?:/\d{2,4})?\b", texto)}
+    fechas |= {f"{int(d)}/{int(m)}" for _, m, d in re.findall(r"\b(20\d{2})-(\d{2})-(\d{2})\b", texto)}
+    nombres = "|".join(MESES)
+    for dias, mes in re.findall(rf"\b(\d{{1,2}}(?:\s*(?:al|y|-|a)\s*\d{{1,2}})?)\s+de\s+({nombres})\b",
+                                texto, re.IGNORECASE):
+        fechas |= {f"{int(d)}/{MESES[mes.casefold()]}" for d in re.findall(r"\d{1,2}", dias)}
+    return fechas
+
+
 def pendientes_publicacion(pieza: str, pedido: str, canal: str = "",
                            datos_confirmados: str | None = None,
                            promocion_solicitada: bool | None = None,
@@ -639,21 +724,16 @@ def pendientes_publicacion(pieza: str, pedido: str, canal: str = "",
         pendientes.append("incluye un porcentaje no confirmado en el pedido")
     if promocion_pedida and normalizar(porcentajes_pedido) - normalizar(porcentajes_pieza):
         pendientes.append("la pieza omite el porcentaje vigente solicitado")
-    fechas = r"\b(?:\d{1,2}/\d{1,2}(?:/\d{2,4})?|20\d{2}-\d{2}-\d{2})\b"
-    if (set(re.findall(fechas, pieza)) - set(re.findall(fechas, pedido)) or
-            set(re.findall(fechas, pieza)) - set(re.findall(fechas, confirmados))):
+    fechas_pieza = fechas_mencionadas(pieza)
+    if fechas_pieza - fechas_mencionadas(pedido) or fechas_pieza - fechas_mencionadas(confirmados):
         pendientes.append("incluye fechas no confirmadas en el pedido")
     if any(direccion not in confirmados for direccion in DIRECCION.findall(pieza)):
         pendientes.append("incluye enlaces no confirmados por el usuario")
     if telefonos_no_confirmados(pieza, confirmados):
         pendientes.append("incluye teléfonos no confirmados por el usuario")
-    # "Como cliente Premium, tenés la primicia" promete acceso anticipado: la guía lo sugiere para
-    # Premium, pero solo vale si el pedido lo confirma (consulta 1 del 2026-12-08).
-    exclusividad = (r"\b(?:exclusiv[oa]s?|solo para|únicamente para|primicia|"
-                    r"acceso\s+anticipado|antes\s+que\s+nadie|preventa)\b")
-    if re.search(exclusividad, pieza, re.IGNORECASE) and (
-            not re.search(exclusividad, pedido, re.IGNORECASE) or
-            not re.search(exclusividad, confirmados, re.IGNORECASE)):
+    if re.search(EXCLUSIVIDAD, pieza, re.IGNORECASE) and (
+            not re.search(EXCLUSIVIDAD, pedido, re.IGNORECASE) or
+            not re.search(EXCLUSIVIDAD, confirmados, re.IGNORECASE)):
         pendientes.append("afirma exclusividad no confirmada")
     for aviso, patron in AFIRMACIONES.items():
         if (afirmaciones_sin_confirmar(patron, pieza, pedido) or
@@ -704,6 +784,60 @@ def control_automatico(pieza: str, canal: str, pedido: str = "") -> tuple[str, l
     return texto, problemas
 
 
+def _palabras(texto: str) -> list[str]:
+    texto = unicodedata.normalize("NFKD", texto.casefold())
+    return re.findall(r"\w+", "".join(c for c in texto if not unicodedata.combining(c)))
+
+
+def frases_del_historial(pieza: str, segmento: str, confirmados: str = "",
+                         largo: int = 6) -> list[str]:
+    """Frases de `largo` palabras que la pieza copia de una pieza ya enviada al segmento.
+
+    La consigna pide que el sistema no repita mensajes. El estratega lee el historial y escribe
+    "QUÉ NO REPETIR", pero nadie lo comprobaba: en el seguimiento de la consulta 3 (2026-12-08) la
+    pieza copió "15 % de descuento en toda la línea de Cocina. Elegí lo que necesites y comprá
+    fácil en Hornero" de un WhatsApp del 07/12, aunque el brief decía no usar esas frases.
+    Se comparan secuencias de 6 palabras (no la idea: eso lo hace el revisor), sin el saludo, los
+    legales ni la imagen, y sin contar lo que está en los mensajes del usuario (el pedido puede
+    traer la misma frase). Con 6 palabras, "15 % de descuento en Cocina" no alcanza para marcar."""
+    from etapa1 import tools  # en tiempo de ejecución: los tests cambian RUTA_HISTORIAL
+    import pandas as pd
+    try:
+        historial = pd.read_csv(tools.RUTA_HISTORIAL)
+    except Exception:  # noqa: BLE001 - sin historial no hay con qué comparar
+        return []
+    if segmento != "Todos":  # una pieza para Todos también le llega a cada segmento
+        historial = historial[historial["segmento"].isin([segmento, "Todos"])]
+
+    def secuencias(texto: str) -> set[tuple]:
+        texto = _ORACION_LEGAL.sub("", sin_imagen_sugerida(texto))
+        texto = re.sub(r"(?im)^\W*hola\b", "", texto.replace("{nombre}", ""))
+        palabras = _palabras(texto)
+        return {tuple(palabras[i:i + largo]) for i in range(len(palabras) - largo + 1)}
+
+    # Lo que recomienda la guía no es repetir: "Sabemos que tu experiencia no fue la que
+    # esperabas" está en la guía y también en un email del historial (consulta 2 del 2026-12-08).
+    # Tampoco la oración que enuncia la oferta: "15 % de descuento en toda la línea de Cocina" la
+    # dicta el pedido. Con esa oración, 3 de 4 seguimientos de la consulta 3 no se guardaban
+    # (2026-12-08). Lo que se controla es el resto: "Elegí lo que necesites y comprá fácil en Hornero".
+    sin_oferta = " ".join(o for o in re.split(r"(?<=[.!?])\s+|\n", pieza)
+                          if not re.search(PROMOCION, o, re.IGNORECASE))
+    propias = secuencias(sin_oferta) - secuencias(confirmados) - secuencias("\n".join(tools.CHUNKS))
+    avisos = []
+    for _, fila in historial.iterrows():
+        comunes = propias & secuencias(str(fila["texto"]))
+        if comunes:
+            # La oración original del historial, no las palabras normalizadas: con "elegi lo que
+            # necesites y compra" el revisor no encontraba qué cambiar (2026-12-08, consulta 3).
+            oraciones = [o.strip() for o in re.split(r"(?<=[.!?])\s+|\n", str(fila["texto"]))
+                         if any(set(n) <= set(_palabras(o)) and " ".join(n) in " ".join(_palabras(o))
+                                for n in comunes)]
+            ejemplo = oraciones[0] if oraciones else " ".join(sorted(comunes)[0])
+            avisos.append(f'repite frases de la pieza "{fila["titulo"]}" ({fila["fecha"][:10]}, '
+                          f'{fila["canal"]}): "{ejemplo}": reescribila con otras palabras')
+    return avisos
+
+
 def nodo_revisor(estado: EstadoMarketing) -> dict:
     # Recibe el brief, las reglas, el borrador y las medidas que tomó el código; no ve el historial.
     pedido_validacion = estado.get("pedido_validacion", estado["pedido"])
@@ -732,10 +866,40 @@ def nodo_revisor(estado: EstadoMarketing) -> dict:
                                            pedido_validacion)
     detalle.append({"titulo": "Control automático de la pieza final", "contenido": control})
     vigencia_leida = (estado.get("datos_legales") or {}).get("vigencia", "")
-    alertas = [a for a in pendientes_publicacion(solo_la_pieza(pieza_final), pedido_validacion,
-                                                 estado["canal"], estado.get("datos_confirmados"),
-                                                 estado.get("promocion_solicitada"), vigencia_leida)
-               if a != "contiene marcadores o fechas/importes sin completar"]
+    anterior = estado.get("referencia_editorial", "") if estado.get("pedir_variante") else ""
+    segmento_brief = re.search(r"SEGMENTO:\s*\**\s*(\w+)", estado["brief"])
+    segmento_brief = segmento_brief.group(1).capitalize() if segmento_brief else "Todos"
+
+    def es_copia(texto: str) -> bool:
+        # Pedido de "otra versión" (orquestador de la etapa 2): la alternativa no puede ser una copia.
+        return bool(anterior and " ".join(sin_imagen_sugerida(texto).casefold().split()) ==
+                    " ".join(sin_imagen_sugerida(anterior).casefold().split()))
+
+    def alertas_del_codigo(pieza: str) -> list[str]:
+        alertas = [a for a in pendientes_publicacion(pieza, pedido_validacion, estado["canal"],
+                                                     estado.get("datos_confirmados"),
+                                                     estado.get("promocion_solicitada"), vigencia_leida)
+                   if a != "contiene marcadores o fechas/importes sin completar"]
+        if es_copia(pieza):
+            alertas.append("la pieza repite exactamente la anterior")
+        # Con la frase exacta: con "atribuye características de producto no confirmadas" a secas, el
+        # revisor dejó "cuida tu bolsillo" en tres vueltas (consulta 4 del 2026-12-08).
+        for i, alerta in enumerate(alertas):
+            if alerta in AFIRMACIONES:
+                frases = list(dict.fromkeys(
+                    afirmaciones_sin_confirmar(AFIRMACIONES[alerta], pieza, pedido_validacion) +
+                    afirmaciones_sin_confirmar(AFIRMACIONES[alerta], pieza, confirmados)))
+                alertas[i] = f'{alerta}: {", ".join(repr(f) for f in frases)} (sacalo o decilo sin afirmarlo)'
+            elif alerta == "afirma exclusividad no confirmada":
+                frases = re.findall(EXCLUSIVIDAD, pieza, re.IGNORECASE)
+                alertas[i] = f'{alerta}: {", ".join(repr(f) for f in frases)} (sacalo)'
+        # El redactor copiaba la tachadura del brief: "Descubrí aires [dato no confirmado]" (2026-12-08).
+        if TACHADO.lower() in pieza.lower():
+            alertas.append(f"copia el marcador {TACHADO} del brief: ahí iba una afirmación que el "
+                           "pedido no confirma; sacá esa idea y el marcador, sin reemplazarlo")
+        return alertas + frases_del_historial(pieza, segmento_brief, confirmados)
+
+    alertas = alertas_del_codigo(solo_la_pieza(pieza_final))
     # Verificador (LLM): encuentra afirmaciones sin confirmar que el código no ve por palabras
     # exactas (sinónimos de "sin cargo", medidas de la empresa dichas de otra forma). Es un
     # consejero: lo que marca va al revisor para que lo corrija, pero NO bloquea el guardado.
@@ -745,15 +909,14 @@ def nodo_revisor(estado: EstadoMarketing) -> dict:
                                                estado.get("canal", ""))
     detalle.append({"titulo": "Verificador de datos (LLM)", "contenido": texto_dudas})
     alertas += [f"afirmación no confirmada: {d}" for d in dudas]
-    # Pedido de "otra versión" (orquestador de la etapa 2): la alternativa no puede ser una copia.
-    anterior = estado.get("referencia_editorial", "") if estado.get("pedir_variante") else ""
-    def es_copia(texto: str) -> bool:
-        return bool(anterior and " ".join(sin_imagen_sugerida(texto).casefold().split()) ==
-                    " ".join(sin_imagen_sugerida(anterior).casefold().split()))
-
-    if es_copia(solo_la_pieza(pieza_final)):
-        alertas.append("la pieza repite exactamente la anterior")
-    if problemas or alertas:
+    # Hasta dos correcciones, mientras quede algo que el revisor puede arreglar: en la consulta 4
+    # del 2026-12-08 el revisor sacó "mantiene la temperatura ideal" pero escribió "nueva línea", y
+    # en la 3 dejó una frase repetida del historial; sin otra vuelta, las dos quedaban pendientes.
+    # Lo que el revisor no puede arreglar (la vigencia o las bases que el usuario no dio) no
+    # dispara otra corrección.
+    for vuelta in range(MAX_CORRECCIONES):
+        if not (problemas or [a for a in alertas if a not in NO_CORREGIBLES]):
+            break
         texto = (f"PEDIDO ORIGINAL:\n{estado['pedido']}\n\nBRIEF:\n{estado['brief']}\n\n"
                  f"FUENTES:\n{estado.get('fuentes', '')}\n\n{estado['reglas']}\n\n"
                  f"{control}\n\nAFIRMACIONES A QUITAR O CORREGIR:\n" +
@@ -766,20 +929,62 @@ def nodo_revisor(estado: EstadoMarketing) -> dict:
         pieza_final = _legales_en_respuesta(pieza_final, estado)
         control, problemas = control_automatico(solo_la_pieza(pieza_final), estado["canal"],
                                                pedido_validacion)
-        detalle += [{"titulo": "Revisor: segunda corrección", "contenido": pieza_final},
-                    {"titulo": "Control automático después de la segunda corrección", "contenido": control}]
+        nombre_vuelta = ("segunda", "tercera")[vuelta]
+        detalle += [{"titulo": f"Revisor: {nombre_vuelta} corrección", "contenido": pieza_final},
+                    {"titulo": f"Control automático después de la {nombre_vuelta} corrección",
+                     "contenido": control}]
+        alertas = alertas_del_codigo(solo_la_pieza(pieza_final))
 
     # La sugerencia visual no es parte del texto publicable: no se mide, no se guarda en el CSV y no
     # entra en "pieza". Sí se muestra en el chat, debajo de la pieza: la consigna pide que el sistema
     # sugiera en una línea qué imagen podría acompañarla (antes solo se veía en el detalle).
     imagen = linea_de_imagen(solo_la_pieza(pieza_final))
     pieza_visible = sin_imagen_sugerida(solo_la_pieza(pieza_final))
+    if estado["canal"] == "Instagram":
+        # Un post no tiene links: el llamado es "Link en la bio". "Link en la bio 👉 [link a la
+        # colección]" dejaba la pieza pendiente (consulta 1 del 2026-12-08).
+        pieza_visible = re.sub(r"[ \t]*(?:👉[ \t]*)?\[[^\]\n]*\b(?:link|enlace|url)\b[^\]\n]*\]", "",
+                               pieza_visible, flags=re.IGNORECASE)
+    if estado["canal"] != "WhatsApp" and not re.search(PROMOCION, pieza_visible, re.IGNORECASE):
+        # Sin promoción no hay legales (guía): "*Consulta términos y condiciones en la app." apareció
+        # en un post sin promoción (consulta 1 del 2026-12-08).
+        pieza_visible = re.sub(r"(?im)^.*\b(?:t[eé]rminos|bases)\s+y\s+condiciones\b.*\n?", "",
+                               pieza_visible).strip()
+    if estado["canal"] == "Push":
+        # La guía: el push "abre la app". Un "Botón: [texto]" dejaba la pieza pendiente.
+        pieza_visible = re.sub(r"(?im)^\W*(?:bot[oó]n|cta)\W*:.*\n?", "", pieza_visible).strip()
+        # Tampoco lleva link: "Entrá [link]" (consulta 4 del 2026-12-08) queda "Entrá a la app".
+        for verbo, cierre in (("entrá", "a la app"), ("ingresá", "a la app"), ("abrí", "la app"),
+                              ("mirá", "en la app")):
+            pieza_visible = re.sub(rf"(?i)\b({verbo})\s*(?:👉\s*)?\[[^\]\n]*\]", rf"\1 {cierre}",
+                                   pieza_visible)
+        pieza_visible = re.sub(r"[ \t]*(?:👉[ \t]*)?\[[^\]\n]*\b(?:link|enlace|url)\b[^\]\n]*\]", "",
+                               pieza_visible, flags=re.IGNORECASE)
+        # Ni marcadores al final de una línea ("Entrá y elegí el modelo ideal. [CTA]", 2026-12-08).
+        pieza_visible = re.sub(r"(?m)[ \t]*(?:👉|→)?[ \t]*\[[^\]\n]*\][ \t]*$", "", pieza_visible)
+        # Lo que presentaba el marcador no queda colgando: "descubrí los modelos:" cierra con punto
+        # y "…desde la app. Mirá" pasa a "Mirá en la app." (2026-12-08).
+        for verbo, cierre in (("entrá", "a la app"), ("ingresá", "a la app"), ("abrí", "la app"),
+                              ("mirá", "en la app")):
+            pieza_visible = re.sub(rf"(?im)\b({verbo})[ \t]*[:→👉]?[ \t]*$", rf"\1 {cierre}.", pieza_visible)
+        pieza_visible = re.sub(r"(?m)(\w)[ \t]*[:→👉][ \t]*$", r"\1.", pieza_visible)
+        # Una línea que solo tiene marcadores y signos ("[texto del botón CTA] –", 2026-12-08) sobra.
+        pieza_visible = re.sub(r"(?m)^[ \t]*(?:\[[^\]\n]*\][ \t]*)+[^\w\n]*$\n?", "", pieza_visible)
+    # Ni viñetas o guiones sueltos en una línea (" •" al final de un push, 2026-12-08), ni más de una
+    # línea en blanco seguida.
+    pieza_visible = re.sub(r"(?m)^[ \t]*[•·\-–—*]+[ \t]*$\n?", "", pieza_visible)
+    pieza_visible = re.sub(r"\n{3,}", "\n\n", pieza_visible).strip()
     pieza_visible = normalizar_direcciones_confirmadas(
         pieza_visible, estado.get("datos_confirmados", estado["pedido"]))
     control_final, problemas = control_automatico(pieza_visible, estado["canal"], pedido_validacion)
     if es_copia(pieza_visible):
         problemas.append("La alternativa repite exactamente la pieza anterior.")
         detalle.append({"titulo": "Control de variante", "contenido": problemas[-1]})
+    repetidas = frases_del_historial(pieza_visible, segmento_brief, confirmados)
+    if repetidas:
+        problemas += repetidas
+        detalle.append({"titulo": "Control de repetición con el historial",
+                        "contenido": "\n".join(f"- {r}" for r in repetidas)})
     detalle.append({"titulo": "Control automático del texto publicable", "contenido": control_final})
     if not re.search(r"PIEZA FINAL\W*:", pieza_final, re.IGNORECASE):
         problemas.append("El revisor no devolvió una PIEZA FINAL identificable.")
@@ -803,7 +1008,7 @@ def nodo_revisor(estado: EstadoMarketing) -> dict:
         if pasos:
             estado_resultado = "guardado"
     elif problemas or pendientes:
-        avisos = pendientes + (["todavía incumple las reglas del canal"] if problemas else [])
+        avisos = pendientes + motivos(problemas)
         pieza_visible += ("\n\n⚠️ Borrador pendiente: " +
                           "; ".join(avisos) + ". No está listo para publicar.")
     return {"pieza_final": pieza_visible, "pieza_publicable": pieza_publicable,
@@ -812,6 +1017,19 @@ def nodo_revisor(estado: EstadoMarketing) -> dict:
 
 
 SEGMENTOS = ["Nuevos", "Recurrentes", "Premium", "Todos"]
+MAX_CORRECCIONES = 2  # correcciones del revisor después de la primera revisión
+# Pendientes que dependen de datos del usuario: corregir la pieza no los resuelve.
+NO_CORREGIBLES = {"faltan las bases y condiciones en un enlace confirmado",
+                  "falta confirmar la vigencia de la promoción",
+                  "falta la vigencia confirmada de la promoción"}
+
+
+def motivos(problemas: list[str]) -> list[str]:
+    """Problemas que impiden publicar, dichos en corto para el chat (el detalle tiene el texto entero)."""
+    salida = [p.split(": reescribila")[0] for p in problemas if p.startswith("repite frases")]
+    if len(salida) < len(problemas):
+        salida.append("todavía incumple las reglas del canal")
+    return salida
 
 
 def guardar_si_corresponde(estado: EstadoMarketing, pieza: str, titulo: str,
@@ -822,8 +1040,8 @@ def guardar_si_corresponde(estado: EstadoMarketing, pieza: str, titulo: str,
     # como texto y no guardaba nada.
     # Devuelve (aviso para el chat, pasos para el detalle).
     if problemas:
-        return ("⚠️ No la guardé en el historial porque todavía no cumple las reglas del canal "
-                "(ver el control automático en el detalle). Corregila y pedime que la guarde."), []
+        return ("⚠️ No la guardé en el historial: " + "; ".join(motivos(problemas)) +
+                " (ver el detalle). Corregila y pedime que la guarde."), []
     pendientes = pendientes_publicacion(pieza, estado.get("pedido_validacion", estado["pedido"]), estado["canal"],
                                        estado.get("datos_confirmados"), estado.get("promocion_solicitada"),
                                        (estado.get("datos_legales") or {}).get("vigencia", ""))

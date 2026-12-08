@@ -3,6 +3,8 @@ afirmaciones del brief y legales de WhatsApp. Salen de las consultas 2, 3 y 4 de
 
 Desde la raíz: pytest tests/test_controles_etapa1.py
 """
+from types import SimpleNamespace
+
 from etapa1 import agentes
 from etapa1.agentes import (con_legales_whatsapp, control_del_brief, linea_legal_whatsapp,
                             pendientes_publicacion)
@@ -316,3 +318,317 @@ def test_primicia_es_exclusividad_no_confirmada():
     pedido = "Armá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior."
     pieza = "Descubrí la nueva colección de muebles de exterior. Como cliente Premium, tenés la primicia."
     assert "afirma exclusividad no confirmada" in pendientes_publicacion(pieza, pedido, "Instagram")
+
+
+# --- Repetición con el historial (2026-12-08) ---------------------------------------------------
+
+def _historial_de_prueba(tmp_path, monkeypatch):
+    from etapa1 import tools
+    ruta = tmp_path / "historial.csv"
+    ruta.write_text("fecha,canal,segmento,titulo,texto\n"
+                    '2026-12-07 00:12,WhatsApp,Nuevos,WhatsApp 15% Cocina,"Hola, {nombre}. Te damos 15 % de '
+                    'descuento en toda la línea de Cocina. Elegí lo que necesites y comprá fácil en Hornero. 🍳\n\n'
+                    'Válido hasta 31/12. No acumulable. Bases y condiciones: hornero.com.ar/bases"\n',
+                    encoding="utf-8")
+    monkeypatch.setattr(tools, "RUTA_HISTORIAL", ruta)
+
+
+def test_copiar_frases_del_historial_se_marca(tmp_path, monkeypatch):
+    _historial_de_prueba(tmp_path, monkeypatch)
+    pieza = ("Hola, {nombre}. 🎉 15% de descuento en toda la línea de Cocina. Elegí lo que necesites "
+             "y comprá fácil en Hornero.")
+    avisos = agentes.frases_del_historial(pieza, "Nuevos", PEDIDO_WA)
+    assert len(avisos) == 1 and "WhatsApp 15% Cocina" in avisos[0]
+    # Otro segmento no recibió esa pieza.
+    assert agentes.frases_del_historial(pieza, "Premium", PEDIDO_WA) == []
+
+
+def test_saludo_legales_y_descuento_del_pedido_no_cuentan_como_repeticion(tmp_path, monkeypatch):
+    _historial_de_prueba(tmp_path, monkeypatch)
+    pieza = ("Hola, {nombre}. Te damos 15 % de descuento para renovar tu cocina. 🍳\n\n"
+             "Válido hasta 31/12. No acumulable. Bases y condiciones: hornero.com.ar/bases")
+    assert agentes.frases_del_historial(pieza, "Nuevos", PEDIDO_WA) == []
+
+
+def test_lo_que_trae_el_pedido_no_es_repeticion(tmp_path, monkeypatch):
+    _historial_de_prueba(tmp_path, monkeypatch)
+    pedido = "WhatsApp para Nuevos: 15% de descuento en toda la línea de Cocina."
+    pieza = "Hola, {nombre}. Tenés 15% de descuento en toda la línea de Cocina. Vení a elegir. 🍳"
+    assert agentes.frases_del_historial(pieza, "Nuevos", pedido) == []
+
+
+def test_suponer_un_retraso_es_una_afirmacion_no_confirmada():
+    # Consulta 2 del 2026-12-08: "El retraso en la entrega fue un error".
+    pieza = "Asunto: Sentimos lo ocurrido\nHola, {nombre}:\nEl retraso en la entrega fue un error y te pedimos disculpas."
+    assert "supone qué problema tuvo el cliente" in pendientes_publicacion(pieza, PEDIDO_EMAIL, "Email")
+    # Si el usuario dijo que fue una demora, no se marca.
+    pedido = "Escribí un email para clientes cuya entrega tuvo un retraso."
+    assert "supone qué problema tuvo el cliente" not in pendientes_publicacion(
+        "Asunto: Perdón\nHola, {nombre}:\nSabemos que tu entrega tuvo un retraso.", pedido, "Email")
+
+
+def test_la_frase_que_recomienda_la_guia_no_es_repeticion(tmp_path, monkeypatch):
+    # Consulta 2: la guía recomienda "Sabemos que tu experiencia no fue la que esperabas" y un email
+    # del historial ya la usó; no se puede marcar como repetición.
+    from etapa1 import tools
+    ruta = tmp_path / "historial.csv"
+    ruta.write_text('fecha,canal,segmento,titulo,texto\n2026-10-23 11:00,Email,Recurrentes,Recuperación,'
+                    '"Sabemos que tu experiencia no fue la que esperabas, y te pedimos disculpas."\n',
+                    encoding="utf-8")
+    monkeypatch.setattr(tools, "RUTA_HISTORIAL", ruta)
+    monkeypatch.setattr(tools, "CHUNKS", ['Preferimos "Sabemos que tu experiencia no fue la que esperabas".'])
+    pieza = "Asunto: Perdón\nHola, {nombre}:\nSabemos que tu experiencia no fue la que esperabas."
+    assert agentes.frases_del_historial(pieza, "Todos", PEDIDO_EMAIL) == []
+
+
+def test_manejar_desde_la_app_es_una_caracteristica_no_confirmada():
+    pieza = "Título: Aire nuevo 🌬️\nTexto: Conocé los aires que podés gestionar desde la app."
+    assert "atribuye características de producto no confirmadas" in pendientes_publicacion(
+        pieza, "Armá un push para clientes Recurrentes sobre aires acondicionados.", "Push")
+
+
+def _revisor_con_respuestas(monkeypatch, respuestas):
+    llamadas = []
+
+    def invocar(agente, texto):
+        llamadas.append(texto)
+        return respuestas[min(len(llamadas), len(respuestas)) - 1], {}
+    monkeypatch.setattr(agentes, "invocar", invocar)
+    monkeypatch.setattr(agentes, "verificar_afirmaciones", lambda *a, **k: ([], "Ninguna."))
+    monkeypatch.setattr(agentes, "frases_del_historial", lambda *a, **k: [])
+    return llamadas
+
+
+ESTADO_PUSH = {"pedido": "Armá un push para clientes Recurrentes sobre aires acondicionados.",
+               "brief": "CANAL: Push\nSEGMENTO: Recurrentes", "canal": "Push", "reglas": "",
+               "borrador": "Título: Calor\nTexto: Mirá los aires en la app.", "quiere_guardar": False,
+               "datos_confirmados": "", "detalle": []}
+
+
+def _push(texto):
+    return f"VEREDICTO: Aprobada\nNOMBRE INTERNO: Push\nPIEZA FINAL:\nTítulo: Llegó el calor ☀️\nTexto: {texto}"
+
+
+def test_si_la_correccion_agrega_un_problema_hay_otra_vuelta(monkeypatch):
+    # Consulta 4: la segunda corrección escribió "nueva línea"; ahora hay una tercera.
+    llamadas = _revisor_con_respuestas(monkeypatch, [
+        _push("Mirá los aires que gestionás desde la app."),
+        _push("Conocé la nueva línea de aires en la app."),
+        _push("Mirá los aires para tu casa en la app.")])
+    salida = agentes.nodo_revisor(dict(ESTADO_PUSH))
+    assert len(llamadas) == 3
+    assert salida["estado"] == "ok" and "nueva línea" not in salida["pieza_final"]
+
+
+def test_lo_que_el_revisor_no_puede_arreglar_no_dispara_otra_vuelta(monkeypatch):
+    # El WhatsApp sin vigencia sigue pendiente después de corregir: no tiene sentido otra vuelta.
+    pieza = ("VEREDICTO: Aprobada\nNOMBRE INTERNO: W\nPIEZA FINAL:\nHola, {nombre}. 15 % de descuento "
+             "en Cocina. 🍳\n\nVálido hasta [DD/MM]. No acumulable. Bases y condiciones: [link]")
+    llamadas = _revisor_con_respuestas(monkeypatch, [pieza])
+    estado = {"pedido": PEDIDO_WA, "brief": "CANAL: WhatsApp\nSEGMENTO: Nuevos", "canal": "WhatsApp",
+              "reglas": "", "borrador": pieza, "quiere_guardar": False, "datos_confirmados": PEDIDO_WA,
+              "detalle": [], "datos_legales": {}}
+    agentes.nodo_revisor(estado)
+    assert len(llamadas) == 1  # solo la revisión: faltan datos del usuario, no hay qué corregir
+
+
+def test_el_push_no_lleva_boton(monkeypatch):
+    _revisor_con_respuestas(monkeypatch, [_push("Mirá los aires para tu casa en la app.\nBotón: [texto del botón]")])
+    salida = agentes.nodo_revisor(dict(ESTADO_PUSH))
+    assert "Botón" not in salida["pieza_final"] and salida["estado"] == "ok"
+
+
+def test_el_aviso_de_repeticion_cita_la_oracion_original(tmp_path, monkeypatch):
+    _historial_de_prueba(tmp_path, monkeypatch)
+    pieza = "Hola, {nombre}. Este diciembre, 15 % en Cocina. Elegí lo que necesites y comprá fácil. 🍳"
+    avisos = agentes.frases_del_historial(pieza, "Nuevos", PEDIDO_WA)
+    assert '"Elegí lo que necesites y comprá fácil en Hornero."' in avisos[0]
+
+
+def test_la_imagen_sugerida_sin_corchetes():
+    from etapa1.reglas_marca import linea_de_imagen
+    assert linea_de_imagen("Texto\nImagen sugerida: [un living fresco]") == "Imagen sugerida: un living fresco"
+
+
+def test_tu_primera_compra_y_cuotas_son_condiciones_no_confirmadas():
+    confirmados = PEDIDO_WA + " vale hasta el 31/12, bases en hornero.com.ar/bases"
+    for frase in ("Tu primera compra en Cocina tiene 15 % de descuento.",
+                  "15 % de descuento en Cocina. Elegí lo que necesites y pagá en cuotas."):
+        pieza = f"Hola, {{nombre}}. {frase}\n\nVálido hasta 31/12. No acumulable. Bases y condiciones: hornero.com.ar/bases"
+        assert "agrega condiciones de la promoción no confirmadas" in pendientes_publicacion(
+            pieza, confirmados, "WhatsApp"), frase
+
+
+def test_una_repeticion_que_sigue_tiene_otra_vuelta(monkeypatch):
+    llamadas = _revisor_con_respuestas(monkeypatch, [_push("Uno."), _push("Dos."), _push("Tres.")])
+    seguidas = iter([["repite frases de X"], ["repite frases de X"], []])
+    monkeypatch.setattr(agentes, "frases_del_historial", lambda *a, **k: next(seguidas, []))
+    agentes.nodo_revisor(dict(ESTADO_PUSH))
+    assert len(llamadas) == 3
+
+
+# --- Ronda final del 2026-12-08 -----------------------------------------------------------------
+
+def test_marca_mal_escrita():
+    _, problemas = controlar_pieza("Hola, {nombre}. Comprá fácil en Horhornero. 🍳", "WhatsApp", PEDIDO_WA)
+    assert any("Horhornero" in p for p in problemas)
+    _, problemas = controlar_pieza("Hornero te espera. Ideas para hornear. #HorneroEnCasa hornero.com.ar/x",
+                                   "WhatsApp", "hornero.com.ar/x")
+    assert not any("marca" in p for p in problemas)
+
+
+def test_link_de_bases_dentro_de_una_oracion_larga():
+    confirmados = PEDIDO_WA + "\nLa vigencia es del 1 al 31 de diciembre de 2026 y las bases están en hornero.com.ar/bases."
+    datos = {"vigencia": "del 1 al 31 de diciembre de 2026", "link_bases": "hornero.com.ar/bases"}
+    pieza = con_legales_whatsapp("Hola, {nombre}. Renová tu cocina para las fiestas y aprovechá un 15 % de "
+                                 "descuento en la categoría Cocina. 👉 hornero.com.ar/bases", confirmados, datos)
+    assert pieza.count("hornero.com.ar/bases") == 1 and "👉" not in pieza
+
+
+def test_ahorro_del_producto_no_confirmado_pero_si_el_descuento():
+    pedido = "Armá un push para clientes Recurrentes sobre aires acondicionados."
+    pieza = "Título: Aire que cuida tu bolsillo\nTexto: Descubrí modelos con más confort y ahorro."
+    assert "atribuye características de producto no confirmadas" in pendientes_publicacion(pieza, pedido, "Push")
+    pieza_wa = "Hola, {nombre}. Sumá 15 % de ahorro en Cocina."
+    assert "atribuye características de producto no confirmadas" not in pendientes_publicacion(
+        pieza_wa, PEDIDO_WA, "WhatsApp")
+
+
+def test_el_brief_con_lanzamiento_se_reescribe(monkeypatch):
+    brief = ("CANAL: Push\nSEGMENTO: Recurrentes\nSITUACIÓN: Lanzamiento de aires\nOBJETIVO: x\n"
+             "MENSAJE CLAVE: la nueva generación de aires")
+    monkeypatch.setattr(agentes, "invocar", lambda agente, texto: (brief, {"messages": []}))
+    monkeypatch.setattr(agentes, "leer_historial", SimpleNamespace(invoke=lambda *_: "nada"))
+    monkeypatch.setattr(agentes, "buscar_en_guia", SimpleNamespace(invoke=lambda *_: "guía"))
+    salida = agentes.nodo_estratega({"pedido": "Armá un push para Recurrentes sobre aires acondicionados.",
+                                     "datos_confirmados": ""})
+    assert "SITUACIÓN: contenido (el pedido NO anuncia un lanzamiento" in salida["brief"]
+
+
+def test_el_push_no_lleva_link(monkeypatch):
+    _revisor_con_respuestas(monkeypatch, [_push("Descubrí los aires para tu casa. Entrá [link]")])
+    salida = agentes.nodo_revisor(dict(ESTADO_PUSH))
+    assert "Entrá a la app" in salida["pieza_final"] and "[link]" not in salida["pieza_final"]
+
+
+def test_si_el_pedido_anuncia_algo_nuevo_el_lanzamiento_no_se_marca():
+    pedido = "Armá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior."
+    pieza = "Conocé la nueva línea de muebles de exterior. Link en la bio. #HorneroEnCasa #Deco #Exterior"
+    assert "anuncia un lanzamiento no confirmado" not in pendientes_publicacion(pieza, pedido, "Instagram")
+    assert not any(a.startswith("anuncia") for a in control_del_brief("SITUACIÓN: Lanzamiento", pedido))
+    # Sin novedad en el pedido, sí.
+    assert "anuncia un lanzamiento no confirmado" in pendientes_publicacion(
+        "Título: Llegó la nueva línea de aires\nTexto: Mirala en la app.",
+        "Armá un push para clientes Recurrentes sobre aires acondicionados.", "Push")
+
+
+def test_fechas_escritas_con_palabras_o_numeros_son_las_mismas():
+    assert agentes.fechas_mencionadas("del 1 al 31 de diciembre de 2026") == {"1/12", "31/12"}
+    assert agentes.fechas_mencionadas("del 01/12 al 31/12") == {"1/12", "31/12"}
+    confirmados = PEDIDO_WA + "\nLa vigencia es del 1 al 31 de diciembre de 2026 y las bases están en hornero.com.ar/bases."
+    pieza = ("Hola, {nombre}. 15 % de descuento en Cocina del 01/12 al 31/12. 🍳\n\nVálido del 1 al 31 de "
+             "diciembre de 2026. No acumulable. Bases y condiciones: hornero.com.ar/bases")
+    assert "incluye fechas no confirmadas en el pedido" not in pendientes_publicacion(
+        pieza, confirmados, "WhatsApp", confirmados, vigencia_confirmada="del 1 al 31 de diciembre de 2026")
+    assert "incluye fechas no confirmadas en el pedido" in pendientes_publicacion(
+        pieza.replace("31/12", "15/01"), confirmados, "WhatsApp", confirmados)
+
+
+def test_un_link_del_historial_no_pasa_por_compartir_el_dominio():
+    # hornero.com.ar/cocina salió del historial; el usuario solo dio hornero.com.ar/bases.
+    confirmados = "Las bases están en hornero.com.ar/bases."
+    pieza = "Hola, {nombre}. 15 % en Cocina. 👉 hornero.com.ar/cocina"
+    assert "incluye enlaces no confirmados por el usuario" in pendientes_publicacion(pieza, confirmados, "WhatsApp")
+    assert "incluye enlaces no confirmados por el usuario" not in pendientes_publicacion(
+        "Bases y condiciones: hornero.com.ar/bases.", confirmados, "WhatsApp")
+
+
+def test_la_alerta_al_revisor_dice_la_frase(monkeypatch):
+    llamadas = _revisor_con_respuestas(monkeypatch, [
+        "VEREDICTO: Aprobada\nNOMBRE INTERNO: P\nPIEZA FINAL:\nTítulo: Aire que cuida tu bolsillo\nTexto: Mirá en la app.",
+        _push("Mirá los aires en la app.")])
+    agentes.nodo_revisor(dict(ESTADO_PUSH))
+    assert "'cuida tu bolsillo'" in llamadas[1]
+
+
+def test_el_push_no_lleva_marcadores_al_final(monkeypatch):
+    _revisor_con_respuestas(monkeypatch, [_push("Entrá y elegí el modelo ideal. [CTA]")])
+    salida = agentes.nodo_revisor(dict(ESTADO_PUSH))
+    assert "[CTA]" not in salida["pieza_final"] and salida["estado"] == "ok"
+
+
+def test_el_push_no_deja_lineas_de_marcadores_ni_vinetas_sueltas(monkeypatch):
+    # Consulta 4 del 2026-12-08: "[texto del botón CTA] –" y " •" quedaban solos en una línea.
+    _revisor_con_respuestas(monkeypatch, [_push("Mirá los aires en la app.\n\n[texto del botón CTA] –\n •")])
+    salida = agentes.nodo_revisor(dict(ESTADO_PUSH))
+    assert "[texto" not in salida["pieza_final"] and "•" not in salida["pieza_final"]
+    assert "\n\n\n" not in salida["pieza_final"] and salida["estado"] == "ok"
+
+
+def test_la_oferta_del_pedido_no_es_repeticion_pero_el_resto_si(tmp_path, monkeypatch):
+    _historial_de_prueba(tmp_path, monkeypatch)
+    oferta = "Hola, {nombre}. Tenés 15 % de descuento en toda la línea de Cocina. Renová tu mesa. 🍳"
+    assert agentes.frases_del_historial(oferta, "Nuevos", PEDIDO_WA) == []
+    copia = "Hola, {nombre}. Renová tu mesa con 15 % en Cocina. Elegí lo que necesites y comprá fácil en Hornero."
+    assert len(agentes.frases_del_historial(copia, "Nuevos", PEDIDO_WA)) == 1
+
+
+ESTADO_IG = {"pedido": "Armá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior.",
+             "brief": "CANAL: Instagram\nSEGMENTO: Premium", "canal": "Instagram", "reglas": "",
+             "borrador": "x", "quiere_guardar": False, "detalle": [],
+             "datos_confirmados": "Armá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior."}
+
+
+def test_instagram_sin_marcadores_de_link_ni_legales_sin_promo(monkeypatch):
+    pieza = ("VEREDICTO: Aprobada\nNOMBRE INTERNO: P\nPIEZA FINAL:\nDescubrí la nueva colección de muebles "
+             "de exterior. 🌿\nLink en la bio 👉 [link a la colección]\n#HorneroEnCasa #Deco #Exterior\n"
+             "*Consulta términos y condiciones en la app.")
+    _revisor_con_respuestas(monkeypatch, [pieza])
+    salida = agentes.nodo_revisor(dict(ESTADO_IG))
+    assert "[link" not in salida["pieza_final"] and "condiciones" not in salida["pieza_final"]
+    assert "Link en la bio" in salida["pieza_final"] and salida["estado"] == "ok"
+
+
+def test_caracteristicas_de_aires_inventadas():
+    pedido = "Armá un push para clientes Recurrentes sobre aires acondicionados."
+    for texto in ("Descubrí aires de última generación.", "Descubrí aires más silenciosos.",
+                  "Elegí tu modelo y gestioná todo desde la app."):
+        assert "atribuye características de producto no confirmadas" in pendientes_publicacion(
+            f"Título: Aires\nTexto: {texto}", pedido, "Push"), texto
+
+
+def test_el_push_no_queda_cortado(monkeypatch):
+    _revisor_con_respuestas(monkeypatch, [_push("Entrá a la app y descubrí los modelos: [link a la categoría]")])
+    salida = agentes.nodo_revisor(dict(ESTADO_PUSH))
+    assert "descubrí los modelos." in salida["pieza_final"]
+    _revisor_con_respuestas(monkeypatch, [_push("Elegí tu modelo. Mirá → [link]")])
+    salida = agentes.nodo_revisor(dict(ESTADO_PUSH))
+    assert salida["pieza_final"].splitlines()[1].endswith("Mirá en la app.")
+
+
+def test_control_total_es_una_caracteristica_no_confirmada():
+    patron = agentes.AFIRMACIONES["atribuye características de producto no confirmadas"]
+    for texto in ("Descubrí nuevas ventajas y control total.", "Controlá tu clima con un toque.",
+                  "Aire fresco, consumo bajo", "Descubrí aires que cuidan tu confort y el planeta."):
+        assert agentes.afirmaciones_sin_confirmar(patron, texto, "Armá un push sobre aires acondicionados.")
+
+
+def test_si_la_pieza_copia_la_tachadura_del_brief_se_corrige(monkeypatch):
+    llamadas = _revisor_con_respuestas(monkeypatch, [
+        _push("Descubrí aires [dato no confirmado]. Entrá a la app."),
+        _push("Descubrí los aires para tu casa. Entrá a la app.")])
+    salida = agentes.nodo_revisor(dict(ESTADO_PUSH))
+    assert len(llamadas) == 2 and "dato no confirmado" not in salida["pieza_final"]
+    assert salida["estado"] == "ok"
+
+
+def test_las_afirmaciones_del_brief_se_tachan(monkeypatch):
+    brief = ("CANAL: Push\nSEGMENTO: Recurrentes\nSITUACIÓN: contenido\n"
+             "MENSAJE CLAVE: aires con eficiencia energética y menor consumo")
+    monkeypatch.setattr(agentes, "invocar", lambda agente, texto: (brief, {"messages": []}))
+    monkeypatch.setattr(agentes, "leer_historial", SimpleNamespace(invoke=lambda *_: "nada"))
+    monkeypatch.setattr(agentes, "buscar_en_guia", SimpleNamespace(invoke=lambda *_: "guía"))
+    salida = agentes.nodo_estratega({"pedido": "Armá un push para Recurrentes sobre aires acondicionados.",
+                                     "datos_confirmados": ""})
+    mensaje = next(l for l in salida["brief"].splitlines() if l.startswith("MENSAJE CLAVE"))
+    assert "eficiencia" not in mensaje and "consumo" not in mensaje and "[dato no confirmado]" in mensaje
