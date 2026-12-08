@@ -151,6 +151,12 @@ Unificar el jueves 3 o el viernes 4 de diciembre, no el domingo: después hay qu
     para el especialista, escrita como un pedido, y nunca la pieza. En una prueba, el resolvedor
     devolvió la pieza entera con un 15% inventado; tu control la rechazó, pero el seguimiento
     fallaba. Con la aclaración, la misma prueba devolvió un pedido.
+- **Para Sofi, app de la etapa 2 (Belén, 2026-12-07):** `etapa2/main.py` tiene ahora el mismo
+  diseño que la etapa 1: faltaban los estilos de la barra superior, la caja de texto, el botón
+  "Nuevo chat" (queda dentro de un tooltip, por eso el selector es `div.stButton button`) y el
+  texto claro. Solo cambió el diseño: no guarda historial y `responder()` no cambió.
+  Además, el test de la app de la etapa 1 escribía en el `etapa1/conversaciones.json` real: ahora
+  `tests/conftest.py` pone `HORNERO_DIR_CONVERSACIONES` en una carpeta temporal y la etapa 1 la lee.
 - **Unificación acordada, a hacer después (Belén, 2026-12-07):**
   - Mover `etapa2/rrhh/sql_utils.py` y `ml_utils.py` a `common/` y cambiar los imports en el
     mismo cambio: RRHH (`tools.py`, `entrenar_attrition.py`, `validar_attrition.py`), Supply

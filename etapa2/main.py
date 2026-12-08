@@ -1,7 +1,15 @@
-"""Chat funcional de Etapa 2. Desde esta carpeta: streamlit run main.py."""
+"""
+main.py: chat de la etapa 2 (supervisor con Marketing, RRHH y Supply Chain).
 
-import sys
+Cómo correrla (desde esta carpeta, con el venv activado):
+    streamlit run main.py
+
+Mismo diseño que la app de la etapa 1 (etapa1/main.py). La conversación vive en la sesión:
+"Nuevo chat" o recargar la página la borran.
+"""
+
 import json
+import sys
 from pathlib import Path
 
 import streamlit as st
@@ -17,11 +25,13 @@ st.set_page_config(page_title="Hornero · Asistente interno", page_icon="🏠", 
 
 @st.cache_resource
 def arrancar_precarga():
+    # Carga el modelo de embeddings en segundo plano una sola vez (ver etapa1/main.py)
     precargar_modelo()
 
 
 arrancar_precarga()
 
+# Mismos estilos que etapa1/main.py
 st.markdown("""<style>
     .stApp {background: radial-gradient(ellipse at 50% 12%, #25213b 0%, #151620 42%, #101119 82%);
             color: #f1f0f7;}
@@ -30,21 +40,55 @@ st.markdown("""<style>
     div[data-testid="stChatMessage"] {background: #1a1c28; border: 1px solid #323142;
                                        border-radius: 18px; margin-bottom: .8rem;}
     div[data-testid="stChatInput"] {background: #1a1c28; border-radius: 18px;}
-    div.stButton > button {border-radius: 14px; border: 1px solid #414052;
-                           background: #1c1d2b; color: #f1f0f7;}
-    div.stButton > button:hover {border-color: #b7a9ff; color: #b7a9ff;}
+    div[data-testid="stChatInput"] textarea {color: #f1f0f7; caret-color: #b7a9ff;}
+    header[data-testid="stHeader"] {background: transparent;}
+    div[data-testid="stBottom"], div[data-testid="stBottom"] > div,
+    div[data-testid="stBottomBlockContainer"] {background: transparent;}
+    div[data-testid="stChatInput"] > div, div[data-testid="stChatInput"] textarea
+        {background: #1a1c28; border-color: #414052;}
+    div[data-testid="stChatInput"] textarea::placeholder {color: #a9a7bd;}
+    /* "button" sin ">": el botón con ayuda (Nuevo chat) queda dentro de un tooltip */
+    div.stButton button, div.stDownloadButton button
+        {border-radius: 14px; border: 1px solid #414052; background: #1c1d2b; color: #f1f0f7;}
+    div.stButton button:hover, div.stDownloadButton button:hover
+        {border-color: #b7a9ff; color: #b7a9ff;}
     div[data-testid="stExpander"] {border: 1px solid #414052; border-radius: 12px;}
+    .marca {display: flex; align-items: center; gap: 12px;}
+    .marca-icono {width: 44px; height: 44px; border-radius: 12px; background: #b7a9ff;
+                  display: flex; align-items: center; justify-content: center;}
+    .marca h1 {margin: 0; padding: 0; font-size: 2.6rem;}
+    .seccion {font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+              color: #a9a7bd; margin: 1rem 0 .4rem;}
+    /* Streamlit arranca con el tema claro: sin esto, el texto queda gris oscuro sobre el fondo
+       oscuro y no se lee. */
+    .stApp [data-testid="stMarkdownContainer"] p, .stApp [data-testid="stMarkdownContainer"] li,
+    .stApp [data-testid="stMarkdownContainer"] strong, .stApp h1, .stApp h2, .stApp h3,
+    .stApp [data-testid="stMarkdownContainer"] td, .stApp [data-testid="stMarkdownContainer"] th,
+    .stApp [data-testid="stExpander"] summary, .stApp [data-testid="stExpander"] summary *
+        {color: #f1f0f7;}
+    .stApp [data-testid="stText"], .stApp [data-testid="stText"] *,
+    .stApp [data-testid="stCaptionContainer"] {color: #c9c7d9;}
+    .stApp [data-testid="stExpander"] details {background: transparent;}
+    .stApp p.suave {color: #a9a7bd; font-size: 14px; margin: .2rem 0 0;}
+    .stApp p.seccion {color: #a9a7bd;}
 </style>""", unsafe_allow_html=True)
+
+ICONO_CASA = ('<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1a1c28" '
+              'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" '
+              'aria-label="Hornero"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>'
+              '<path d="M10 20v-6h4v6"/></svg>')
 
 if "historial_etapa2" not in st.session_state:
     st.session_state.historial_etapa2 = []
 if "memoria_etapa2" not in st.session_state:
     st.session_state.memoria_etapa2 = None
 
-encabezado, nuevo = st.columns([5, 1])
+encabezado, nuevo = st.columns([5, 1], vertical_alignment="center")
 with encabezado:
-    st.title("hornero.")
-    st.caption("Asistente interno · Marketing, RRHH y Supply Chain")
+    st.markdown(f'<div class="marca"><div class="marca-icono">{ICONO_CASA}</div>'
+                '<h1>hornero.</h1></div>', unsafe_allow_html=True)
+    st.markdown('<p class="suave">Asistente interno · Marketing, RRHH y Supply Chain</p>',
+                unsafe_allow_html=True)
 with nuevo:
     if st.button("Nuevo chat", help="Borrar esta conversación", use_container_width=True):
         st.session_state.historial_etapa2 = []
@@ -72,6 +116,7 @@ pregunta_ejemplo = None
 if not st.session_state.historial_etapa2:
     st.subheader("¿Qué resolvemos hoy?")
     st.write("Conversá sobre Hornero: podemos explorar ideas, consultar datos y retomar lo que venimos hablando.")
+    st.markdown('<p class="seccion">Probá con un ejemplo</p>', unsafe_allow_html=True)
     ejemplos = [
         "Armá un post de Instagram para clientes Premium sobre la nueva línea de aires acondicionados.",
         "¿Qué factores explican más las renuncias?",

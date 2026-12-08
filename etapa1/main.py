@@ -14,6 +14,7 @@ recargar la página o reiniciar la app. No hay usuarios: quien abra la app ve el
 
 import html
 import json
+import os
 import re
 import sys
 from datetime import datetime
@@ -109,7 +110,10 @@ arrancar_precarga()
 # Estado de la sesión: la conversación abierta y las anteriores
 # --------------------------------------------------------------------------
 
-RUTA_CONVERSACIONES = Path(__file__).resolve().parent / "conversaciones.json"
+# Los tests cambian la carpeta con HORNERO_DIR_CONVERSACIONES (tests/conftest.py), para no
+# escribir en el historial real.
+RUTA_CONVERSACIONES = (Path(os.environ.get("HORNERO_DIR_CONVERSACIONES")
+                            or Path(__file__).resolve().parent) / "conversaciones.json")
 
 
 def leer_conversaciones() -> list[dict]:
