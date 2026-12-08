@@ -93,3 +93,33 @@ def test_fuera_de_alcance_no_deja_contexto(monkeypatch):
         "respuesta": "Solo puedo ayudarte con piezas de marketing de Hornero.", "detalle": []})
     _, contexto = memoria.responder_con_memoria("¿Quién ganó el Mundial?", None)
     assert contexto is None
+
+
+def test_el_link_con_punto_final_no_se_toma_como_otro_link(monkeypatch):
+    # Seguimiento de la consulta 3 (2026-12-08): "hornero.com.ar/bases. Guardalo" en el mensaje y
+    # "hornero.com.ar/bases" en el pedido resuelto; el control lo rechazaba como link no aportado.
+    import json
+    import common.config
+    from etapa1 import resolvedor
+    datos = {"relacion": "continuacion", "modo": "pieza", "guardar_ahora": True,
+             "evidencia_guardado": "Guardalo",
+             "pedido_resuelto": "WhatsApp para Nuevos con 15% en Cocina, vigencia del 1 al 31 de "
+                                "diciembre de 2026, bases en hornero.com.ar/bases"}
+
+    class LLM:
+        def bind(self, **_):
+            return self
+
+        def invoke(self, _):
+            return type("R", (), {"content": json.dumps(datos)})()
+    monkeypatch.setattr(common.config, "crear_llm", lambda **_: LLM())
+    resolucion = resolvedor.resolver_turno(
+        "Proponé un mensaje de WhatsApp para clientes Nuevos con un 15% de descuento en Cocina y guardalo.",
+        "Marketing", "pieza",
+        "La vigencia es del 1 al 31 de diciembre de 2026 y las bases están en hornero.com.ar/bases. Guardalo.")
+    assert resolucion["pedido_resuelto"].endswith("hornero.com.ar/bases")
+    # Un link que el usuario no dio se sigue rechazando, y el error dice cuál.
+    datos["pedido_resuelto"] += " y la tienda en hornero.com.ar/cocina"
+    with pytest.raises(ValueError, match="hornero.com.ar/cocina"):
+        resolvedor.resolver_turno("WhatsApp 15% Cocina", "Marketing", "pieza",
+                                  "Las bases están en hornero.com.ar/bases. Guardalo.")

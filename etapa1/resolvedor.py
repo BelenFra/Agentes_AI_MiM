@@ -84,7 +84,13 @@ def resolver_turno(pedido_previo: str, area_previa: str, modo_previo: str,
         pedido = datos["pedido_resuelto"].casefold()
         numeros = r"\d+(?:[.,]\d+)?"
         urls = r"(?:https?://|www\.)[^\s,;]+|\b[\w.-]+\.(?:com|ar|net|org|io|ly)\b(?:/[^\s,;]*)?"
-        if (set(re.findall(numeros, pedido)) - set(re.findall(numeros, fuentes)) or
-                set(re.findall(urls, pedido)) - set(re.findall(urls, fuentes))):
-            raise ValueError("El pedido resuelto contiene cifras o enlaces no aportados")
+        # Sin la puntuación final: "hornero.com.ar/bases. Guardalo" no es otro link que
+        # "hornero.com.ar/bases" (consulta 3 del 2026-12-08: el seguimiento se rechazaba).
+        def enlaces(texto: str) -> set[str]:
+            return {u.rstrip(".:)!?") for u in re.findall(urls, texto)}
+        no_aportados = ((set(re.findall(numeros, pedido)) - set(re.findall(numeros, fuentes))) |
+                        (enlaces(pedido) - enlaces(fuentes)))
+        if no_aportados:
+            raise ValueError("El pedido resuelto contiene cifras o enlaces no aportados: "
+                             + ", ".join(sorted(no_aportados)))
     return datos

@@ -30,7 +30,8 @@ from langgraph.graph import END, START, StateGraph
 from common.agent_utils import pasos_para_la_app, pide_guardado, resultados_de_tools
 from common.config import crear_llm
 from common.trazabilidad import invocar_observado, registrar, error_publico
-from etapa1.reglas_marca import (DIRECCION, controlar_pieza, reglas_de_marca,
+from etapa1.reglas_marca import (DIRECCION, REGLAS_POR_CANAL, controlar_pieza, linea_de_imagen,
+                                 reglas_de_marca,
                                  sin_imagen_sugerida, telefonos_no_confirmados)
 from etapa1.tools import buscar_en_guia, buscar_en_historial, guardar_pieza, leer_historial
 
@@ -167,7 +168,9 @@ Respondé en español rioplatense, claro y breve; citá la fuente consultada por
 
 # Promociones y beneficios. "Sin cargo" suelto cuenta: "tu próxima compra, sin cargo" promete un
 # beneficio aunque no diga "envío" (pasó en la consulta 2 del 2026-12-06).
-PROMOCION = (r"\b(?:\d+(?:[.,]\d+)?\s*%\s*(?:de\s*)?descuento|descuento|cup[oó]n|"
+# "15 % de ahorro" y "15% OFF" también son el descuento (consulta 3 del 2026-12-08: con "ahorro" no
+# se armaban los legales).
+PROMOCION = (r"\b(?:\d+(?:[.,]\d+)?\s*%\s*(?:de\s*)?(?:descuento|ahorro|off)|descuento|cup[oó]n|"
              r"bonificaci[oó]n|bonificad[oa]s?|cuotas?\s+sin\s+inter[eé]s|sin\s+cargo|"
              r"sin\s+costo|gratis|de\s+regalo|te\s+regalamos|reintegro)\b")
 TIPO_PROMO = (r"\b(?:descuento|cup[oó]n|bonificaci[oó]n|promo(?:ci[oó]n)?|oferta|"
@@ -188,6 +191,14 @@ AFIRMACIONES = {
         r"atenci[oó]n\s+(?:por\s+)?(?:chat|whatsapp)|"
         r"(?:escrib[ií]|contact[aá]|consult[aá]).{0,25}(?:chat|whatsapp|mail)|"
         r"todos\s+los\s+productos)\b",
+    # Restricciones que achican la promoción: "15 % de descuento en tu primera compra" cuando el
+    # pedido solo decía "15% de descuento en Cocina" (consulta 3 del 2026-12-08). Solo las frases
+    # que condicionan el beneficio: "motivar la primera compra" en el objetivo del brief no cuenta.
+    "agrega condiciones de la promoción no confirmadas":
+        # No incluye "compras superiores a" ni "con tarjetas de": son parte de los legales de la
+        # guía (envío sin cargo y cuotas) y se marcarían en piezas correctas.
+        r"\b(?:(?:en|para|con)\s+(?:tu|su|la)\s+primera\s+compra|(?:compra|monto)\s+m[ií]nim[oa]|"
+        r"solo\s+(?:por\s+)?(?:hoy|esta\s+semana|este\s+fin\s+de\s+semana))\b",
 }
 
 
@@ -237,14 +248,31 @@ NO marques:
 - marcadores entre corchetes ([link], [DD/MM], [beneficio]): son huecos para completar, no datos;
 - la línea de legales ("Válido hasta...", "No acumulable", "Bases y condiciones: ..."): la arma el
   código con los datos confirmados;
-- invitaciones o frases de tono sin datos concretos ("descubrí", "comprá fácil", "pensada para vos").
+- invitaciones o frases de tono sin datos concretos ("descubrí", "comprá fácil", "pensada para vos");
+- el llamado a la acción que pide la guía para el canal ("Link en la bio", "Encontralo en la app",
+  "Entrá a la app"): es el formato del canal, no un dato;
+- lo que un producto hace por definición (un aire acondicionado enfría, una silla sirve para sentarse).
 Ante la duda, no marques: solo afirmaciones concretas que alguien podría reclamar.
 
 Respondé SOLO un array JSON de strings, cada uno con la frase textual de la pieza y entre
 paréntesis qué afirma. Si no hay nada que marcar, respondé []."""
 
 
-def verificar_afirmaciones(pieza: str, confirmados: str) -> tuple[list[str], str]:
+def llamados_de_la_guia(canal: str) -> list[str]:
+    """Las frases de llamado a la acción que la guía da para el canal ("Link en la bio"...)."""
+    return re.findall(r'"([^"]+)"', REGLAS_POR_CANAL.get(canal, {}).get("llamado", ""))
+
+
+def es_llamado_de_la_guia(duda: str, canal: str) -> bool:
+    """True si lo que marcó el verificador es solo el llamado a la acción de la guía.
+
+    En la consulta 1 del 2026-12-08 el verificador marcó "Link en la bio", el revisor lo cambió por
+    "[link a la bio]" y la pieza quedó como borrador pendiente, aunque la guía pide esa frase."""
+    frase = _comparable(re.split(r"\s+\(", duda, maxsplit=1)[0]).strip(" .!¡\"'")
+    return any(frase == _comparable(llamado) for llamado in llamados_de_la_guia(canal))
+
+
+def verificar_afirmaciones(pieza: str, confirmados: str, canal: str = "") -> tuple[list[str], str]:
     """Pide al LLM las afirmaciones de la pieza que el usuario no confirmó.
 
     El código busca palabras exactas ("envío sin cargo"); el LLM entiende sinónimos ("sin costo",
@@ -257,6 +285,7 @@ def verificar_afirmaciones(pieza: str, confirmados: str) -> tuple[list[str], str
         respuesta = llm_sin_tools.invoke(mensajes).content
         lista = json.loads(re.search(r"\[.*\]", respuesta, re.DOTALL).group(0))
         dudas = [str(d).strip() for d in lista if str(d).strip()]
+        dudas = [d for d in dudas if not es_llamado_de_la_guia(d, canal)]
     except Exception as error:  # noqa: BLE001 - el verificador es una ayuda, no un requisito
         return [], f"No se pudo verificar ({type(error).__name__}); queda el control por código."
     return dudas, ("\n".join(f"- {d}" for d in dudas) if dudas else
@@ -280,6 +309,7 @@ _ORACION_LEGAL = re.compile(_LETRA + r"*\b(?:v[aá]lid[oa]s?\s+(?:del?|hasta)|vi
                             r"bases\s+y\s+condiciones|agotar\s+stock|t[eé]rminos\s+y\s+condiciones|"
                             r"v[aá]lid[oa]s?(?=[ \t]*(?:[.!?\n]|$)))"
                             + _LETRA + r"*[.!?]?", re.IGNORECASE)
+_MARCADOR_LINK = re.compile(r"\[[^\]\n]*\b(?:link|enlace|url)\b[^\]\n]*\]", re.IGNORECASE)
 _FECHA = r"\b\d{1,2}/\d{1,2}(?:/\d{2,4})?\b"
 _LINK = re.compile(r"(?:https?://)?(?<![@\w])[\w-]+(?:\.[\w-]+)+/\S*|https?://\S+", re.IGNORECASE)
 
@@ -391,9 +421,27 @@ def con_legales_whatsapp(pieza: str, confirmados: str, datos: dict | None = None
     imagen = [l for l in lineas if re.match(r"^\W*imagen sugerida", l, re.IGNORECASE)]
     texto = "\n".join(l for l in lineas if l not in imagen)
     texto = _ORACION_LEGAL.sub("", _MARCADOR_LEGAL.sub("", texto))
+    # La guía permite un solo link corto en WhatsApp, y con promoción ese link es el de las bases.
+    # Si el usuario no dio otro link para el llamado, se sacan los marcadores de link del cuerpo:
+    # antes, "👉 [link corto]" dejaba la pieza sin guardar aunque el usuario ya hubiera dado la
+    # vigencia y el link de las bases (consulta 3 del 2026-12-08).
+    # Links distintos: el mismo link aparece dos veces cuando el pedido resuelto repite el mensaje.
+    if len({l.rstrip(".,;").casefold() for l in _LINK.findall(confirmados)}) < 2:
+        texto = _MARCADOR_LINK.sub("", texto)
+        # Lo que presentaba el link y quedó solo ("Más info:", "Entrá acá:").
+        texto = re.sub(r"(?m)^[^\S\n]*[^\n:]{0,20}:[^\S\n]*👉?[^\S\n]*$", "", texto)
+        # Una frase que terminaba en el link ("Comprá fácil en un clic: [link]") cierra con punto.
+        texto = re.sub(r"(?m)(\w)[^\S\n]*:[^\S\n]*👉?[^\S\n]*$", r"\1.", texto)
     texto = "\n".join(re.sub(r"[ \t]+", " ", l).strip().rstrip(" 👉→").strip() for l in texto.splitlines())
+    legales = linea_legal_whatsapp(confirmados, datos)
+    # El link de las bases ya va en los legales: si el LLM también lo puso en el cuerpo
+    # ("Bases: hornero.com.ar/bases"), quedaba repetido (consulta 3 del 2026-12-08).
+    link_bases = legales.rsplit("Bases y condiciones: ", 1)[-1]
+    if not link_bases.startswith("["):
+        texto = "\n".join(l for l in texto.splitlines()
+                          if link_bases.casefold() not in l.casefold() or len(l) > 80)
     texto = re.sub(r"\n{3,}", "\n\n", texto).strip()
-    return "\n\n".join([texto, linea_legal_whatsapp(confirmados, datos)] + imagen)
+    return "\n\n".join([texto, legales] + imagen)
 
 
 def _legales_en_respuesta(respuesta: str, estado: "EstadoMarketing") -> str:
@@ -599,7 +647,10 @@ def pendientes_publicacion(pieza: str, pedido: str, canal: str = "",
         pendientes.append("incluye enlaces no confirmados por el usuario")
     if telefonos_no_confirmados(pieza, confirmados):
         pendientes.append("incluye teléfonos no confirmados por el usuario")
-    exclusividad = r"\b(?:exclusiv[oa]s?|solo para|únicamente para)\b"
+    # "Como cliente Premium, tenés la primicia" promete acceso anticipado: la guía lo sugiere para
+    # Premium, pero solo vale si el pedido lo confirma (consulta 1 del 2026-12-08).
+    exclusividad = (r"\b(?:exclusiv[oa]s?|solo para|únicamente para|primicia|"
+                    r"acceso\s+anticipado|antes\s+que\s+nadie|preventa)\b")
     if re.search(exclusividad, pieza, re.IGNORECASE) and (
             not re.search(exclusividad, pedido, re.IGNORECASE) or
             not re.search(exclusividad, confirmados, re.IGNORECASE)):
@@ -690,7 +741,8 @@ def nodo_revisor(estado: EstadoMarketing) -> dict:
     # consejero: lo que marca va al revisor para que lo corrija, pero NO bloquea el guardado.
     # En la prueba del 2026-12-07 marcó cosas confirmadas (el 15% del pedido, "No acumulable"):
     # como bloqueo, ninguna pieza se habría guardado. El guardado lo deciden los controles por código.
-    dudas, texto_dudas = verificar_afirmaciones(solo_la_pieza(pieza_final), confirmados)
+    dudas, texto_dudas = verificar_afirmaciones(solo_la_pieza(pieza_final), confirmados,
+                                               estado.get("canal", ""))
     detalle.append({"titulo": "Verificador de datos (LLM)", "contenido": texto_dudas})
     alertas += [f"afirmación no confirmada: {d}" for d in dudas]
     # Pedido de "otra versión" (orquestador de la etapa 2): la alternativa no puede ser una copia.
@@ -717,8 +769,10 @@ def nodo_revisor(estado: EstadoMarketing) -> dict:
         detalle += [{"titulo": "Revisor: segunda corrección", "contenido": pieza_final},
                     {"titulo": "Control automático después de la segunda corrección", "contenido": control}]
 
-    # La sugerencia visual es metadato editorial: queda en el detalle del revisor,
-    # no mezclada con el texto que la persona copiaría para publicar.
+    # La sugerencia visual no es parte del texto publicable: no se mide, no se guarda en el CSV y no
+    # entra en "pieza". Sí se muestra en el chat, debajo de la pieza: la consigna pide que el sistema
+    # sugiera en una línea qué imagen podría acompañarla (antes solo se veía en el detalle).
+    imagen = linea_de_imagen(solo_la_pieza(pieza_final))
     pieza_visible = sin_imagen_sugerida(solo_la_pieza(pieza_final))
     pieza_visible = normalizar_direcciones_confirmadas(
         pieza_visible, estado.get("datos_confirmados", estado["pedido"]))
@@ -730,8 +784,11 @@ def nodo_revisor(estado: EstadoMarketing) -> dict:
     if not re.search(r"PIEZA FINAL\W*:", pieza_final, re.IGNORECASE):
         problemas.append("El revisor no devolvió una PIEZA FINAL identificable.")
         pieza_visible = "No pude obtener una pieza final confiable. Revisá el detalle e intentá de nuevo."
+        imagen = ""
     pieza_publicable = pieza_visible
-    pendientes = pendientes_publicacion(pieza_visible, pedido_validacion, estado["canal"],
+    if imagen:
+        pieza_visible += "\n\n" + imagen
+    pendientes = pendientes_publicacion(pieza_publicable, pedido_validacion, estado["canal"],
                                        estado.get("datos_confirmados"), estado.get("promocion_solicitada"),
                                        vigencia_leida)
     nombre = re.search(r"NOMBRE INTERNO\W*:\**\s*(.+)", pieza_final, re.IGNORECASE)
@@ -740,7 +797,7 @@ def nodo_revisor(estado: EstadoMarketing) -> dict:
     segmento = segmento.group(1).capitalize() if segmento else "Todos"
     estado_resultado = "pendiente" if problemas or pendientes else "ok"
     if estado["quiere_guardar"]:
-        aviso, pasos = guardar_si_corresponde(estado, pieza_visible, titulo, problemas)
+        aviso, pasos = guardar_si_corresponde(estado, pieza_publicable, titulo, problemas)
         pieza_visible += "\n\n" + aviso
         detalle += pasos
         if pasos:

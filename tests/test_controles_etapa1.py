@@ -211,3 +211,108 @@ def test_con_vigencia_escrita_con_palabras_la_pieza_se_puede_guardar():
     # Una vigencia que el usuario no escribió no habilita el guardado.
     assert "falta confirmar la vigencia de la promoción" in pendientes_publicacion(
         pieza, MENSAJES_M3, "WhatsApp", vigencia_confirmada="del 1 al 15 de diciembre")
+
+
+# --- Consultas de la consigna del 2026-12-08 ------------------------------------------------------
+
+def test_primera_compra_es_una_condicion_no_confirmada():
+    # Consulta 3: el redactor escribió "15 % de descuento en tu primera compra".
+    pieza = ("Hola, {nombre}. Llevate 15 % de descuento en Cocina en tu primera compra.\n\n"
+             "Válido hasta 31/12. No acumulable. Bases y condiciones: hornero.com.ar/bases")
+    assert "agrega condiciones de la promoción no confirmadas" in pendientes_publicacion(
+        pieza, PEDIDO_WA + " vale hasta el 31/12, bases en hornero.com.ar/bases", "WhatsApp")
+
+
+def test_motivar_la_primera_compra_en_el_brief_no_se_marca():
+    brief = "OBJETIVO: Motivar la primera compra en la categoría Cocina."
+    assert not any("condiciones de la promoción" in a for a in control_del_brief(brief, PEDIDO_WA))
+
+
+def test_el_llamado_de_la_guia_no_es_una_afirmacion(monkeypatch):
+    # Consulta 1: el verificador marcó "Link en la bio" y el revisor lo cambió por un marcador.
+    monkeypatch.setattr(agentes, "llm_sin_tools", LLMQueResponde(
+        '["Link en la bio (afirma que hay un enlace)", "Explorala en la app (afirma disponibilidad)"]'))
+    dudas, _ = agentes.verificar_afirmaciones("Texto\n\nLink en la bio", "pedido", "Instagram")
+    assert dudas == ["Explorala en la app (afirma disponibilidad)"]
+    # En otro canal la misma frase no es el llamado de la guía.
+    dudas, _ = agentes.verificar_afirmaciones("Texto\n\nLink en la bio", "pedido", "WhatsApp")
+    assert len(dudas) == 2
+
+
+def test_whatsapp_con_bases_no_suma_otro_marcador_de_link():
+    # Consulta 3, seguimiento: "👉 [link corto]" dejaba la pieza sin guardar.
+    confirmados = (PEDIDO_WA + "\nLa vigencia es del 1 al 31 de diciembre de 2026 y las bases "
+                   "están en hornero.com.ar/bases. Guardalo.")
+    datos = {"vigencia": "del 1 al 31 de diciembre de 2026", "link_bases": "hornero.com.ar/bases"}
+    pieza = con_legales_whatsapp("Hola, {nombre}. Renová tu cocina con 15 % de descuento.\n\n"
+                                 "👉 [link corto]\n\nImagen sugerida: una cocina.", confirmados, datos)
+    assert "[link" not in pieza and "👉" not in pieza
+    assert pendientes_publicacion(pieza, confirmados, "WhatsApp", confirmados,
+                                  vigencia_confirmada=datos["vigencia"]) == []
+
+
+def test_whatsapp_con_link_para_el_llamado_conserva_el_marcador():
+    confirmados = "15% de descuento en Cocina, link de la promo hornero.com.ar/cocina y bases en hornero.com.ar/bases"
+    pieza = con_legales_whatsapp("Hola 15 % de descuento 👉 [link a Cocina]", confirmados)
+    assert "[link a Cocina]" in pieza
+
+
+def test_la_imagen_sugerida_se_ve_en_el_chat_pero_no_se_guarda(monkeypatch):
+    # La consigna pide sugerir la imagen en una línea; antes solo quedaba en el detalle.
+    respuesta_revisor = ("VEREDICTO: Aprobada\nCORRECCIONES: ninguna\nNOMBRE INTERNO: Push aires\n"
+                         "PIEZA FINAL:\nTítulo: Llegó el calor\nTexto: Mirá los aires en la app.\n\n"
+                         "**Imagen sugerida:** un aire acondicionado en un living.")
+    monkeypatch.setattr(agentes, "invocar", lambda agente, texto: (respuesta_revisor, {}))
+    monkeypatch.setattr(agentes, "verificar_afirmaciones", lambda *a, **k: ([], "Ninguna."))
+    guardadas = []
+    monkeypatch.setattr(agentes, "guardar_si_corresponde",
+                        lambda estado, pieza, titulo, problemas: (guardadas.append(pieza) or "Guardada.", []))
+    estado = {"pedido": "Armá un push para Recurrentes sobre aires acondicionados. Guardalo.",
+              "brief": "CANAL: Push\nSEGMENTO: Recurrentes", "canal": "Push", "reglas": "",
+              "borrador": respuesta_revisor, "quiere_guardar": True, "datos_confirmados": "",
+              "detalle": []}
+    salida = agentes.nodo_revisor(estado)
+    assert "Imagen sugerida: un aire acondicionado en un living." in salida["pieza_final"]
+    assert "Imagen" not in salida["pieza_publicable"]
+    assert guardadas and "Imagen" not in guardadas[0]
+
+
+def test_el_mismo_link_repetido_cuenta_como_uno():
+    # Seguimiento de la consulta 3: el pedido resuelto y el mensaje traen el mismo link de bases.
+    confirmados = ("WhatsApp Nuevos 15% en Cocina, bases en hornero.com.ar/bases.\n"
+                   "La vigencia es del 1 al 31 de diciembre de 2026 y las bases están en hornero.com.ar/bases. Guardalo.")
+    pieza = con_legales_whatsapp("Hola, {nombre}. 15% de descuento en Cocina. 👉 [link corto]\n\nMás info:",
+                                 confirmados, {"vigencia": "del 1 al 31 de diciembre de 2026",
+                                               "link_bases": "hornero.com.ar/bases"})
+    assert "[link" not in pieza and "Más info" not in pieza
+    assert pieza.startswith("Hola, {nombre}. 15% de descuento en Cocina.\n\nVálido del 1 al 31")
+
+
+def test_la_frase_que_presentaba_el_link_cierra_con_punto():
+    pieza = con_legales_whatsapp("Aprovechá 15 % de descuento en Cocina. Comprá fácil en un clic: [link]",
+                                 "15% de descuento en Cocina")
+    assert pieza.startswith("Aprovechá 15 % de descuento en Cocina. Comprá fácil en un clic.\n\n")
+
+
+def test_el_link_de_bases_no_se_repite_en_el_cuerpo():
+    # Consulta 3, seguimiento del 2026-12-08: "Bases: hornero.com.ar/bases" quedaba dos veces.
+    confirmados = "15% en Cocina. Vigencia del 1 al 31 de diciembre de 2026, bases en hornero.com.ar/bases."
+    pieza = con_legales_whatsapp("Hola, {nombre}. 15 % de descuento en Cocina. 🍳\n\nBases: hornero.com.ar/bases",
+                                 confirmados, {"vigencia": "del 1 al 31 de diciembre de 2026",
+                                               "link_bases": "hornero.com.ar/bases"})
+    assert pieza.count("hornero.com.ar/bases") == 1
+
+
+def test_porcentaje_de_ahorro_cuenta_como_promocion():
+    # Consulta 3 del 2026-12-08: "15 % de ahorro" no armaba los legales.
+    pieza = con_legales_whatsapp("Equipá tu cocina con 15 % de ahorro. 👉 [link a Cocina]\n"
+                                 "Válido hasta [fecha]. No acumulable.", PEDIDO_WA)
+    assert pieza.endswith("Válido hasta [DD/MM]. No acumulable. Bases y condiciones: [link]")
+    assert "[link a Cocina]" not in pieza
+
+
+def test_primicia_es_exclusividad_no_confirmada():
+    # Consulta 1 del 2026-12-08: "Como cliente Premium, tenés la primicia".
+    pedido = "Armá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior."
+    pieza = "Descubrí la nueva colección de muebles de exterior. Como cliente Premium, tenés la primicia."
+    assert "afirma exclusividad no confirmada" in pendientes_publicacion(pieza, pedido, "Instagram")

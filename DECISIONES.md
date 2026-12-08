@@ -252,6 +252,61 @@ Al correr las 4 consultas para el informe (6/12) aparecieron tres problemas:
 **Limitaciones:** "los nuevos aires acondicionados" no lo marca ningún control (el patrón pide
 "nueva línea/colección/modelos"); el verificador suma una llamada por pieza (~2.000 tokens).
 
+### Consultas de la etapa 1, segunda ronda (2026-12-08) — PARA LA TABLA DEL INFORME
+
+Se volvieron a correr las 4 consultas de la consigna con gpt-oss-120b, como las corre la app
+(`responder_con_memoria`), sobre una copia del CSV. La consulta 3 se probó con un seguimiento:
+"La vigencia es del 1 al 31 de diciembre de 2026 y las bases están en hornero.com.ar/bases. Guardalo."
+
+**Qué falló antes de los arreglos:**
+- **Imagen sugerida:** no aparecía en el chat en ninguna consulta (solo en "Ver pasos"). La consigna
+  pide que el sistema la sugiera en una línea.
+- **Consulta 1:** el verificador marcó "Link en la bio" como dato no confirmado, el revisor lo
+  cambió por `[link a la bio]` y el post quedó como borrador pendiente, aunque es el llamado que
+  pide la guía para Instagram.
+- **Consulta 3:** el redactor escribió "15 % de descuento **en tu primera compra**" (condición
+  inventada que ningún control veía). En el seguimiento la pieza **no se guardó**: el redactor
+  agregó `👉 [link corto]` además del link de las bases. Al arreglarlo aparecieron tres cosas más:
+  el resolvedor de contexto rechazaba el seguimiento porque comparaba `hornero.com.ar/bases.` (con
+  el punto de la oración) con `hornero.com.ar/bases`; el link de las bases quedaba repetido en el
+  cuerpo ("Bases: hornero.com.ar/bases"); y "15 % de ahorro" no se reconocía como promoción.
+
+**Decisiones:**
+- **La imagen se muestra en el chat, debajo de la pieza** (`linea_de_imagen` en
+  `reglas_marca.py`). No entra en `pieza` (el texto publicable), no se mide y no se guarda en el CSV.
+  Descartado: dejarla solo en el detalle (la consigna la pide en la respuesta).
+- **Llamados de la guía fuera del verificador** (`es_llamado_de_la_guia`): si el verificador marca
+  solo el llamado del canal ("Link en la bio", "Encontralo en la app"), el código descarta la duda.
+  También se le aclara en el prompt, y que no marque lo que un producto hace por definición.
+- **Condiciones de la promoción** (nueva categoría en `AFIRMACIONES`): "en tu primera compra",
+  "compra mínima", "solo por hoy". No incluye "compras superiores a" ni "con tarjetas de": son parte
+  de los legales de la guía.
+- **Exclusividad:** se suman "primicia", "acceso anticipado", "antes que nadie" y "preventa"
+  (en la consulta 1 salió "Como cliente Premium, tenés la primicia").
+- **WhatsApp con promoción, un solo link:** la guía permite un link corto, y con promoción es el
+  de las bases. Si el usuario no dio otro link (contando links distintos), el código saca los
+  marcadores de link del cuerpo y lo que los presentaba ("Más info:"), y borra del cuerpo el link de
+  las bases si ya está en los legales. Si el usuario dio un link para el llamado, se conserva.
+- **Resolvedor:** los links se comparan sin la puntuación final, y el error dice qué cifra o link
+  rechazó (antes no se sabía).
+
+**Resultados después de los arreglos (gpt-oss-120b):**
+
+| Consulta | Resultado | Tiempo |
+|---|---|---|
+| 1 | Lista para publicar, con "Link en la bio" e imagen sugerida | 24,6 s |
+| 3, primer mensaje | Con marcadores de vigencia y bases; no se guarda | 24,1 s |
+| 3, seguimiento | **Guardada** en el CSV con vigencia y bases | 12,2 s |
+
+La consulta 2 (20 s) y la 4 (16 s) no se repitieron: sus arreglos son los mismos de imagen y verificador.
+El link repetido y "% de ahorro" se arreglaron después de la última corrida y se probaron solo con
+tests locales.
+
+**Limitaciones que quedan:** en el seguimiento de la 3, el texto se parece a un WhatsApp del
+historial que el brief pedía no repetir ("15 % de descuento… comprá fácil"); ningún control compara
+la pieza con el historial. En la 2, el redactor supuso que el problema fue un "retraso". El
+verificador sigue marcando frases obvias en algunas corridas (en la 4 sacó "refrescan cada ambiente").
+
 ### Esfuerzo de razonamiento distinto según el agente (2026-12-02)
 - **Decisión:** `medium` para los agentes con tools (estratega, revisor que guarda); `low` para
   los que no usan tools (redactor, revisor).

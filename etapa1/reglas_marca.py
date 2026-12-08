@@ -23,7 +23,9 @@ REGLAS_POR_CANAL = {
     "WhatsApp": {"largo": "hasta 300 caracteres",
                  "hashtags": "no lleva",
                  "emojis": "hasta 2",
-                 "llamado": "un link corto",
+                 "llamado": "un link corto; si hay promoción, es el de las bases y condiciones que "
+                            "agrega el código: no sumes otro link ni un marcador de link, salvo que "
+                            "el usuario haya dado uno para el llamado",
                  "extra": 'si hay promoción, los legales (vigencia, "No acumulable" y link a "Bases y '
                           'condiciones") los agrega el código en la última línea: no los escribas ni '
                           'los cambies, y dejá el resto del texto lo bastante corto para que entren'},
@@ -108,6 +110,15 @@ def sin_imagen_sugerida(pieza: str) -> str:
     # La línea "Imagen sugerida: ..." es una ayuda para el equipo: no se publica, no se mide ni se guarda.
     return "\n".join(linea.rstrip() for linea in pieza.strip().splitlines()
                      if not re.match(r"^\W*imagen sugerida", linea, re.IGNORECASE)).strip()
+
+
+def linea_de_imagen(pieza: str) -> str:
+    """La línea "Imagen sugerida: ..." de la pieza, sin adornos de markdown; vacío si no tiene."""
+    for linea in pieza.strip().splitlines():
+        if re.match(r"^\W*imagen sugerida", linea, re.IGNORECASE):
+            texto = re.sub(r"^\W*imagen sugerida\W*:?\**\s*", "", linea.strip(), flags=re.IGNORECASE)
+            return f"Imagen sugerida: {texto.strip(' *_')}" if texto.strip(" *_") else ""
+    return ""
 
 
 def controlar_pieza(pieza: str, canal: str, pedido: str = "") -> tuple[list[str], list[str]]:

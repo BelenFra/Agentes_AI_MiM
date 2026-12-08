@@ -48,7 +48,9 @@ def test_revisor_muestra_pieza_sin_metadatos(monkeypatch):
     assert "VEREDICTO" in salida["detalle"][1]["contenido"]
 
 
-def test_sugerencia_de_imagen_queda_en_detalle_no_en_copy(monkeypatch):
+def test_sugerencia_de_imagen_se_ve_en_el_chat_no_en_copy(monkeypatch):
+    # Desde el 2026-12-08 la línea se muestra en el chat (la consigna la pide), pero no entra en el
+    # texto publicable que se mide y se guarda.
     respuesta = ("VEREDICTO: Aprobada\nCORRECCIONES: ninguna\n"
                  "NOMBRE INTERNO: Mensaje de marca\nPIEZA FINAL:\n"
                  "Conocé Hornero.\nImagen sugerida: casa luminosa")
@@ -57,7 +59,8 @@ def test_sugerencia_de_imagen_queda_en_detalle_no_en_copy(monkeypatch):
               "borrador": "Conocé Hornero.", "canal": "WhatsApp",
               "quiere_guardar": False, "pedido": "Armá un WhatsApp"}
     salida = agentes.nodo_revisor(estado)
-    assert salida["pieza_final"] == "Conocé Hornero."
+    assert salida["pieza_final"] == "Conocé Hornero.\n\nImagen sugerida: casa luminosa"
+    assert salida["pieza_publicable"] == "Conocé Hornero."
     assert "Imagen sugerida" in salida["detalle"][1]["contenido"]
 
 
