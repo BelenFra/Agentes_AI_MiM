@@ -1,0 +1,13 @@
+== M3 (Consulta 3 de la etapa 1 + seguimientos M3.a (G1) y M3.b (pendiente de la auditoría))
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 3516.15it/s]
+  M3: 5/5 chequeos · 16.6 s · 14879 tokens · 2 rondas · respuesta_final
+  M3.a: 2/5 chequeos · 5.7 s · 4533 tokens · 2 rondas · respuesta_final
+  M3.b: 3/5 chequeos · 16.1 s · 15729 tokens · 2 rondas · respuesta_final
+== P2 (Consulta propia: Supply → Marketing (G5) + seguimiento P2.b)
+  P2.a: 5/5 chequeos · 16.6 s · 19751 tokens · 2 rondas · respuesta_final
+  P2.b: 4/4 chequeos · 6.6 s · 7977 tokens · 2 rondas · respuesta_final
+== M2 (Consulta 2 de la etapa 1 + seguimiento M2.a)
+  M2: 4/4 chequeos · 12.3 s · 13610 tokens · 2 rondas · respuesta_final
+  M2.a: 3/3 chequeos · 5.5 s · 7212 tokens · 2 rondas · respuesta_final
+
+Turnos OK: 5/7 · resumen en C:\Users\belen\Documents\Projects\Agentes_AI_MiM\tests\resultados_auditoria\flujo-prueba2\resumen.md

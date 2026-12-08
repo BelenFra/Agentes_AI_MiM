@@ -1,0 +1,80 @@
+== I0 (Auditoría UI 2 · puesta en marcha)
+  I0: 3/3 chequeos · 1.5 s · 1323 tokens · 1 rondas · respuesta_final
+== M1 (Consulta 1 de la etapa 1)
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 3167.33it/s]
+  M1: 5/5 chequeos · 12.3 s · 11532 tokens · 2 rondas · respuesta_final
+== M2 (Consulta 2 de la etapa 1 + seguimiento M2.a)
+  M2: 4/4 chequeos · 15.7 s · 13851 tokens · 2 rondas · respuesta_final
+  M2.a: 3/3 chequeos · 8.8 s · 9541 tokens · 2 rondas · respuesta_final
+== M3 (Consulta 3 de la etapa 1 + seguimientos M3.a (G1) y M3.b (pendiente de la auditoría))
+  M3: 5/5 chequeos · 14.1 s · 14631 tokens · 2 rondas · respuesta_final
+  M3.a: 5/5 chequeos · 20.4 s · 16104 tokens · 2 rondas · respuesta_final
+  M3.b: 5/5 chequeos · 14.4 s · 16224 tokens · 2 rondas · respuesta_final
+== M3c (Variante del 20% pedida por la auditoría)
+  M3c: 5/5 chequeos · 13.3 s · 14637 tokens · 2 rondas · respuesta_final
+== M4 (Consulta 4 de la etapa 1)
+  M4: 3/3 chequeos · 19.1 s · 16006 tokens · 2 rondas · respuesta_final
+== E2.1 (Consulta 1 de la etapa 2)
+  E2.1: 3/3 chequeos · 10.9 s · 14419 tokens · 2 rondas · respuesta_final
+== E2.2 (Consulta 2 de la etapa 2 (G2))
+  E2.2: 7/7 chequeos · 5.0 s · 9579 tokens · 2 rondas · respuesta_final
+== E2.3 (Consulta 3 de la etapa 2)
+  E2.3: 5/5 chequeos · 7.6 s · 13884 tokens · 2 rondas · respuesta_final
+== E2.4 (Consulta 4 de la etapa 2)
+  E2.4: 5/5 chequeos · 5.2 s · 10188 tokens · 2 rondas · respuesta_final
+== E2.5 (Consulta 5 de la etapa 2 (pendiente en la auditoría))
+  E2.5: 4/4 chequeos · 9.9 s · 10823 tokens · 2 rondas · respuesta_final
+== E2.6 (Consulta 6 de la etapa 2 (G3))
+  E2.6: 6/6 chequeos · 4.8 s · 7063 tokens · 2 rondas · respuesta_final
+== E2.7 (Consulta 7 de la etapa 2)
+INFO:mcp-weather:Registered tool handler: get_current_weather
+INFO:mcp-weather:Registered tool handler: get_weather_byDateTimeRange
+INFO:mcp-weather:Registered tool handler: get_weather_details
+INFO:mcp-weather:Registered tool handler: get_current_datetime
+INFO:mcp-weather:Registered tool handler: get_timezone_info
+INFO:mcp-weather:Registered tool handler: convert_time
+INFO:mcp-weather:Registered tool handler: get_air_quality
+INFO:mcp-weather:Registered tool handler: get_air_quality_details
+INFO:mcp-weather:Registered 8 tool handlers
+INFO:mcp-weather:Starting MCP Weather Server in stdio mode...
+INFO:mcp-weather:Python version: 3.13.12 (tags/v3.13.12:1cbe481, Feb  3 2026, 18:22:25) [MSC v.1944 64 bit (AMD64)]
+INFO:mcp-weather:Registered tools: ['get_current_weather', 'get_weather_byDateTimeRange', 'get_weather_details', 'get_current_datetime', 'get_timezone_info', 'convert_time', 'get_air_quality', 'get_air_quality_details']
+INFO:mcp-weather:Starting stdio server...
+INFO:mcp.server.lowlevel.server:Processing request of type ListToolsRequest
+INFO:mcp-weather:Listed 8 available tools
+INFO:mcp-weather:Registered tool handler: get_current_weather
+INFO:mcp-weather:Registered tool handler: get_weather_byDateTimeRange
+INFO:mcp-weather:Registered tool handler: get_weather_details
+INFO:mcp-weather:Registered tool handler: get_current_datetime
+INFO:mcp-weather:Registered tool handler: get_timezone_info
+INFO:mcp-weather:Registered tool handler: convert_time
+INFO:mcp-weather:Registered tool handler: get_air_quality
+INFO:mcp-weather:Registered tool handler: get_air_quality_details
+INFO:mcp-weather:Registered 8 tool handlers
+INFO:mcp-weather:Starting MCP Weather Server in stdio mode...
+INFO:mcp-weather:Python version: 3.13.12 (tags/v3.13.12:1cbe481, Feb  3 2026, 18:22:25) [MSC v.1944 64 bit (AMD64)]
+INFO:mcp-weather:Registered tools: ['get_current_weather', 'get_weather_byDateTimeRange', 'get_weather_details', 'get_current_datetime', 'get_timezone_info', 'convert_time', 'get_air_quality', 'get_air_quality_details']
+INFO:mcp-weather:Starting stdio server...
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp-weather:Listed 8 available tools
+INFO:mcp-weather:Executing tool: get_weather_byDateTimeRange with arguments: ['city', 'start_date', 'end_date']
+INFO:mcp-weather:Getting weather for Mendoza from 2026-12-14 to 2026-12-20
+INFO:httpx:HTTP Request: GET https://geocoding-api.open-meteo.com/v1/search?name=Mendoza "HTTP/1.1 200 OK"
+INFO:mcp-weather:Fetching weather history from: https://api.open-meteo.com/v1/forecast?latitude=-32.88946&longitude=-68.84582&hourly=temperature_2m,relative_humidity_2m,dew_point_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,rain,snowfall,precipitation_probability,pressure_msl,cloud_cover,uv_index,apparent_temperature,visibility&timezone=GMT&start_date=2026-12-14&end_date=2026-12-20
+INFO:httpx:HTTP Request: GET https://api.open-meteo.com/v1/forecast?latitude=-32.88946&longitude=-68.84582&hourly=temperature_2m,relative_humidity_2m,dew_point_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,rain,snowfall,precipitation_probability,pressure_msl,cloud_cover,uv_index,apparent_temperature,visibility&timezone=GMT&start_date=2026-12-14&end_date=2026-12-20 "HTTP/1.1 200 OK"
+INFO:mcp-weather:Tool get_weather_byDateTimeRange executed successfully
+INFO:mcp.server.lowlevel.server:Processing request of type ListToolsRequest
+INFO:mcp-weather:Listed 8 available tools
+  E2.7: 5/5 chequeos · 7.7 s · 5039 tokens · 2 rondas · respuesta_final
+== E2.8 (Consulta 8 de la etapa 2)
+  E2.8: 3/3 chequeos · 0.9 s · 1310 tokens · 1 rondas · respuesta_final
+== S (Simulaciones abiertas S1 y S2 (G4), en la misma conversación)
+  S1: 4/4 chequeos · 4.9 s · 6482 tokens · 2 rondas · respuesta_final
+  S2: 4/4 chequeos · 6.1 s · 6313 tokens · 2 rondas · respuesta_final
+== P1 (Consulta propia: riesgo individual)
+  P1: 3/3 chequeos · 4.8 s · 6559 tokens · 2 rondas · respuesta_final
+== P2 (Consulta propia: Supply → Marketing (G5) + seguimiento P2.b)
+  P2.a: 5/5 chequeos · 16.8 s · 20657 tokens · 2 rondas · respuesta_final
+  P2.b: 4/4 chequeos · 6.4 s · 7996 tokens · 2 rondas · respuesta_final
+
+Turnos OK: 22/22 · resumen en C:\Users\belen\Documents\Projects\Agentes_AI_MiM\tests\resultados_auditoria\flujo-v1\resumen.md

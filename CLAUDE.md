@@ -90,6 +90,7 @@ Cada decisión, con por qué y alternativas descartadas, se anota en `DECISIONES
 
 ## Pendiente de unificar
 
+**Handoff para Sofi (2026-12-08):** `HANDOFF_SOFI.md` en la raíz: supervisor de flujo fijo por defecto, auditoría y pendientes.
 **Handoff para Sofi (2026-12-03):** `etapa2/rrhh/HANDOFF_SOFI.md`: estado del proyecto y cómo reusar
 el agente SQL de RRHH para `ventas.csv`.
 
@@ -202,6 +203,13 @@ Unificar el jueves 3 o el viernes 4 de diciembre, no el domingo: después hay qu
   - Unificar `invocar` en `common/agent_utils.py`: hoy hay tres versiones (`etapa1/agentes.py`,
     `etapa2/rrhh/tools.py` con 2 intentos y `_invocar` en `etapa2/supply_chain/agentes.py`).
   - Correr `pytest tests/` después del cambio.
+- **Supervisor de la etapa 2 (Belén, 2026-12-08):** el diseño por defecto pasa a ser el **flujo
+  fijo** (`etapa2/flujo.py`: planificar → ejecutar → componer). El supervisor libre anterior
+  (`_responder` en `etapa2/agentes.py`) queda con sus defectos corregidos y se activa con
+  `HORNERO_SUPERVISOR=libre` en el `.env`. Por qué, mediciones y cómo seguir probándolo:
+  `DECISIONES.md` ("Supervisor de flujo fijo…") y `etapa2/SUPERVISOR_LIBRE.md`.
+  `tests/conftest.py` fija el libre en los tests, porque `tests/test_etapa2.py` simula sus partes
+  internas.
 - **Zip de entrega:** la consigna nombra solo `etapa1/`, `etapa2/`, el CSV y el PDF, pero las dos
   etapas importan `common/` y leen `datos/`. Decisión: incluir `common/` y `datos/` en el zip y
   aclararlo en el informe (descartado: meter `common/` dentro de `etapa1/`, cambia todos los imports).

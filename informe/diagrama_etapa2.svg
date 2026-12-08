@@ -11,19 +11,19 @@
 
   <!-- Supervisor -->
   <rect x="230" y="90" width="620" height="120" rx="10" fill="#f3efff" stroke="#6a55c2" stroke-width="1.8"/>
-  <text x="540" y="114" text-anchor="middle" font-size="16" font-weight="bold" fill="#3d2d8a">Supervisor Hornero (LLM con tools, etapa2/agentes.py)</text>
-  <rect x="250" y="126" width="180" height="70" rx="6" fill="#fff" stroke="#6a55c2" stroke-dasharray="5,3"/>
-  <text x="340" y="150" text-anchor="middle" font-size="13" font-weight="bold">contexto.py</text>
-  <text x="340" y="168" text-anchor="middle" font-size="12">memoria de tareas</text>
-  <text x="340" y="185" text-anchor="middle" font-size="12">(t1, t2… con versiones)</text>
-  <rect x="450" y="126" width="180" height="70" rx="6" fill="#fff" stroke="#6a55c2"/>
-  <text x="540" y="150" text-anchor="middle" font-size="13" font-weight="bold">LLM supervisor</text>
-  <text x="540" y="168" text-anchor="middle" font-size="12">conversa y decide: 3 tools</text>
-  <text x="540" y="185" text-anchor="middle" font-size="12">de delegar + memoria + fecha</text>
+  <text x="540" y="114" text-anchor="middle" font-size="16" font-weight="bold" fill="#3d2d8a">Supervisor Hornero (flujo fijo, etapa2/flujo.py)</text>
+  <rect x="250" y="126" width="180" height="70" rx="6" fill="#fff" stroke="#6a55c2"/>
+  <text x="340" y="150" text-anchor="middle" font-size="13" font-weight="bold">1. Planificar (LLM)</text>
+  <text x="340" y="168" text-anchor="middle" font-size="12">plan en JSON: tipo de</text>
+  <text x="340" y="185" text-anchor="middle" font-size="12">mensaje y pedido por área</text>
+  <rect x="450" y="126" width="180" height="70" rx="6" fill="#fff" stroke="#6a55c2" stroke-dasharray="5,3"/>
+  <text x="540" y="150" text-anchor="middle" font-size="13" font-weight="bold">2. Ejecutar (código)</text>
+  <text x="540" y="168" text-anchor="middle" font-size="12">especialistas en orden,</text>
+  <text x="540" y="185" text-anchor="middle" font-size="12">guardado y traspasos</text>
   <rect x="650" y="126" width="180" height="70" rx="6" fill="#fff" stroke="#6a55c2" stroke-dasharray="5,3"/>
-  <text x="740" y="150" text-anchor="middle" font-size="13" font-weight="bold">Controles</text>
-  <text x="740" y="168" text-anchor="middle" font-size="12">cita literal, máx. 4 delegaciones,</text>
-  <text x="740" y="185" text-anchor="middle" font-size="12">guardado autorizado, traza</text>
+  <text x="740" y="150" text-anchor="middle" font-size="13" font-weight="bold">3. Componer</text>
+  <text x="740" y="168" text-anchor="middle" font-size="12">salidas tal cual + apertura</text>
+  <text x="740" y="185" text-anchor="middle" font-size="12">y cierre filtrados por código</text>
   <line x1="430" y1="161" x2="448" y2="161" stroke="#444" stroke-width="1.4" marker-end="url(#f)"/>
   <line x1="630" y1="161" x2="648" y2="161" stroke="#444" stroke-width="1.4" marker-end="url(#f)"/>
 
@@ -71,7 +71,7 @@
 
   <!-- handoff -->
   <path d="M790,454 C 700,512 400,512 312,458" fill="none" stroke="#c98a1c" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#f)"/>
-  <text x="556" y="513" font-size="12" fill="#7a4f00">traspaso por código: solo la categoría (depende_de)</text>
+  <text x="556" y="513" font-size="12" fill="#7a4f00">traspaso por código: solo la categoría</text>
 
   <!-- datos -->
   <rect x="30" y="520" width="300" height="60" rx="6" fill="#f7f7f7" stroke="#888"/>

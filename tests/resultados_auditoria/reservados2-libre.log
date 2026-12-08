@@ -1,0 +1,14 @@
+== H5 (Reservado 2: política del manual + seguimiento implícito)
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 2985.86it/s]
+  H5.a: 4/4 chequeos · 9.4 s · 9177 tokens · 2 rondas · respuesta_final
+  H5.b: 4/4 chequeos · 6.9 s · 17271 tokens · 2 rondas · respuesta_final
+== H6 (Reservado 2: ventas + seguimiento implícito de región)
+  H6.a: 3/3 chequeos · 5.4 s · 9934 tokens · 2 rondas · respuesta_final
+  H6.b: 4/4 chequeos · 7.2 s · 16133 tokens · 4 rondas · respuesta_final
+== H7 (Reservado 2: dato de RRHH para una pieza de Marketing)
+  H7: 4/4 chequeos · 14.4 s · 22697 tokens · 4 rondas · respuesta_final
+== H8 (Reservado 2: cambio de área en la misma conversación)
+  H8.a: 4/4 chequeos · 4.5 s · 10257 tokens · 2 rondas · respuesta_final
+  H8.b: 4/4 chequeos · 4.4 s · 11469 tokens · 2 rondas · respuesta_final
+
+Turnos OK: 7/7 · resumen en C:\Users\belen\Documents\Projects\Agentes_AI_MiM\tests\resultados_auditoria\reservados2-libre\resumen.md

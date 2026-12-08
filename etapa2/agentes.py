@@ -682,14 +682,29 @@ def _responder(pregunta, historial=None, memoria=None):
     return {"respuesta": texto, "detalle": sesion.detalle, "memoria": estado}
 
 
+def diseno_supervisor():
+    """"flujo" (etapa2/flujo.py, por defecto) o "libre" (LLM con herramientas en loop, este archivo).
+
+    El flujo es el diseño elegido (DECISIONES.md, "Supervisor de flujo fijo"). El libre se conserva
+    para seguir comparando: HORNERO_SUPERVISOR=libre en el .env. Se lee en cada turno."""
+    return "libre" if os.getenv("HORNERO_SUPERVISOR", "").strip().lower() == "libre" else "flujo"
+
+
 def responder(pregunta, historial=None, memoria=None):
     """Envuelve el flujo existente: la traza no se usa como entrada ni como memoria."""
-    traza = Traza(cargar_memoria(historial, memoria).get("turno", 0) + 1)
+    diseno = diseno_supervisor()
+    turno = ((memoria or {}).get("turno", 0) if diseno == "flujo"
+             else cargar_memoria(historial, memoria).get("turno", 0))
+    traza = Traza(turno + 1)
     token = ACTUAL.set(traza)
     try:
         traza.registrar("inicio", version_codigo=version_codigo(), pregunta=pregunta,
-                        mensajes_previos=len(historial or []))
-        resultado = _responder(pregunta, historial, memoria)
+                        mensajes_previos=len(historial or []), diseno_supervisor=diseno)
+        if diseno == "flujo":
+            from etapa2.flujo import responder_flujo
+            resultado = responder_flujo(pregunta, historial, memoria)
+        else:
+            resultado = _responder(pregunta, historial, memoria)
         traza.registrar("respuesta_presentada", respuesta=resultado["respuesta"])
         resultado["traza"] = traza.eventos
         resultado["detalle"].insert(-1, {"titulo": f"Traza del turno · {traza.id}",

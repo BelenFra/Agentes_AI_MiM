@@ -1,0 +1,1318 @@
+{
+ "caso": "S",
+ "origen": "Simulaciones abiertas S1 y S2 (G4), en la misma conversación",
+ "meta": {
+  "fecha": "2026-12-08 12:09",
+  "modelo": "openai/gpt-oss-120b",
+  "version": "89b0528 + cambios sin commitear"
+ },
+ "turnos": [
+  {
+   "turno": "S1",
+   "pregunta": "¿Qué pasa si subimos los sueldos 10%?",
+   "respuesta": "Acá tenés el análisis de subir los sueldos un diez por ciento.\n\nEscenario: sueldo bruto +10%, aplicado a 1434 empleados activos (1434 cambian de valor).\nSubir el sueldo bruto también mejora el sueldo contra el mercado (se recalculó con el mismo valor de mercado).\nATENCIÓN: 73 empleados (5%) quedan fuera del rango de sueldo contra el mercado con que se entrenó el modelo (-35 a 30). Para ellos el modelo extrapola y el resultado es poco confiable.\nATENCIÓN: 2 empleados (0%) quedan fuera del rango de sueldo bruto con que se entrenó el modelo (508000 a 5.44e+06). Para ellos el modelo extrapola y el resultado es poco confiable.\nEmpleados en riesgo (probabilidad >= 60%): 57 antes -> 21 después.\n- Dejan de estar en riesgo: 36\n- Pasan a estar en riesgo: 0\nProbabilidad media de renuncia de los activos: 21.3% -> 15.8%.\nRenuncias esperadas entre los activos (suma de probabilidades): 305 -> 226.\nEs una estimación del modelo: muestra asociación en los datos históricos, no garantiza que el cambio cause ese efecto.\n\nDecinos si querés ajustar algo más o revisar los casos fuera de rango.",
+   "segundos": 4.2,
+   "filas_csv_nuevas": 0,
+   "herramientas": [
+    {
+     "nivel": "supervisor",
+     "nombre": "delegar_rrhh",
+     "argumentos": {
+      "pedido": "¿Qué pasa si subimos los sueldos 10%?",
+      "solo_guardar": false
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "simular_escenario",
+     "argumentos": {
+      "cambio": 10,
+      "tipo": "porcentaje",
+      "variable": "sueldo_bruto"
+     }
+    }
+   ],
+   "rondas_supervisor": 2,
+   "tokens": 6362,
+   "reintentos": 0,
+   "terminacion": "respuesta_final",
+   "piezas": [],
+   "revision_manual": "Sueldo bruto +10%: 57 → 21, salen 36 (umbral 60%); población y umbral.",
+   "chequeos": [
+    {
+     "chequeo": "termina con respuesta final (sin excepción, límite ni respuesta rota)",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene '57'",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene '21'",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene '36'",
+     "ok": true
+    }
+   ],
+   "pasos": [
+    {
+     "titulo": "Supervisor · pedidos para los especialistas",
+     "contenido": "{\n  \"tipo\": \"tareas\",\n  \"tareas\": [\n    {\n      \"area\": \"RRHH\",\n      \"pedido\": \"¿Qué pasa si subimos los sueldos 10%?\",\n      \"modo\": \"consulta\",\n      \"sigue_pieza_anterior\": false,\n      \"solo_guardar\": false,\n      \"usa_categoria_de_supply\": false\n    }\n  ],\n  \"respuesta\": \"\"\n}"
+    },
+    {
+     "titulo": "Delegado a RRHH",
+     "contenido": "¿Qué pasa si subimos los sueldos 10%?"
+    },
+    {
+     "titulo": "Tool llamada: simular_escenario",
+     "contenido": "{\"call_id\": \"fc_995dc1b5-4c82-4d9c-a0a8-8fadf37a3cfa\", \"argumentos\": {\"cambio\": 10, \"tipo\": \"porcentaje\", \"variable\": \"sueldo_bruto\"}, \"estado\": \"success\", \"resultado\": \"Escenario: sueldo bruto +10%, aplicado a 1434 empleados activos (1434 cambian de valor).\\nSubir el sueldo bruto también mejora el sueldo contra el mercado (se recalculó con el mismo valor de mercado).\\nATENCIÓN: 73 empleados (5%) quedan fuera del rango de sueldo contra el mercado con que se entrenó el modelo (-35 a 30). Para ellos el modelo extrapola y el resultado es poco confiable.\\nATENCIÓN: 2 empleados (0%) quedan fuera del rango de sueldo bruto con que se entrenó el modelo (508000 a 5.44e+06). Para ellos el modelo extrapola y el resultado es poco confiable.\\nEmpleados en riesgo (probabilidad >= 60%): 57 antes -> 21 después.\\n- Dejan de estar en riesgo: 36\\n- Pasan a estar en riesgo: 0\\nProbabilidad media de renuncia de los activos: 21.3% -> 15.8%.\\nRenuncias esperadas entre los activos (suma de probabilidades): 305 -> 226.\\nEs una estimación del modelo: muestra asociación en los datos históricos, no garantiza que el cambio cause ese efecto.\"}"
+    },
+    {
+     "titulo": "Tiempo de respuesta (agente de RRHH)",
+     "contenido": "1.7 s"
+    },
+    {
+     "titulo": "Tiempo de RRHH",
+     "contenido": "2.2 s"
+    },
+    {
+     "titulo": "Tiempo total de respuesta (Etapa 2)",
+     "contenido": "4.2 s"
+    }
+   ],
+   "traza": [
+    {
+     "secuencia": 1,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "inicio",
+     "fecha_utc": "2026-12-08T15:10:11.740756+00:00",
+     "segundos_desde_inicio": 0.0044,
+     "version_codigo": "10d6e98905d8e745",
+     "pregunta": "¿Qué pasa si subimos los sueldos 10%?",
+     "mensajes_previos": 0,
+     "diseno_supervisor": "flujo"
+    },
+    {
+     "secuencia": 2,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T15:10:11.971351+00:00",
+     "segundos_desde_inicio": 0.235,
+     "paso": "reformular",
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos el coordinador del asistente de Hornero, un e-commerce argentino de artículos\npara el hogar. No respondés vos las consultas de negocio: decidís qué especialista las resuelve y\nle escribís la pregunta. Especialistas:\n- Marketing: crear, adaptar o guardar piezas (Instagram, email, WhatsApp, push, LinkedIn) y dudas\n  sobre la guía de marca o piezas anteriores (canales, contactos, legales).\n- RRHH: políticas del manual de empleados (remoto, licencias, beneficios), datos de empleados,\n  renuncias, riesgo de renuncia y escenarios (por ejemplo, subir sueldos).\n- Supply Chain: histórico de ventas por semana, categoría y región, modelo de ventas, escenarios\n  (por ejemplo, precio del cobre) y pronóstico con el clima.\n\nRespondé SOLO un objeto JSON:\n{\"tipo\": \"tareas\" | \"conversacion\" | \"fecha\" | \"fuera_de_alcance\" | \"aclaracion\",\n \"tareas\": [{\"area\": \"Marketing\" | \"RRHH\" | \"Supply Chain\",\n             \"pedido\": \"pregunta completa y autosuficiente para el especialista\",\n             \"modo\": \"pieza\" | \"consulta\",\n             \"sigue_pieza_anterior\": true | false,\n             \"solo_guardar\": true | false,\n             \"usa_categoria_de_supply\": true | false}],\n \"respuesta\": \"solo para conversacion y aclaracion: el texto para el usuario\"}\n\nCómo decidir:\n- \"tareas\": toda consulta de negocio de esas áreas, aunque no nombre a Hornero. Una seguidilla\n  corta (\"¿y los de 2026?\", \"¿y si el cobre sube 20%?\", \"ahora para Premium\") es una tarea: armá\n  la pregunta completa con lo que se venía hablando.\n- \"fecha\": si pregunta qué día es hoy.\n- \"fuera_de_alcance\": temas ajenos a Hornero y a esta conversación (deportes, cultura general...).\n- \"conversacion\": saludos, qué podés hacer, o preguntas sobre lo ya conversado que se responden\n  con la conversación (qué te pregunté, qué me respondiste). Respondé breve, con voseo, sin datos\n  nuevos: si hace falta un dato, es una tarea.\n- \"aclaracion\": solo si falta algo esencial que no se puede deducir de la conversación.\n\nCómo escribir cada pedido:\n- Que el especialista lo entienda sin ver la conversación: incluí lo que el usuario dijo antes y\n  sigue vigente (por ejemplo, el año, la categoría, el canal, el segmento, el descuento).\n- Usá solo datos que escribió el usuario. Nunca pongas en el pedido cifras ni conclusiones que\n  dieron los especialistas (ventas, porcentajes de un análisis, datos de empleados).\n- Si el usuario cambió un dato, va el último valor.\n- Marketing, pieza nueva o adaptación: modo \"pieza\". Escribí el pedido completo de la pieza: canal,\n  segmento, tema, promoción y TODOS los datos que dio el usuario para esa pieza (nombres, enlaces,\n  vigencia), copiados tal cual.\n- sigue_pieza_anterior=true si el mensaje modifica, completa o guarda la pieza de Marketing en curso.\n- solo_guardar=true si el mensaje solo pide guardar la pieza en curso, sin cambiarla.\n- Marketing, una duda (dónde escribe un cliente, qué legales lleva un canal): modo \"consulta\".\n- Si una pieza depende de un resultado de Supply Chain (por ejemplo, \"la categoría que más\n  vendió\"), poné primero la tarea de Supply Chain y después la de Marketing con\n  usa_categoria_de_supply=true; en su pedido decí \"la categoría que indique Supply Chain\".\n- Si el mensaje pide cosas de varias áreas, una tarea por área, en el orden en que se necesitan.\n- Para RRHH y Supply Chain, modo \"consulta\", sigue_pieza_anterior y solo_guardar en false."
+      },
+      {
+       "role": "user",
+       "content": "CONVERSACIÓN RECIENTE:\n(sin mensajes anteriores)\n\nMENSAJE NUEVO DEL USUARIO:\n¿Qué pasa si subimos los sueldos 10%?"
+      }
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 3,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T15:10:13.002702+00:00",
+     "segundos_desde_inicio": 1.2664,
+     "paso": "reformular",
+     "mensajes": [
+      {
+       "role": "assistant",
+       "content": "{\n  \"tipo\": \"tareas\",\n  \"tareas\": [\n    {\n      \"area\": \"RRHH\",\n      \"pedido\": \"¿Qué pasa si subimos los sueldos 10%?\",\n      \"modo\": \"consulta\",\n      \"sigue_pieza_anterior\": false,\n      \"solo_guardar\": false,\n      \"usa_categoria_de_supply\": false\n    }\n  ],\n  \"respuesta\": \"\"\n}"
+      }
+     ],
+     "uso": {
+      "input_tokens": 947,
+      "output_tokens": 330,
+      "total_tokens": 1277,
+      "output_token_details": {}
+     },
+     "segundos": 1.0313
+    },
+    {
+     "secuencia": 4,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "herramienta_entrada",
+     "fecha_utc": "2026-12-08T15:10:13.004243+00:00",
+     "segundos_desde_inicio": 1.2679,
+     "nombre": "delegar_rrhh",
+     "argumentos": {
+      "pedido": "¿Qué pasa si subimos los sueldos 10%?",
+      "solo_guardar": false
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 5,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "delegacion_entrada",
+     "fecha_utc": "2026-12-08T15:10:13.005012+00:00",
+     "segundos_desde_inicio": 1.2687,
+     "area": "RRHH",
+     "entrada": "¿Qué pasa si subimos los sueldos 10%?",
+     "opciones": {}
+    },
+    {
+     "secuencia": 6,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "agente_entrada",
+     "fecha_utc": "2026-12-08T15:10:13.535553+00:00",
+     "segundos_desde_inicio": 1.7992,
+     "span_id": "2195cb20-939a-4080-bfcb-fd899fdc13da",
+     "parent_span_id": null,
+     "agente": "rrhh",
+     "entrada": {
+      "messages": [
+       {
+        "role": "user",
+        "content": "¿Qué pasa si subimos los sueldos 10%?"
+       }
+      ]
+     }
+    },
+    {
+     "secuencia": 7,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:10:13.536089+00:00",
+     "segundos_desde_inicio": 1.7997,
+     "run_id": "2195cb20-939a-4080-bfcb-fd899fdc13da",
+     "parent_run_id": "None",
+     "nombre": "LangGraph"
+    },
+    {
+     "secuencia": 8,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:10:13.537064+00:00",
+     "segundos_desde_inicio": 1.8007,
+     "run_id": "01a25634-8a21-75bc-b8f7-f3cf7e29f6c9",
+     "parent_run_id": "2195cb20-939a-4080-bfcb-fd899fdc13da",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 9,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:10:13.540761+00:00",
+     "segundos_desde_inicio": 1.8044,
+     "run_id": "01a25634-8a24-7037-b1e6-af5e7fa68562",
+     "parent_run_id": "01a25634-8a21-75bc-b8f7-f3cf7e29f6c9",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "¿Qué pasa si subimos los sueldos 10%?",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 10,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:10:14.360072+00:00",
+     "segundos_desde_inicio": 2.6237,
+     "run_id": "01a25634-8a24-7037-b1e6-af5e7fa68562",
+     "parent_run_id": "01a25634-8a21-75bc-b8f7-f3cf7e29f6c9",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "simular_escenario",
+         "args": {
+          "cambio": 10,
+          "tipo": "porcentaje",
+          "variable": "sueldo_bruto"
+         },
+         "id": "fc_995dc1b5-4c82-4d9c-a0a8-8fadf37a3cfa",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_bb691ea66b",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 76,
+      "prompt_tokens": 1928,
+      "total_tokens": 2004,
+      "completion_time": 0.161644146,
+      "completion_tokens_details": {
+       "reasoning_tokens": 26
+      },
+      "prompt_time": 0.015316409,
+      "prompt_tokens_details": {
+       "cached_tokens": 1792
+      },
+      "queue_time": 0.524208896,
+      "total_time": 0.176960555
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 11,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:10:14.362100+00:00",
+     "segundos_desde_inicio": 2.6258,
+     "run_id": "01a25634-8a21-75bc-b8f7-f3cf7e29f6c9",
+     "parent_run_id": "2195cb20-939a-4080-bfcb-fd899fdc13da"
+    },
+    {
+     "secuencia": 12,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:10:14.363029+00:00",
+     "segundos_desde_inicio": 2.6267,
+     "run_id": "01a25634-8d5b-76fc-a8a1-d19c0ada9f0e",
+     "parent_run_id": "2195cb20-939a-4080-bfcb-fd899fdc13da",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 13,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T15:10:14.364711+00:00",
+     "segundos_desde_inicio": 2.6284,
+     "run_id": "01a25634-8d5c-7009-914e-2736ffa22a80",
+     "parent_run_id": "01a25634-8d5b-76fc-a8a1-d19c0ada9f0e",
+     "nombre": "simular_escenario",
+     "entrada": {
+      "cambio": 10,
+      "tipo": "porcentaje",
+      "variable": "sueldo_bruto"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 14,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T15:10:14.401673+00:00",
+     "segundos_desde_inicio": 2.6653,
+     "run_id": "01a25634-8d5c-7009-914e-2736ffa22a80",
+     "parent_run_id": "01a25634-8d5b-76fc-a8a1-d19c0ada9f0e",
+     "salida": "Escenario: sueldo bruto +10%, aplicado a 1434 empleados activos (1434 cambian de valor).\nSubir el sueldo bruto también mejora el sueldo contra el mercado (se recalculó con el mismo valor de mercado).\nATENCIÓN: 73 empleados (5%) quedan fuera del rango de sueldo contra el mercado con que se entrenó el modelo (-35 a 30). Para ellos el modelo extrapola y el resultado es poco confiable.\nATENCIÓN: 2 empleados (0%) quedan fuera del rango de sueldo bruto con que se entrenó el modelo (508000 a 5.44e+06). Para ellos el modelo extrapola y el resultado es poco confiable.\nEmpleados en riesgo (probabilidad >= 60%): 57 antes -> 21 después.\n- Dejan de estar en riesgo: 36\n- Pasan a estar en riesgo: 0\nProbabilidad media de renuncia de los activos: 21.3% -> 15.8%.\nRenuncias esperadas entre los activos (suma de probabilidades): 305 -> 226.\nEs una estimación del modelo: muestra asociación en los datos históricos, no garantiza que el cambio cause ese efecto.",
+     "estado": "success",
+     "tool_call_id": "fc_995dc1b5-4c82-4d9c-a0a8-8fadf37a3cfa"
+    },
+    {
+     "secuencia": 15,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:10:14.402892+00:00",
+     "segundos_desde_inicio": 2.6665,
+     "run_id": "01a25634-8d5b-76fc-a8a1-d19c0ada9f0e",
+     "parent_run_id": "2195cb20-939a-4080-bfcb-fd899fdc13da"
+    },
+    {
+     "secuencia": 16,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:10:14.403408+00:00",
+     "segundos_desde_inicio": 2.6671,
+     "run_id": "01a25634-8d83-7141-ac3f-ee93735dcbc3",
+     "parent_run_id": "2195cb20-939a-4080-bfcb-fd899fdc13da",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 17,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:10:14.404830+00:00",
+     "segundos_desde_inicio": 2.6685,
+     "run_id": "01a25634-8d84-7245-bfa5-183942e95852",
+     "parent_run_id": "01a25634-8d83-7141-ac3f-ee93735dcbc3",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "¿Qué pasa si subimos los sueldos 10%?",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "simular_escenario",
+          "args": {
+           "cambio": 10,
+           "tipo": "porcentaje",
+           "variable": "sueldo_bruto"
+          },
+          "id": "fc_995dc1b5-4c82-4d9c-a0a8-8fadf37a3cfa",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_bb691ea66b",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "Escenario: sueldo bruto +10%, aplicado a 1434 empleados activos (1434 cambian de valor).\nSubir el sueldo bruto también mejora el sueldo contra el mercado (se recalculó con el mismo valor de mercado).\nATENCIÓN: 73 empleados (5%) quedan fuera del rango de sueldo contra el mercado con que se entrenó el modelo (-35 a 30). Para ellos el modelo extrapola y el resultado es poco confiable.\nATENCIÓN: 2 empleados (0%) quedan fuera del rango de sueldo bruto con que se entrenó el modelo (508000 a 5.44e+06). Para ellos el modelo extrapola y el resultado es poco confiable.\nEmpleados en riesgo (probabilidad >= 60%): 57 antes -> 21 después.\n- Dejan de estar en riesgo: 36\n- Pasan a estar en riesgo: 0\nProbabilidad media de renuncia de los activos: 21.3% -> 15.8%.\nRenuncias esperadas entre los activos (suma de probabilidades): 305 -> 226.\nEs una estimación del modelo: muestra asociación en los datos históricos, no garantiza que el cambio cause ese efecto.",
+        "tool_calls": [],
+        "tool_call_id": "fc_995dc1b5-4c82-4d9c-a0a8-8fadf37a3cfa",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 18,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:10:15.191009+00:00",
+     "segundos_desde_inicio": 3.4547,
+     "run_id": "01a25634-8d84-7245-bfa5-183942e95852",
+     "parent_run_id": "01a25634-8d83-7141-ac3f-ee93735dcbc3",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "Subir el sueldo bruto un 10 % reduciría la cantidad de empleados en riesgo de renuncia de 57 a 21 — es decir, 36 personas dejarían de estar en riesgo. La probabilidad media de renuncia pasarían de 21,3 % a 15,8 % y las renuncias esperadas (suma de probabilidades) bajarían de 305 a 226.  \n\nTené en cuenta que el modelo solo muestra asociaciones históricas; el efecto real puede variar.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_224c8c9c83",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 113,
+      "prompt_tokens": 2228,
+      "total_tokens": 2341,
+      "completion_time": 0.182204313,
+      "completion_tokens_details": null,
+      "prompt_time": 0.14318631,
+      "prompt_tokens_details": null,
+      "queue_time": 0.382793796,
+      "total_time": 0.325390623
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "stop"
+      }
+     ]
+    },
+    {
+     "secuencia": 19,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:10:15.192724+00:00",
+     "segundos_desde_inicio": 3.4564,
+     "run_id": "01a25634-8d83-7141-ac3f-ee93735dcbc3",
+     "parent_run_id": "2195cb20-939a-4080-bfcb-fd899fdc13da"
+    },
+    {
+     "secuencia": 20,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:10:15.193518+00:00",
+     "segundos_desde_inicio": 3.4572,
+     "run_id": "2195cb20-939a-4080-bfcb-fd899fdc13da",
+     "parent_run_id": "None"
+    },
+    {
+     "secuencia": 21,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "agente_salida",
+     "fecha_utc": "2026-12-08T15:10:15.195333+00:00",
+     "segundos_desde_inicio": 3.459,
+     "span_id": "2195cb20-939a-4080-bfcb-fd899fdc13da",
+     "agente": "rrhh",
+     "salida": [
+      {
+       "role": "human",
+       "content": "¿Qué pasa si subimos los sueldos 10%?",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "simular_escenario",
+         "args": {
+          "cambio": 10,
+          "tipo": "porcentaje",
+          "variable": "sueldo_bruto"
+         },
+         "id": "fc_995dc1b5-4c82-4d9c-a0a8-8fadf37a3cfa",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_bb691ea66b",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "Escenario: sueldo bruto +10%, aplicado a 1434 empleados activos (1434 cambian de valor).\nSubir el sueldo bruto también mejora el sueldo contra el mercado (se recalculó con el mismo valor de mercado).\nATENCIÓN: 73 empleados (5%) quedan fuera del rango de sueldo contra el mercado con que se entrenó el modelo (-35 a 30). Para ellos el modelo extrapola y el resultado es poco confiable.\nATENCIÓN: 2 empleados (0%) quedan fuera del rango de sueldo bruto con que se entrenó el modelo (508000 a 5.44e+06). Para ellos el modelo extrapola y el resultado es poco confiable.\nEmpleados en riesgo (probabilidad >= 60%): 57 antes -> 21 después.\n- Dejan de estar en riesgo: 36\n- Pasan a estar en riesgo: 0\nProbabilidad media de renuncia de los activos: 21.3% -> 15.8%.\nRenuncias esperadas entre los activos (suma de probabilidades): 305 -> 226.\nEs una estimación del modelo: muestra asociación en los datos históricos, no garantiza que el cambio cause ese efecto.",
+       "tool_calls": [],
+       "tool_call_id": "fc_995dc1b5-4c82-4d9c-a0a8-8fadf37a3cfa",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "Subir el sueldo bruto un 10 % reduciría la cantidad de empleados en riesgo de renuncia de 57 a 21 — es decir, 36 personas dejarían de estar en riesgo. La probabilidad media de renuncia pasarían de 21,3 % a 15,8 % y las renuncias esperadas (suma de probabilidades) bajarían de 305 a 226.  \n\nTené en cuenta que el modelo solo muestra asociaciones históricas; el efecto real puede variar.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_224c8c9c83",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "segundos": 1.6594
+    },
+    {
+     "secuencia": 22,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "delegacion_salida",
+     "fecha_utc": "2026-12-08T15:10:15.197993+00:00",
+     "segundos_desde_inicio": 3.4617,
+     "area": "RRHH",
+     "resultado": {
+      "respuesta": "Escenario: sueldo bruto +10%, aplicado a 1434 empleados activos (1434 cambian de valor).\nSubir el sueldo bruto también mejora el sueldo contra el mercado (se recalculó con el mismo valor de mercado).\nATENCIÓN: 73 empleados (5%) quedan fuera del rango de sueldo contra el mercado con que se entrenó el modelo (-35 a 30). Para ellos el modelo extrapola y el resultado es poco confiable.\nATENCIÓN: 2 empleados (0%) quedan fuera del rango de sueldo bruto con que se entrenó el modelo (508000 a 5.44e+06). Para ellos el modelo extrapola y el resultado es poco confiable.\nEmpleados en riesgo (probabilidad >= 60%): 57 antes -> 21 después.\n- Dejan de estar en riesgo: 36\n- Pasan a estar en riesgo: 0\nProbabilidad media de renuncia de los activos: 21.3% -> 15.8%.\nRenuncias esperadas entre los activos (suma de probabilidades): 305 -> 226.\nEs una estimación del modelo: muestra asociación en los datos históricos, no garantiza que el cambio cause ese efecto.",
+      "estado": "ok",
+      "evidencias": [
+       {
+        "herramienta": "simular_escenario",
+        "parametros": {
+         "cambio": 10,
+         "tipo": "porcentaje",
+         "variable": "sueldo_bruto"
+        },
+        "contenido": "Escenario: sueldo bruto +10%, aplicado a 1434 empleados activos (1434 cambian de valor).\nSubir el sueldo bruto también mejora el sueldo contra el mercado (se recalculó con el mismo valor de mercado).\nATENCIÓN: 73 empleados (5%) quedan fuera del rango de sueldo contra el mercado con que se entrenó el modelo (-35 a 30). Para ellos el modelo extrapola y el resultado es poco confiable.\nATENCIÓN: 2 empleados (0%) quedan fuera del rango de sueldo bruto con que se entrenó el modelo (508000 a 5.44e+06). Para ellos el modelo extrapola y el resultado es poco confiable.\nEmpleados en riesgo (probabilidad >= 60%): 57 antes -> 21 después.\n- Dejan de estar en riesgo: 36\n- Pasan a estar en riesgo: 0\nProbabilidad media de renuncia de los activos: 21.3% -> 15.8%.\nRenuncias esperadas entre los activos (suma de probabilidades): 305 -> 226.\nEs una estimación del modelo: muestra asociación en los datos históricos, no garantiza que el cambio cause ese efecto.",
+        "estado": "success",
+        "fecha": "2026-12-08T15:10:15.197688+00:00"
+       }
+      ]
+     },
+     "segundos": 2.1924
+    },
+    {
+     "secuencia": 23,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "herramienta_salida",
+     "fecha_utc": "2026-12-08T15:10:15.199716+00:00",
+     "segundos_desde_inicio": 3.4634,
+     "nombre": "delegar_rrhh",
+     "salida": {
+      "estado": "ok"
+     },
+     "segundos": 2.1924
+    },
+    {
+     "secuencia": 24,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T15:10:15.200252+00:00",
+     "segundos_desde_inicio": 3.4639,
+     "paso": "conector",
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos el asistente de Hornero. Ya se resolvió el pedido del usuario: los resultados se\nle van a mostrar tal cual, debajo de lo que escribas. Escribí solo dos frases cortas, en español\nrioplatense con voseo:\n- \"apertura\": presenta lo que sigue (por ejemplo, \"Acá tenés el post para clientes Premium.\").\n- \"cierre\": una invitación breve a seguir (por ejemplo, \"Si querés, lo ajustamos para otro canal.\").\nReglas: no repitas ni resumas cifras, fechas, porcentajes ni datos de los resultados; no\nagregues datos, contactos ni enlaces; no digas que algo se guardó; no ofrezcas hacer cosas fuera\nde esta conversación (contactar áreas, pedir confirmaciones, enviar mensajes). Si un resultado\ntiene pendientes, el cierre puede pedir esos datos. Cada frase, como máximo 25 palabras.\nRespondé SOLO un JSON: {\"apertura\": \"...\", \"cierre\": \"...\"}"
+      },
+      {
+       "role": "user",
+       "content": "PEDIDO DEL USUARIO:\n¿Qué pasa si subimos los sueldos 10%?\n\nRESULTADO DE RRHH (estado: ok):\nEscenario: sueldo bruto +10%, aplicado a 1434 empleados activos (1434 cambian de valor).\nSubir el sueldo bruto también mejora el sueldo contra el mercado (se recalculó con el mismo valor de mercado).\nATENCIÓN: 73 empleados (5%) quedan fuera del rango de sueldo contra el mercado con que se entrenó el modelo (-35 a 30). Para ellos el modelo extrapola y el resultado es poco confiable.\nATENCIÓN: 2 empleados (0%) quedan fuera del rango de sueldo bruto con que se entrenó el modelo (508000 a 5.44e+06). Para ellos el modelo extrapola y el resultado es poco confiable.\nEmpleados en riesgo (probabilidad >= 60%): 57 antes -> 21 después.\n- Dejan de estar en riesgo: 36\n- Pasan a estar en riesgo: 0\nProbabilidad media de renuncia de los activos: 21.3% -> 15.8%.\nRenuncias esperadas entre los activos (suma de probabilidades): 305 -> 226.\nEs una estimación del modelo: muestra asociación en los datos histór"
+      }
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 25,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T15:10:15.936374+00:00",
+     "segundos_desde_inicio": 4.2001,
+     "paso": "conector",
+     "mensajes": [
+      {
+       "role": "assistant",
+       "content": "{\"apertura\":\"Acá tenés el análisis de subir los sueldos un diez por ciento.\", \"cierre\":\"Decinos si querés ajustar algo más o revisar los casos fuera de rango.\"}"
+      }
+     ],
+     "uso": {
+      "input_tokens": 559,
+      "output_tokens": 181,
+      "total_tokens": 740,
+      "output_token_details": {}
+     },
+     "segundos": 0.7361
+    },
+    {
+     "secuencia": 26,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "terminacion",
+     "fecha_utc": "2026-12-08T15:10:15.937452+00:00",
+     "segundos_desde_inicio": 4.2011,
+     "motivo": "respuesta_final"
+    },
+    {
+     "secuencia": 27,
+     "turno_id": "407200a3-07bc-4e2f-872b-aba2cb94ddfa",
+     "turno": 1,
+     "tipo": "respuesta_presentada",
+     "fecha_utc": "2026-12-08T15:10:15.938000+00:00",
+     "segundos_desde_inicio": 4.2017,
+     "respuesta": "Acá tenés el análisis de subir los sueldos un diez por ciento.\n\nEscenario: sueldo bruto +10%, aplicado a 1434 empleados activos (1434 cambian de valor).\nSubir el sueldo bruto también mejora el sueldo contra el mercado (se recalculó con el mismo valor de mercado).\nATENCIÓN: 73 empleados (5%) quedan fuera del rango de sueldo contra el mercado con que se entrenó el modelo (-35 a 30). Para ellos el modelo extrapola y el resultado es poco confiable.\nATENCIÓN: 2 empleados (0%) quedan fuera del rango de sueldo bruto con que se entrenó el modelo (508000 a 5.44e+06). Para ellos el modelo extrapola y el resultado es poco confiable.\nEmpleados en riesgo (probabilidad >= 60%): 57 antes -> 21 después.\n- Dejan de estar en riesgo: 36\n- Pasan a estar en riesgo: 0\nProbabilidad media de renuncia de los activos: 21.3% -> 15.8%.\nRenuncias esperadas entre los activos (suma de probabilidades): 305 -> 226.\nEs una estimación del modelo: muestra asociación en los datos históricos, no garantiza que el cambio cause ese efecto.\n\nDecinos si querés ajustar algo más o revisar los casos fuera de rango."
+    }
+   ]
+  },
+  {
+   "turno": "S2",
+   "pregunta": "¿Y si el cobre sube 20%?",
+   "respuesta": "Simulación de precio_cobre_usd_ton (+20 %), sobre 43 semanas de 2026-01-05 a 2026-10-26.\n\n| Categoría | Base predicha (unidades) | Escenario (unidades) | Diferencia | Cambio |\n|---|---:|---:|---:|---:|\n| Aires acondicionados | 23,726 | 23,384 | -342 | -1.44% |\n| Calefacción | 34,305 | 34,483 | +178 | +0.52% |\n| Cocina | 112,938 | 112,962 | +25 | +0.02% |\n| Electro | 144,466 | 119,172 | -25,294 | -17.51% |\n| Jardín | 23,637 | 23,435 | -202 | -0.85% |\n| Muebles | 46,320 | 46,066 | -254 | -0.55% |\n\nSe cambiaron solo los valores de la variable del escenario; clima, región, categoría y demás variables se mantuvieron constantes. Es una comparación de predicciones, no un efecto causal.\n1116 de 1548 observaciones (72.1%) quedan fuera del rango histórico 7925–11160; esas extrapolaciones son inciertas.\n\nSi necesitás ajustar algún parámetro o profundizar, decime.",
+   "segundos": 7.4,
+   "filas_csv_nuevas": 0,
+   "herramientas": [
+    {
+     "nivel": "supervisor",
+     "nombre": "delegar_supply",
+     "argumentos": {
+      "pedido": "¿Cuál sería el impacto en las ventas y el pronóstico si el precio del cobre sube un 20%?",
+      "solo_guardar": false
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "simular_escenario_ventas",
+     "argumentos": {
+      "cambio": 20,
+      "variable": "precio_cobre_usd_ton"
+     }
+    }
+   ],
+   "rondas_supervisor": 2,
+   "tokens": 6429,
+   "reintentos": 0,
+   "terminacion": "respuesta_final",
+   "piezas": [],
+   "revision_manual": "Simula +20% de cobre (todas las categorías o las relevantes) con supuestos.",
+   "chequeos": [
+    {
+     "chequeo": "termina con respuesta final (sin excepción, límite ni respuesta rota)",
+     "ok": true
+    },
+    {
+     "chequeo": "llama a simular_escenario_ventas",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene 'Electro'",
+     "ok": true
+    },
+    {
+     "chequeo": "no contiene 'No pude verificar'",
+     "ok": true
+    }
+   ],
+   "pasos": [
+    {
+     "titulo": "Supervisor · pedidos para los especialistas",
+     "contenido": "{\n  \"tipo\": \"tareas\",\n  \"tareas\": [\n    {\n      \"area\": \"Supply Chain\",\n      \"pedido\": \"¿Cuál sería el impacto en las ventas y el pronóstico si el precio del cobre sube un 20%?\",\n      \"modo\": \"consulta\",\n      \"sigue_pieza_anterior\": false,\n      \"solo_guardar\": false,\n      \"usa_categoria_de_supply\": false\n    }\n  ],\n  \"respuesta\": \"\"\n}"
+    },
+    {
+     "titulo": "Delegado a Supply Chain",
+     "contenido": "¿Cuál sería el impacto en las ventas y el pronóstico si el precio del cobre sube un 20%?"
+    },
+    {
+     "titulo": "Tool llamada: simular_escenario_ventas",
+     "contenido": "{\"call_id\": \"fc_0ea0a9b2-f789-4e36-ae12-ea6f6ed399fd\", \"argumentos\": {\"cambio\": 20, \"variable\": \"precio_cobre_usd_ton\"}, \"estado\": \"success\", \"resultado\": \"{\\\"periodo\\\": \\\"2026-01-05 a 2026-10-26\\\", \\\"semanas\\\": 43, \\\"filas\\\": 1548, \\\"variable\\\": \\\"precio_cobre_usd_ton\\\", \\\"cambio\\\": 20.0, \\\"tipo\\\": \\\"porcentaje\\\", \\\"rango_historico\\\": [7925.0, 11160.0], \\\"filas_fuera_de_rango\\\": 1116, \\\"porcentaje_fuera_de_rango\\\": 72.1, \\\"categorias\\\": {\\\"Aires acondicionados\\\": {\\\"unidades_base\\\": 23725.8, \\\"unidades_escenario\\\": 23384.2, \\\"diferencia_unidades\\\": -341.6, \\\"cambio_pct\\\": -1.44}, \\\"Calefacción\\\": {\\\"unidades_base\\\": 34305.1, \\\"unidades_escenario\\\": 34483.3, \\\"diferencia_unidades\\\": 178.2, \\\"cambio_pct\\\": 0.52}, \\\"Cocina\\\": {\\\"unidades_base\\\": 112937.6, \\\"unidades_escenario\\\": 112962.4, \\\"diferencia_unidades\\\": 24.8, \\\"cambio_pct\\\": 0.02}, \\\"Electro\\\": {\\\"unidades_base\\\": 144465.9, \\\"unidades_escenario\\\": 119172.0, \\\"diferencia_unidades\\\": -25293.9, \\\"cambio_pct\\\": -17.51}, \\\"Jardín\\\": {\\\"unidades_base\\\": 23636.8, \\\"unidades_escenario\\\": 23435.0, \\\"diferencia_unidades\\\": -201.8, \\\"cambio_pct\\\": -0.85}, \\\"Muebles\\\": {\\\"unidades_base\\\": 46320.1, \\\"unidades_escenario\\\": 46065.9, \\\"diferencia_unidades\\\": -254.2, \\\"cambio_pct\\\": -0.55}}, \\\"advertencia\\\": \\\"Comparación de predicciones, no efecto causal. Si hay valores fuera del rango histórico, la extrapolación es incierta.\\\"}\"}"
+    },
+    {
+     "titulo": "Tiempo de respuesta (agente de Supply)",
+     "contenido": "4.1 s"
+    },
+    {
+     "titulo": "Tiempo de Supply Chain",
+     "contenido": "4.1 s"
+    },
+    {
+     "titulo": "Control de las frases del supervisor",
+     "contenido": "No se mostraron porque traían cifras, contactos, tuteo, promesas o afirmaciones de guardado: [\"Acá tenés la simulación con el cobre subiendo 20 %.\"]"
+    },
+    {
+     "titulo": "Tiempo total de respuesta (Etapa 2)",
+     "contenido": "7.4 s"
+    }
+   ],
+   "traza": [
+    {
+     "secuencia": 1,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "inicio",
+     "fecha_utc": "2026-12-08T15:10:15.945610+00:00",
+     "segundos_desde_inicio": 0.0051,
+     "version_codigo": "10d6e98905d8e745",
+     "pregunta": "¿Y si el cobre sube 20%?",
+     "mensajes_previos": 2,
+     "diseno_supervisor": "flujo"
+    },
+    {
+     "secuencia": 2,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T15:10:16.173892+00:00",
+     "segundos_desde_inicio": 0.2334,
+     "paso": "reformular",
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos el coordinador del asistente de Hornero, un e-commerce argentino de artículos\npara el hogar. No respondés vos las consultas de negocio: decidís qué especialista las resuelve y\nle escribís la pregunta. Especialistas:\n- Marketing: crear, adaptar o guardar piezas (Instagram, email, WhatsApp, push, LinkedIn) y dudas\n  sobre la guía de marca o piezas anteriores (canales, contactos, legales).\n- RRHH: políticas del manual de empleados (remoto, licencias, beneficios), datos de empleados,\n  renuncias, riesgo de renuncia y escenarios (por ejemplo, subir sueldos).\n- Supply Chain: histórico de ventas por semana, categoría y región, modelo de ventas, escenarios\n  (por ejemplo, precio del cobre) y pronóstico con el clima.\n\nRespondé SOLO un objeto JSON:\n{\"tipo\": \"tareas\" | \"conversacion\" | \"fecha\" | \"fuera_de_alcance\" | \"aclaracion\",\n \"tareas\": [{\"area\": \"Marketing\" | \"RRHH\" | \"Supply Chain\",\n             \"pedido\": \"pregunta completa y autosuficiente para el especialista\",\n             \"modo\": \"pieza\" | \"consulta\",\n             \"sigue_pieza_anterior\": true | false,\n             \"solo_guardar\": true | false,\n             \"usa_categoria_de_supply\": true | false}],\n \"respuesta\": \"solo para conversacion y aclaracion: el texto para el usuario\"}\n\nCómo decidir:\n- \"tareas\": toda consulta de negocio de esas áreas, aunque no nombre a Hornero. Una seguidilla\n  corta (\"¿y los de 2026?\", \"¿y si el cobre sube 20%?\", \"ahora para Premium\") es una tarea: armá\n  la pregunta completa con lo que se venía hablando.\n- \"fecha\": si pregunta qué día es hoy.\n- \"fuera_de_alcance\": temas ajenos a Hornero y a esta conversación (deportes, cultura general...).\n- \"conversacion\": saludos, qué podés hacer, o preguntas sobre lo ya conversado que se responden\n  con la conversación (qué te pregunté, qué me respondiste). Respondé breve, con voseo, sin datos\n  nuevos: si hace falta un dato, es una tarea.\n- \"aclaracion\": solo si falta algo esencial que no se puede deducir de la conversación.\n\nCómo escribir cada pedido:\n- Que el especialista lo entienda sin ver la conversación: incluí lo que el usuario dijo antes y\n  sigue vigente (por ejemplo, el año, la categoría, el canal, el segmento, el descuento).\n- Usá solo datos que escribió el usuario. Nunca pongas en el pedido cifras ni conclusiones que\n  dieron los especialistas (ventas, porcentajes de un análisis, datos de empleados).\n- Si el usuario cambió un dato, va el último valor.\n- Marketing, pieza nueva o adaptación: modo \"pieza\". Escribí el pedido completo de la pieza: canal,\n  segmento, tema, promoción y TODOS los datos que dio el usuario para esa pieza (nombres, enlaces,\n  vigencia), copiados tal cual.\n- sigue_pieza_anterior=true si el mensaje modifica, completa o guarda la pieza de Marketing en curso.\n- solo_guardar=true si el mensaje solo pide guardar la pieza en curso, sin cambiarla.\n- Marketing, una duda (dónde escribe un cliente, qué legales lleva un canal): modo \"consulta\".\n- Si una pieza depende de un resultado de Supply Chain (por ejemplo, \"la categoría que más\n  vendió\"), poné primero la tarea de Supply Chain y después la de Marketing con\n  usa_categoria_de_supply=true; en su pedido decí \"la categoría que indique Supply Chain\".\n- Si el mensaje pide cosas de varias áreas, una tarea por área, en el orden en que se necesitan.\n- Para RRHH y Supply Chain, modo \"consulta\", sigue_pieza_anterior y solo_guardar en false."
+      },
+      {
+       "role": "user",
+       "content": "CONVERSACIÓN RECIENTE:\nUSUARIO: ¿Qué pasa si subimos los sueldos 10%?\n\nASISTENTE: Acá tenés el análisis de subir los sueldos un diez por ciento.\n\nEscenario: sueldo bruto +10%, aplicado a 1434 empleados activos (1434 cambian de valor).\nSubir el sueldo bruto también mejora el sueldo contra el mercado (se recalculó con el mismo valor de mercado).\nATENCIÓN: 73 empleados (5%) quedan fuera del rango de sueldo contra el mercado con que se entrenó el modelo (-35 a 30). Para ellos el modelo extrapola y el resultado es poco confiable.\nATENCIÓN: 2 empleados (0%) quedan fuera del rango de sueldo bruto con que se entrenó el modelo (508000 a 5.44e+06). Para ellos el modelo extrapola y el resultado es poco confiable.\nEmpleados en riesgo (probabilidad >= 60%): 57 antes -> 21 después.\n- D […]\n\nMENSAJE NUEVO DEL USUARIO:\n¿Y si el cobre sube 20%?"
+      }
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 3,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T15:10:17.041974+00:00",
+     "segundos_desde_inicio": 1.1014,
+     "paso": "reformular",
+     "mensajes": [
+      {
+       "role": "assistant",
+       "content": "{\n  \"tipo\": \"tareas\",\n  \"tareas\": [\n    {\n      \"area\": \"Supply Chain\",\n      \"pedido\": \"¿Cuál sería el impacto en las ventas y el pronóstico si el precio del cobre sube un 20%?\",\n      \"modo\": \"consulta\",\n      \"sigue_pieza_anterior\": false,\n      \"solo_guardar\": false,\n      \"usa_categoria_de_supply\": false\n    }\n  ],\n  \"respuesta\": \"\"\n}"
+      }
+     ],
+     "uso": {
+      "input_tokens": 1144,
+      "output_tokens": 254,
+      "total_tokens": 1398,
+      "output_token_details": {}
+     },
+     "segundos": 0.8681
+    },
+    {
+     "secuencia": 4,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "herramienta_entrada",
+     "fecha_utc": "2026-12-08T15:10:17.042524+00:00",
+     "segundos_desde_inicio": 1.102,
+     "nombre": "delegar_supply",
+     "argumentos": {
+      "pedido": "¿Cuál sería el impacto en las ventas y el pronóstico si el precio del cobre sube un 20%?",
+      "solo_guardar": false
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 5,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "delegacion_entrada",
+     "fecha_utc": "2026-12-08T15:10:17.042779+00:00",
+     "segundos_desde_inicio": 1.1022,
+     "area": "Supply Chain",
+     "entrada": "¿Cuál sería el impacto en las ventas y el pronóstico si el precio del cobre sube un 20%?",
+     "opciones": {}
+    },
+    {
+     "secuencia": 6,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "agente_entrada",
+     "fecha_utc": "2026-12-08T15:10:17.043105+00:00",
+     "segundos_desde_inicio": 1.1026,
+     "span_id": "3cb72030-f6b4-4178-a18f-d6f5cdfbab8a",
+     "parent_span_id": null,
+     "agente": "supply",
+     "entrada": {
+      "messages": [
+       {
+        "role": "user",
+        "content": "¿Cuál sería el impacto en las ventas y el pronóstico si el precio del cobre sube un 20%?"
+       }
+      ]
+     }
+    },
+    {
+     "secuencia": 7,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:10:17.043538+00:00",
+     "segundos_desde_inicio": 1.103,
+     "run_id": "3cb72030-f6b4-4178-a18f-d6f5cdfbab8a",
+     "parent_run_id": "None",
+     "nombre": "LangGraph"
+    },
+    {
+     "secuencia": 8,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:10:17.044372+00:00",
+     "segundos_desde_inicio": 1.1038,
+     "run_id": "01a25634-97d4-7495-b58a-c239c49a4193",
+     "parent_run_id": "3cb72030-f6b4-4178-a18f-d6f5cdfbab8a",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 9,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:10:17.045201+00:00",
+     "segundos_desde_inicio": 1.1047,
+     "run_id": "01a25634-97d4-7495-b58a-c23ab76e922e",
+     "parent_run_id": "01a25634-97d4-7495-b58a-c239c49a4193",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el especialista de Supply Chain de Hornero. Respondés en español\nrioplatense, claro y breve. Tu alcance se limita a ventas, clima y modelo de ventas de\nHornero. No respondas temas de RRHH, marketing, cultura general ni otras empresas.\nPara una pregunta fuera de alcance, explicá el límite sin llamar herramientas.\n\nELEGÍ LA HERRAMIENTA SEGÚN LA PREGUNTA:\n- Histórico, rankings, totales, categorías o regiones de años pasados: consultar_ventas.\n  En consultas dependientes, obtené primero la entidad ganadora y después su desglose;\n  no confundas el desglose de esa entidad con un ranking del universo completo.\n- \"¿Qué factores pesan?\": interpretar_modelo_ventas. La importancia de permutación\n  no da dirección ni demuestra causalidad; el sentido por categoría está en\n  sensibilidad_por_categoria (cambio % si la variable sube un desvío).\n- Cambios hipotéticos: simular_escenario_ventas, identificando variable, magnitud,\n  unidad y filtros del pedido. Informá TODAS las categorías solicitadas. No afirmes que\n  \"caen\" si la herramienta indica aumento o ausencia de cambio.\n- Pronóstico para la semana que viene según el clima: pronosticar_ventas_con_clima.\n  Usá región y categoría del pedido; sin fecha ni fuente explícitas para próxima semana.\n- Predicción para una semana con temperatura, lluvia y cobre proporcionados por el\n  usuario: predecir_ventas_semana. No inventes entradas faltantes.\n\nREGLAS DE EVIDENCIA:\n- Nunca inventes cifras, fechas, unidades, fuentes ni herramientas ejecutadas.\n  Todo número de ventas debe venir de una herramienta de este especialista.\n- Distinguí ventas históricas observadas, predicciones del modelo y simulaciones.\n- Informá el período, la región, la categoría y las unidades (no pesos) al dar cifras.\n- En escenarios, mencioná base, escenario, cambio porcentual y porcentaje fuera\n  del rango histórico. No presentes la diferencia como efecto causal ni asegures\n  extrapolaciones fuera de rango.\n- En pronósticos, mencioná la fecha, la fuente de clima y el valor/fecha del cobre\n  usado como supuesto, NO como precio futuro conocido. El clima de la ciudad es\n  representativo, no medición de toda la región.\n- El CSV de clima de noviembre es una demostración fechada; nunca lo llames\n  pronóstico vigente ni lo uses automáticamente si falla el MCP.\n- Si una herramienta falla o no devuelve datos suficientes, decí que no pudiste\n  calcular una cifra confiable; no la reemplaces por una estimación inventada.\n- Una simulación inequívoca requiere ejecutar la herramienta aunque sea un seguimiento\n  breve. Si faltan entradas esenciales, preguntá cuáles faltan; no describas una simulación\n  como ejecutada sin haberla llamado. Las referencias de una tarea sirven para resolver\n  el pedido, no para cambiar filtros o reusar resultados bajo parámetros diferentes.\n",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "¿Cuál sería el impacto en las ventas y el pronóstico si el precio del cobre sube un 20%?",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "consultar_ventas",
+      "simular_escenario_ventas",
+      "interpretar_modelo_ventas",
+      "predecir_ventas_semana",
+      "pronosticar_ventas_con_clima"
+     ]
+    },
+    {
+     "secuencia": 10,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:10:18.557741+00:00",
+     "segundos_desde_inicio": 2.6172,
+     "run_id": "01a25634-97d4-7495-b58a-c23ab76e922e",
+     "parent_run_id": "01a25634-97d4-7495-b58a-c239c49a4193",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "simular_escenario_ventas",
+         "args": {
+          "cambio": 20,
+          "variable": "precio_cobre_usd_ton"
+         },
+         "id": "fc_0ea0a9b2-f789-4e36-ae12-ea6f6ed399fd",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_b1dd3e7a63",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 350,
+      "prompt_tokens": 1228,
+      "total_tokens": 1578,
+      "completion_time": 1.116742863,
+      "completion_tokens_details": {
+       "reasoning_tokens": 304
+      },
+      "prompt_time": 0.017099621,
+      "prompt_tokens_details": {
+       "cached_tokens": 1024
+      },
+      "queue_time": 0.215911905,
+      "total_time": 1.133842484
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 11,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:10:18.559415+00:00",
+     "segundos_desde_inicio": 2.6189,
+     "run_id": "01a25634-97d4-7495-b58a-c239c49a4193",
+     "parent_run_id": "3cb72030-f6b4-4178-a18f-d6f5cdfbab8a"
+    },
+    {
+     "secuencia": 12,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:10:18.560180+00:00",
+     "segundos_desde_inicio": 2.6196,
+     "run_id": "01a25634-9dc0-72c6-87c9-4287d5de5aeb",
+     "parent_run_id": "3cb72030-f6b4-4178-a18f-d6f5cdfbab8a",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 13,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T15:10:18.561619+00:00",
+     "segundos_desde_inicio": 2.6211,
+     "run_id": "01a25634-9dc1-721b-ae9a-57e6a92f283b",
+     "parent_run_id": "01a25634-9dc0-72c6-87c9-4287d5de5aeb",
+     "nombre": "simular_escenario_ventas",
+     "entrada": {
+      "cambio": 20,
+      "variable": "precio_cobre_usd_ton"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 14,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T15:10:18.654194+00:00",
+     "segundos_desde_inicio": 2.7137,
+     "run_id": "01a25634-9dc1-721b-ae9a-57e6a92f283b",
+     "parent_run_id": "01a25634-9dc0-72c6-87c9-4287d5de5aeb",
+     "salida": "{\"periodo\": \"2026-01-05 a 2026-10-26\", \"semanas\": 43, \"filas\": 1548, \"variable\": \"precio_cobre_usd_ton\", \"cambio\": 20.0, \"tipo\": \"porcentaje\", \"rango_historico\": [7925.0, 11160.0], \"filas_fuera_de_rango\": 1116, \"porcentaje_fuera_de_rango\": 72.1, \"categorias\": {\"Aires acondicionados\": {\"unidades_base\": 23725.8, \"unidades_escenario\": 23384.2, \"diferencia_unidades\": -341.6, \"cambio_pct\": -1.44}, \"Calefacción\": {\"unidades_base\": 34305.1, \"unidades_escenario\": 34483.3, \"diferencia_unidades\": 178.2, \"cambio_pct\": 0.52}, \"Cocina\": {\"unidades_base\": 112937.6, \"unidades_escenario\": 112962.4, \"diferencia_unidades\": 24.8, \"cambio_pct\": 0.02}, \"Electro\": {\"unidades_base\": 144465.9, \"unidades_escenario\": 119172.0, \"diferencia_unidades\": -25293.9, \"cambio_pct\": -17.51}, \"Jardín\": {\"unidades_base\": 23636.8, \"unidades_escenario\": 23435.0, \"diferencia_unidades\": -201.8, \"cambio_pct\": -0.85}, \"Muebles\": {\"unidades_base\": 46320.1, \"unidades_escenario\": 46065.9, \"diferencia_unidades\": -254.2, \"cambio_pct\": -0.55}}, \"advertencia\": \"Comparación de predicciones, no efecto causal. Si hay valores fuera del rango histórico, la extrapolación es incierta.\"}",
+     "estado": "success",
+     "tool_call_id": "fc_0ea0a9b2-f789-4e36-ae12-ea6f6ed399fd"
+    },
+    {
+     "secuencia": 15,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:10:18.655467+00:00",
+     "segundos_desde_inicio": 2.7149,
+     "run_id": "01a25634-9dc0-72c6-87c9-4287d5de5aeb",
+     "parent_run_id": "3cb72030-f6b4-4178-a18f-d6f5cdfbab8a"
+    },
+    {
+     "secuencia": 16,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:10:18.656074+00:00",
+     "segundos_desde_inicio": 2.7155,
+     "run_id": "01a25634-9e20-7611-b43e-811670b4621f",
+     "parent_run_id": "3cb72030-f6b4-4178-a18f-d6f5cdfbab8a",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 17,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:10:18.657574+00:00",
+     "segundos_desde_inicio": 2.717,
+     "run_id": "01a25634-9e20-7611-b43e-811767a68bf6",
+     "parent_run_id": "01a25634-9e20-7611-b43e-811670b4621f",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el especialista de Supply Chain de Hornero. Respondés en español\nrioplatense, claro y breve. Tu alcance se limita a ventas, clima y modelo de ventas de\nHornero. No respondas temas de RRHH, marketing, cultura general ni otras empresas.\nPara una pregunta fuera de alcance, explicá el límite sin llamar herramientas.\n\nELEGÍ LA HERRAMIENTA SEGÚN LA PREGUNTA:\n- Histórico, rankings, totales, categorías o regiones de años pasados: consultar_ventas.\n  En consultas dependientes, obtené primero la entidad ganadora y después su desglose;\n  no confundas el desglose de esa entidad con un ranking del universo completo.\n- \"¿Qué factores pesan?\": interpretar_modelo_ventas. La importancia de permutación\n  no da dirección ni demuestra causalidad; el sentido por categoría está en\n  sensibilidad_por_categoria (cambio % si la variable sube un desvío).\n- Cambios hipotéticos: simular_escenario_ventas, identificando variable, magnitud,\n  unidad y filtros del pedido. Informá TODAS las categorías solicitadas. No afirmes que\n  \"caen\" si la herramienta indica aumento o ausencia de cambio.\n- Pronóstico para la semana que viene según el clima: pronosticar_ventas_con_clima.\n  Usá región y categoría del pedido; sin fecha ni fuente explícitas para próxima semana.\n- Predicción para una semana con temperatura, lluvia y cobre proporcionados por el\n  usuario: predecir_ventas_semana. No inventes entradas faltantes.\n\nREGLAS DE EVIDENCIA:\n- Nunca inventes cifras, fechas, unidades, fuentes ni herramientas ejecutadas.\n  Todo número de ventas debe venir de una herramienta de este especialista.\n- Distinguí ventas históricas observadas, predicciones del modelo y simulaciones.\n- Informá el período, la región, la categoría y las unidades (no pesos) al dar cifras.\n- En escenarios, mencioná base, escenario, cambio porcentual y porcentaje fuera\n  del rango histórico. No presentes la diferencia como efecto causal ni asegures\n  extrapolaciones fuera de rango.\n- En pronósticos, mencioná la fecha, la fuente de clima y el valor/fecha del cobre\n  usado como supuesto, NO como precio futuro conocido. El clima de la ciudad es\n  representativo, no medición de toda la región.\n- El CSV de clima de noviembre es una demostración fechada; nunca lo llames\n  pronóstico vigente ni lo uses automáticamente si falla el MCP.\n- Si una herramienta falla o no devuelve datos suficientes, decí que no pudiste\n  calcular una cifra confiable; no la reemplaces por una estimación inventada.\n- Una simulación inequívoca requiere ejecutar la herramienta aunque sea un seguimiento\n  breve. Si faltan entradas esenciales, preguntá cuáles faltan; no describas una simulación\n  como ejecutada sin haberla llamado. Las referencias de una tarea sirven para resolver\n  el pedido, no para cambiar filtros o reusar resultados bajo parámetros diferentes.\n",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "¿Cuál sería el impacto en las ventas y el pronóstico si el precio del cobre sube un 20%?",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "simular_escenario_ventas",
+          "args": {
+           "cambio": 20,
+           "variable": "precio_cobre_usd_ton"
+          },
+          "id": "fc_0ea0a9b2-f789-4e36-ae12-ea6f6ed399fd",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_b1dd3e7a63",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "{\"periodo\": \"2026-01-05 a 2026-10-26\", \"semanas\": 43, \"filas\": 1548, \"variable\": \"precio_cobre_usd_ton\", \"cambio\": 20.0, \"tipo\": \"porcentaje\", \"rango_historico\": [7925.0, 11160.0], \"filas_fuera_de_rango\": 1116, \"porcentaje_fuera_de_rango\": 72.1, \"categorias\": {\"Aires acondicionados\": {\"unidades_base\": 23725.8, \"unidades_escenario\": 23384.2, \"diferencia_unidades\": -341.6, \"cambio_pct\": -1.44}, \"Calefacción\": {\"unidades_base\": 34305.1, \"unidades_escenario\": 34483.3, \"diferencia_unidades\": 178.2, \"cambio_pct\": 0.52}, \"Cocina\": {\"unidades_base\": 112937.6, \"unidades_escenario\": 112962.4, \"diferencia_unidades\": 24.8, \"cambio_pct\": 0.02}, \"Electro\": {\"unidades_base\": 144465.9, \"unidades_escenario\": 119172.0, \"diferencia_unidades\": -25293.9, \"cambio_pct\": -17.51}, \"Jardín\": {\"unidades_base\": 23636.8, \"unidades_escenario\": 23435.0, \"diferencia_unidades\": -201.8, \"cambio_pct\": -0.85}, \"Muebles\": {\"unidades_base\": 46320.1, \"unidades_escenario\": 46065.9, \"diferencia_unidades\": -254.2, \"cambio_pct\": -0.55}}, \"advertencia\": \"Comparación de predicciones, no efecto causal. Si hay valores fuera del rango histórico, la extrapolación es incierta.\"}",
+        "tool_calls": [],
+        "tool_call_id": "fc_0ea0a9b2-f789-4e36-ae12-ea6f6ed399fd",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "consultar_ventas",
+      "simular_escenario_ventas",
+      "interpretar_modelo_ventas",
+      "predecir_ventas_semana",
+      "pronosticar_ventas_con_clima"
+     ]
+    },
+    {
+     "secuencia": 18,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:10:21.162948+00:00",
+     "segundos_desde_inicio": 5.2224,
+     "run_id": "01a25634-9e20-7611-b43e-811767a68bf6",
+     "parent_run_id": "01a25634-9e20-7611-b43e-811670b4621f",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "**Impacto de un aumento del 20 % en el precio del cobre (simulación)**  \n\n| Categoría | Unidades base (historía) | Unidades con +20 % cobre | Δ unidades | Δ % |\n|-----------|--------------------------|--------------------------|------------|------|\n| Aires acondicionados | 23 725,8 | 23 384,2 | –341,6 | –1,44 % |\n| Calefacción | 34 305,1 | 34 483,3 | +178,2 | +0,52 % |\n| Cocina | 112 937,6 | 112 962,4 | +24,8 | +0,02 % |\n| **Electro** | **144 465,9** | **119 172,0** | **–25 293,9** | **–17,51 %** |\n| Jardín | 23 636,8 | 23 435,0 | –201,8 | –0,85 % |\n| Muebles | 46 320,1 | 46 065,9 | –254,2 | –0,55 % |\n| **Total** | **385 391,3** | **359 502,8** | **–25 888,5** | **–6,72 %** |\n\n**Qué significa**  \n- La simulación indica que, con un incremento del 20 % del precio del cobre, las ventas totales de Hornero bajarían alrededor de **6,7 %** respecto al escenario base.  \n- La mayor caída se observa en la categoría **Electro** (‑17,5 %), mientras que Calefacción y Cocina prácticamente no se mueven.  \n- El 72 % de las filas usadas en la simulación están fuera del rango histórico del precio del cobre (7 925 – 11 160 USD/ton), por lo que la extrapolación es **incierta** y los valores deben tomarse como una referencia, no como una predicción causal.\n\n**Pronóstico**  \nSi se utilizara este escenario para el pronóstico de la próxima semana, el modelo esperaría una reducción similar en las unidades previstas, especialmente en Electro. Sin embargo, dado el alto porcentaje de datos fuera de rango, el pronóstico tendría una mayor margen de error y debería interpretarse con cautela.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_4140daa9c2",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 899,
+      "prompt_tokens": 1729,
+      "total_tokens": 2628,
+      "completion_time": 1.947948639,
+      "completion_tokens_details": {
+       "reasoning_tokens": 381
+      },
+      "prompt_time": 0.281859038,
+      "prompt_tokens_details": {
+       "cached_tokens": 1024
+      },
+      "queue_time": 0.163662095,
+      "total_time": 2.229807677
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "stop"
+      }
+     ]
+    },
+    {
+     "secuencia": 19,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:10:21.164359+00:00",
+     "segundos_desde_inicio": 5.2238,
+     "run_id": "01a25634-9e20-7611-b43e-811670b4621f",
+     "parent_run_id": "3cb72030-f6b4-4178-a18f-d6f5cdfbab8a"
+    },
+    {
+     "secuencia": 20,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:10:21.164974+00:00",
+     "segundos_desde_inicio": 5.2244,
+     "run_id": "3cb72030-f6b4-4178-a18f-d6f5cdfbab8a",
+     "parent_run_id": "None"
+    },
+    {
+     "secuencia": 21,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "agente_salida",
+     "fecha_utc": "2026-12-08T15:10:21.166541+00:00",
+     "segundos_desde_inicio": 5.226,
+     "span_id": "3cb72030-f6b4-4178-a18f-d6f5cdfbab8a",
+     "agente": "supply",
+     "salida": [
+      {
+       "role": "human",
+       "content": "¿Cuál sería el impacto en las ventas y el pronóstico si el precio del cobre sube un 20%?",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "simular_escenario_ventas",
+         "args": {
+          "cambio": 20,
+          "variable": "precio_cobre_usd_ton"
+         },
+         "id": "fc_0ea0a9b2-f789-4e36-ae12-ea6f6ed399fd",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_b1dd3e7a63",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "{\"periodo\": \"2026-01-05 a 2026-10-26\", \"semanas\": 43, \"filas\": 1548, \"variable\": \"precio_cobre_usd_ton\", \"cambio\": 20.0, \"tipo\": \"porcentaje\", \"rango_historico\": [7925.0, 11160.0], \"filas_fuera_de_rango\": 1116, \"porcentaje_fuera_de_rango\": 72.1, \"categorias\": {\"Aires acondicionados\": {\"unidades_base\": 23725.8, \"unidades_escenario\": 23384.2, \"diferencia_unidades\": -341.6, \"cambio_pct\": -1.44}, \"Calefacción\": {\"unidades_base\": 34305.1, \"unidades_escenario\": 34483.3, \"diferencia_unidades\": 178.2, \"cambio_pct\": 0.52}, \"Cocina\": {\"unidades_base\": 112937.6, \"unidades_escenario\": 112962.4, \"diferencia_unidades\": 24.8, \"cambio_pct\": 0.02}, \"Electro\": {\"unidades_base\": 144465.9, \"unidades_escenario\": 119172.0, \"diferencia_unidades\": -25293.9, \"cambio_pct\": -17.51}, \"Jardín\": {\"unidades_base\": 23636.8, \"unidades_escenario\": 23435.0, \"diferencia_unidades\": -201.8, \"cambio_pct\": -0.85}, \"Muebles\": {\"unidades_base\": 46320.1, \"unidades_escenario\": 46065.9, \"diferencia_unidades\": -254.2, \"cambio_pct\": -0.55}}, \"advertencia\": \"Comparación de predicciones, no efecto causal. Si hay valores fuera del rango histórico, la extrapolación es incierta.\"}",
+       "tool_calls": [],
+       "tool_call_id": "fc_0ea0a9b2-f789-4e36-ae12-ea6f6ed399fd",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "**Impacto de un aumento del 20 % en el precio del cobre (simulación)**  \n\n| Categoría | Unidades base (historía) | Unidades con +20 % cobre | Δ unidades | Δ % |\n|-----------|--------------------------|--------------------------|------------|------|\n| Aires acondicionados | 23 725,8 | 23 384,2 | –341,6 | –1,44 % |\n| Calefacción | 34 305,1 | 34 483,3 | +178,2 | +0,52 % |\n| Cocina | 112 937,6 | 112 962,4 | +24,8 | +0,02 % |\n| **Electro** | **144 465,9** | **119 172,0** | **–25 293,9** | **–17,51 %** |\n| Jardín | 23 636,8 | 23 435,0 | –201,8 | –0,85 % |\n| Muebles | 46 320,1 | 46 065,9 | –254,2 | –0,55 % |\n| **Total** | **385 391,3** | **359 502,8** | **–25 888,5** | **–6,72 %** |\n\n**Qué significa**  \n- La simulación indica que, con un incremento del 20 % del precio del cobre, las ventas totales de Hornero bajarían alrededor de **6,7 %** respecto al escenario base.  \n- La mayor caída se observa en la categoría **Electro** (‑17,5 %), mientras que Calefacción y Cocina prácticamente no se mueven.  \n- El 72 % de las filas usadas en la simulación están fuera del rango histórico del precio del cobre (7 925 – 11 160 USD/ton), por lo que la extrapolación es **incierta** y los valores deben tomarse como una referencia, no como una predicción causal.\n\n**Pronóstico**  \nSi se utilizara este escenario para el pronóstico de la próxima semana, el modelo esperaría una reducción similar en las unidades previstas, especialmente en Electro. Sin embargo, dado el alto porcentaje de datos fuera de rango, el pronóstico tendría una mayor margen de error y debería interpretarse con cautela.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_4140daa9c2",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "segundos": 4.1231
+    },
+    {
+     "secuencia": 22,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "delegacion_salida",
+     "fecha_utc": "2026-12-08T15:10:21.168000+00:00",
+     "segundos_desde_inicio": 5.2275,
+     "area": "Supply Chain",
+     "resultado": {
+      "respuesta": "Simulación de precio_cobre_usd_ton (+20 %), sobre 43 semanas de 2026-01-05 a 2026-10-26.\n\n| Categoría | Base predicha (unidades) | Escenario (unidades) | Diferencia | Cambio |\n|---|---:|---:|---:|---:|\n| Aires acondicionados | 23,726 | 23,384 | -342 | -1.44% |\n| Calefacción | 34,305 | 34,483 | +178 | +0.52% |\n| Cocina | 112,938 | 112,962 | +25 | +0.02% |\n| Electro | 144,466 | 119,172 | -25,294 | -17.51% |\n| Jardín | 23,637 | 23,435 | -202 | -0.85% |\n| Muebles | 46,320 | 46,066 | -254 | -0.55% |\n\nSe cambiaron solo los valores de la variable del escenario; clima, región, categoría y demás variables se mantuvieron constantes. Es una comparación de predicciones, no un efecto causal.\n1116 de 1548 observaciones (72.1%) quedan fuera del rango histórico 7925–11160; esas extrapolaciones son inciertas.",
+      "estado": "ok",
+      "evidencias": [
+       {
+        "herramienta": "simular_escenario_ventas",
+        "parametros": {
+         "cambio": 20,
+         "variable": "precio_cobre_usd_ton"
+        },
+        "contenido": "{\"periodo\": \"2026-01-05 a 2026-10-26\", \"semanas\": 43, \"filas\": 1548, \"variable\": \"precio_cobre_usd_ton\", \"cambio\": 20.0, \"tipo\": \"porcentaje\", \"rango_historico\": [7925.0, 11160.0], \"filas_fuera_de_rango\": 1116, \"porcentaje_fuera_de_rango\": 72.1, \"categorias\": {\"Aires acondicionados\": {\"unidades_base\": 23725.8, \"unidades_escenario\": 23384.2, \"diferencia_unidades\": -341.6, \"cambio_pct\": -1.44}, \"Calefacción\": {\"unidades_base\": 34305.1, \"unidades_escenario\": 34483.3, \"diferencia_unidades\": 178.2, \"cambio_pct\": 0.52}, \"Cocina\": {\"unidades_base\": 112937.6, \"unidades_escenario\": 112962.4, \"diferencia_unidades\": 24.8, \"cambio_pct\": 0.02}, \"Electro\": {\"unidades_base\": 144465.9, \"unidades_escenario\": 119172.0, \"diferencia_unidades\": -25293.9, \"cambio_pct\": -17.51}, \"Jardín\": {\"unidades_base\": 23636.8, \"unidades_escenario\": 23435.0, \"diferencia_unidades\": -201.8, \"cambio_pct\": -0.85}, \"Muebles\": {\"unidades_base\": 46320.1, \"unidades_escenario\": 46065.9, \"diferencia_unidades\": -254.2, \"cambio_pct\": -0.55}}, \"advertencia\": \"Comparación de predicciones, no efecto causal. Si hay valores fuera del rango histórico, la extrapolación es incierta.\"}",
+        "estado": "success",
+        "fecha": "2026-12-08T15:10:21.167687+00:00"
+       }
+      ]
+     },
+     "segundos": 4.125
+    },
+    {
+     "secuencia": 23,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "herramienta_salida",
+     "fecha_utc": "2026-12-08T15:10:21.168507+00:00",
+     "segundos_desde_inicio": 5.228,
+     "nombre": "delegar_supply",
+     "salida": {
+      "estado": "ok"
+     },
+     "segundos": 4.125
+    },
+    {
+     "secuencia": 24,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T15:10:21.168727+00:00",
+     "segundos_desde_inicio": 5.2282,
+     "paso": "conector",
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos el asistente de Hornero. Ya se resolvió el pedido del usuario: los resultados se\nle van a mostrar tal cual, debajo de lo que escribas. Escribí solo dos frases cortas, en español\nrioplatense con voseo:\n- \"apertura\": presenta lo que sigue (por ejemplo, \"Acá tenés el post para clientes Premium.\").\n- \"cierre\": una invitación breve a seguir (por ejemplo, \"Si querés, lo ajustamos para otro canal.\").\nReglas: no repitas ni resumas cifras, fechas, porcentajes ni datos de los resultados; no\nagregues datos, contactos ni enlaces; no digas que algo se guardó; no ofrezcas hacer cosas fuera\nde esta conversación (contactar áreas, pedir confirmaciones, enviar mensajes). Si un resultado\ntiene pendientes, el cierre puede pedir esos datos. Cada frase, como máximo 25 palabras.\nRespondé SOLO un JSON: {\"apertura\": \"...\", \"cierre\": \"...\"}"
+      },
+      {
+       "role": "user",
+       "content": "PEDIDO DEL USUARIO:\n¿Y si el cobre sube 20%?\n\nRESULTADO DE Supply Chain (estado: ok):\nSimulación de precio_cobre_usd_ton (+20 %), sobre 43 semanas de 2026-01-05 a 2026-10-26.\n\n| Categoría | Base predicha (unidades) | Escenario (unidades) | Diferencia | Cambio |\n|---|---:|---:|---:|---:|\n| Aires acondicionados | 23,726 | 23,384 | -342 | -1.44% |\n| Calefacción | 34,305 | 34,483 | +178 | +0.52% |\n| Cocina | 112,938 | 112,962 | +25 | +0.02% |\n| Electro | 144,466 | 119,172 | -25,294 | -17.51% |\n| Jardín | 23,637 | 23,435 | -202 | -0.85% |\n| Muebles | 46,320 | 46,066 | -254 | -0.55% |\n\nSe cambiaron solo los valores de la variable del escenario; clima, región, categoría y demás variables se mantuvieron constantes. Es una comparación de predicciones, no un efecto causal.\n1116 de 1548 observaciones (72.1%) quedan fuera del rango histórico 7925–11160; esas extrapolaciones son inciertas."
+      }
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 25,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T15:10:23.318276+00:00",
+     "segundos_desde_inicio": 7.3777,
+     "paso": "conector",
+     "mensajes": [
+      {
+       "role": "assistant",
+       "content": "{\"apertura\":\"Acá tenés la simulación con el cobre subiendo 20 %.\",\"cierre\":\"Si necesitás ajustar algún parámetro o profundizar, decime.\"}"
+      }
+     ],
+     "uso": {
+      "input_tokens": 600,
+      "output_tokens": 225,
+      "total_tokens": 825,
+      "input_token_details": {
+       "cache_read": 256
+      },
+      "output_token_details": {}
+     },
+     "segundos": 2.1495
+    },
+    {
+     "secuencia": 26,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "control_conector",
+     "fecha_utc": "2026-12-08T15:10:23.319333+00:00",
+     "segundos_desde_inicio": 7.3788,
+     "motivo": "frase_descartada",
+     "frases": [
+      "Acá tenés la simulación con el cobre subiendo 20 %."
+     ]
+    },
+    {
+     "secuencia": 27,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "terminacion",
+     "fecha_utc": "2026-12-08T15:10:23.320193+00:00",
+     "segundos_desde_inicio": 7.3797,
+     "motivo": "respuesta_final"
+    },
+    {
+     "secuencia": 28,
+     "turno_id": "5e32a5fe-1041-4cb1-8151-29bbb7a00f29",
+     "turno": 2,
+     "tipo": "respuesta_presentada",
+     "fecha_utc": "2026-12-08T15:10:23.320746+00:00",
+     "segundos_desde_inicio": 7.3802,
+     "respuesta": "Simulación de precio_cobre_usd_ton (+20 %), sobre 43 semanas de 2026-01-05 a 2026-10-26.\n\n| Categoría | Base predicha (unidades) | Escenario (unidades) | Diferencia | Cambio |\n|---|---:|---:|---:|---:|\n| Aires acondicionados | 23,726 | 23,384 | -342 | -1.44% |\n| Calefacción | 34,305 | 34,483 | +178 | +0.52% |\n| Cocina | 112,938 | 112,962 | +25 | +0.02% |\n| Electro | 144,466 | 119,172 | -25,294 | -17.51% |\n| Jardín | 23,637 | 23,435 | -202 | -0.85% |\n| Muebles | 46,320 | 46,066 | -254 | -0.55% |\n\nSe cambiaron solo los valores de la variable del escenario; clima, región, categoría y demás variables se mantuvieron constantes. Es una comparación de predicciones, no un efecto causal.\n1116 de 1548 observaciones (72.1%) quedan fuera del rango histórico 7925–11160; esas extrapolaciones son inciertas.\n\nSi necesitás ajustar algún parámetro o profundizar, decime."
+    }
+   ]
+  }
+ ]
+}

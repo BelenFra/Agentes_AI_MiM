@@ -1,0 +1,7 @@
+== M3 (Consulta 3 de la etapa 1 + seguimientos M3.a (G1) y M3.b (pendiente de la auditoría))
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 2030.10it/s]
+  M3: 5/5 chequeos · 16.7 s · 14928 tokens · 2 rondas · respuesta_final
+  M3.a: 5/5 chequeos · 16.5 s · 16230 tokens · 2 rondas · respuesta_final
+  M3.b: 5/5 chequeos · 18.7 s · 16475 tokens · 2 rondas · respuesta_final
+
+Turnos OK: 3/3 · resumen en C:\Users\belen\Documents\Projects\Agentes_AI_MiM\tests\resultados_auditoria\flujo-prueba3\resumen.md

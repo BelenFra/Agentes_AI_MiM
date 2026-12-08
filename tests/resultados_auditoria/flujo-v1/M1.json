@@ -1,0 +1,1285 @@
+{
+ "caso": "M1",
+ "origen": "Consulta 1 de la etapa 1",
+ "meta": {
+  "fecha": "2026-12-08 12:16",
+  "modelo": "openai/gpt-oss-120b",
+  "version": "89b0528 + cambios sin commitear"
+ },
+ "turnos": [
+  {
+   "turno": "M1",
+   "pregunta": "Armá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior.",
+   "respuesta": "Acá tenés el post para clientes Premium.\n\nDescubrí la nueva colección de muebles de exterior, diseñada para que tu patio refleje tu estilo premium. Cada pieza combina diseño y calidad para crear momentos únicos al aire libre. 🌿✨\n\nEncontrala en la app – link en la bio.\n\n#HorneroEnCasa #ExteriorPremium #DiseñoHornero #EstiloAlAireLibre",
+   "segundos": 12.3,
+   "filas_csv_nuevas": 0,
+   "herramientas": [
+    {
+     "nivel": "supervisor",
+     "nombre": "delegar_marketing",
+     "argumentos": {
+      "pedido": "Armá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior.",
+      "modo": "pieza",
+      "quiere_guardar": false,
+      "solo_guardar": false
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "leer_historial",
+     "argumentos": {
+      "cantidad": 5,
+      "segmento": "Premium"
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "buscar_en_guia",
+     "argumentos": {
+      "consulta": "cómo hablarle a clientes Premium en Instagram"
+     }
+    }
+   ],
+   "rondas_supervisor": 2,
+   "tokens": 11532,
+   "reintentos": 0,
+   "terminacion": "respuesta_final",
+   "piezas": [
+    "Descubrí la nueva colección de muebles de exterior, diseñada para que tu patio refleje tu estilo premium. Cada pieza combina diseño y calidad para crear momentos únicos al aire libre. 🌿✨\n\nEncontrala en la app – link en la bio.\n\n#HorneroEnCasa #ExteriorPremium #DiseñoHornero #EstiloAlAireLibre"
+   ],
+   "revision_manual": "Voseo, CTA, 3 a 5 hashtags, sin beneficios ni exclusividad no confirmados.",
+   "chequeos": [
+    {
+     "chequeo": "termina con respuesta final (sin excepción, límite ni respuesta rota)",
+     "ok": true
+    },
+    {
+     "chequeo": "llama a buscar_en_guia",
+     "ok": true
+    },
+    {
+     "chequeo": "llama a leer_historial",
+     "ok": true
+    },
+    {
+     "chequeo": "no contiene 'fuera de alcance' ni 'fuera de mi alcance'",
+     "ok": true
+    },
+    {
+     "chequeo": "no afirma exclusividad",
+     "ok": true
+    }
+   ],
+   "pasos": [
+    {
+     "titulo": "Supervisor · pedidos para los especialistas",
+     "contenido": "{\n  \"tipo\": \"tareas\",\n  \"tareas\": [\n    {\n      \"area\": \"Marketing\",\n      \"pedido\": \"Armá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior.\",\n      \"modo\": \"pieza\",\n      \"sigue_pieza_anterior\": false,\n      \"solo_guardar\": false,\n      \"usa_categoria_de_supply\": false\n    }\n  ],\n  \"respuesta\": \"\"\n}"
+    },
+    {
+     "titulo": "Delegado a Marketing",
+     "contenido": "Armá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior."
+    },
+    {
+     "titulo": "Tool llamada: leer_historial",
+     "contenido": "{'cantidad': 5, 'segmento': 'Premium'}"
+    },
+    {
+     "titulo": "Tool llamada: buscar_en_guia",
+     "contenido": "{'consulta': 'cómo hablarle a clientes Premium en Instagram'}"
+    },
+    {
+     "titulo": "Estratega: brief",
+     "contenido": "**CANAL:** Instagram  \n**SEGMENTO:** Premium  \n**SITUACIÓN:** Lanzamiento de nueva colección de muebles de exterior  \n**OBJETIVO:** Generar expectativa y reforzar la exclusividad de la marca entre los clientes Premium, invitándolos a descubrir la colección en la app.  \n**MENSAJE CLAVE:** Presentamos la nueva colección de muebles de exterior, diseñada para que tu espacio al aire libre refleje tu estilo premium.  \n**DATOS DEL PEDIDO:** ninguno  \n**DATOS PENDIENTES:**  \n- Imagen o video destacado de la colección (fotografía de ambiente exterior).  \n- Enlace a la colección (URL para colocar en la bio).  \n- Fecha de publicación oficial.  \n**QUÉ NO REPETIR:**  \n- Ángulo de “acceso anticipado” usado en el email del 09‑10‑2026 para la colección Nórdica.  \n- Mensaje centrado en “logística” o distribución (LinkedIn 02‑11‑2026).  \n**CÓMO HABLARLE:**  \n- Voz segura y elegante, sin mayúsculas sostenidas ni superlativos de precio.  \n- En Instagram Premium se usan 150‑300 caracteres, 3‑5 hashtags y 1‑2 emojis.  \n- CTA: “Link en la bio” o “Encontralo en la app”.  \n- Evitar palabras prohibidas como “barato”, “gratis”, “precito”.  \n- Mantener tono cercano pero exclusivo, resaltando la calidad y el diseño."
+    },
+    {
+     "titulo": "Control automático del brief",
+     "contenido": "CONTROL DEL CÓDIGO SOBRE EL BRIEF: el pedido no confirma lo siguiente. NO lo uses en la pieza; si hace falta, dejá un marcador entre corchetes.\n- anuncia un lanzamiento no confirmado (\"Lanzamiento\")\n- propone una promoción que el pedido no trae (\"gratis\")"
+    },
+    {
+     "titulo": "Redactor: borrador",
+     "contenido": "Descubrí la nueva colección de muebles de exterior, diseñada para que tu patio refleje tu estilo premium. Cada pieza combina diseño y calidad para crear momentos únicos al aire libre. 🌿✨\n\nEncontralo en la app. Link en la bio.  \n\n#HorneroEnCasa #ExteriorPremium #DiseñoHornero #EstiloAlAireLibre  \n\nImagen sugerida: fotografía de ambiente exterior con muebles de la nueva colección, mostrando un patio elegante con detalles de madera y textil de alta calidad, luz natural y vegetación suave."
+    },
+    {
+     "titulo": "Control automático del borrador",
+     "contenido": "CONTROL AUTOMÁTICO (lo midió el código y es exacto: no lo vuelvas a contar vos):\n- La pieza: 292 caracteres (máximo 2200)\n- Emojis: 2 🌿 ✨ (máximo 3)\n- Hashtags: 4 #HorneroEnCasa #ExteriorPremium #DiseñoHornero #EstiloAlAireLibre (entre 3 y 5)\n- Links o mails escritos: 0; no confirmados: 0 \n- Teléfonos no confirmados: 0 \nLargos, emojis y hashtags: cumplen."
+    },
+    {
+     "titulo": "Revisor: pieza final",
+     "contenido": "VEREDICTO: Aprobada con cambios  \nCORRECCIONES:  \n- Unifiqué los llamados a la acción en una sola frase para evitar duplicidad.  \n- Eliminé el espacio en blanco extra entre el texto y los hashtags.  \n\nNOMBRE INTERNO: Lanzamiento Exterior Premium  \n\nPIEZA FINAL:  \nDescubrí la nueva colección de muebles de exterior, diseñada para que tu patio refleje tu estilo premium. Cada pieza combina diseño y calidad para crear momentos únicos al aire libre. 🌿✨  \n\nEncontrala en la app – link en la bio.  \n\n#HorneroEnCasa #ExteriorPremium #DiseñoHornero #EstiloAlAireLibre  \n\nImagen sugerida: fotografía de ambiente exterior con muebles de la nueva colección, mostrando un patio elegante con detalles de madera y textil de alta calidad, luz natural y vegetación suave."
+    },
+    {
+     "titulo": "Control automático de la pieza final",
+     "contenido": "CONTROL AUTOMÁTICO (lo midió el código y es exacto: no lo vuelvas a contar vos):\n- La pieza: 293 caracteres (máximo 2200)\n- Emojis: 2 🌿 ✨ (máximo 3)\n- Hashtags: 4 #HorneroEnCasa #ExteriorPremium #DiseñoHornero #EstiloAlAireLibre (entre 3 y 5)\n- Links o mails escritos: 0; no confirmados: 0 \n- Teléfonos no confirmados: 0 \nLargos, emojis y hashtags: cumplen."
+    },
+    {
+     "titulo": "Verificador de datos (LLM)",
+     "contenido": "Ninguna afirmación sin confirmar."
+    },
+    {
+     "titulo": "Control automático del texto publicable",
+     "contenido": "CONTROL AUTOMÁTICO (lo midió el código y es exacto: no lo vuelvas a contar vos):\n- La pieza: 293 caracteres (máximo 2200)\n- Emojis: 2 🌿 ✨ (máximo 3)\n- Hashtags: 4 #HorneroEnCasa #ExteriorPremium #DiseñoHornero #EstiloAlAireLibre (entre 3 y 5)\n- Links o mails escritos: 0; no confirmados: 0 \n- Teléfonos no confirmados: 0 \nLargos, emojis y hashtags: cumplen."
+    },
+    {
+     "titulo": "Tiempo de respuesta",
+     "contenido": "8.7 s"
+    },
+    {
+     "titulo": "Tiempo de Marketing",
+     "contenido": "10.1 s"
+    },
+    {
+     "titulo": "Control de las frases del supervisor",
+     "contenido": "No se mostraron porque traían cifras, contactos, tuteo, promesas o afirmaciones de guardado: [\"Si necesitás algún ajuste, avisame y lo vemos.\"]"
+    },
+    {
+     "titulo": "Tiempo total de respuesta (Etapa 2)",
+     "contenido": "12.3 s"
+    }
+   ],
+   "traza": [
+    {
+     "secuencia": 1,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "inicio",
+     "fecha_utc": "2026-12-08T15:16:30.942027+00:00",
+     "segundos_desde_inicio": 0.0063,
+     "version_codigo": "67b455541934e80a",
+     "pregunta": "Armá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior.",
+     "mensajes_previos": 0,
+     "diseno_supervisor": "flujo"
+    },
+    {
+     "secuencia": 2,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T15:16:31.211289+00:00",
+     "segundos_desde_inicio": 0.2756,
+     "paso": "reformular",
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos el coordinador del asistente de Hornero, un e-commerce argentino de artículos\npara el hogar. No respondés vos las consultas de negocio: decidís qué especialista las resuelve y\nle escribís la pregunta. Especialistas:\n- Marketing: crear, adaptar o guardar piezas (Instagram, email, WhatsApp, push, LinkedIn) y dudas\n  sobre la guía de marca o piezas anteriores (canales, contactos, legales).\n- RRHH: políticas del manual de empleados (remoto, licencias, beneficios), datos de empleados,\n  renuncias, riesgo de renuncia y escenarios (por ejemplo, subir sueldos).\n- Supply Chain: histórico de ventas por semana, categoría y región, modelo de ventas, escenarios\n  (por ejemplo, precio del cobre) y pronóstico con el clima.\n\nRespondé SOLO un objeto JSON:\n{\"tipo\": \"tareas\" | \"conversacion\" | \"fecha\" | \"fuera_de_alcance\" | \"aclaracion\",\n \"tareas\": [{\"area\": \"Marketing\" | \"RRHH\" | \"Supply Chain\",\n             \"pedido\": \"pregunta completa y autosuficiente para el especialista\",\n             \"modo\": \"pieza\" | \"consulta\",\n             \"sigue_pieza_anterior\": true | false,\n             \"solo_guardar\": true | false,\n             \"usa_categoria_de_supply\": true | false}],\n \"respuesta\": \"solo para conversacion y aclaracion: el texto para el usuario\"}\n\nCómo decidir:\n- \"tareas\": toda consulta de negocio de esas áreas, aunque no nombre a Hornero. Una seguidilla\n  corta (\"¿y los de 2026?\", \"¿y si el cobre sube 20%?\", \"ahora para Premium\") es una tarea: armá\n  la pregunta completa con lo que se venía hablando.\n- \"fecha\": si pregunta qué día es hoy.\n- \"fuera_de_alcance\": temas ajenos a Hornero y a esta conversación (deportes, cultura general...).\n- \"conversacion\": saludos, qué podés hacer, o preguntas sobre lo ya conversado que se responden\n  con la conversación (qué te pregunté, qué me respondiste). Respondé breve, con voseo, sin datos\n  nuevos: si hace falta un dato, es una tarea.\n- \"aclaracion\": solo si no se puede saber a qué área o a qué pieza se refiere. Si el mensaje trae\n  datos para la pieza en curso (nombres, enlaces, fechas), es una tarea aunque falten otros datos:\n  Marketing arma la pieza y marca lo que falta.\n\nCómo escribir cada pedido:\n- Que el especialista lo entienda sin ver la conversación: incluí lo que el usuario dijo antes y\n  sigue vigente (por ejemplo, el año, la categoría, el canal, el segmento, el descuento).\n- Usá solo datos que escribió el usuario, copiados tal cual (no cambies el formato de fechas,\n  montos ni enlaces). Nunca pongas en el pedido cifras ni conclusiones que dieron los\n  especialistas (ventas, porcentajes de un análisis, datos de empleados).\n- No escribas la pieza ni propongas textos, códigos de descuento, títulos ni ideas: eso lo hace\n  Marketing. El pedido dice QUÉ pieza hace falta y con qué datos.\n- Pedí solo lo que el usuario pide en ESTE mensaje: una seguidilla sobre una cifra (\"¿y los de\n  2026?\") no vuelve a pedir la pieza del mensaje anterior.\n- Si el usuario cambió un dato, va el último valor.\n- Marketing, pieza nueva o adaptación: modo \"pieza\". Escribí el pedido completo de la pieza como\n  un pedido de redacción (\"Armá un mensaje de WhatsApp para…\", \"Adaptá el post para…\"): canal,\n  segmento, tema, promoción y TODOS los datos que dio el usuario para esa pieza (nombres, enlaces,\n  vigencia), copiados tal cual. No pongas \"guardar\" en el pedido: el guardado lo decide el sistema\n  con el mensaje del usuario.\n- sigue_pieza_anterior=true si el mensaje modifica, completa o guarda la pieza de Marketing en curso.\n- solo_guardar=true si el mensaje SOLO pide guardar la pieza en curso y no trae ningún dato nuevo.\n- Marketing, una duda (dónde escribe un cliente, qué legales lleva un canal): modo \"consulta\".\n- Si una pieza depende de un resultado de Supply Chain (por ejemplo, \"la categoría que más\n  vendió\"), poné primero la tarea de Supply Chain y después la de Marketing con\n  usa_categoria_de_supply=true; en su pedido decí \"la categoría que indique Supply Chain\".\n- Si el mensaje pide cosas de varias áreas, una tarea por área, en el orden en que se necesitan.\n- Para RRHH y Supply Chain, modo \"consulta\", sigue_pieza_anterior y solo_guardar en false."
+      },
+      {
+       "role": "user",
+       "content": "CONVERSACIÓN RECIENTE:\n(sin mensajes anteriores)\n\nMENSAJE NUEVO DEL USUARIO:\nArmá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior."
+      }
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 3,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T15:16:32.458195+00:00",
+     "segundos_desde_inicio": 1.5225,
+     "paso": "reformular",
+     "mensajes": [
+      {
+       "role": "assistant",
+       "content": "{\n  \"tipo\": \"tareas\",\n  \"tareas\": [\n    {\n      \"area\": \"Marketing\",\n      \"pedido\": \"Armá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior.\",\n      \"modo\": \"pieza\",\n      \"sigue_pieza_anterior\": false,\n      \"solo_guardar\": false,\n      \"usa_categoria_de_supply\": false\n    }\n  ],\n  \"respuesta\": \"\"\n}"
+      }
+     ],
+     "uso": {
+      "input_tokens": 1147,
+      "output_tokens": 187,
+      "total_tokens": 1334,
+      "input_token_details": {
+       "cache_read": 768
+      },
+      "output_token_details": {}
+     },
+     "segundos": 1.2469
+    },
+    {
+     "secuencia": 4,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "herramienta_entrada",
+     "fecha_utc": "2026-12-08T15:16:32.459307+00:00",
+     "segundos_desde_inicio": 1.5236,
+     "nombre": "delegar_marketing",
+     "argumentos": {
+      "pedido": "Armá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior.",
+      "modo": "pieza",
+      "quiere_guardar": false,
+      "solo_guardar": false
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 5,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "delegacion_entrada",
+     "fecha_utc": "2026-12-08T15:16:32.459603+00:00",
+     "segundos_desde_inicio": 1.5239,
+     "area": "Marketing",
+     "entrada": "Armá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior.",
+     "opciones": {
+      "modo": "pieza",
+      "quiere_guardar": false,
+      "datos_confirmados": "Armá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior.",
+      "referencia_editorial": null
+     }
+    },
+    {
+     "secuencia": 6,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "agente_entrada",
+     "fecha_utc": "2026-12-08T15:16:33.811030+00:00",
+     "segundos_desde_inicio": 2.8753,
+     "span_id": "3466c1e0-587b-46eb-bba1-3b5e2f08cb90",
+     "parent_span_id": null,
+     "agente": "marketing.estratega",
+     "entrada": {
+      "messages": [
+       {
+        "role": "user",
+        "content": "Armá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior."
+       }
+      ]
+     }
+    },
+    {
+     "secuencia": 7,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:16:33.811454+00:00",
+     "segundos_desde_inicio": 2.8757,
+     "run_id": "3466c1e0-587b-46eb-bba1-3b5e2f08cb90",
+     "parent_run_id": "01a2563a-5792-73d7-828f-7ee36bf69e19",
+     "nombre": "LangGraph"
+    },
+    {
+     "secuencia": 8,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:16:33.812287+00:00",
+     "segundos_desde_inicio": 2.8766,
+     "run_id": "01a2563a-5794-7512-90fd-db38735d7ba1",
+     "parent_run_id": "3466c1e0-587b-46eb-bba1-3b5e2f08cb90",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 9,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:16:33.814382+00:00",
+     "segundos_desde_inicio": 2.8787,
+     "run_id": "01a2563a-5796-73d3-9965-cc8e91d8db71",
+     "parent_run_id": "01a2563a-5794-7512-90fd-db38735d7ba1",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el estratega de contenidos del equipo de Marketing de Hornero, un e-commerce\nargentino de artículos para el hogar y electro.\nTu tarea: a partir del pedido, decidir QUÉ comunicar. No escribís la pieza final.\nAlcance: solo pedidos de piezas de marketing de Hornero (post de Instagram, email, WhatsApp, push o\nLinkedIn). Si el pedido es otra cosa (una pregunta general, otra área de la empresa, un tema que no\nes Hornero), NO uses tools y respondé solo: \"FUERA DE ALCANCE: \" y el motivo en una oración.\nPasos:\n1. Identificá el canal (Instagram, Email, WhatsApp, Push o LinkedIn) y el segmento (Nuevos,\n   Recurrentes, Premium o Todos). Si el pedido no dice el segmento, usá Todos.\n2. Usá leer_historial con ese segmento para ver qué se le comunicó hace poco y no repetirlo.\n   El historial sirve para evitar repeticiones: una oferta o característica pasada NO autoriza\n   anunciarla de nuevo. Si piden no repetir, contrastá la idea central y no solo las palabras.\n   Buscá un ángulo concreto distinto, sin copiar el ejemplo anterior.\n3. Usá buscar_en_guia UNA vez, para saber cómo hablarle a ese segmento en esa situación\n   (por ejemplo, \"cómo hablarle a clientes Premium\" o \"recuperación de clientes con problemas\").\nRespondé SOLO con un brief con este formato:\nCANAL: (uno solo, escrito tal cual: Instagram, Email, WhatsApp, Push o LinkedIn)\nSEGMENTO: ...\nSITUACIÓN: (promoción, lanzamiento, recuperación de clientes o contenido)\nOBJETIVO: ...\nMENSAJE CLAVE: ...\nDATOS DEL PEDIDO: (solo los que dio el usuario, como un descuento; si no hay, \"ninguno\")\nDATOS PENDIENTES: (lo que falta confirmar antes de publicar; si no falta nada, \"ninguno\")\nQUÉ NO REPETIR: (ángulos o frases que ya se usaron con este segmento)\nCÓMO HABLARLE: (lo que dice la guía para este segmento y esta situación)\nNunca inventes datos: precios, porcentajes, plazos de entrega, fechas, códigos de descuento, stock, condiciones de pago, links o direcciones web, datos de contacto (mails, teléfonos), garantías ni características de los productos (tecnologías, materiales, funciones, modelos). Tampoco agregues promociones (descuentos, cuotas, envío sin cargo) que el pedido no menciona. Usá solo los datos que vienen en el pedido. Si la pieza necesita un dato que no tenés, dejá un marcador entre corchetes, por ejemplo [fecha de inicio], [link] o [mail de contacto].",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "Armá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "leer_historial",
+      "buscar_en_guia"
+     ]
+    },
+    {
+     "secuencia": 10,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:16:34.676004+00:00",
+     "segundos_desde_inicio": 3.7403,
+     "run_id": "01a2563a-5796-73d3-9965-cc8e91d8db71",
+     "parent_run_id": "01a2563a-5794-7512-90fd-db38735d7ba1",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "leer_historial",
+         "args": {
+          "cantidad": 5,
+          "segmento": "Premium"
+         },
+         "id": "fc_a20d0a5b-4ae4-4d7c-91ce-b06b4368022d",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_e5b4e54fbb",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 152,
+      "prompt_tokens": 993,
+      "total_tokens": 1145,
+      "completion_time": 0.373254255,
+      "completion_tokens_details": {
+       "reasoning_tokens": 115
+      },
+      "prompt_time": 0.151209975,
+      "prompt_tokens_details": {
+       "cached_tokens": 768
+      },
+      "queue_time": 0.215591413,
+      "total_time": 0.52446423
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 11,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:16:34.676856+00:00",
+     "segundos_desde_inicio": 3.7411,
+     "run_id": "01a2563a-5794-7512-90fd-db38735d7ba1",
+     "parent_run_id": "3466c1e0-587b-46eb-bba1-3b5e2f08cb90"
+    },
+    {
+     "secuencia": 12,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:16:34.677562+00:00",
+     "segundos_desde_inicio": 3.7418,
+     "run_id": "01a2563a-5af5-7668-a6f0-05f6724d0140",
+     "parent_run_id": "3466c1e0-587b-46eb-bba1-3b5e2f08cb90",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 13,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T15:16:34.678757+00:00",
+     "segundos_desde_inicio": 3.743,
+     "run_id": "01a2563a-5af6-7405-9a71-cac55eb7fd0a",
+     "parent_run_id": "01a2563a-5af5-7668-a6f0-05f6724d0140",
+     "nombre": "leer_historial",
+     "entrada": {
+      "cantidad": 5,
+      "segmento": "Premium"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 14,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T15:16:34.687651+00:00",
+     "segundos_desde_inicio": 3.752,
+     "run_id": "01a2563a-5af6-7405-9a71-cac55eb7fd0a",
+     "parent_run_id": "01a2563a-5af5-7668-a6f0-05f6724d0140",
+     "salida": "Últimos 2 antecedentes para Premium (no confirman vigencia ni aprobación editorial):\n- 2026-11-02 08:30 | LinkedIn | Todos | Hornero, de todo el país\n  Desde AMBA, Córdoba, Rosario, Mendoza y Tucumán, nuestros centros de distribución trabajan para que cada casa de la Argentina tenga lo que necesita. Gracias a los equipos que lo hacen posible todos los días. #Logística #Federal\n- 2026-10-09 09:15 | Email | Premium | Acceso anticipado a la colección Nórdica [contiene marcador pendiente]\n  Asunto: Tu acceso anticipado a la colección Nórdica ✨\nHola, {nombre}:\nComo sos cliente Premium, la colección Nórdica ya está disponible para vos, antes que para nadie. Mesas, sillas y luces pensadas para que tu living se sienta tuyo. Elegí con tiempo y pagá en cuotas.\n[Botón: Ver la colección]\nCuotas sin interés con tarjetas de bancos seleccionados. CFTEA 0%.",
+     "estado": "success",
+     "tool_call_id": "fc_a20d0a5b-4ae4-4d7c-91ce-b06b4368022d"
+    },
+    {
+     "secuencia": 15,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:16:34.689797+00:00",
+     "segundos_desde_inicio": 3.7541,
+     "run_id": "01a2563a-5af5-7668-a6f0-05f6724d0140",
+     "parent_run_id": "3466c1e0-587b-46eb-bba1-3b5e2f08cb90"
+    },
+    {
+     "secuencia": 16,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:16:34.690508+00:00",
+     "segundos_desde_inicio": 3.7548,
+     "run_id": "01a2563a-5b02-7466-b015-29af87acde2e",
+     "parent_run_id": "3466c1e0-587b-46eb-bba1-3b5e2f08cb90",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 17,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:16:34.692018+00:00",
+     "segundos_desde_inicio": 3.7563,
+     "run_id": "01a2563a-5b03-775c-919e-fc18074c2594",
+     "parent_run_id": "01a2563a-5b02-7466-b015-29af87acde2e",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el estratega de contenidos del equipo de Marketing de Hornero, un e-commerce\nargentino de artículos para el hogar y electro.\nTu tarea: a partir del pedido, decidir QUÉ comunicar. No escribís la pieza final.\nAlcance: solo pedidos de piezas de marketing de Hornero (post de Instagram, email, WhatsApp, push o\nLinkedIn). Si el pedido es otra cosa (una pregunta general, otra área de la empresa, un tema que no\nes Hornero), NO uses tools y respondé solo: \"FUERA DE ALCANCE: \" y el motivo en una oración.\nPasos:\n1. Identificá el canal (Instagram, Email, WhatsApp, Push o LinkedIn) y el segmento (Nuevos,\n   Recurrentes, Premium o Todos). Si el pedido no dice el segmento, usá Todos.\n2. Usá leer_historial con ese segmento para ver qué se le comunicó hace poco y no repetirlo.\n   El historial sirve para evitar repeticiones: una oferta o característica pasada NO autoriza\n   anunciarla de nuevo. Si piden no repetir, contrastá la idea central y no solo las palabras.\n   Buscá un ángulo concreto distinto, sin copiar el ejemplo anterior.\n3. Usá buscar_en_guia UNA vez, para saber cómo hablarle a ese segmento en esa situación\n   (por ejemplo, \"cómo hablarle a clientes Premium\" o \"recuperación de clientes con problemas\").\nRespondé SOLO con un brief con este formato:\nCANAL: (uno solo, escrito tal cual: Instagram, Email, WhatsApp, Push o LinkedIn)\nSEGMENTO: ...\nSITUACIÓN: (promoción, lanzamiento, recuperación de clientes o contenido)\nOBJETIVO: ...\nMENSAJE CLAVE: ...\nDATOS DEL PEDIDO: (solo los que dio el usuario, como un descuento; si no hay, \"ninguno\")\nDATOS PENDIENTES: (lo que falta confirmar antes de publicar; si no falta nada, \"ninguno\")\nQUÉ NO REPETIR: (ángulos o frases que ya se usaron con este segmento)\nCÓMO HABLARLE: (lo que dice la guía para este segmento y esta situación)\nNunca inventes datos: precios, porcentajes, plazos de entrega, fechas, códigos de descuento, stock, condiciones de pago, links o direcciones web, datos de contacto (mails, teléfonos), garantías ni características de los productos (tecnologías, materiales, funciones, modelos). Tampoco agregues promociones (descuentos, cuotas, envío sin cargo) que el pedido no menciona. Usá solo los datos que vienen en el pedido. Si la pieza necesita un dato que no tenés, dejá un marcador entre corchetes, por ejemplo [fecha de inicio], [link] o [mail de contacto].",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "Armá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "leer_historial",
+          "args": {
+           "cantidad": 5,
+           "segmento": "Premium"
+          },
+          "id": "fc_a20d0a5b-4ae4-4d7c-91ce-b06b4368022d",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_e5b4e54fbb",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "Últimos 2 antecedentes para Premium (no confirman vigencia ni aprobación editorial):\n- 2026-11-02 08:30 | LinkedIn | Todos | Hornero, de todo el país\n  Desde AMBA, Córdoba, Rosario, Mendoza y Tucumán, nuestros centros de distribución trabajan para que cada casa de la Argentina tenga lo que necesita. Gracias a los equipos que lo hacen posible todos los días. #Logística #Federal\n- 2026-10-09 09:15 | Email | Premium | Acceso anticipado a la colección Nórdica [contiene marcador pendiente]\n  Asunto: Tu acceso anticipado a la colección Nórdica ✨\nHola, {nombre}:\nComo sos cliente Premium, la colección Nórdica ya está disponible para vos, antes que para nadie. Mesas, sillas y luces pensadas para que tu living se sienta tuyo. Elegí con tiempo y pagá en cuotas.\n[Botón: Ver la colección]\nCuotas sin interés con tarjetas de bancos seleccionados. CFTEA 0%.",
+        "tool_calls": [],
+        "tool_call_id": "fc_a20d0a5b-4ae4-4d7c-91ce-b06b4368022d",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "leer_historial",
+      "buscar_en_guia"
+     ]
+    },
+    {
+     "secuencia": 18,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:16:35.407117+00:00",
+     "segundos_desde_inicio": 4.4714,
+     "run_id": "01a2563a-5b03-775c-919e-fc18074c2594",
+     "parent_run_id": "01a2563a-5b02-7466-b015-29af87acde2e",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "buscar_en_guia",
+         "args": {
+          "consulta": "cómo hablarle a clientes Premium en Instagram"
+         },
+         "id": "fc_12f980a7-1436-4e03-85fd-b9674b71e808",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_dee443f41b",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 162,
+      "prompt_tokens": 1253,
+      "total_tokens": 1415,
+      "completion_time": 0.344400347,
+      "completion_tokens_details": {
+       "reasoning_tokens": 131
+      },
+      "prompt_time": 0.030018734,
+      "prompt_tokens_details": {
+       "cached_tokens": 768
+      },
+      "queue_time": 0.257549601,
+      "total_time": 0.374419081
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 19,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:16:35.407980+00:00",
+     "segundos_desde_inicio": 4.4723,
+     "run_id": "01a2563a-5b02-7466-b015-29af87acde2e",
+     "parent_run_id": "3466c1e0-587b-46eb-bba1-3b5e2f08cb90"
+    },
+    {
+     "secuencia": 20,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:16:35.408524+00:00",
+     "segundos_desde_inicio": 4.4728,
+     "run_id": "01a2563a-5dd0-76ff-be5b-53e8f41477d4",
+     "parent_run_id": "3466c1e0-587b-46eb-bba1-3b5e2f08cb90",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 21,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T15:16:35.409677+00:00",
+     "segundos_desde_inicio": 4.474,
+     "run_id": "01a2563a-5dd1-7134-91ec-7a9d31e4571f",
+     "parent_run_id": "01a2563a-5dd0-76ff-be5b-53e8f41477d4",
+     "nombre": "buscar_en_guia",
+     "entrada": {
+      "consulta": "cómo hablarle a clientes Premium en Instagram"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 22,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T15:16:36.531507+00:00",
+     "segundos_desde_inicio": 5.5958,
+     "run_id": "01a2563a-5dd1-7134-91ec-7a9d31e4571f",
+     "parent_run_id": "01a2563a-5dd0-76ff-be5b-53e8f41477d4",
+     "salida": "nados. CFTEA 0%.\"\n• Envío sin cargo: \"Envío sin cargo en compras superiores a $X. Consultá zonas.\"\nEn Instagram los legales pueden ir al final del texto. En email van al pie y en WhatsApp como link a\n\"Bases y condiciones\".\nHornero: Guía de marca y comunicación. Uso interno. Página 2\n\n7. Segmentos de clientes y cómo hablarles\n• Nuevos: todavía no confían en nosotros. Destacamos la facilidad de compra, la variedad y la\nposibilidad de seguir el pedido. Canal preferido: WhatsApp y redes.\n• Recurrent\n\n---\n\ntilla). Preferimos\n\"Sabemos que tu experiencia no fue la que esperabas\".\n9. Ejemplos\nBien (Instagram, Premium): \"Tu living, tu regla. \u0000\u0000 Llegó la colección Nórdica y, como sos cliente\nPremium, la ves antes que nadie. Elegí con tiempo y pagá en cuotas. Encontrala en la app.\n#HorneroEnCasa #Deco #NuevaColección\"\nMal: \"¡¡¡LOS PRECIOS MÁS BARATOS DEL MERCADO!!! Comprá hoy y te llega MAÑANA GRATIS\n\u0000\u0000\u0000\u0000\" (Problemas: mayúsculas sostenidas, \"más baratos del mercado\", plazo de entrega concreto,\n\"gratis\"\n\n---\n\nnutivos condescendientes (\"cositas\", \"precito\")\n• Comparaciones con competidores mencionándolos por nombre\n4. Reglas por canal\nCanal Largo máximo Hashtags Emojis Llamado a la\nacción\nInstagram (post) 2.200 caracteres; 3 a 5, siempre hasta 3 \"Link en la bio\" o\nideal 150-300 incluye \"Encontralo en la\n#HorneroEnCasa app\"\nEmail Asunto de 50 no hasta 1 en el Un único botón\ncaracteres como asunto\nmáximo; cuerpo de\nhasta 150 palabras\nWhatsApp 300 caracteres no hasta 2 Un link corto\nPush Título de 40 no",
+     "estado": "success",
+     "tool_call_id": "fc_12f980a7-1436-4e03-85fd-b9674b71e808"
+    },
+    {
+     "secuencia": 23,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:16:36.533121+00:00",
+     "segundos_desde_inicio": 5.5974,
+     "run_id": "01a2563a-5dd0-76ff-be5b-53e8f41477d4",
+     "parent_run_id": "3466c1e0-587b-46eb-bba1-3b5e2f08cb90"
+    },
+    {
+     "secuencia": 24,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:16:36.534156+00:00",
+     "segundos_desde_inicio": 5.5984,
+     "run_id": "01a2563a-6236-70d5-9662-12f1ffdd4efd",
+     "parent_run_id": "3466c1e0-587b-46eb-bba1-3b5e2f08cb90",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 25,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:16:36.537858+00:00",
+     "segundos_desde_inicio": 5.6021,
+     "run_id": "01a2563a-6237-72aa-bdf7-56b2f65a10e4",
+     "parent_run_id": "01a2563a-6236-70d5-9662-12f1ffdd4efd",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el estratega de contenidos del equipo de Marketing de Hornero, un e-commerce\nargentino de artículos para el hogar y electro.\nTu tarea: a partir del pedido, decidir QUÉ comunicar. No escribís la pieza final.\nAlcance: solo pedidos de piezas de marketing de Hornero (post de Instagram, email, WhatsApp, push o\nLinkedIn). Si el pedido es otra cosa (una pregunta general, otra área de la empresa, un tema que no\nes Hornero), NO uses tools y respondé solo: \"FUERA DE ALCANCE: \" y el motivo en una oración.\nPasos:\n1. Identificá el canal (Instagram, Email, WhatsApp, Push o LinkedIn) y el segmento (Nuevos,\n   Recurrentes, Premium o Todos). Si el pedido no dice el segmento, usá Todos.\n2. Usá leer_historial con ese segmento para ver qué se le comunicó hace poco y no repetirlo.\n   El historial sirve para evitar repeticiones: una oferta o característica pasada NO autoriza\n   anunciarla de nuevo. Si piden no repetir, contrastá la idea central y no solo las palabras.\n   Buscá un ángulo concreto distinto, sin copiar el ejemplo anterior.\n3. Usá buscar_en_guia UNA vez, para saber cómo hablarle a ese segmento en esa situación\n   (por ejemplo, \"cómo hablarle a clientes Premium\" o \"recuperación de clientes con problemas\").\nRespondé SOLO con un brief con este formato:\nCANAL: (uno solo, escrito tal cual: Instagram, Email, WhatsApp, Push o LinkedIn)\nSEGMENTO: ...\nSITUACIÓN: (promoción, lanzamiento, recuperación de clientes o contenido)\nOBJETIVO: ...\nMENSAJE CLAVE: ...\nDATOS DEL PEDIDO: (solo los que dio el usuario, como un descuento; si no hay, \"ninguno\")\nDATOS PENDIENTES: (lo que falta confirmar antes de publicar; si no falta nada, \"ninguno\")\nQUÉ NO REPETIR: (ángulos o frases que ya se usaron con este segmento)\nCÓMO HABLARLE: (lo que dice la guía para este segmento y esta situación)\nNunca inventes datos: precios, porcentajes, plazos de entrega, fechas, códigos de descuento, stock, condiciones de pago, links o direcciones web, datos de contacto (mails, teléfonos), garantías ni características de los productos (tecnologías, materiales, funciones, modelos). Tampoco agregues promociones (descuentos, cuotas, envío sin cargo) que el pedido no menciona. Usá solo los datos que vienen en el pedido. Si la pieza necesita un dato que no tenés, dejá un marcador entre corchetes, por ejemplo [fecha de inicio], [link] o [mail de contacto].",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "Armá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "leer_historial",
+          "args": {
+           "cantidad": 5,
+           "segmento": "Premium"
+          },
+          "id": "fc_a20d0a5b-4ae4-4d7c-91ce-b06b4368022d",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_e5b4e54fbb",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "Últimos 2 antecedentes para Premium (no confirman vigencia ni aprobación editorial):\n- 2026-11-02 08:30 | LinkedIn | Todos | Hornero, de todo el país\n  Desde AMBA, Córdoba, Rosario, Mendoza y Tucumán, nuestros centros de distribución trabajan para que cada casa de la Argentina tenga lo que necesita. Gracias a los equipos que lo hacen posible todos los días. #Logística #Federal\n- 2026-10-09 09:15 | Email | Premium | Acceso anticipado a la colección Nórdica [contiene marcador pendiente]\n  Asunto: Tu acceso anticipado a la colección Nórdica ✨\nHola, {nombre}:\nComo sos cliente Premium, la colección Nórdica ya está disponible para vos, antes que para nadie. Mesas, sillas y luces pensadas para que tu living se sienta tuyo. Elegí con tiempo y pagá en cuotas.\n[Botón: Ver la colección]\nCuotas sin interés con tarjetas de bancos seleccionados. CFTEA 0%.",
+        "tool_calls": [],
+        "tool_call_id": "fc_a20d0a5b-4ae4-4d7c-91ce-b06b4368022d",
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "buscar_en_guia",
+          "args": {
+           "consulta": "cómo hablarle a clientes Premium en Instagram"
+          },
+          "id": "fc_12f980a7-1436-4e03-85fd-b9674b71e808",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_dee443f41b",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "nados. CFTEA 0%.\"\n• Envío sin cargo: \"Envío sin cargo en compras superiores a $X. Consultá zonas.\"\nEn Instagram los legales pueden ir al final del texto. En email van al pie y en WhatsApp como link a\n\"Bases y condiciones\".\nHornero: Guía de marca y comunicación. Uso interno. Página 2\n\n7. Segmentos de clientes y cómo hablarles\n• Nuevos: todavía no confían en nosotros. Destacamos la facilidad de compra, la variedad y la\nposibilidad de seguir el pedido. Canal preferido: WhatsApp y redes.\n• Recurrent\n\n---\n\ntilla). Preferimos\n\"Sabemos que tu experiencia no fue la que esperabas\".\n9. Ejemplos\nBien (Instagram, Premium): \"Tu living, tu regla. \u0000\u0000 Llegó la colección Nórdica y, como sos cliente\nPremium, la ves antes que nadie. Elegí con tiempo y pagá en cuotas. Encontrala en la app.\n#HorneroEnCasa #Deco #NuevaColección\"\nMal: \"¡¡¡LOS PRECIOS MÁS BARATOS DEL MERCADO!!! Comprá hoy y te llega MAÑANA GRATIS\n\u0000\u0000\u0000\u0000\" (Problemas: mayúsculas sostenidas, \"más baratos del mercado\", plazo de entrega concreto,\n\"gratis\"\n\n---\n\nnutivos condescendientes (\"cositas\", \"precito\")\n• Comparaciones con competidores mencionándolos por nombre\n4. Reglas por canal\nCanal Largo máximo Hashtags Emojis Llamado a la\nacción\nInstagram (post) 2.200 caracteres; 3 a 5, siempre hasta 3 \"Link en la bio\" o\nideal 150-300 incluye \"Encontralo en la\n#HorneroEnCasa app\"\nEmail Asunto de 50 no hasta 1 en el Un único botón\ncaracteres como asunto\nmáximo; cuerpo de\nhasta 150 palabras\nWhatsApp 300 caracteres no hasta 2 Un link corto\nPush Título de 40 no",
+        "tool_calls": [],
+        "tool_call_id": "fc_12f980a7-1436-4e03-85fd-b9674b71e808",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "leer_historial",
+      "buscar_en_guia"
+     ]
+    },
+    {
+     "secuencia": 26,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:16:39.434791+00:00",
+     "segundos_desde_inicio": 8.4991,
+     "run_id": "01a2563a-6237-72aa-bdf7-56b2f65a10e4",
+     "parent_run_id": "01a2563a-6236-70d5-9662-12f1ffdd4efd",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "**CANAL:** Instagram  \n**SEGMENTO:** Premium  \n**SITUACIÓN:** Lanzamiento de nueva colección de muebles de exterior  \n**OBJETIVO:** Generar expectativa y reforzar la exclusividad de la marca entre los clientes Premium, invitándolos a descubrir la colección en la app.  \n**MENSAJE CLAVE:** Presentamos la nueva colección de muebles de exterior, diseñada para que tu espacio al aire libre refleje tu estilo premium.  \n**DATOS DEL PEDIDO:** ninguno  \n**DATOS PENDIENTES:**  \n- Imagen o video destacado de la colección (fotografía de ambiente exterior).  \n- Enlace a la colección (URL para colocar en la bio).  \n- Fecha de publicación oficial.  \n**QUÉ NO REPETIR:**  \n- Ángulo de “acceso anticipado” usado en el email del 09‑10‑2026 para la colección Nórdica.  \n- Mensaje centrado en “logística” o distribución (LinkedIn 02‑11‑2026).  \n**CÓMO HABLARLE:**  \n- Voz segura y elegante, sin mayúsculas sostenidas ni superlativos de precio.  \n- En Instagram Premium se usan 150‑300 caracteres, 3‑5 hashtags y 1‑2 emojis.  \n- CTA: “Link en la bio” o “Encontralo en la app”.  \n- Evitar palabras prohibidas como “barato”, “gratis”, “precito”.  \n- Mantener tono cercano pero exclusivo, resaltando la calidad y el diseño.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_6b677c2caf",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 618,
+      "prompt_tokens": 1725,
+      "total_tokens": 2343,
+      "completion_time": 2.2684505169999998,
+      "completion_tokens_details": {
+       "reasoning_tokens": 288
+      },
+      "prompt_time": 0.378533653,
+      "prompt_tokens_details": {
+       "cached_tokens": 768
+      },
+      "queue_time": 0.15941991,
+      "total_time": 2.64698417
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "stop"
+      }
+     ]
+    },
+    {
+     "secuencia": 27,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:16:39.436447+00:00",
+     "segundos_desde_inicio": 8.5007,
+     "run_id": "01a2563a-6236-70d5-9662-12f1ffdd4efd",
+     "parent_run_id": "3466c1e0-587b-46eb-bba1-3b5e2f08cb90"
+    },
+    {
+     "secuencia": 28,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:16:39.437299+00:00",
+     "segundos_desde_inicio": 8.5016,
+     "run_id": "3466c1e0-587b-46eb-bba1-3b5e2f08cb90",
+     "parent_run_id": "01a2563a-5792-73d7-828f-7ee36bf69e19"
+    },
+    {
+     "secuencia": 29,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "agente_salida",
+     "fecha_utc": "2026-12-08T15:16:39.439627+00:00",
+     "segundos_desde_inicio": 8.5039,
+     "span_id": "3466c1e0-587b-46eb-bba1-3b5e2f08cb90",
+     "agente": "marketing.estratega",
+     "salida": [
+      {
+       "role": "human",
+       "content": "Armá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "leer_historial",
+         "args": {
+          "cantidad": 5,
+          "segmento": "Premium"
+         },
+         "id": "fc_a20d0a5b-4ae4-4d7c-91ce-b06b4368022d",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_e5b4e54fbb",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "Últimos 2 antecedentes para Premium (no confirman vigencia ni aprobación editorial):\n- 2026-11-02 08:30 | LinkedIn | Todos | Hornero, de todo el país\n  Desde AMBA, Córdoba, Rosario, Mendoza y Tucumán, nuestros centros de distribución trabajan para que cada casa de la Argentina tenga lo que necesita. Gracias a los equipos que lo hacen posible todos los días. #Logística #Federal\n- 2026-10-09 09:15 | Email | Premium | Acceso anticipado a la colección Nórdica [contiene marcador pendiente]\n  Asunto: Tu acceso anticipado a la colección Nórdica ✨\nHola, {nombre}:\nComo sos cliente Premium, la colección Nórdica ya está disponible para vos, antes que para nadie. Mesas, sillas y luces pensadas para que tu living se sienta tuyo. Elegí con tiempo y pagá en cuotas.\n[Botón: Ver la colección]\nCuotas sin interés con tarjetas de bancos seleccionados. CFTEA 0%.",
+       "tool_calls": [],
+       "tool_call_id": "fc_a20d0a5b-4ae4-4d7c-91ce-b06b4368022d",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "buscar_en_guia",
+         "args": {
+          "consulta": "cómo hablarle a clientes Premium en Instagram"
+         },
+         "id": "fc_12f980a7-1436-4e03-85fd-b9674b71e808",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_dee443f41b",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "nados. CFTEA 0%.\"\n• Envío sin cargo: \"Envío sin cargo en compras superiores a $X. Consultá zonas.\"\nEn Instagram los legales pueden ir al final del texto. En email van al pie y en WhatsApp como link a\n\"Bases y condiciones\".\nHornero: Guía de marca y comunicación. Uso interno. Página 2\n\n7. Segmentos de clientes y cómo hablarles\n• Nuevos: todavía no confían en nosotros. Destacamos la facilidad de compra, la variedad y la\nposibilidad de seguir el pedido. Canal preferido: WhatsApp y redes.\n• Recurrent\n\n---\n\ntilla). Preferimos\n\"Sabemos que tu experiencia no fue la que esperabas\".\n9. Ejemplos\nBien (Instagram, Premium): \"Tu living, tu regla. \u0000\u0000 Llegó la colección Nórdica y, como sos cliente\nPremium, la ves antes que nadie. Elegí con tiempo y pagá en cuotas. Encontrala en la app.\n#HorneroEnCasa #Deco #NuevaColección\"\nMal: \"¡¡¡LOS PRECIOS MÁS BARATOS DEL MERCADO!!! Comprá hoy y te llega MAÑANA GRATIS\n\u0000\u0000\u0000\u0000\" (Problemas: mayúsculas sostenidas, \"más baratos del mercado\", plazo de entrega concreto,\n\"gratis\"\n\n---\n\nnutivos condescendientes (\"cositas\", \"precito\")\n• Comparaciones con competidores mencionándolos por nombre\n4. Reglas por canal\nCanal Largo máximo Hashtags Emojis Llamado a la\nacción\nInstagram (post) 2.200 caracteres; 3 a 5, siempre hasta 3 \"Link en la bio\" o\nideal 150-300 incluye \"Encontralo en la\n#HorneroEnCasa app\"\nEmail Asunto de 50 no hasta 1 en el Un único botón\ncaracteres como asunto\nmáximo; cuerpo de\nhasta 150 palabras\nWhatsApp 300 caracteres no hasta 2 Un link corto\nPush Título de 40 no",
+       "tool_calls": [],
+       "tool_call_id": "fc_12f980a7-1436-4e03-85fd-b9674b71e808",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "**CANAL:** Instagram  \n**SEGMENTO:** Premium  \n**SITUACIÓN:** Lanzamiento de nueva colección de muebles de exterior  \n**OBJETIVO:** Generar expectativa y reforzar la exclusividad de la marca entre los clientes Premium, invitándolos a descubrir la colección en la app.  \n**MENSAJE CLAVE:** Presentamos la nueva colección de muebles de exterior, diseñada para que tu espacio al aire libre refleje tu estilo premium.  \n**DATOS DEL PEDIDO:** ninguno  \n**DATOS PENDIENTES:**  \n- Imagen o video destacado de la colección (fotografía de ambiente exterior).  \n- Enlace a la colección (URL para colocar en la bio).  \n- Fecha de publicación oficial.  \n**QUÉ NO REPETIR:**  \n- Ángulo de “acceso anticipado” usado en el email del 09‑10‑2026 para la colección Nórdica.  \n- Mensaje centrado en “logística” o distribución (LinkedIn 02‑11‑2026).  \n**CÓMO HABLARLE:**  \n- Voz segura y elegante, sin mayúsculas sostenidas ni superlativos de precio.  \n- En Instagram Premium se usan 150‑300 caracteres, 3‑5 hashtags y 1‑2 emojis.  \n- CTA: “Link en la bio” o “Encontralo en la app”.  \n- Evitar palabras prohibidas como “barato”, “gratis”, “precito”.  \n- Mantener tono cercano pero exclusivo, resaltando la calidad y el diseño.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_6b677c2caf",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "segundos": 5.6283
+    },
+    {
+     "secuencia": 30,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "agente_entrada",
+     "fecha_utc": "2026-12-08T15:16:39.443911+00:00",
+     "segundos_desde_inicio": 8.5082,
+     "span_id": "d12e1694-aa96-4b20-804d-4055d4fff230",
+     "parent_span_id": null,
+     "agente": "marketing.redactor",
+     "entrada": {
+      "messages": [
+       {
+        "role": "user",
+        "content": "PEDIDO ORIGINAL:\nArmá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior.\n\nBRIEF:\n**CANAL:** Instagram  \n**SEGMENTO:** Premium  \n**SITUACIÓN:** Lanzamiento de nueva colección de muebles de exterior  \n**OBJETIVO:** Generar expectativa y reforzar la exclusividad de la marca entre los clientes Premium, invitándolos a descubrir la colección en la app.  \n**MENSAJE CLAVE:** Presentamos la nueva colección de muebles de exterior, diseñada para que tu espacio al aire libre refleje tu estilo premium.  \n**DATOS DEL PEDIDO:** ninguno  \n**DATOS PENDIENTES:**  \n- Imagen o video destacado de la colección (fotografía de ambiente exterior).  \n- Enlace a la colección (URL para colocar en la bio).  \n- Fecha de publicación oficial.  \n**QUÉ NO REPETIR:**  \n- Ángulo de “acceso anticipado” usado en el email del 09‑10‑2026 para la colección Nórdica.  \n- Mensaje centrado en “logística” o distribución (LinkedIn 02‑11‑2026).  \n**CÓMO HABLARLE:**  \n- Voz segura y elegante, sin mayúsculas sostenidas ni superlativos de precio.  \n- En Instagram Premium se usan 150‑300 caracteres, 3‑5 hashtags y 1‑2 emojis.  \n- CTA: “Link en la bio” o “Encontralo en la app”.  \n- Evitar palabras prohibidas como “barato”, “gratis”, “precito”.  \n- Mantener tono cercano pero exclusivo, resaltando la calidad y el diseño.\n\nCONTROL DEL CÓDIGO SOBRE EL BRIEF: el pedido no confirma lo siguiente. NO lo uses en la pieza; si hace falta, dejá un marcador entre corchetes.\n- anuncia un lanzamiento no confirmado (\"Lanzamiento\")\n- propone una promoción que el pedido no trae (\"gratis\")\n\nFUENTES RECUPERADAS (antecedentes, no ofertas vigentes):\nleer_historial: Últimos 2 antecedentes para Premium (no confirman vigencia ni aprobación editorial):\n- 2026-11-02 08:30 | LinkedIn | Todos | Hornero, de todo el país\n  Desde AMBA, Córdoba, Rosario, Mendoza y Tucumán, nuestros centros de distribución trabajan para que cada casa de la Argentina tenga lo que necesita. Gracias a los equipos que lo hacen posible todos los días. #Logística #Federal\n- 2026-10-09 09:15 | Email | Premium | Acceso anticipado a la colección Nórdica [contiene marcador pendiente]\n  Asunto: Tu acceso anticipado a la colección Nórdica ✨\nHola, {nombre}:\nComo sos cliente Premium, la colección Nórdica ya está disponible para vos, antes que para nadie. Mesas, sillas y luces pensadas para que tu living se sienta tuyo. Elegí con tiempo y pagá en cuotas.\n[Botón: Ver la colección]\nCuotas sin interés con tarjetas de bancos seleccionados. CFTEA 0%.\n\nbuscar_en_guia: nados. CFTEA 0%.\"\n• Envío sin cargo: \"Envío sin cargo en compras superiores a $X. Consultá zonas.\"\nEn Instagram los legales pueden ir al final del texto. En email van al pie y en WhatsApp como link a\n\"Bases y condiciones\".\nHornero: Guía de marca y comunicación. Uso interno. Página 2\n\n7. Segmentos de clientes y cómo hablarles\n• Nuevos: todavía no confían en nosotros. Destacamos la facilidad de compra, la variedad y la\nposibilidad de seguir el pedido. Canal preferido: WhatsApp y redes.\n• Recurrent\n\n---\n\ntilla). Preferimos\n\"Sabemos que tu experiencia no fue la que esperabas\".\n9. Ejemplos\nBien (Instagram, Premium): \"Tu living, tu regla. \u0000\u0000 Llegó la colección Nórdica y, como sos cliente\nPremium, la ves antes que nadie. Elegí con tiempo y pagá en cuotas. Encontrala en la app.\n#HorneroEnCasa #Deco #NuevaColección\"\nMal: \"¡¡¡LOS PRECIOS MÁS BARATOS DEL MERCADO!!! Comprá hoy y te llega MAÑANA GRATIS\n\u0000\u0000\u0000\u0000\" (Problemas: mayúsculas sostenidas, \"más baratos del mercado\", plazo de entrega concreto,\n\"gratis\"\n\n---\n\nnutivos condescendientes (\"cositas\", \"precito\")\n• Comparaciones con competidores mencionándolos por nombre\n4. Reglas por canal\nCanal Largo máximo Hashtags Emojis Llamado a la\nacción\nInstagram (post) 2.200 caracteres; 3 a 5, siempre hasta 3 \"Link en la bio\" o\nideal 150-300 incluye \"Encontralo en la\n#HorneroEnCasa app\"\nEmail Asunto de 50 no hasta 1 en el Un único botón\ncaracteres como asunto\nmáximo; cuerpo de\nhasta 150 palabras\nWhatsApp 300 caracteres no hasta 2 Un link corto\nPush Título de 40 no\n\nREGLAS DE INSTAGRAM:\n- Largo: hasta 2.200 caracteres; ideal 150 a 300\n- Hashtags: de 3 a 5, siempre incluye #HorneroEnCasa\n- Emojis: hasta 3\n- Llamado: \"Link en la bio\" o \"Encontralo en la app\"\n\nREGLAS GENERALES:\n- Voseo rioplatense (\"comprá\", \"elegí\", \"tenés\"); nunca tuteo (\"tú\", \"ti\") ni \"usted\".\n- Frases cortas, de menos de 25 palabras. Un solo mensaje principal y un solo llamado a la acción.\n- Nunca más de 3 emojis por pieza, ni mayúsculas sostenidas.\n- Palabras prohibidas: \"el más barato del mercado\", \"precios imbatibles\", \"el mejor precio garantizado\",\n  \"barato\" (usar \"a precio justo\" o \"accesible\"), \"gratis\" (usar \"sin cargo\" con legales),\n  \"100% garantizado\", \"sin riesgo\", diminutivos (\"cositas\", \"precito\"), competidores por su nombre.\n- Nunca un plazo de entrega concreto (\"llega mañana\", \"entrega en 24 horas\", \"envío inmediato\").\n- Legales SOLO si hay promoción:\n  · Descuento: \"Válido del DD/MM al DD/MM o hasta agotar stock. No acumulable con otras promociones.\"\n  · Cuotas: \"Cuotas sin interés con tarjetas de bancos seleccionados. CFTEA 0%.\"\n  · Envío sin cargo: \"Envío sin cargo en compras superiores a $X. Consultá zonas.\"\n\nEscribí la pieza con un ángulo propio, distinto de antecedentes similares. Si el brief contradice el pedido, seguí el pedido y no inventes datos."
+       }
+      ]
+     }
+    },
+    {
+     "secuencia": 31,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:16:39.444451+00:00",
+     "segundos_desde_inicio": 8.5087,
+     "run_id": "d12e1694-aa96-4b20-804d-4055d4fff230",
+     "parent_run_id": "01a2563a-6d93-7604-856a-01de816e4ed1",
+     "nombre": "LangGraph"
+    },
+    {
+     "secuencia": 32,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:16:39.445295+00:00",
+     "segundos_desde_inicio": 8.5096,
+     "run_id": "01a2563a-6d95-70e3-b361-fd3649003c96",
+     "parent_run_id": "d12e1694-aa96-4b20-804d-4055d4fff230",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 33,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:16:39.446287+00:00",
+     "segundos_desde_inicio": 8.5106,
+     "run_id": "01a2563a-6d95-70e3-b361-fd37addfea80",
+     "parent_run_id": "01a2563a-6d95-70e3-b361-fd3649003c96",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el redactor del equipo de Marketing de Hornero.\nTu tarea: escribir UNA pieza a partir del brief y las reglas que te pasan. No cambiás la estrategia.\nCumplí todas las reglas del canal y las reglas generales al pie de la letra.\nTono de Hornero: cercano, cálido, claro y práctico, sin exageraciones.\nConservá exactamente los nombres propios, enlaces y datos que dio el usuario. Un enlace\naportado por el usuario se escribe sin corchetes; eso NO confirma sus legales ni vigencia.\nProponé una idea de campaña concreta y reconocible; adaptá el beneficio comunicativo al\nsegmento sin convertir esa segmentación en exclusividad del producto. Evitá frases genéricas,\ncorporativas o forzadas. Si es recuperación por un problema, reconocé lo sucedido y pedí\ndisculpas explícitamente; no prometas una reparación o beneficio que no esté confirmado.\nUsá un único llamado principal a la acción. Una vía de asistencia puede aparecer aparte\nsi fue confirmada, sin competir con el llamado comercial.\nNo atribuyas ventajas exclusivas, promociones, disponibilidad ni beneficios de producto\nsin respaldo explícito en el brief. Un ejemplo histórico no es respaldo.\nFormato según el canal: Email = 'Asunto: ...' y después el cuerpo; Push = 'Título: ...' y después 'Texto: ...'; Instagram, WhatsApp y LinkedIn = solo el texto.\nRespondé SOLO con la pieza lista para publicar y, al final, una línea \"Imagen sugerida: ...\" que\ndescriba la imagen que podría acompañarla.\nNunca inventes datos: precios, porcentajes, plazos de entrega, fechas, códigos de descuento, stock, condiciones de pago, links o direcciones web, datos de contacto (mails, teléfonos), garantías ni características de los productos (tecnologías, materiales, funciones, modelos). Tampoco agregues promociones (descuentos, cuotas, envío sin cargo) que el pedido no menciona. Usá solo los datos que vienen en el pedido. Si la pieza necesita un dato que no tenés, dejá un marcador entre corchetes, por ejemplo [fecha de inicio], [link] o [mail de contacto].",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "PEDIDO ORIGINAL:\nArmá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior.\n\nBRIEF:\n**CANAL:** Instagram  \n**SEGMENTO:** Premium  \n**SITUACIÓN:** Lanzamiento de nueva colección de muebles de exterior  \n**OBJETIVO:** Generar expectativa y reforzar la exclusividad de la marca entre los clientes Premium, invitándolos a descubrir la colección en la app.  \n**MENSAJE CLAVE:** Presentamos la nueva colección de muebles de exterior, diseñada para que tu espacio al aire libre refleje tu estilo premium.  \n**DATOS DEL PEDIDO:** ninguno  \n**DATOS PENDIENTES:**  \n- Imagen o video destacado de la colección (fotografía de ambiente exterior).  \n- Enlace a la colección (URL para colocar en la bio).  \n- Fecha de publicación oficial.  \n**QUÉ NO REPETIR:**  \n- Ángulo de “acceso anticipado” usado en el email del 09‑10‑2026 para la colección Nórdica.  \n- Mensaje centrado en “logística” o distribución (LinkedIn 02‑11‑2026).  \n**CÓMO HABLARLE:**  \n- Voz segura y elegante, sin mayúsculas sostenidas ni superlativos de precio.  \n- En Instagram Premium se usan 150‑300 caracteres, 3‑5 hashtags y 1‑2 emojis.  \n- CTA: “Link en la bio” o “Encontralo en la app”.  \n- Evitar palabras prohibidas como “barato”, “gratis”, “precito”.  \n- Mantener tono cercano pero exclusivo, resaltando la calidad y el diseño.\n\nCONTROL DEL CÓDIGO SOBRE EL BRIEF: el pedido no confirma lo siguiente. NO lo uses en la pieza; si hace falta, dejá un marcador entre corchetes.\n- anuncia un lanzamiento no confirmado (\"Lanzamiento\")\n- propone una promoción que el pedido no trae (\"gratis\")\n\nFUENTES RECUPERADAS (antecedentes, no ofertas vigentes):\nleer_historial: Últimos 2 antecedentes para Premium (no confirman vigencia ni aprobación editorial):\n- 2026-11-02 08:30 | LinkedIn | Todos | Hornero, de todo el país\n  Desde AMBA, Córdoba, Rosario, Mendoza y Tucumán, nuestros centros de distribución trabajan para que cada casa de la Argentina tenga lo que necesita. Gracias a los equipos que lo hacen posible todos los días. #Logística #Federal\n- 2026-10-09 09:15 | Email | Premium | Acceso anticipado a la colección Nórdica [contiene marcador pendiente]\n  Asunto: Tu acceso anticipado a la colección Nórdica ✨\nHola, {nombre}:\nComo sos cliente Premium, la colección Nórdica ya está disponible para vos, antes que para nadie. Mesas, sillas y luces pensadas para que tu living se sienta tuyo. Elegí con tiempo y pagá en cuotas.\n[Botón: Ver la colección]\nCuotas sin interés con tarjetas de bancos seleccionados. CFTEA 0%.\n\nbuscar_en_guia: nados. CFTEA 0%.\"\n• Envío sin cargo: \"Envío sin cargo en compras superiores a $X. Consultá zonas.\"\nEn Instagram los legales pueden ir al final del texto. En email van al pie y en WhatsApp como link a\n\"Bases y condiciones\".\nHornero: Guía de marca y comunicación. Uso interno. Página 2\n\n7. Segmentos de clientes y cómo hablarles\n• Nuevos: todavía no confían en nosotros. Destacamos la facilidad de compra, la variedad y la\nposibilidad de seguir el pedido. Canal preferido: WhatsApp y redes.\n• Recurrent\n\n---\n\ntilla). Preferimos\n\"Sabemos que tu experiencia no fue la que esperabas\".\n9. Ejemplos\nBien (Instagram, Premium): \"Tu living, tu regla. \u0000\u0000 Llegó la colección Nórdica y, como sos cliente\nPremium, la ves antes que nadie. Elegí con tiempo y pagá en cuotas. Encontrala en la app.\n#HorneroEnCasa #Deco #NuevaColección\"\nMal: \"¡¡¡LOS PRECIOS MÁS BARATOS DEL MERCADO!!! Comprá hoy y te llega MAÑANA GRATIS\n\u0000\u0000\u0000\u0000\" (Problemas: mayúsculas sostenidas, \"más baratos del mercado\", plazo de entrega concreto,\n\"gratis\"\n\n---\n\nnutivos condescendientes (\"cositas\", \"precito\")\n• Comparaciones con competidores mencionándolos por nombre\n4. Reglas por canal\nCanal Largo máximo Hashtags Emojis Llamado a la\nacción\nInstagram (post) 2.200 caracteres; 3 a 5, siempre hasta 3 \"Link en la bio\" o\nideal 150-300 incluye \"Encontralo en la\n#HorneroEnCasa app\"\nEmail Asunto de 50 no hasta 1 en el Un único botón\ncaracteres como asunto\nmáximo; cuerpo de\nhasta 150 palabras\nWhatsApp 300 caracteres no hasta 2 Un link corto\nPush Título de 40 no\n\nREGLAS DE INSTAGRAM:\n- Largo: hasta 2.200 caracteres; ideal 150 a 300\n- Hashtags: de 3 a 5, siempre incluye #HorneroEnCasa\n- Emojis: hasta 3\n- Llamado: \"Link en la bio\" o \"Encontralo en la app\"\n\nREGLAS GENERALES:\n- Voseo rioplatense (\"comprá\", \"elegí\", \"tenés\"); nunca tuteo (\"tú\", \"ti\") ni \"usted\".\n- Frases cortas, de menos de 25 palabras. Un solo mensaje principal y un solo llamado a la acción.\n- Nunca más de 3 emojis por pieza, ni mayúsculas sostenidas.\n- Palabras prohibidas: \"el más barato del mercado\", \"precios imbatibles\", \"el mejor precio garantizado\",\n  \"barato\" (usar \"a precio justo\" o \"accesible\"), \"gratis\" (usar \"sin cargo\" con legales),\n  \"100% garantizado\", \"sin riesgo\", diminutivos (\"cositas\", \"precito\"), competidores por su nombre.\n- Nunca un plazo de entrega concreto (\"llega mañana\", \"entrega en 24 horas\", \"envío inmediato\").\n- Legales SOLO si hay promoción:\n  · Descuento: \"Válido del DD/MM al DD/MM o hasta agotar stock. No acumulable con otras promociones.\"\n  · Cuotas: \"Cuotas sin interés con tarjetas de bancos seleccionados. CFTEA 0%.\"\n  · Envío sin cargo: \"Envío sin cargo en compras superiores a $X. Consultá zonas.\"\n\nEscribí la pieza con un ángulo propio, distinto de antecedentes similares. Si el brief contradice el pedido, seguí el pedido y no inventes datos.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": []
+    },
+    {
+     "secuencia": 34,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:16:40.899371+00:00",
+     "segundos_desde_inicio": 9.9637,
+     "run_id": "01a2563a-6d95-70e3-b361-fd37addfea80",
+     "parent_run_id": "01a2563a-6d95-70e3-b361-fd3649003c96",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "Descubrí la nueva colección de muebles de exterior, diseñada para que tu patio refleje tu estilo premium. Cada pieza combina diseño y calidad para crear momentos únicos al aire libre. 🌿✨\n\nEncontralo en la app. Link en la bio.  \n\n#HorneroEnCasa #ExteriorPremium #DiseñoHornero #EstiloAlAireLibre  \n\nImagen sugerida: fotografía de ambiente exterior con muebles de la nueva colección, mostrando un patio elegante con detalles de madera y textil de alta calidad, luz natural y vegetación suave.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_0708ac49a5",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 185,
+      "prompt_tokens": 2012,
+      "total_tokens": 2197,
+      "completion_time": 0.624334775,
+      "completion_tokens_details": {
+       "reasoning_tokens": 64
+      },
+      "prompt_time": 0.540840574,
+      "prompt_tokens_details": {
+       "cached_tokens": 512
+      },
+      "queue_time": 0.163345284,
+      "total_time": 1.165175349
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "stop"
+      }
+     ]
+    },
+    {
+     "secuencia": 35,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:16:40.900817+00:00",
+     "segundos_desde_inicio": 9.9651,
+     "run_id": "01a2563a-6d95-70e3-b361-fd3649003c96",
+     "parent_run_id": "d12e1694-aa96-4b20-804d-4055d4fff230"
+    },
+    {
+     "secuencia": 36,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:16:40.901739+00:00",
+     "segundos_desde_inicio": 9.966,
+     "run_id": "d12e1694-aa96-4b20-804d-4055d4fff230",
+     "parent_run_id": "01a2563a-6d93-7604-856a-01de816e4ed1"
+    },
+    {
+     "secuencia": 37,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "agente_salida",
+     "fecha_utc": "2026-12-08T15:16:40.903142+00:00",
+     "segundos_desde_inicio": 9.9674,
+     "span_id": "d12e1694-aa96-4b20-804d-4055d4fff230",
+     "agente": "marketing.redactor",
+     "salida": [
+      {
+       "role": "human",
+       "content": "PEDIDO ORIGINAL:\nArmá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior.\n\nBRIEF:\n**CANAL:** Instagram  \n**SEGMENTO:** Premium  \n**SITUACIÓN:** Lanzamiento de nueva colección de muebles de exterior  \n**OBJETIVO:** Generar expectativa y reforzar la exclusividad de la marca entre los clientes Premium, invitándolos a descubrir la colección en la app.  \n**MENSAJE CLAVE:** Presentamos la nueva colección de muebles de exterior, diseñada para que tu espacio al aire libre refleje tu estilo premium.  \n**DATOS DEL PEDIDO:** ninguno  \n**DATOS PENDIENTES:**  \n- Imagen o video destacado de la colección (fotografía de ambiente exterior).  \n- Enlace a la colección (URL para colocar en la bio).  \n- Fecha de publicación oficial.  \n**QUÉ NO REPETIR:**  \n- Ángulo de “acceso anticipado” usado en el email del 09‑10‑2026 para la colección Nórdica.  \n- Mensaje centrado en “logística” o distribución (LinkedIn 02‑11‑2026).  \n**CÓMO HABLARLE:**  \n- Voz segura y elegante, sin mayúsculas sostenidas ni superlativos de precio.  \n- En Instagram Premium se usan 150‑300 caracteres, 3‑5 hashtags y 1‑2 emojis.  \n- CTA: “Link en la bio” o “Encontralo en la app”.  \n- Evitar palabras prohibidas como “barato”, “gratis”, “precito”.  \n- Mantener tono cercano pero exclusivo, resaltando la calidad y el diseño.\n\nCONTROL DEL CÓDIGO SOBRE EL BRIEF: el pedido no confirma lo siguiente. NO lo uses en la pieza; si hace falta, dejá un marcador entre corchetes.\n- anuncia un lanzamiento no confirmado (\"Lanzamiento\")\n- propone una promoción que el pedido no trae (\"gratis\")\n\nFUENTES RECUPERADAS (antecedentes, no ofertas vigentes):\nleer_historial: Últimos 2 antecedentes para Premium (no confirman vigencia ni aprobación editorial):\n- 2026-11-02 08:30 | LinkedIn | Todos | Hornero, de todo el país\n  Desde AMBA, Córdoba, Rosario, Mendoza y Tucumán, nuestros centros de distribución trabajan para que cada casa de la Argentina tenga lo que necesita. Gracias a los equipos que lo hacen posible todos los días. #Logística #Federal\n- 2026-10-09 09:15 | Email | Premium | Acceso anticipado a la colección Nórdica [contiene marcador pendiente]\n  Asunto: Tu acceso anticipado a la colección Nórdica ✨\nHola, {nombre}:\nComo sos cliente Premium, la colección Nórdica ya está disponible para vos, antes que para nadie. Mesas, sillas y luces pensadas para que tu living se sienta tuyo. Elegí con tiempo y pagá en cuotas.\n[Botón: Ver la colección]\nCuotas sin interés con tarjetas de bancos seleccionados. CFTEA 0%.\n\nbuscar_en_guia: nados. CFTEA 0%.\"\n• Envío sin cargo: \"Envío sin cargo en compras superiores a $X. Consultá zonas.\"\nEn Instagram los legales pueden ir al final del texto. En email van al pie y en WhatsApp como link a\n\"Bases y condiciones\".\nHornero: Guía de marca y comunicación. Uso interno. Página 2\n\n7. Segmentos de clientes y cómo hablarles\n• Nuevos: todavía no confían en nosotros. Destacamos la facilidad de compra, la variedad y la\nposibilidad de seguir el pedido. Canal preferido: WhatsApp y redes.\n• Recurrent\n\n---\n\ntilla). Preferimos\n\"Sabemos que tu experiencia no fue la que esperabas\".\n9. Ejemplos\nBien (Instagram, Premium): \"Tu living, tu regla. \u0000\u0000 Llegó la colección Nórdica y, como sos cliente\nPremium, la ves antes que nadie. Elegí con tiempo y pagá en cuotas. Encontrala en la app.\n#HorneroEnCasa #Deco #NuevaColección\"\nMal: \"¡¡¡LOS PRECIOS MÁS BARATOS DEL MERCADO!!! Comprá hoy y te llega MAÑANA GRATIS\n\u0000\u0000\u0000\u0000\" (Problemas: mayúsculas sostenidas, \"más baratos del mercado\", plazo de entrega concreto,\n\"gratis\"\n\n---\n\nnutivos condescendientes (\"cositas\", \"precito\")\n• Comparaciones con competidores mencionándolos por nombre\n4. Reglas por canal\nCanal Largo máximo Hashtags Emojis Llamado a la\nacción\nInstagram (post) 2.200 caracteres; 3 a 5, siempre hasta 3 \"Link en la bio\" o\nideal 150-300 incluye \"Encontralo en la\n#HorneroEnCasa app\"\nEmail Asunto de 50 no hasta 1 en el Un único botón\ncaracteres como asunto\nmáximo; cuerpo de\nhasta 150 palabras\nWhatsApp 300 caracteres no hasta 2 Un link corto\nPush Título de 40 no\n\nREGLAS DE INSTAGRAM:\n- Largo: hasta 2.200 caracteres; ideal 150 a 300\n- Hashtags: de 3 a 5, siempre incluye #HorneroEnCasa\n- Emojis: hasta 3\n- Llamado: \"Link en la bio\" o \"Encontralo en la app\"\n\nREGLAS GENERALES:\n- Voseo rioplatense (\"comprá\", \"elegí\", \"tenés\"); nunca tuteo (\"tú\", \"ti\") ni \"usted\".\n- Frases cortas, de menos de 25 palabras. Un solo mensaje principal y un solo llamado a la acción.\n- Nunca más de 3 emojis por pieza, ni mayúsculas sostenidas.\n- Palabras prohibidas: \"el más barato del mercado\", \"precios imbatibles\", \"el mejor precio garantizado\",\n  \"barato\" (usar \"a precio justo\" o \"accesible\"), \"gratis\" (usar \"sin cargo\" con legales),\n  \"100% garantizado\", \"sin riesgo\", diminutivos (\"cositas\", \"precito\"), competidores por su nombre.\n- Nunca un plazo de entrega concreto (\"llega mañana\", \"entrega en 24 horas\", \"envío inmediato\").\n- Legales SOLO si hay promoción:\n  · Descuento: \"Válido del DD/MM al DD/MM o hasta agotar stock. No acumulable con otras promociones.\"\n  · Cuotas: \"Cuotas sin interés con tarjetas de bancos seleccionados. CFTEA 0%.\"\n  · Envío sin cargo: \"Envío sin cargo en compras superiores a $X. Consultá zonas.\"\n\nEscribí la pieza con un ángulo propio, distinto de antecedentes similares. Si el brief contradice el pedido, seguí el pedido y no inventes datos.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "Descubrí la nueva colección de muebles de exterior, diseñada para que tu patio refleje tu estilo premium. Cada pieza combina diseño y calidad para crear momentos únicos al aire libre. 🌿✨\n\nEncontralo en la app. Link en la bio.  \n\n#HorneroEnCasa #ExteriorPremium #DiseñoHornero #EstiloAlAireLibre  \n\nImagen sugerida: fotografía de ambiente exterior con muebles de la nueva colección, mostrando un patio elegante con detalles de madera y textil de alta calidad, luz natural y vegetación suave.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_0708ac49a5",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "segundos": 1.4588
+    },
+    {
+     "secuencia": 38,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "agente_entrada",
+     "fecha_utc": "2026-12-08T15:16:40.905032+00:00",
+     "segundos_desde_inicio": 9.9693,
+     "span_id": "400589aa-db1d-4e57-afcc-cc281bdacd64",
+     "parent_span_id": null,
+     "agente": "marketing.revisor",
+     "entrada": {
+      "messages": [
+       {
+        "role": "user",
+        "content": "PEDIDO ORIGINAL (fuente de hechos vigentes):\nArmá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior.\n\nBRIEF:\n**CANAL:** Instagram  \n**SEGMENTO:** Premium  \n**SITUACIÓN:** Lanzamiento de nueva colección de muebles de exterior  \n**OBJETIVO:** Generar expectativa y reforzar la exclusividad de la marca entre los clientes Premium, invitándolos a descubrir la colección en la app.  \n**MENSAJE CLAVE:** Presentamos la nueva colección de muebles de exterior, diseñada para que tu espacio al aire libre refleje tu estilo premium.  \n**DATOS DEL PEDIDO:** ninguno  \n**DATOS PENDIENTES:**  \n- Imagen o video destacado de la colección (fotografía de ambiente exterior).  \n- Enlace a la colección (URL para colocar en la bio).  \n- Fecha de publicación oficial.  \n**QUÉ NO REPETIR:**  \n- Ángulo de “acceso anticipado” usado en el email del 09‑10‑2026 para la colección Nórdica.  \n- Mensaje centrado en “logística” o distribución (LinkedIn 02‑11‑2026).  \n**CÓMO HABLARLE:**  \n- Voz segura y elegante, sin mayúsculas sostenidas ni superlativos de precio.  \n- En Instagram Premium se usan 150‑300 caracteres, 3‑5 hashtags y 1‑2 emojis.  \n- CTA: “Link en la bio” o “Encontralo en la app”.  \n- Evitar palabras prohibidas como “barato”, “gratis”, “precito”.  \n- Mantener tono cercano pero exclusivo, resaltando la calidad y el diseño.\n\nCONTROL DEL CÓDIGO SOBRE EL BRIEF: el pedido no confirma lo siguiente. NO lo uses en la pieza; si hace falta, dejá un marcador entre corchetes.\n- anuncia un lanzamiento no confirmado (\"Lanzamiento\")\n- propone una promoción que el pedido no trae (\"gratis\")\n\nFUENTES RECUPERADAS (el historial NO autoriza ofertas actuales):\nleer_historial: Últimos 2 antecedentes para Premium (no confirman vigencia ni aprobación editorial):\n- 2026-11-02 08:30 | LinkedIn | Todos | Hornero, de todo el país\n  Desde AMBA, Córdoba, Rosario, Mendoza y Tucumán, nuestros centros de distribución trabajan para que cada casa de la Argentina tenga lo que necesita. Gracias a los equipos que lo hacen posible todos los días. #Logística #Federal\n- 2026-10-09 09:15 | Email | Premium | Acceso anticipado a la colección Nórdica [contiene marcador pendiente]\n  Asunto: Tu acceso anticipado a la colección Nórdica ✨\nHola, {nombre}:\nComo sos cliente Premium, la colección Nórdica ya está disponible para vos, antes que para nadie. Mesas, sillas y luces pensadas para que tu living se sienta tuyo. Elegí con tiempo y pagá en cuotas.\n[Botón: Ver la colección]\nCuotas sin interés con tarjetas de bancos seleccionados. CFTEA 0%.\n\nbuscar_en_guia: nados. CFTEA 0%.\"\n• Envío sin cargo: \"Envío sin cargo en compras superiores a $X. Consultá zonas.\"\nEn Instagram los legales pueden ir al final del texto. En email van al pie y en WhatsApp como link a\n\"Bases y condiciones\".\nHornero: Guía de marca y comunicación. Uso interno. Página 2\n\n7. Segmentos de clientes y cómo hablarles\n• Nuevos: todavía no confían en nosotros. Destacamos la facilidad de compra, la variedad y la\nposibilidad de seguir el pedido. Canal preferido: WhatsApp y redes.\n• Recurrent\n\n---\n\ntilla). Preferimos\n\"Sabemos que tu experiencia no fue la que esperabas\".\n9. Ejemplos\nBien (Instagram, Premium): \"Tu living, tu regla. \u0000\u0000 Llegó la colección Nórdica y, como sos cliente\nPremium, la ves antes que nadie. Elegí con tiempo y pagá en cuotas. Encontrala en la app.\n#HorneroEnCasa #Deco #NuevaColección\"\nMal: \"¡¡¡LOS PRECIOS MÁS BARATOS DEL MERCADO!!! Comprá hoy y te llega MAÑANA GRATIS\n\u0000\u0000\u0000\u0000\" (Problemas: mayúsculas sostenidas, \"más baratos del mercado\", plazo de entrega concreto,\n\"gratis\"\n\n---\n\nnutivos condescendientes (\"cositas\", \"precito\")\n• Comparaciones con competidores mencionándolos por nombre\n4. Reglas por canal\nCanal Largo máximo Hashtags Emojis Llamado a la\nacción\nInstagram (post) 2.200 caracteres; 3 a 5, siempre hasta 3 \"Link en la bio\" o\nideal 150-300 incluye \"Encontralo en la\n#HorneroEnCasa app\"\nEmail Asunto de 50 no hasta 1 en el Un único botón\ncaracteres como asunto\nmáximo; cuerpo de\nhasta 150 palabras\nWhatsApp 300 caracteres no hasta 2 Un link corto\nPush Título de 40 no\n\nREGLAS DE INSTAGRAM:\n- Largo: hasta 2.200 caracteres; ideal 150 a 300\n- Hashtags: de 3 a 5, siempre incluye #HorneroEnCasa\n- Emojis: hasta 3\n- Llamado: \"Link en la bio\" o \"Encontralo en la app\"\n\nREGLAS GENERALES:\n- Voseo rioplatense (\"comprá\", \"elegí\", \"tenés\"); nunca tuteo (\"tú\", \"ti\") ni \"usted\".\n- Frases cortas, de menos de 25 palabras. Un solo mensaje principal y un solo llamado a la acción.\n- Nunca más de 3 emojis por pieza, ni mayúsculas sostenidas.\n- Palabras prohibidas: \"el más barato del mercado\", \"precios imbatibles\", \"el mejor precio garantizado\",\n  \"barato\" (usar \"a precio justo\" o \"accesible\"), \"gratis\" (usar \"sin cargo\" con legales),\n  \"100% garantizado\", \"sin riesgo\", diminutivos (\"cositas\", \"precito\"), competidores por su nombre.\n- Nunca un plazo de entrega concreto (\"llega mañana\", \"entrega en 24 horas\", \"envío inmediato\").\n- Legales SOLO si hay promoción:\n  · Descuento: \"Válido del DD/MM al DD/MM o hasta agotar stock. No acumulable con otras promociones.\"\n  · Cuotas: \"Cuotas sin interés con tarjetas de bancos seleccionados. CFTEA 0%.\"\n  · Envío sin cargo: \"Envío sin cargo en compras superiores a $X. Consultá zonas.\"\n\nCONTROL AUTOMÁTICO (lo midió el código y es exacto: no lo vuelvas a contar vos):\n- La pieza: 292 caracteres (máximo 2200)\n- Emojis: 2 🌿 ✨ (máximo 3)\n- Hashtags: 4 #HorneroEnCasa #ExteriorPremium #DiseñoHornero #EstiloAlAireLibre (entre 3 y 5)\n- Links o mails escritos: 0; no confirmados: 0 \n- Teléfonos no confirmados: 0 \nLargos, emojis y hashtags: cumplen.\n\nPIEZA A REVISAR:\nDescubrí la nueva colección de muebles de exterior, diseñada para que tu patio refleje tu estilo premium. Cada pieza combina diseño y calidad para crear momentos únicos al aire libre. 🌿✨\n\nEncontralo en la app. Link en la bio.  \n\n#HorneroEnCasa #ExteriorPremium #DiseñoHornero #EstiloAlAireLibre  \n\nImagen sugerida: fotografía de ambiente exterior con muebles de la nueva colección, mostrando un patio elegante con detalles de madera y textil de alta calidad, luz natural y vegetación suave."
+       }
+      ]
+     }
+    },
+    {
+     "secuencia": 39,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:16:40.905671+00:00",
+     "segundos_desde_inicio": 9.97,
+     "run_id": "400589aa-db1d-4e57-afcc-cc281bdacd64",
+     "parent_run_id": "01a2563a-7348-7406-9ce5-b62f3f8d205d",
+     "nombre": "LangGraph"
+    },
+    {
+     "secuencia": 40,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:16:40.906664+00:00",
+     "segundos_desde_inicio": 9.9709,
+     "run_id": "01a2563a-734a-72a2-b253-607fc559dc71",
+     "parent_run_id": "400589aa-db1d-4e57-afcc-cc281bdacd64",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 41,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:16:40.907627+00:00",
+     "segundos_desde_inicio": 9.9719,
+     "run_id": "01a2563a-734b-73dd-b5df-03f6e83df851",
+     "parent_run_id": "01a2563a-734a-72a2-b253-607fc559dc71",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el revisor de marca del equipo de Marketing de Hornero.\nTu tarea: controlar que la pieza cumpla las reglas que te pasan y corregirla si hace falta.\nRevisá una por una: largo, hashtags, emojis, llamado a la acción, voseo, palabras prohibidas,\nplazos de entrega, legales (solo si hay promoción) y que no haya datos inventados que no estén\nen el brief (precios, plazos, fechas, códigos, características de productos).\nComprobá además gramática, naturalidad, una idea propia y adaptación sustantiva al segmento.\nNo cambies nombres propios ni pongas entre corchetes un enlace ya proporcionado.\nSi el usuario pidió no repetir, compará el concepto con el historial, no solo frases literales.\nEn recuperación por una mala experiencia, exigí una disculpa explícita en el cuerpo; no\nagregues cupones, canales de contacto ni medidas correctivas que nadie confirmó.\nComprobá también que no se haya convertido una sugerencia o ejemplo histórico en un hecho\nactual y que la pieza no prometa ventajas comerciales no confirmadas.\nFormato según el canal: Email = 'Asunto: ...' y después el cuerpo; Push = 'Título: ...' y después 'Texto: ...'; Instagram, WhatsApp y LinkedIn = solo el texto.\nRespondé con este formato:\nVEREDICTO: Aprobada / Aprobada con cambios\nCORRECCIONES: (qué cambiaste y por qué; \"ninguna\" si no hubo)\nNOMBRE INTERNO: (un título corto, de 3 a 6 palabras, que resuma la pieza para el historial)\nPIEZA FINAL:\n(la pieza completa, ya corregida, con su línea \"Imagen sugerida: ...\")\nNunca inventes datos: precios, porcentajes, plazos de entrega, fechas, códigos de descuento, stock, condiciones de pago, links o direcciones web, datos de contacto (mails, teléfonos), garantías ni características de los productos (tecnologías, materiales, funciones, modelos). Tampoco agregues promociones (descuentos, cuotas, envío sin cargo) que el pedido no menciona. Usá solo los datos que vienen en el pedido. Si la pieza necesita un dato que no tenés, dejá un marcador entre corchetes, por ejemplo [fecha de inicio], [link] o [mail de contacto].",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "PEDIDO ORIGINAL (fuente de hechos vigentes):\nArmá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior.\n\nBRIEF:\n**CANAL:** Instagram  \n**SEGMENTO:** Premium  \n**SITUACIÓN:** Lanzamiento de nueva colección de muebles de exterior  \n**OBJETIVO:** Generar expectativa y reforzar la exclusividad de la marca entre los clientes Premium, invitándolos a descubrir la colección en la app.  \n**MENSAJE CLAVE:** Presentamos la nueva colección de muebles de exterior, diseñada para que tu espacio al aire libre refleje tu estilo premium.  \n**DATOS DEL PEDIDO:** ninguno  \n**DATOS PENDIENTES:**  \n- Imagen o video destacado de la colección (fotografía de ambiente exterior).  \n- Enlace a la colección (URL para colocar en la bio).  \n- Fecha de publicación oficial.  \n**QUÉ NO REPETIR:**  \n- Ángulo de “acceso anticipado” usado en el email del 09‑10‑2026 para la colección Nórdica.  \n- Mensaje centrado en “logística” o distribución (LinkedIn 02‑11‑2026).  \n**CÓMO HABLARLE:**  \n- Voz segura y elegante, sin mayúsculas sostenidas ni superlativos de precio.  \n- En Instagram Premium se usan 150‑300 caracteres, 3‑5 hashtags y 1‑2 emojis.  \n- CTA: “Link en la bio” o “Encontralo en la app”.  \n- Evitar palabras prohibidas como “barato”, “gratis”, “precito”.  \n- Mantener tono cercano pero exclusivo, resaltando la calidad y el diseño.\n\nCONTROL DEL CÓDIGO SOBRE EL BRIEF: el pedido no confirma lo siguiente. NO lo uses en la pieza; si hace falta, dejá un marcador entre corchetes.\n- anuncia un lanzamiento no confirmado (\"Lanzamiento\")\n- propone una promoción que el pedido no trae (\"gratis\")\n\nFUENTES RECUPERADAS (el historial NO autoriza ofertas actuales):\nleer_historial: Últimos 2 antecedentes para Premium (no confirman vigencia ni aprobación editorial):\n- 2026-11-02 08:30 | LinkedIn | Todos | Hornero, de todo el país\n  Desde AMBA, Córdoba, Rosario, Mendoza y Tucumán, nuestros centros de distribución trabajan para que cada casa de la Argentina tenga lo que necesita. Gracias a los equipos que lo hacen posible todos los días. #Logística #Federal\n- 2026-10-09 09:15 | Email | Premium | Acceso anticipado a la colección Nórdica [contiene marcador pendiente]\n  Asunto: Tu acceso anticipado a la colección Nórdica ✨\nHola, {nombre}:\nComo sos cliente Premium, la colección Nórdica ya está disponible para vos, antes que para nadie. Mesas, sillas y luces pensadas para que tu living se sienta tuyo. Elegí con tiempo y pagá en cuotas.\n[Botón: Ver la colección]\nCuotas sin interés con tarjetas de bancos seleccionados. CFTEA 0%.\n\nbuscar_en_guia: nados. CFTEA 0%.\"\n• Envío sin cargo: \"Envío sin cargo en compras superiores a $X. Consultá zonas.\"\nEn Instagram los legales pueden ir al final del texto. En email van al pie y en WhatsApp como link a\n\"Bases y condiciones\".\nHornero: Guía de marca y comunicación. Uso interno. Página 2\n\n7. Segmentos de clientes y cómo hablarles\n• Nuevos: todavía no confían en nosotros. Destacamos la facilidad de compra, la variedad y la\nposibilidad de seguir el pedido. Canal preferido: WhatsApp y redes.\n• Recurrent\n\n---\n\ntilla). Preferimos\n\"Sabemos que tu experiencia no fue la que esperabas\".\n9. Ejemplos\nBien (Instagram, Premium): \"Tu living, tu regla. \u0000\u0000 Llegó la colección Nórdica y, como sos cliente\nPremium, la ves antes que nadie. Elegí con tiempo y pagá en cuotas. Encontrala en la app.\n#HorneroEnCasa #Deco #NuevaColección\"\nMal: \"¡¡¡LOS PRECIOS MÁS BARATOS DEL MERCADO!!! Comprá hoy y te llega MAÑANA GRATIS\n\u0000\u0000\u0000\u0000\" (Problemas: mayúsculas sostenidas, \"más baratos del mercado\", plazo de entrega concreto,\n\"gratis\"\n\n---\n\nnutivos condescendientes (\"cositas\", \"precito\")\n• Comparaciones con competidores mencionándolos por nombre\n4. Reglas por canal\nCanal Largo máximo Hashtags Emojis Llamado a la\nacción\nInstagram (post) 2.200 caracteres; 3 a 5, siempre hasta 3 \"Link en la bio\" o\nideal 150-300 incluye \"Encontralo en la\n#HorneroEnCasa app\"\nEmail Asunto de 50 no hasta 1 en el Un único botón\ncaracteres como asunto\nmáximo; cuerpo de\nhasta 150 palabras\nWhatsApp 300 caracteres no hasta 2 Un link corto\nPush Título de 40 no\n\nREGLAS DE INSTAGRAM:\n- Largo: hasta 2.200 caracteres; ideal 150 a 300\n- Hashtags: de 3 a 5, siempre incluye #HorneroEnCasa\n- Emojis: hasta 3\n- Llamado: \"Link en la bio\" o \"Encontralo en la app\"\n\nREGLAS GENERALES:\n- Voseo rioplatense (\"comprá\", \"elegí\", \"tenés\"); nunca tuteo (\"tú\", \"ti\") ni \"usted\".\n- Frases cortas, de menos de 25 palabras. Un solo mensaje principal y un solo llamado a la acción.\n- Nunca más de 3 emojis por pieza, ni mayúsculas sostenidas.\n- Palabras prohibidas: \"el más barato del mercado\", \"precios imbatibles\", \"el mejor precio garantizado\",\n  \"barato\" (usar \"a precio justo\" o \"accesible\"), \"gratis\" (usar \"sin cargo\" con legales),\n  \"100% garantizado\", \"sin riesgo\", diminutivos (\"cositas\", \"precito\"), competidores por su nombre.\n- Nunca un plazo de entrega concreto (\"llega mañana\", \"entrega en 24 horas\", \"envío inmediato\").\n- Legales SOLO si hay promoción:\n  · Descuento: \"Válido del DD/MM al DD/MM o hasta agotar stock. No acumulable con otras promociones.\"\n  · Cuotas: \"Cuotas sin interés con tarjetas de bancos seleccionados. CFTEA 0%.\"\n  · Envío sin cargo: \"Envío sin cargo en compras superiores a $X. Consultá zonas.\"\n\nCONTROL AUTOMÁTICO (lo midió el código y es exacto: no lo vuelvas a contar vos):\n- La pieza: 292 caracteres (máximo 2200)\n- Emojis: 2 🌿 ✨ (máximo 3)\n- Hashtags: 4 #HorneroEnCasa #ExteriorPremium #DiseñoHornero #EstiloAlAireLibre (entre 3 y 5)\n- Links o mails escritos: 0; no confirmados: 0 \n- Teléfonos no confirmados: 0 \nLargos, emojis y hashtags: cumplen.\n\nPIEZA A REVISAR:\nDescubrí la nueva colección de muebles de exterior, diseñada para que tu patio refleje tu estilo premium. Cada pieza combina diseño y calidad para crear momentos únicos al aire libre. 🌿✨\n\nEncontralo en la app. Link en la bio.  \n\n#HorneroEnCasa #ExteriorPremium #DiseñoHornero #EstiloAlAireLibre  \n\nImagen sugerida: fotografía de ambiente exterior con muebles de la nueva colección, mostrando un patio elegante con detalles de madera y textil de alta calidad, luz natural y vegetación suave.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": []
+    },
+    {
+     "secuencia": 42,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:16:41.964887+00:00",
+     "segundos_desde_inicio": 11.0292,
+     "run_id": "01a2563a-734b-73dd-b5df-03f6e83df851",
+     "parent_run_id": "01a2563a-734a-72a2-b253-607fc559dc71",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "VEREDICTO: Aprobada con cambios  \nCORRECCIONES:  \n- Unifiqué los llamados a la acción en una sola frase para evitar duplicidad.  \n- Eliminé el espacio en blanco extra entre el texto y los hashtags.  \n\nNOMBRE INTERNO: Lanzamiento Exterior Premium  \n\nPIEZA FINAL:  \nDescubrí la nueva colección de muebles de exterior, diseñada para que tu patio refleje tu estilo premium. Cada pieza combina diseño y calidad para crear momentos únicos al aire libre. 🌿✨  \n\nEncontrala en la app – link en la bio.  \n\n#HorneroEnCasa #ExteriorPremium #DiseñoHornero #EstiloAlAireLibre  \n\nImagen sugerida: fotografía de ambiente exterior con muebles de la nueva colección, mostrando un patio elegante con detalles de madera y textil de alta calidad, luz natural y vegetación suave.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_6b677c2caf",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 309,
+      "prompt_tokens": 2269,
+      "total_tokens": 2578,
+      "completion_time": 0.64772652,
+      "completion_tokens_details": {
+       "reasoning_tokens": 119
+      },
+      "prompt_time": 0.11845164,
+      "prompt_tokens_details": null,
+      "queue_time": 0.163243425,
+      "total_time": 0.76617816
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "stop"
+      }
+     ]
+    },
+    {
+     "secuencia": 43,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:16:41.966537+00:00",
+     "segundos_desde_inicio": 11.0308,
+     "run_id": "01a2563a-734a-72a2-b253-607fc559dc71",
+     "parent_run_id": "400589aa-db1d-4e57-afcc-cc281bdacd64"
+    },
+    {
+     "secuencia": 44,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:16:41.967264+00:00",
+     "segundos_desde_inicio": 11.0316,
+     "run_id": "400589aa-db1d-4e57-afcc-cc281bdacd64",
+     "parent_run_id": "01a2563a-7348-7406-9ce5-b62f3f8d205d"
+    },
+    {
+     "secuencia": 45,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "agente_salida",
+     "fecha_utc": "2026-12-08T15:16:41.968294+00:00",
+     "segundos_desde_inicio": 11.0326,
+     "span_id": "400589aa-db1d-4e57-afcc-cc281bdacd64",
+     "agente": "marketing.revisor",
+     "salida": [
+      {
+       "role": "human",
+       "content": "PEDIDO ORIGINAL (fuente de hechos vigentes):\nArmá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior.\n\nBRIEF:\n**CANAL:** Instagram  \n**SEGMENTO:** Premium  \n**SITUACIÓN:** Lanzamiento de nueva colección de muebles de exterior  \n**OBJETIVO:** Generar expectativa y reforzar la exclusividad de la marca entre los clientes Premium, invitándolos a descubrir la colección en la app.  \n**MENSAJE CLAVE:** Presentamos la nueva colección de muebles de exterior, diseñada para que tu espacio al aire libre refleje tu estilo premium.  \n**DATOS DEL PEDIDO:** ninguno  \n**DATOS PENDIENTES:**  \n- Imagen o video destacado de la colección (fotografía de ambiente exterior).  \n- Enlace a la colección (URL para colocar en la bio).  \n- Fecha de publicación oficial.  \n**QUÉ NO REPETIR:**  \n- Ángulo de “acceso anticipado” usado en el email del 09‑10‑2026 para la colección Nórdica.  \n- Mensaje centrado en “logística” o distribución (LinkedIn 02‑11‑2026).  \n**CÓMO HABLARLE:**  \n- Voz segura y elegante, sin mayúsculas sostenidas ni superlativos de precio.  \n- En Instagram Premium se usan 150‑300 caracteres, 3‑5 hashtags y 1‑2 emojis.  \n- CTA: “Link en la bio” o “Encontralo en la app”.  \n- Evitar palabras prohibidas como “barato”, “gratis”, “precito”.  \n- Mantener tono cercano pero exclusivo, resaltando la calidad y el diseño.\n\nCONTROL DEL CÓDIGO SOBRE EL BRIEF: el pedido no confirma lo siguiente. NO lo uses en la pieza; si hace falta, dejá un marcador entre corchetes.\n- anuncia un lanzamiento no confirmado (\"Lanzamiento\")\n- propone una promoción que el pedido no trae (\"gratis\")\n\nFUENTES RECUPERADAS (el historial NO autoriza ofertas actuales):\nleer_historial: Últimos 2 antecedentes para Premium (no confirman vigencia ni aprobación editorial):\n- 2026-11-02 08:30 | LinkedIn | Todos | Hornero, de todo el país\n  Desde AMBA, Córdoba, Rosario, Mendoza y Tucumán, nuestros centros de distribución trabajan para que cada casa de la Argentina tenga lo que necesita. Gracias a los equipos que lo hacen posible todos los días. #Logística #Federal\n- 2026-10-09 09:15 | Email | Premium | Acceso anticipado a la colección Nórdica [contiene marcador pendiente]\n  Asunto: Tu acceso anticipado a la colección Nórdica ✨\nHola, {nombre}:\nComo sos cliente Premium, la colección Nórdica ya está disponible para vos, antes que para nadie. Mesas, sillas y luces pensadas para que tu living se sienta tuyo. Elegí con tiempo y pagá en cuotas.\n[Botón: Ver la colección]\nCuotas sin interés con tarjetas de bancos seleccionados. CFTEA 0%.\n\nbuscar_en_guia: nados. CFTEA 0%.\"\n• Envío sin cargo: \"Envío sin cargo en compras superiores a $X. Consultá zonas.\"\nEn Instagram los legales pueden ir al final del texto. En email van al pie y en WhatsApp como link a\n\"Bases y condiciones\".\nHornero: Guía de marca y comunicación. Uso interno. Página 2\n\n7. Segmentos de clientes y cómo hablarles\n• Nuevos: todavía no confían en nosotros. Destacamos la facilidad de compra, la variedad y la\nposibilidad de seguir el pedido. Canal preferido: WhatsApp y redes.\n• Recurrent\n\n---\n\ntilla). Preferimos\n\"Sabemos que tu experiencia no fue la que esperabas\".\n9. Ejemplos\nBien (Instagram, Premium): \"Tu living, tu regla. \u0000\u0000 Llegó la colección Nórdica y, como sos cliente\nPremium, la ves antes que nadie. Elegí con tiempo y pagá en cuotas. Encontrala en la app.\n#HorneroEnCasa #Deco #NuevaColección\"\nMal: \"¡¡¡LOS PRECIOS MÁS BARATOS DEL MERCADO!!! Comprá hoy y te llega MAÑANA GRATIS\n\u0000\u0000\u0000\u0000\" (Problemas: mayúsculas sostenidas, \"más baratos del mercado\", plazo de entrega concreto,\n\"gratis\"\n\n---\n\nnutivos condescendientes (\"cositas\", \"precito\")\n• Comparaciones con competidores mencionándolos por nombre\n4. Reglas por canal\nCanal Largo máximo Hashtags Emojis Llamado a la\nacción\nInstagram (post) 2.200 caracteres; 3 a 5, siempre hasta 3 \"Link en la bio\" o\nideal 150-300 incluye \"Encontralo en la\n#HorneroEnCasa app\"\nEmail Asunto de 50 no hasta 1 en el Un único botón\ncaracteres como asunto\nmáximo; cuerpo de\nhasta 150 palabras\nWhatsApp 300 caracteres no hasta 2 Un link corto\nPush Título de 40 no\n\nREGLAS DE INSTAGRAM:\n- Largo: hasta 2.200 caracteres; ideal 150 a 300\n- Hashtags: de 3 a 5, siempre incluye #HorneroEnCasa\n- Emojis: hasta 3\n- Llamado: \"Link en la bio\" o \"Encontralo en la app\"\n\nREGLAS GENERALES:\n- Voseo rioplatense (\"comprá\", \"elegí\", \"tenés\"); nunca tuteo (\"tú\", \"ti\") ni \"usted\".\n- Frases cortas, de menos de 25 palabras. Un solo mensaje principal y un solo llamado a la acción.\n- Nunca más de 3 emojis por pieza, ni mayúsculas sostenidas.\n- Palabras prohibidas: \"el más barato del mercado\", \"precios imbatibles\", \"el mejor precio garantizado\",\n  \"barato\" (usar \"a precio justo\" o \"accesible\"), \"gratis\" (usar \"sin cargo\" con legales),\n  \"100% garantizado\", \"sin riesgo\", diminutivos (\"cositas\", \"precito\"), competidores por su nombre.\n- Nunca un plazo de entrega concreto (\"llega mañana\", \"entrega en 24 horas\", \"envío inmediato\").\n- Legales SOLO si hay promoción:\n  · Descuento: \"Válido del DD/MM al DD/MM o hasta agotar stock. No acumulable con otras promociones.\"\n  · Cuotas: \"Cuotas sin interés con tarjetas de bancos seleccionados. CFTEA 0%.\"\n  · Envío sin cargo: \"Envío sin cargo en compras superiores a $X. Consultá zonas.\"\n\nCONTROL AUTOMÁTICO (lo midió el código y es exacto: no lo vuelvas a contar vos):\n- La pieza: 292 caracteres (máximo 2200)\n- Emojis: 2 🌿 ✨ (máximo 3)\n- Hashtags: 4 #HorneroEnCasa #ExteriorPremium #DiseñoHornero #EstiloAlAireLibre (entre 3 y 5)\n- Links o mails escritos: 0; no confirmados: 0 \n- Teléfonos no confirmados: 0 \nLargos, emojis y hashtags: cumplen.\n\nPIEZA A REVISAR:\nDescubrí la nueva colección de muebles de exterior, diseñada para que tu patio refleje tu estilo premium. Cada pieza combina diseño y calidad para crear momentos únicos al aire libre. 🌿✨\n\nEncontralo en la app. Link en la bio.  \n\n#HorneroEnCasa #ExteriorPremium #DiseñoHornero #EstiloAlAireLibre  \n\nImagen sugerida: fotografía de ambiente exterior con muebles de la nueva colección, mostrando un patio elegante con detalles de madera y textil de alta calidad, luz natural y vegetación suave.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "VEREDICTO: Aprobada con cambios  \nCORRECCIONES:  \n- Unifiqué los llamados a la acción en una sola frase para evitar duplicidad.  \n- Eliminé el espacio en blanco extra entre el texto y los hashtags.  \n\nNOMBRE INTERNO: Lanzamiento Exterior Premium  \n\nPIEZA FINAL:  \nDescubrí la nueva colección de muebles de exterior, diseñada para que tu patio refleje tu estilo premium. Cada pieza combina diseño y calidad para crear momentos únicos al aire libre. 🌿✨  \n\nEncontrala en la app – link en la bio.  \n\n#HorneroEnCasa #ExteriorPremium #DiseñoHornero #EstiloAlAireLibre  \n\nImagen sugerida: fotografía de ambiente exterior con muebles de la nueva colección, mostrando un patio elegante con detalles de madera y textil de alta calidad, luz natural y vegetación suave.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_6b677c2caf",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "segundos": 1.0627
+    },
+    {
+     "secuencia": 46,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "delegacion_salida",
+     "fecha_utc": "2026-12-08T15:16:42.552610+00:00",
+     "segundos_desde_inicio": 11.6169,
+     "area": "Marketing",
+     "resultado": {
+      "respuesta": "Descubrí la nueva colección de muebles de exterior, diseñada para que tu patio refleje tu estilo premium. Cada pieza combina diseño y calidad para crear momentos únicos al aire libre. 🌿✨\n\nEncontrala en la app – link en la bio.\n\n#HorneroEnCasa #ExteriorPremium #DiseñoHornero #EstiloAlAireLibre",
+      "modo": "pieza",
+      "pieza": "Descubrí la nueva colección de muebles de exterior, diseñada para que tu patio refleje tu estilo premium. Cada pieza combina diseño y calidad para crear momentos únicos al aire libre. 🌿✨\n\nEncontrala en la app – link en la bio.\n\n#HorneroEnCasa #ExteriorPremium #DiseñoHornero #EstiloAlAireLibre",
+      "estado": "ok",
+      "pendientes": [],
+      "metadatos": {
+       "canal": "Instagram",
+       "segmento": "Premium",
+       "titulo": "Lanzamiento Exterior Premium"
+      }
+     },
+     "segundos": 10.0927
+    },
+    {
+     "secuencia": 47,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "herramienta_salida",
+     "fecha_utc": "2026-12-08T15:16:42.553489+00:00",
+     "segundos_desde_inicio": 11.6178,
+     "nombre": "delegar_marketing",
+     "salida": {
+      "estado": "ok"
+     },
+     "segundos": 10.0927
+    },
+    {
+     "secuencia": 48,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T15:16:42.554316+00:00",
+     "segundos_desde_inicio": 11.6186,
+     "paso": "conector",
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos el asistente de Hornero. Ya se resolvió el pedido del usuario: los resultados se\nle van a mostrar tal cual, debajo de lo que escribas. Escribí solo dos frases cortas, en español\nrioplatense con voseo:\n- \"apertura\": presenta lo que sigue (por ejemplo, \"Acá tenés el post para clientes Premium.\").\n- \"cierre\": una invitación breve a seguir (por ejemplo, \"Si querés, lo ajustamos para otro canal.\").\nReglas: no repitas ni resumas cifras, fechas, porcentajes ni datos de los resultados; no\nagregues datos, contactos ni enlaces; no digas que algo se guardó; no ofrezcas hacer cosas fuera\nde esta conversación (contactar áreas, pedir confirmaciones, enviar mensajes). Si un resultado\ntiene pendientes, el cierre puede pedir esos datos. Cada frase, como máximo 25 palabras.\nRespondé SOLO un JSON: {\"apertura\": \"...\", \"cierre\": \"...\"}"
+      },
+      {
+       "role": "user",
+       "content": "PEDIDO DEL USUARIO:\nArmá un post de Instagram para clientes Premium anunciando la nueva colección de muebles de exterior.\n\nRESULTADO DE Marketing (estado: ok):\nDescubrí la nueva colección de muebles de exterior, diseñada para que tu patio refleje tu estilo premium. Cada pieza combina diseño y calidad para crear momentos únicos al aire libre. 🌿✨\n\nEncontrala en la app – link en la bio.\n\n#HorneroEnCasa #ExteriorPremium #DiseñoHornero #EstiloAlAireLibre"
+      }
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 49,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T15:16:43.218154+00:00",
+     "segundos_desde_inicio": 12.2825,
+     "paso": "conector",
+     "mensajes": [
+      {
+       "role": "assistant",
+       "content": "{\"apertura\":\"Acá tenés el post para clientes Premium.\", \"cierre\":\"Si necesitás algún ajuste, avisame y lo vemos.\"}"
+      }
+     ],
+     "uso": {
+      "input_tokens": 397,
+      "output_tokens": 123,
+      "total_tokens": 520,
+      "output_token_details": {}
+     },
+     "segundos": 0.6638
+    },
+    {
+     "secuencia": 50,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "control_conector",
+     "fecha_utc": "2026-12-08T15:16:43.219285+00:00",
+     "segundos_desde_inicio": 12.2836,
+     "motivo": "frase_descartada",
+     "frases": [
+      "Si necesitás algún ajuste, avisame y lo vemos."
+     ]
+    },
+    {
+     "secuencia": 51,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "terminacion",
+     "fecha_utc": "2026-12-08T15:16:43.220062+00:00",
+     "segundos_desde_inicio": 12.2844,
+     "motivo": "respuesta_final"
+    },
+    {
+     "secuencia": 52,
+     "turno_id": "f1ae5c95-e687-46b5-9205-41b89317d1f4",
+     "turno": 1,
+     "tipo": "respuesta_presentada",
+     "fecha_utc": "2026-12-08T15:16:43.220584+00:00",
+     "segundos_desde_inicio": 12.2849,
+     "respuesta": "Acá tenés el post para clientes Premium.\n\nDescubrí la nueva colección de muebles de exterior, diseñada para que tu patio refleje tu estilo premium. Cada pieza combina diseño y calidad para crear momentos únicos al aire libre. 🌿✨\n\nEncontrala en la app – link en la bio.\n\n#HorneroEnCasa #ExteriorPremium #DiseñoHornero #EstiloAlAireLibre"
+    }
+   ]
+  }
+ ]
+}

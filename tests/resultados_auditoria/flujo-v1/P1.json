@@ -1,0 +1,665 @@
+{
+ "caso": "P1",
+ "origen": "Consulta propia: riesgo individual",
+ "meta": {
+  "fecha": "2026-12-08 12:16",
+  "modelo": "openai/gpt-oss-120b",
+  "version": "89b0528 + cambios sin commitear"
+ },
+ "turnos": [
+  {
+   "turno": "P1",
+   "pregunta": "¿Cuál es la probabilidad de renuncia del empleado 1001 y qué factores explican su riesgo?",
+   "respuesta": "El empleado 1001 tiene una probabilidad estimada de renuncia de **76.1%**, por encima del umbral de 60%.\n\nDatos observados: sueldo -35% frente al mercado, satisfacción con el clima 2.3/5, 33 meses sin aumento, 6 horas extra por mes y 2.5 años de antigüedad.\n\nEn el modelo general pesan especialmente sueldo contra el mercado, satisfacción con el clima, meses sin aumento. **No hay una atribución individual calculada** que permita afirmar cuánto aportó cada factor a esta probabilidad. Es una estimación, no una certeza ni una explicación causal.\n\nSi necesitás más datos o ajustes, decime.",
+   "segundos": 4.8,
+   "filas_csv_nuevas": 0,
+   "herramientas": [
+    {
+     "nivel": "supervisor",
+     "nombre": "delegar_rrhh",
+     "argumentos": {
+      "pedido": "¿Cuál es la probabilidad de renuncia del empleado 1001 y qué factores explican su riesgo?",
+      "solo_guardar": false
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "probabilidad_empleado",
+     "argumentos": {
+      "id_empleado": 1001
+     }
+    }
+   ],
+   "rondas_supervisor": 2,
+   "tokens": 6559,
+   "reintentos": 0,
+   "terminacion": "respuesta_final",
+   "piezas": [],
+   "revision_manual": "76,1%, umbral, datos del empleado; distingue importancia global de atribución individual.",
+   "chequeos": [
+    {
+     "chequeo": "termina con respuesta final (sin excepción, límite ni respuesta rota)",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene '76'",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene '1001'",
+     "ok": true
+    }
+   ],
+   "pasos": [
+    {
+     "titulo": "Supervisor · pedidos para los especialistas",
+     "contenido": "{\n  \"tipo\": \"tareas\",\n  \"tareas\": [\n    {\n      \"area\": \"RRHH\",\n      \"pedido\": \"¿Cuál es la probabilidad de renuncia del empleado 1001 y qué factores explican su riesgo?\",\n      \"modo\": \"consulta\",\n      \"sigue_pieza_anterior\": false,\n      \"solo_guardar\": false,\n      \"usa_categoria_de_supply\": false\n    }\n  ],\n  \"respuesta\": \"\"\n}"
+    },
+    {
+     "titulo": "Delegado a RRHH",
+     "contenido": "¿Cuál es la probabilidad de renuncia del empleado 1001 y qué factores explican su riesgo?"
+    },
+    {
+     "titulo": "Tool llamada: probabilidad_empleado",
+     "contenido": "{\"call_id\": \"fc_c05708bb-8ee3-4114-a7b9-8c7c3ae72afc\", \"argumentos\": {\"id_empleado\": 1001}, \"estado\": \"success\", \"resultado\": \"{\\\"id_empleado\\\": 1001, \\\"probabilidad_pct\\\": 76.1, \\\"umbral_pct\\\": 60.0, \\\"datos_observados\\\": {\\\"area\\\": \\\"Tecnología\\\", \\\"centro\\\": \\\"Oficina Central CABA\\\", \\\"sueldo_vs_mercado_pct\\\": -35.0, \\\"satisfaccion_clima\\\": 2.3, \\\"meses_sin_aumento\\\": 33, \\\"horas_extra_mes\\\": 6.0, \\\"antiguedad_anios\\\": 2.5}, \\\"factores_globales\\\": [\\\"sueldo contra el mercado\\\", \\\"satisfacción con el clima\\\", \\\"meses sin aumento\\\", \\\"horas extra por mes\\\", \\\"antigüedad\\\"], \\\"limite\\\": \\\"No hay atribuciones individuales calculadas; estos factores son importantes para el modelo en general, no aportes medidos a la predicción de esta persona.\\\"}\"}"
+    },
+    {
+     "titulo": "Tiempo de respuesta (agente de RRHH)",
+     "contenido": "1.7 s"
+    },
+    {
+     "titulo": "Tiempo de RRHH",
+     "contenido": "1.7 s"
+    },
+    {
+     "titulo": "Control de las frases del supervisor",
+     "contenido": "No se mostraron porque traían cifras, contactos, tuteo, promesas o afirmaciones de guardado: [\"Acá tenés la info sobre la probabilidad de renuncia del empleado 1001.\"]"
+    },
+    {
+     "titulo": "Tiempo total de respuesta (Etapa 2)",
+     "contenido": "4.8 s"
+    }
+   ],
+   "traza": [
+    {
+     "secuencia": 1,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "inicio",
+     "fecha_utc": "2026-12-08T15:19:32.169204+00:00",
+     "segundos_desde_inicio": 0.007,
+     "version_codigo": "67b455541934e80a",
+     "pregunta": "¿Cuál es la probabilidad de renuncia del empleado 1001 y qué factores explican su riesgo?",
+     "mensajes_previos": 0,
+     "diseno_supervisor": "flujo"
+    },
+    {
+     "secuencia": 2,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T15:19:32.406827+00:00",
+     "segundos_desde_inicio": 0.2447,
+     "paso": "reformular",
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos el coordinador del asistente de Hornero, un e-commerce argentino de artículos\npara el hogar. No respondés vos las consultas de negocio: decidís qué especialista las resuelve y\nle escribís la pregunta. Especialistas:\n- Marketing: crear, adaptar o guardar piezas (Instagram, email, WhatsApp, push, LinkedIn) y dudas\n  sobre la guía de marca o piezas anteriores (canales, contactos, legales).\n- RRHH: políticas del manual de empleados (remoto, licencias, beneficios), datos de empleados,\n  renuncias, riesgo de renuncia y escenarios (por ejemplo, subir sueldos).\n- Supply Chain: histórico de ventas por semana, categoría y región, modelo de ventas, escenarios\n  (por ejemplo, precio del cobre) y pronóstico con el clima.\n\nRespondé SOLO un objeto JSON:\n{\"tipo\": \"tareas\" | \"conversacion\" | \"fecha\" | \"fuera_de_alcance\" | \"aclaracion\",\n \"tareas\": [{\"area\": \"Marketing\" | \"RRHH\" | \"Supply Chain\",\n             \"pedido\": \"pregunta completa y autosuficiente para el especialista\",\n             \"modo\": \"pieza\" | \"consulta\",\n             \"sigue_pieza_anterior\": true | false,\n             \"solo_guardar\": true | false,\n             \"usa_categoria_de_supply\": true | false}],\n \"respuesta\": \"solo para conversacion y aclaracion: el texto para el usuario\"}\n\nCómo decidir:\n- \"tareas\": toda consulta de negocio de esas áreas, aunque no nombre a Hornero. Una seguidilla\n  corta (\"¿y los de 2026?\", \"¿y si el cobre sube 20%?\", \"ahora para Premium\") es una tarea: armá\n  la pregunta completa con lo que se venía hablando.\n- \"fecha\": si pregunta qué día es hoy.\n- \"fuera_de_alcance\": temas ajenos a Hornero y a esta conversación (deportes, cultura general...).\n- \"conversacion\": saludos, qué podés hacer, o preguntas sobre lo ya conversado que se responden\n  con la conversación (qué te pregunté, qué me respondiste). Respondé breve, con voseo, sin datos\n  nuevos: si hace falta un dato, es una tarea.\n- \"aclaracion\": solo si no se puede saber a qué área o a qué pieza se refiere. Si el mensaje trae\n  datos para la pieza en curso (nombres, enlaces, fechas), es una tarea aunque falten otros datos:\n  Marketing arma la pieza y marca lo que falta.\n\nCómo escribir cada pedido:\n- Que el especialista lo entienda sin ver la conversación: incluí lo que el usuario dijo antes y\n  sigue vigente (por ejemplo, el año, la categoría, el canal, el segmento, el descuento).\n- Usá solo datos que escribió el usuario, copiados tal cual (no cambies el formato de fechas,\n  montos ni enlaces). Nunca pongas en el pedido cifras ni conclusiones que dieron los\n  especialistas (ventas, porcentajes de un análisis, datos de empleados).\n- No escribas la pieza ni propongas textos, códigos de descuento, títulos ni ideas: eso lo hace\n  Marketing. El pedido dice QUÉ pieza hace falta y con qué datos.\n- Pedí solo lo que el usuario pide en ESTE mensaje: una seguidilla sobre una cifra (\"¿y los de\n  2026?\") no vuelve a pedir la pieza del mensaje anterior.\n- Si el usuario cambió un dato, va el último valor.\n- Marketing, pieza nueva o adaptación: modo \"pieza\". Escribí el pedido completo de la pieza como\n  un pedido de redacción (\"Armá un mensaje de WhatsApp para…\", \"Adaptá el post para…\"): canal,\n  segmento, tema, promoción y TODOS los datos que dio el usuario para esa pieza (nombres, enlaces,\n  vigencia), copiados tal cual. No pongas \"guardar\" en el pedido: el guardado lo decide el sistema\n  con el mensaje del usuario.\n- sigue_pieza_anterior=true si el mensaje modifica, completa o guarda la pieza de Marketing en curso.\n- solo_guardar=true si el mensaje SOLO pide guardar la pieza en curso y no trae ningún dato nuevo.\n- Marketing, una duda (dónde escribe un cliente, qué legales lleva un canal): modo \"consulta\".\n- Si una pieza depende de un resultado de Supply Chain (por ejemplo, \"la categoría que más\n  vendió\"), poné primero la tarea de Supply Chain y después la de Marketing con\n  usa_categoria_de_supply=true; en su pedido decí \"la categoría que indique Supply Chain\".\n- Si el mensaje pide cosas de varias áreas, una tarea por área, en el orden en que se necesitan.\n- Para RRHH y Supply Chain, modo \"consulta\", sigue_pieza_anterior y solo_guardar en false."
+      },
+      {
+       "role": "user",
+       "content": "CONVERSACIÓN RECIENTE:\n(sin mensajes anteriores)\n\nMENSAJE NUEVO DEL USUARIO:\n¿Cuál es la probabilidad de renuncia del empleado 1001 y qué factores explican su riesgo?"
+      }
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 3,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T15:19:33.423256+00:00",
+     "segundos_desde_inicio": 1.2611,
+     "paso": "reformular",
+     "mensajes": [
+      {
+       "role": "assistant",
+       "content": "{\n  \"tipo\": \"tareas\",\n  \"tareas\": [\n    {\n      \"area\": \"RRHH\",\n      \"pedido\": \"¿Cuál es la probabilidad de renuncia del empleado 1001 y qué factores explican su riesgo?\",\n      \"modo\": \"consulta\",\n      \"sigue_pieza_anterior\": false,\n      \"solo_guardar\": false,\n      \"usa_categoria_de_supply\": false\n    }\n  ],\n  \"respuesta\": \"\"\n}"
+      }
+     ],
+     "uso": {
+      "input_tokens": 1150,
+      "output_tokens": 235,
+      "total_tokens": 1385,
+      "input_token_details": {
+       "cache_read": 1024
+      },
+      "output_token_details": {}
+     },
+     "segundos": 1.0164
+    },
+    {
+     "secuencia": 4,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "herramienta_entrada",
+     "fecha_utc": "2026-12-08T15:19:33.424786+00:00",
+     "segundos_desde_inicio": 1.2626,
+     "nombre": "delegar_rrhh",
+     "argumentos": {
+      "pedido": "¿Cuál es la probabilidad de renuncia del empleado 1001 y qué factores explican su riesgo?",
+      "solo_guardar": false
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 5,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "delegacion_entrada",
+     "fecha_utc": "2026-12-08T15:19:33.425475+00:00",
+     "segundos_desde_inicio": 1.2633,
+     "area": "RRHH",
+     "entrada": "¿Cuál es la probabilidad de renuncia del empleado 1001 y qué factores explican su riesgo?",
+     "opciones": {}
+    },
+    {
+     "secuencia": 6,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "agente_entrada",
+     "fecha_utc": "2026-12-08T15:19:33.426318+00:00",
+     "segundos_desde_inicio": 1.2641,
+     "span_id": "13c9785b-4ca2-4342-a434-efc9bd50747d",
+     "parent_span_id": null,
+     "agente": "rrhh",
+     "entrada": {
+      "messages": [
+       {
+        "role": "user",
+        "content": "¿Cuál es la probabilidad de renuncia del empleado 1001 y qué factores explican su riesgo?"
+       }
+      ]
+     }
+    },
+    {
+     "secuencia": 7,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:19:33.427225+00:00",
+     "segundos_desde_inicio": 1.265,
+     "run_id": "13c9785b-4ca2-4342-a434-efc9bd50747d",
+     "parent_run_id": "None",
+     "nombre": "LangGraph"
+    },
+    {
+     "secuencia": 8,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:19:33.428442+00:00",
+     "segundos_desde_inicio": 1.2663,
+     "run_id": "01a2563d-1534-773d-b5da-c7f73a82fb3b",
+     "parent_run_id": "13c9785b-4ca2-4342-a434-efc9bd50747d",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 9,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:19:33.429451+00:00",
+     "segundos_desde_inicio": 1.2673,
+     "run_id": "01a2563d-1535-70cb-91d2-35723304913a",
+     "parent_run_id": "01a2563d-1534-773d-b5da-c7f73a82fb3b",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "¿Cuál es la probabilidad de renuncia del empleado 1001 y qué factores explican su riesgo?",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 10,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:19:34.099886+00:00",
+     "segundos_desde_inicio": 1.9377,
+     "run_id": "01a2563d-1535-70cb-91d2-35723304913a",
+     "parent_run_id": "01a2563d-1534-773d-b5da-c7f73a82fb3b",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "probabilidad_empleado",
+         "args": {
+          "id_empleado": 1001
+         },
+         "id": "fc_c05708bb-8ee3-4114-a7b9-8c7c3ae72afc",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_c652c0ffaa",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 146,
+      "prompt_tokens": 1937,
+      "total_tokens": 2083,
+      "completion_time": 0.309972337,
+      "completion_tokens_details": {
+       "reasoning_tokens": 113
+      },
+      "prompt_time": 0.049398475,
+      "prompt_tokens_details": {
+       "cached_tokens": 1792
+      },
+      "queue_time": 0.152718411,
+      "total_time": 0.359370812
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 11,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:19:34.101176+00:00",
+     "segundos_desde_inicio": 1.939,
+     "run_id": "01a2563d-1534-773d-b5da-c7f73a82fb3b",
+     "parent_run_id": "13c9785b-4ca2-4342-a434-efc9bd50747d"
+    },
+    {
+     "secuencia": 12,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:19:34.101931+00:00",
+     "segundos_desde_inicio": 1.9398,
+     "run_id": "01a2563d-17d5-714e-ae3d-6dc9ae10834c",
+     "parent_run_id": "13c9785b-4ca2-4342-a434-efc9bd50747d",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 13,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T15:19:34.103627+00:00",
+     "segundos_desde_inicio": 1.9415,
+     "run_id": "01a2563d-17d7-7273-8404-7b11959c6886",
+     "parent_run_id": "01a2563d-17d5-714e-ae3d-6dc9ae10834c",
+     "nombre": "probabilidad_empleado",
+     "entrada": {
+      "id_empleado": 1001
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 14,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T15:19:34.109954+00:00",
+     "segundos_desde_inicio": 1.9478,
+     "run_id": "01a2563d-17d7-7273-8404-7b11959c6886",
+     "parent_run_id": "01a2563d-17d5-714e-ae3d-6dc9ae10834c",
+     "salida": "{\"id_empleado\": 1001, \"probabilidad_pct\": 76.1, \"umbral_pct\": 60.0, \"datos_observados\": {\"area\": \"Tecnología\", \"centro\": \"Oficina Central CABA\", \"sueldo_vs_mercado_pct\": -35.0, \"satisfaccion_clima\": 2.3, \"meses_sin_aumento\": 33, \"horas_extra_mes\": 6.0, \"antiguedad_anios\": 2.5}, \"factores_globales\": [\"sueldo contra el mercado\", \"satisfacción con el clima\", \"meses sin aumento\", \"horas extra por mes\", \"antigüedad\"], \"limite\": \"No hay atribuciones individuales calculadas; estos factores son importantes para el modelo en general, no aportes medidos a la predicción de esta persona.\"}",
+     "estado": "success",
+     "tool_call_id": "fc_c05708bb-8ee3-4114-a7b9-8c7c3ae72afc"
+    },
+    {
+     "secuencia": 15,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:19:34.111035+00:00",
+     "segundos_desde_inicio": 1.9489,
+     "run_id": "01a2563d-17d5-714e-ae3d-6dc9ae10834c",
+     "parent_run_id": "13c9785b-4ca2-4342-a434-efc9bd50747d"
+    },
+    {
+     "secuencia": 16,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:19:34.112041+00:00",
+     "segundos_desde_inicio": 1.9499,
+     "run_id": "01a2563d-17e0-7290-be52-73845e672c57",
+     "parent_run_id": "13c9785b-4ca2-4342-a434-efc9bd50747d",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 17,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:19:34.114164+00:00",
+     "segundos_desde_inicio": 1.952,
+     "run_id": "01a2563d-17e1-73cb-8909-f5e1c2535af7",
+     "parent_run_id": "01a2563d-17e0-7290-be52-73845e672c57",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "¿Cuál es la probabilidad de renuncia del empleado 1001 y qué factores explican su riesgo?",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "probabilidad_empleado",
+          "args": {
+           "id_empleado": 1001
+          },
+          "id": "fc_c05708bb-8ee3-4114-a7b9-8c7c3ae72afc",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_c652c0ffaa",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "{\"id_empleado\": 1001, \"probabilidad_pct\": 76.1, \"umbral_pct\": 60.0, \"datos_observados\": {\"area\": \"Tecnología\", \"centro\": \"Oficina Central CABA\", \"sueldo_vs_mercado_pct\": -35.0, \"satisfaccion_clima\": 2.3, \"meses_sin_aumento\": 33, \"horas_extra_mes\": 6.0, \"antiguedad_anios\": 2.5}, \"factores_globales\": [\"sueldo contra el mercado\", \"satisfacción con el clima\", \"meses sin aumento\", \"horas extra por mes\", \"antigüedad\"], \"limite\": \"No hay atribuciones individuales calculadas; estos factores son importantes para el modelo en general, no aportes medidos a la predicción de esta persona.\"}",
+        "tool_calls": [],
+        "tool_call_id": "fc_c05708bb-8ee3-4114-a7b9-8c7c3ae72afc",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 18,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:19:35.108733+00:00",
+     "segundos_desde_inicio": 2.9466,
+     "run_id": "01a2563d-17e1-73cb-8909-f5e1c2535af7",
+     "parent_run_id": "01a2563d-17e0-7290-be52-73845e672c57",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "La probabilidad estimada de que el empleado 1001 renuncie es **76 %** (por encima del umbral de riesgo del 60 %).  \n\nLos factores que el modelo indica como los más influyentes a nivel global son:\n\n- **Sueldo respecto al mercado** (está 35 % por debajo del promedio).  \n- **Satisfacción con el clima laboral** (puntuación baja, 2.3).  \n- **Meses sin aumento** (33 meses).  \n- **Horas extra mensuales** (6 h).  \n- **Antigüedad** (2,5 años).\n\nEl modelo no genera atribuciones específicas para cada empleado, por lo que no se puede cuantificar cuánto aporta cada factor a la probabilidad de este caso concreto. Para acciones concretas, se sugiere revisar esas variables (por ejemplo, ajustar el sueldo o mejorar el clima) y considerar una intervención de retención.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_93703442d9",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 276,
+      "prompt_tokens": 2164,
+      "total_tokens": 2440,
+      "completion_time": 0.576979981,
+      "completion_tokens_details": {
+       "reasoning_tokens": 66
+      },
+      "prompt_time": 0.1182661,
+      "prompt_tokens_details": null,
+      "queue_time": 0.214789834,
+      "total_time": 0.695246081
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "stop"
+      }
+     ]
+    },
+    {
+     "secuencia": 19,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:19:35.109629+00:00",
+     "segundos_desde_inicio": 2.9475,
+     "run_id": "01a2563d-17e0-7290-be52-73845e672c57",
+     "parent_run_id": "13c9785b-4ca2-4342-a434-efc9bd50747d"
+    },
+    {
+     "secuencia": 20,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:19:35.110250+00:00",
+     "segundos_desde_inicio": 2.9481,
+     "run_id": "13c9785b-4ca2-4342-a434-efc9bd50747d",
+     "parent_run_id": "None"
+    },
+    {
+     "secuencia": 21,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "agente_salida",
+     "fecha_utc": "2026-12-08T15:19:35.112469+00:00",
+     "segundos_desde_inicio": 2.9503,
+     "span_id": "13c9785b-4ca2-4342-a434-efc9bd50747d",
+     "agente": "rrhh",
+     "salida": [
+      {
+       "role": "human",
+       "content": "¿Cuál es la probabilidad de renuncia del empleado 1001 y qué factores explican su riesgo?",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "probabilidad_empleado",
+         "args": {
+          "id_empleado": 1001
+         },
+         "id": "fc_c05708bb-8ee3-4114-a7b9-8c7c3ae72afc",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_c652c0ffaa",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "{\"id_empleado\": 1001, \"probabilidad_pct\": 76.1, \"umbral_pct\": 60.0, \"datos_observados\": {\"area\": \"Tecnología\", \"centro\": \"Oficina Central CABA\", \"sueldo_vs_mercado_pct\": -35.0, \"satisfaccion_clima\": 2.3, \"meses_sin_aumento\": 33, \"horas_extra_mes\": 6.0, \"antiguedad_anios\": 2.5}, \"factores_globales\": [\"sueldo contra el mercado\", \"satisfacción con el clima\", \"meses sin aumento\", \"horas extra por mes\", \"antigüedad\"], \"limite\": \"No hay atribuciones individuales calculadas; estos factores son importantes para el modelo en general, no aportes medidos a la predicción de esta persona.\"}",
+       "tool_calls": [],
+       "tool_call_id": "fc_c05708bb-8ee3-4114-a7b9-8c7c3ae72afc",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "La probabilidad estimada de que el empleado 1001 renuncie es **76 %** (por encima del umbral de riesgo del 60 %).  \n\nLos factores que el modelo indica como los más influyentes a nivel global son:\n\n- **Sueldo respecto al mercado** (está 35 % por debajo del promedio).  \n- **Satisfacción con el clima laboral** (puntuación baja, 2.3).  \n- **Meses sin aumento** (33 meses).  \n- **Horas extra mensuales** (6 h).  \n- **Antigüedad** (2,5 años).\n\nEl modelo no genera atribuciones específicas para cada empleado, por lo que no se puede cuantificar cuánto aporta cada factor a la probabilidad de este caso concreto. Para acciones concretas, se sugiere revisar esas variables (por ejemplo, ajustar el sueldo o mejorar el clima) y considerar una intervención de retención.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_93703442d9",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "segundos": 1.6854
+    },
+    {
+     "secuencia": 22,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "delegacion_salida",
+     "fecha_utc": "2026-12-08T15:19:35.114679+00:00",
+     "segundos_desde_inicio": 2.9525,
+     "area": "RRHH",
+     "resultado": {
+      "respuesta": "El empleado 1001 tiene una probabilidad estimada de renuncia de **76.1%**, por encima del umbral de 60%.\n\nDatos observados: sueldo -35% frente al mercado, satisfacción con el clima 2.3/5, 33 meses sin aumento, 6 horas extra por mes y 2.5 años de antigüedad.\n\nEn el modelo general pesan especialmente sueldo contra el mercado, satisfacción con el clima, meses sin aumento. **No hay una atribución individual calculada** que permita afirmar cuánto aportó cada factor a esta probabilidad. Es una estimación, no una certeza ni una explicación causal.",
+      "estado": "ok",
+      "evidencias": [
+       {
+        "herramienta": "probabilidad_empleado",
+        "parametros": {
+         "id_empleado": 1001
+        },
+        "contenido": "{\"id_empleado\": 1001, \"probabilidad_pct\": 76.1, \"umbral_pct\": 60.0, \"datos_observados\": {\"area\": \"Tecnología\", \"centro\": \"Oficina Central CABA\", \"sueldo_vs_mercado_pct\": -35.0, \"satisfaccion_clima\": 2.3, \"meses_sin_aumento\": 33, \"horas_extra_mes\": 6.0, \"antiguedad_anios\": 2.5}, \"factores_globales\": [\"sueldo contra el mercado\", \"satisfacción con el clima\", \"meses sin aumento\", \"horas extra por mes\", \"antigüedad\"], \"limite\": \"No hay atribuciones individuales calculadas; estos factores son importantes para el modelo en general, no aportes medidos a la predicción de esta persona.\"}",
+        "estado": "success",
+        "fecha": "2026-12-08T15:19:35.114619+00:00"
+       }
+      ]
+     },
+     "segundos": 1.6886
+    },
+    {
+     "secuencia": 23,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "herramienta_salida",
+     "fecha_utc": "2026-12-08T15:19:35.115691+00:00",
+     "segundos_desde_inicio": 2.9535,
+     "nombre": "delegar_rrhh",
+     "salida": {
+      "estado": "ok"
+     },
+     "segundos": 1.6886
+    },
+    {
+     "secuencia": 24,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T15:19:35.116195+00:00",
+     "segundos_desde_inicio": 2.954,
+     "paso": "conector",
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos el asistente de Hornero. Ya se resolvió el pedido del usuario: los resultados se\nle van a mostrar tal cual, debajo de lo que escribas. Escribí solo dos frases cortas, en español\nrioplatense con voseo:\n- \"apertura\": presenta lo que sigue (por ejemplo, \"Acá tenés el post para clientes Premium.\").\n- \"cierre\": una invitación breve a seguir (por ejemplo, \"Si querés, lo ajustamos para otro canal.\").\nReglas: no repitas ni resumas cifras, fechas, porcentajes ni datos de los resultados; no\nagregues datos, contactos ni enlaces; no digas que algo se guardó; no ofrezcas hacer cosas fuera\nde esta conversación (contactar áreas, pedir confirmaciones, enviar mensajes). Si un resultado\ntiene pendientes, el cierre puede pedir esos datos. Cada frase, como máximo 25 palabras.\nRespondé SOLO un JSON: {\"apertura\": \"...\", \"cierre\": \"...\"}"
+      },
+      {
+       "role": "user",
+       "content": "PEDIDO DEL USUARIO:\n¿Cuál es la probabilidad de renuncia del empleado 1001 y qué factores explican su riesgo?\n\nRESULTADO DE RRHH (estado: ok):\nEl empleado 1001 tiene una probabilidad estimada de renuncia de **76.1%**, por encima del umbral de 60%.\n\nDatos observados: sueldo -35% frente al mercado, satisfacción con el clima 2.3/5, 33 meses sin aumento, 6 horas extra por mes y 2.5 años de antigüedad.\n\nEn el modelo general pesan especialmente sueldo contra el mercado, satisfacción con el clima, meses sin aumento. **No hay una atribución individual calculada** que permita afirmar cuánto aportó cada factor a esta probabilidad. Es una estimación, no una certeza ni una explicación causal."
+      }
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 25,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T15:19:36.955168+00:00",
+     "segundos_desde_inicio": 4.793,
+     "paso": "conector",
+     "mensajes": [
+      {
+       "role": "assistant",
+       "content": "{\"apertura\":\"Acá tenés la info sobre la probabilidad de renuncia del empleado 1001.\", \"cierre\":\"Si necesitás más datos o ajustes, decime.\"}"
+      }
+     ],
+     "uso": {
+      "input_tokens": 459,
+      "output_tokens": 192,
+      "total_tokens": 651,
+      "input_token_details": {
+       "cache_read": 256
+      },
+      "output_token_details": {}
+     },
+     "segundos": 1.839
+    },
+    {
+     "secuencia": 26,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "control_conector",
+     "fecha_utc": "2026-12-08T15:19:36.956124+00:00",
+     "segundos_desde_inicio": 4.794,
+     "motivo": "frase_descartada",
+     "frases": [
+      "Acá tenés la info sobre la probabilidad de renuncia del empleado 1001."
+     ]
+    },
+    {
+     "secuencia": 27,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "terminacion",
+     "fecha_utc": "2026-12-08T15:19:36.956785+00:00",
+     "segundos_desde_inicio": 4.7946,
+     "motivo": "respuesta_final"
+    },
+    {
+     "secuencia": 28,
+     "turno_id": "256f8f5e-1183-4e17-953c-d32c80ff2cae",
+     "turno": 1,
+     "tipo": "respuesta_presentada",
+     "fecha_utc": "2026-12-08T15:19:36.957246+00:00",
+     "segundos_desde_inicio": 4.7951,
+     "respuesta": "El empleado 1001 tiene una probabilidad estimada de renuncia de **76.1%**, por encima del umbral de 60%.\n\nDatos observados: sueldo -35% frente al mercado, satisfacción con el clima 2.3/5, 33 meses sin aumento, 6 horas extra por mes y 2.5 años de antigüedad.\n\nEn el modelo general pesan especialmente sueldo contra el mercado, satisfacción con el clima, meses sin aumento. **No hay una atribución individual calculada** que permita afirmar cuánto aportó cada factor a esta probabilidad. Es una estimación, no una certeza ni una explicación causal.\n\nSi necesitás más datos o ajustes, decime."
+    }
+   ]
+  }
+ ]
+}

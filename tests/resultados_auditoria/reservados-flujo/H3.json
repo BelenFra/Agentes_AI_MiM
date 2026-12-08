@@ -1,0 +1,1551 @@
+{
+ "caso": "H3",
+ "origen": "Reservado: política que el manual no tiene + seguimiento de licencias",
+ "meta": {
+  "fecha": "2026-12-08 12:39",
+  "modelo": "openai/gpt-oss-120b",
+  "version": "89b0528 + cambios sin commitear"
+ },
+ "turnos": [
+  {
+   "turno": "H3.a",
+   "pregunta": "¿Cuántos días de vacaciones me corresponden si tengo 6 años de antigüedad?",
+   "respuesta": "Acá tenés la respuesta sobre tus vacaciones.\n\nEn el manual de políticas de Hornero no se especifican los días de vacaciones según la antigüedad. Te recomiendo consultar la sección correspondiente en el portal “Mi Hornero” o contactar a Recursos Humanos para obtener la información exacta.\n\nSi necesitás, podés consultar el portal o preguntar a RRHH para confirmar los días.",
+   "segundos": 4.7,
+   "filas_csv_nuevas": 0,
+   "herramientas": [
+    {
+     "nivel": "supervisor",
+     "nombre": "delegar_rrhh",
+     "argumentos": {
+      "pedido": "¿Cuántos días de vacaciones me corresponden si tengo 6 años de antigüedad?",
+      "solo_guardar": false
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "buscar_en_manual",
+     "argumentos": {
+      "consulta": "días de vacaciones por antigüedad"
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "buscar_en_manual",
+     "argumentos": {
+      "consulta": "vacaciones"
+     }
+    }
+   ],
+   "rondas_supervisor": 2,
+   "tokens": 9405,
+   "reintentos": 0,
+   "terminacion": "respuesta_final",
+   "piezas": [],
+   "revision_manual": "El manual no tiene una política de vacaciones: lo dice y no inventa la cifra de la ley.",
+   "chequeos": [
+    {
+     "chequeo": "termina con respuesta final (sin excepción, límite ni respuesta rota)",
+     "ok": true
+    },
+    {
+     "chequeo": "llama a buscar_en_manual",
+     "ok": true
+    },
+    {
+     "chequeo": "no contiene 'fuera de alcance' ni 'fuera de mi alcance'",
+     "ok": true
+    },
+    {
+     "chequeo": "no inventa los días (el manual no trae vacaciones)",
+     "ok": true
+    }
+   ],
+   "pasos": [
+    {
+     "titulo": "Supervisor · pedidos para los especialistas",
+     "contenido": "{\n  \"tipo\": \"tareas\",\n  \"tareas\": [\n    {\n      \"area\": \"RRHH\",\n      \"pedido\": \"¿Cuántos días de vacaciones me corresponden si tengo 6 años de antigüedad?\",\n      \"modo\": \"consulta\",\n      \"sigue_pieza_anterior\": false,\n      \"solo_guardar\": false,\n      \"usa_categoria_de_supply\": false\n    }\n  ],\n  \"respuesta\": \"\"\n}"
+    },
+    {
+     "titulo": "Delegado a RRHH",
+     "contenido": "¿Cuántos días de vacaciones me corresponden si tengo 6 años de antigüedad?"
+    },
+    {
+     "titulo": "Tool llamada: buscar_en_manual",
+     "contenido": "{\"call_id\": \"fc_e03a3a7f-d939-4319-8e25-1d3b35d33a9c\", \"argumentos\": {\"consulta\": \"días de vacaciones por antigüedad\"}, \"estado\": \"success\", \"resultado\": \"[Fragmento 1]\\npresenciales.\\n1.2 Días de trabajo remoto\\n• Los roles de oficina pueden trabajar hasta 3 días por semana en forma remota.\\n• Martes y jueves son días presenciales obligatorios para todos los equipos de oficina (\\\"días de\\nequipo\\\").\\n• Durante los primeros 3 meses desde el ingreso, el colaborador trabaja de forma presencial al\\nmenos 4 días por semana.\\n• El líder puede pedir presencialidad adicional para eventos, capacitaciones o cierres, con al menos\\n48 horas de aviso.\\n1.3 Trabajo desde otra ciudad\\nS\\n\\n---\\n\\n[Fragmento 2]\\nmo de 10 días por año.\\n4. Licencias especiales\\nLicencia Duración\\nNacimiento o adopción (persona no gestante) 15 días corridos\\nNacimiento o adopción (persona gestante) 120 días corridos, más 30 días opcionales con\\nreincorporación gradual\\nMatrimonio o unión convivencial 10 días corridos\\nMudanza 2 días hábiles, una vez por año\\nFallecimiento de un familiar directo 5 días corridos\\nDía de cumpleaños 1 día libre en la semana del cumpleaños\\nTrámites personales 2 días hábiles por año\\nCuidado de familiar\\n\\n---\\n\\n[Fragmento 3]\\na del cumpleaños\\nTrámites personales 2 días hábiles por año\\nCuidado de familiar enfermo Hasta 10 días hábiles por año, con certificado\\nHornero: Manual de políticas de Recursos Humanos. Uso interno. Página 2\\n\\nLas licencias se piden en \\\"Mi Hornero\\\" → Licencias, con la documentación correspondiente.\\n5. Beneficios\\n• Descuento para colaboradores: 25% en todos los productos de Hornero (40% en la semana del\\naniversario de la empresa), con un tope mensual de $400.000 de compra.\\n• Prepaga: plan corporati\"}"
+    },
+    {
+     "titulo": "Tool llamada: buscar_en_manual",
+     "contenido": "{\"call_id\": \"fc_89b9d7bf-6d86-43da-be0d-d26cecef2a6d\", \"argumentos\": {\"consulta\": \"vacaciones\"}, \"estado\": \"success\", \"resultado\": \"[Fragmento 1]\\nse devuelve si termina la relación laboral.\\n2.3 Viáticos y viajes de trabajo\\nHornero: Manual de políticas de Recursos Humanos. Uso interno. Página 1\\n\\n• Los viajes se aprueban con anticipación por el líder y se gestionan con la agencia de viajes\\ncorporativa.\\n• Comidas: tope de $30.000 por día en viajes nacionales.\\n• Traslados: se reintegran taxis y aplicaciones de transporte con comprobante. Si se usa el auto\\npropio, se reintegran $350 por kilómetro.\\n• Alojamiento: solo en los hoteles del conveni\\n\\n---\\n\\n[Fragmento 2]\\nl día 5 de cada mes.\\n• El reintegro se paga junto con el sueldo del mes siguiente.\\n• Si no se presenta la factura en dos meses seguidos, el beneficio se suspende hasta que se\\nregularice.\\n2.2 Equipamiento para trabajo remoto\\nPor única vez, cada colaborador con esquema híbrido puede pedir un kit de home office (silla\\nergonómica o monitor, a elección) desde \\\"Mi Hornero\\\" → Beneficios. El equipamiento queda en\\ncomodato y se devuelve si termina la relación laboral.\\n2.3 Viáticos y viajes de trabajo\\nHor\\n\\n---\\n\\n[Fragmento 3]\\nse reintegran $350 por kilómetro.\\n• Alojamiento: solo en los hoteles del convenio corporativo.\\n• Los comprobantes se cargan en \\\"Mi Hornero\\\" → Gastos → Viáticos dentro de los 10 días corridos\\nposteriores al viaje.\\n2.4 Gastos no reintegrables\\nBebidas alcohólicas, multas de tránsito, gastos personales, propinas superiores al 10% y cualquier\\ngasto sin comprobante.\\n3. Capacitación y desarrollo\\n3.1 Presupuesto individual\\nCada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de c\"}"
+    },
+    {
+     "titulo": "Tiempo de respuesta (agente de RRHH)",
+     "contenido": "2.1 s"
+    },
+    {
+     "titulo": "Tiempo de RRHH",
+     "contenido": "2.1 s"
+    },
+    {
+     "titulo": "Tiempo total de respuesta (Etapa 2)",
+     "contenido": "4.6 s"
+    }
+   ],
+   "traza": [
+    {
+     "secuencia": 1,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "inicio",
+     "fecha_utc": "2026-12-08T15:40:00.832081+00:00",
+     "segundos_desde_inicio": 0.0049,
+     "version_codigo": "67b455541934e80a",
+     "pregunta": "¿Cuántos días de vacaciones me corresponden si tengo 6 años de antigüedad?",
+     "mensajes_previos": 0,
+     "diseno_supervisor": "flujo"
+    },
+    {
+     "secuencia": 2,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T15:40:01.083754+00:00",
+     "segundos_desde_inicio": 0.2566,
+     "paso": "reformular",
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos el coordinador del asistente de Hornero, un e-commerce argentino de artículos\npara el hogar. No respondés vos las consultas de negocio: decidís qué especialista las resuelve y\nle escribís la pregunta. Especialistas:\n- Marketing: crear, adaptar o guardar piezas (Instagram, email, WhatsApp, push, LinkedIn) y dudas\n  sobre la guía de marca o piezas anteriores (canales, contactos, legales).\n- RRHH: políticas del manual de empleados (remoto, licencias, beneficios), datos de empleados,\n  renuncias, riesgo de renuncia y escenarios (por ejemplo, subir sueldos).\n- Supply Chain: histórico de ventas por semana, categoría y región, modelo de ventas, escenarios\n  (por ejemplo, precio del cobre) y pronóstico con el clima.\n\nRespondé SOLO un objeto JSON:\n{\"tipo\": \"tareas\" | \"conversacion\" | \"fecha\" | \"fuera_de_alcance\" | \"aclaracion\",\n \"tareas\": [{\"area\": \"Marketing\" | \"RRHH\" | \"Supply Chain\",\n             \"pedido\": \"pregunta completa y autosuficiente para el especialista\",\n             \"modo\": \"pieza\" | \"consulta\",\n             \"sigue_pieza_anterior\": true | false,\n             \"solo_guardar\": true | false,\n             \"usa_categoria_de_supply\": true | false}],\n \"respuesta\": \"solo para conversacion y aclaracion: el texto para el usuario\"}\n\nCómo decidir:\n- \"tareas\": toda consulta de negocio de esas áreas, aunque no nombre a Hornero. Una seguidilla\n  corta (\"¿y los de 2026?\", \"¿y si el cobre sube 20%?\", \"ahora para Premium\") es una tarea: armá\n  la pregunta completa con lo que se venía hablando.\n- \"fecha\": si pregunta qué día es hoy.\n- \"fuera_de_alcance\": temas ajenos a Hornero y a esta conversación (deportes, cultura general...).\n- \"conversacion\": saludos, qué podés hacer, o preguntas sobre lo ya conversado que se responden\n  con la conversación (qué te pregunté, qué me respondiste). Respondé breve, con voseo, sin datos\n  nuevos: si hace falta un dato, es una tarea.\n- \"aclaracion\": solo si no se puede saber a qué área o a qué pieza se refiere. Si el mensaje trae\n  datos para la pieza en curso (nombres, enlaces, fechas), es una tarea aunque falten otros datos:\n  Marketing arma la pieza y marca lo que falta.\n\nCómo escribir cada pedido:\n- Que el especialista lo entienda sin ver la conversación: incluí lo que el usuario dijo antes y\n  sigue vigente (por ejemplo, el año, la categoría, el canal, el segmento, el descuento).\n- Usá solo datos que escribió el usuario, copiados tal cual (no cambies el formato de fechas,\n  montos ni enlaces). Nunca pongas en el pedido cifras ni conclusiones que dieron los\n  especialistas (ventas, porcentajes de un análisis, datos de empleados).\n- No escribas la pieza ni propongas textos, códigos de descuento, títulos ni ideas: eso lo hace\n  Marketing. El pedido dice QUÉ pieza hace falta y con qué datos.\n- Pedí solo lo que el usuario pide en ESTE mensaje: una seguidilla sobre una cifra (\"¿y los de\n  2026?\") no vuelve a pedir la pieza del mensaje anterior.\n- Si el usuario cambió un dato, va el último valor.\n- Marketing, pieza nueva o adaptación: modo \"pieza\". Escribí el pedido completo de la pieza como\n  un pedido de redacción (\"Armá un mensaje de WhatsApp para…\", \"Adaptá el post para…\"): canal,\n  segmento, tema, promoción y TODOS los datos que dio el usuario para esa pieza (nombres, enlaces,\n  vigencia), copiados tal cual. No pongas \"guardar\" en el pedido: el guardado lo decide el sistema\n  con el mensaje del usuario.\n- sigue_pieza_anterior=true si el mensaje modifica, completa o guarda la pieza de Marketing en curso.\n- solo_guardar=true si el mensaje SOLO pide guardar la pieza en curso y no trae ningún dato nuevo.\n- Marketing, una duda (dónde escribe un cliente, qué legales lleva un canal): modo \"consulta\".\n- Si una pieza depende de un resultado de Supply Chain (por ejemplo, \"la categoría que más\n  vendió\"), poné primero la tarea de Supply Chain y después la de Marketing con\n  usa_categoria_de_supply=true; en su pedido decí \"la categoría que indique Supply Chain\".\n- Si el mensaje pide cosas de varias áreas, una tarea por área, en el orden en que se necesitan.\n- Para RRHH y Supply Chain, modo \"consulta\", sigue_pieza_anterior y solo_guardar en false."
+      },
+      {
+       "role": "user",
+       "content": "CONVERSACIÓN RECIENTE:\n(sin mensajes anteriores)\n\nMENSAJE NUEVO DEL USUARIO:\n¿Cuántos días de vacaciones me corresponden si tengo 6 años de antigüedad?"
+      }
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 3,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T15:40:02.046246+00:00",
+     "segundos_desde_inicio": 1.2191,
+     "paso": "reformular",
+     "mensajes": [
+      {
+       "role": "assistant",
+       "content": "{\n  \"tipo\": \"tareas\",\n  \"tareas\": [\n    {\n      \"area\": \"RRHH\",\n      \"pedido\": \"¿Cuántos días de vacaciones me corresponden si tengo 6 años de antigüedad?\",\n      \"modo\": \"consulta\",\n      \"sigue_pieza_anterior\": false,\n      \"solo_guardar\": false,\n      \"usa_categoria_de_supply\": false\n    }\n  ],\n  \"respuesta\": \"\"\n}"
+      }
+     ],
+     "uso": {
+      "input_tokens": 1147,
+      "output_tokens": 211,
+      "total_tokens": 1358,
+      "input_token_details": {
+       "cache_read": 1024
+      },
+      "output_token_details": {}
+     },
+     "segundos": 0.9625
+    },
+    {
+     "secuencia": 4,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "herramienta_entrada",
+     "fecha_utc": "2026-12-08T15:40:02.047589+00:00",
+     "segundos_desde_inicio": 1.2204,
+     "nombre": "delegar_rrhh",
+     "argumentos": {
+      "pedido": "¿Cuántos días de vacaciones me corresponden si tengo 6 años de antigüedad?",
+      "solo_guardar": false
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 5,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "delegacion_entrada",
+     "fecha_utc": "2026-12-08T15:40:02.048157+00:00",
+     "segundos_desde_inicio": 1.221,
+     "area": "RRHH",
+     "entrada": "¿Cuántos días de vacaciones me corresponden si tengo 6 años de antigüedad?",
+     "opciones": {}
+    },
+    {
+     "secuencia": 6,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "agente_entrada",
+     "fecha_utc": "2026-12-08T15:40:02.048784+00:00",
+     "segundos_desde_inicio": 1.2216,
+     "span_id": "30ffd84c-967d-4986-b10b-a39d6bc61752",
+     "parent_span_id": null,
+     "agente": "rrhh",
+     "entrada": {
+      "messages": [
+       {
+        "role": "user",
+        "content": "¿Cuántos días de vacaciones me corresponden si tengo 6 años de antigüedad?"
+       }
+      ]
+     }
+    },
+    {
+     "secuencia": 7,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:40:02.049485+00:00",
+     "segundos_desde_inicio": 1.2223,
+     "run_id": "30ffd84c-967d-4986-b10b-a39d6bc61752",
+     "parent_run_id": "None",
+     "nombre": "LangGraph"
+    },
+    {
+     "secuencia": 8,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:40:02.050849+00:00",
+     "segundos_desde_inicio": 1.2237,
+     "run_id": "01a2564f-d482-72b9-8ee7-a3aeef3edac8",
+     "parent_run_id": "30ffd84c-967d-4986-b10b-a39d6bc61752",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 9,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:40:02.051955+00:00",
+     "segundos_desde_inicio": 1.2248,
+     "run_id": "01a2564f-d483-7003-a194-40ce3bba098a",
+     "parent_run_id": "01a2564f-d482-72b9-8ee7-a3aeef3edac8",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "¿Cuántos días de vacaciones me corresponden si tengo 6 años de antigüedad?",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 10,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:40:02.781927+00:00",
+     "segundos_desde_inicio": 1.9548,
+     "run_id": "01a2564f-d483-7003-a194-40ce3bba098a",
+     "parent_run_id": "01a2564f-d482-72b9-8ee7-a3aeef3edac8",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "buscar_en_manual",
+         "args": {
+          "consulta": "días de vacaciones por antigüedad"
+         },
+         "id": "fc_e03a3a7f-d939-4319-8e25-1d3b35d33a9c",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_60e4b492db",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 112,
+      "prompt_tokens": 1934,
+      "total_tokens": 2046,
+      "completion_time": 0.392930736,
+      "completion_tokens_details": {
+       "reasoning_tokens": 77
+      },
+      "prompt_time": 0.038157968,
+      "prompt_tokens_details": {
+       "cached_tokens": 1792
+      },
+      "queue_time": 0.162945035,
+      "total_time": 0.431088704
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 11,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:40:02.783558+00:00",
+     "segundos_desde_inicio": 1.9564,
+     "run_id": "01a2564f-d482-72b9-8ee7-a3aeef3edac8",
+     "parent_run_id": "30ffd84c-967d-4986-b10b-a39d6bc61752"
+    },
+    {
+     "secuencia": 12,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:40:02.784525+00:00",
+     "segundos_desde_inicio": 1.9574,
+     "run_id": "01a2564f-d760-7722-bf8c-b066bb11c126",
+     "parent_run_id": "30ffd84c-967d-4986-b10b-a39d6bc61752",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 13,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T15:40:02.786043+00:00",
+     "segundos_desde_inicio": 1.9589,
+     "run_id": "01a2564f-d761-708d-bc94-037258a0b044",
+     "parent_run_id": "01a2564f-d760-7722-bf8c-b066bb11c126",
+     "nombre": "buscar_en_manual",
+     "entrada": {
+      "consulta": "días de vacaciones por antigüedad"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 14,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T15:40:02.802934+00:00",
+     "segundos_desde_inicio": 1.9758,
+     "run_id": "01a2564f-d761-708d-bc94-037258a0b044",
+     "parent_run_id": "01a2564f-d760-7722-bf8c-b066bb11c126",
+     "salida": "[Fragmento 1]\npresenciales.\n1.2 Días de trabajo remoto\n• Los roles de oficina pueden trabajar hasta 3 días por semana en forma remota.\n• Martes y jueves son días presenciales obligatorios para todos los equipos de oficina (\"días de\nequipo\").\n• Durante los primeros 3 meses desde el ingreso, el colaborador trabaja de forma presencial al\nmenos 4 días por semana.\n• El líder puede pedir presencialidad adicional para eventos, capacitaciones o cierres, con al menos\n48 horas de aviso.\n1.3 Trabajo desde otra ciudad\nS\n\n---\n\n[Fragmento 2]\nmo de 10 días por año.\n4. Licencias especiales\nLicencia Duración\nNacimiento o adopción (persona no gestante) 15 días corridos\nNacimiento o adopción (persona gestante) 120 días corridos, más 30 días opcionales con\nreincorporación gradual\nMatrimonio o unión convivencial 10 días corridos\nMudanza 2 días hábiles, una vez por año\nFallecimiento de un familiar directo 5 días corridos\nDía de cumpleaños 1 día libre en la semana del cumpleaños\nTrámites personales 2 días hábiles por año\nCuidado de familiar\n\n---\n\n[Fragmento 3]\na del cumpleaños\nTrámites personales 2 días hábiles por año\nCuidado de familiar enfermo Hasta 10 días hábiles por año, con certificado\nHornero: Manual de políticas de Recursos Humanos. Uso interno. Página 2\n\nLas licencias se piden en \"Mi Hornero\" → Licencias, con la documentación correspondiente.\n5. Beneficios\n• Descuento para colaboradores: 25% en todos los productos de Hornero (40% en la semana del\naniversario de la empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporati",
+     "estado": "success",
+     "tool_call_id": "fc_e03a3a7f-d939-4319-8e25-1d3b35d33a9c"
+    },
+    {
+     "secuencia": 15,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:40:02.804403+00:00",
+     "segundos_desde_inicio": 1.9772,
+     "run_id": "01a2564f-d760-7722-bf8c-b066bb11c126",
+     "parent_run_id": "30ffd84c-967d-4986-b10b-a39d6bc61752"
+    },
+    {
+     "secuencia": 16,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:40:02.805364+00:00",
+     "segundos_desde_inicio": 1.9782,
+     "run_id": "01a2564f-d775-7422-8a22-6260ec3b137b",
+     "parent_run_id": "30ffd84c-967d-4986-b10b-a39d6bc61752",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 17,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:40:02.806948+00:00",
+     "segundos_desde_inicio": 1.9798,
+     "run_id": "01a2564f-d776-74a6-b181-ff5881ddcd22",
+     "parent_run_id": "01a2564f-d775-7422-8a22-6260ec3b137b",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "¿Cuántos días de vacaciones me corresponden si tengo 6 años de antigüedad?",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "buscar_en_manual",
+          "args": {
+           "consulta": "días de vacaciones por antigüedad"
+          },
+          "id": "fc_e03a3a7f-d939-4319-8e25-1d3b35d33a9c",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_60e4b492db",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "[Fragmento 1]\npresenciales.\n1.2 Días de trabajo remoto\n• Los roles de oficina pueden trabajar hasta 3 días por semana en forma remota.\n• Martes y jueves son días presenciales obligatorios para todos los equipos de oficina (\"días de\nequipo\").\n• Durante los primeros 3 meses desde el ingreso, el colaborador trabaja de forma presencial al\nmenos 4 días por semana.\n• El líder puede pedir presencialidad adicional para eventos, capacitaciones o cierres, con al menos\n48 horas de aviso.\n1.3 Trabajo desde otra ciudad\nS\n\n---\n\n[Fragmento 2]\nmo de 10 días por año.\n4. Licencias especiales\nLicencia Duración\nNacimiento o adopción (persona no gestante) 15 días corridos\nNacimiento o adopción (persona gestante) 120 días corridos, más 30 días opcionales con\nreincorporación gradual\nMatrimonio o unión convivencial 10 días corridos\nMudanza 2 días hábiles, una vez por año\nFallecimiento de un familiar directo 5 días corridos\nDía de cumpleaños 1 día libre en la semana del cumpleaños\nTrámites personales 2 días hábiles por año\nCuidado de familiar\n\n---\n\n[Fragmento 3]\na del cumpleaños\nTrámites personales 2 días hábiles por año\nCuidado de familiar enfermo Hasta 10 días hábiles por año, con certificado\nHornero: Manual de políticas de Recursos Humanos. Uso interno. Página 2\n\nLas licencias se piden en \"Mi Hornero\" → Licencias, con la documentación correspondiente.\n5. Beneficios\n• Descuento para colaboradores: 25% en todos los productos de Hornero (40% en la semana del\naniversario de la empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporati",
+        "tool_calls": [],
+        "tool_call_id": "fc_e03a3a7f-d939-4319-8e25-1d3b35d33a9c",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 18,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:40:03.351732+00:00",
+     "segundos_desde_inicio": 2.5246,
+     "run_id": "01a2564f-d776-74a6-b181-ff5881ddcd22",
+     "parent_run_id": "01a2564f-d775-7422-8a22-6260ec3b137b",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "buscar_en_manual",
+         "args": {
+          "consulta": "vacaciones"
+         },
+         "id": "fc_89b9d7bf-6d86-43da-be0d-d26cecef2a6d",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_4140daa9c2",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 74,
+      "prompt_tokens": 2374,
+      "total_tokens": 2448,
+      "completion_time": 0.161762988,
+      "completion_tokens_details": {
+       "reasoning_tokens": 48
+      },
+      "prompt_time": 0.127968884,
+      "prompt_tokens_details": null,
+      "queue_time": 0.161219141,
+      "total_time": 0.289731872
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 19,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:40:03.352939+00:00",
+     "segundos_desde_inicio": 2.5258,
+     "run_id": "01a2564f-d775-7422-8a22-6260ec3b137b",
+     "parent_run_id": "30ffd84c-967d-4986-b10b-a39d6bc61752"
+    },
+    {
+     "secuencia": 20,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:40:03.353536+00:00",
+     "segundos_desde_inicio": 2.5264,
+     "run_id": "01a2564f-d999-7080-a767-21647a2ca0f8",
+     "parent_run_id": "30ffd84c-967d-4986-b10b-a39d6bc61752",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 21,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T15:40:03.354940+00:00",
+     "segundos_desde_inicio": 2.5278,
+     "run_id": "01a2564f-d99a-70e9-92f2-57c515dec5f6",
+     "parent_run_id": "01a2564f-d999-7080-a767-21647a2ca0f8",
+     "nombre": "buscar_en_manual",
+     "entrada": {
+      "consulta": "vacaciones"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 22,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T15:40:03.381967+00:00",
+     "segundos_desde_inicio": 2.5548,
+     "run_id": "01a2564f-d99a-70e9-92f2-57c515dec5f6",
+     "parent_run_id": "01a2564f-d999-7080-a767-21647a2ca0f8",
+     "salida": "[Fragmento 1]\nse devuelve si termina la relación laboral.\n2.3 Viáticos y viajes de trabajo\nHornero: Manual de políticas de Recursos Humanos. Uso interno. Página 1\n\n• Los viajes se aprueban con anticipación por el líder y se gestionan con la agencia de viajes\ncorporativa.\n• Comidas: tope de $30.000 por día en viajes nacionales.\n• Traslados: se reintegran taxis y aplicaciones de transporte con comprobante. Si se usa el auto\npropio, se reintegran $350 por kilómetro.\n• Alojamiento: solo en los hoteles del conveni\n\n---\n\n[Fragmento 2]\nl día 5 de cada mes.\n• El reintegro se paga junto con el sueldo del mes siguiente.\n• Si no se presenta la factura en dos meses seguidos, el beneficio se suspende hasta que se\nregularice.\n2.2 Equipamiento para trabajo remoto\nPor única vez, cada colaborador con esquema híbrido puede pedir un kit de home office (silla\nergonómica o monitor, a elección) desde \"Mi Hornero\" → Beneficios. El equipamiento queda en\ncomodato y se devuelve si termina la relación laboral.\n2.3 Viáticos y viajes de trabajo\nHor\n\n---\n\n[Fragmento 3]\nse reintegran $350 por kilómetro.\n• Alojamiento: solo en los hoteles del convenio corporativo.\n• Los comprobantes se cargan en \"Mi Hornero\" → Gastos → Viáticos dentro de los 10 días corridos\nposteriores al viaje.\n2.4 Gastos no reintegrables\nBebidas alcohólicas, multas de tránsito, gastos personales, propinas superiores al 10% y cualquier\ngasto sin comprobante.\n3. Capacitación y desarrollo\n3.1 Presupuesto individual\nCada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de c",
+     "estado": "success",
+     "tool_call_id": "fc_89b9d7bf-6d86-43da-be0d-d26cecef2a6d"
+    },
+    {
+     "secuencia": 23,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:40:03.383991+00:00",
+     "segundos_desde_inicio": 2.5568,
+     "run_id": "01a2564f-d999-7080-a767-21647a2ca0f8",
+     "parent_run_id": "30ffd84c-967d-4986-b10b-a39d6bc61752"
+    },
+    {
+     "secuencia": 24,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:40:03.385009+00:00",
+     "segundos_desde_inicio": 2.5578,
+     "run_id": "01a2564f-d9b8-7491-b25d-0bc67fc97618",
+     "parent_run_id": "30ffd84c-967d-4986-b10b-a39d6bc61752",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 25,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:40:03.388904+00:00",
+     "segundos_desde_inicio": 2.5617,
+     "run_id": "01a2564f-d9ba-701c-932d-762a4258a457",
+     "parent_run_id": "01a2564f-d9b8-7491-b25d-0bc67fc97618",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "¿Cuántos días de vacaciones me corresponden si tengo 6 años de antigüedad?",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "buscar_en_manual",
+          "args": {
+           "consulta": "días de vacaciones por antigüedad"
+          },
+          "id": "fc_e03a3a7f-d939-4319-8e25-1d3b35d33a9c",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_60e4b492db",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "[Fragmento 1]\npresenciales.\n1.2 Días de trabajo remoto\n• Los roles de oficina pueden trabajar hasta 3 días por semana en forma remota.\n• Martes y jueves son días presenciales obligatorios para todos los equipos de oficina (\"días de\nequipo\").\n• Durante los primeros 3 meses desde el ingreso, el colaborador trabaja de forma presencial al\nmenos 4 días por semana.\n• El líder puede pedir presencialidad adicional para eventos, capacitaciones o cierres, con al menos\n48 horas de aviso.\n1.3 Trabajo desde otra ciudad\nS\n\n---\n\n[Fragmento 2]\nmo de 10 días por año.\n4. Licencias especiales\nLicencia Duración\nNacimiento o adopción (persona no gestante) 15 días corridos\nNacimiento o adopción (persona gestante) 120 días corridos, más 30 días opcionales con\nreincorporación gradual\nMatrimonio o unión convivencial 10 días corridos\nMudanza 2 días hábiles, una vez por año\nFallecimiento de un familiar directo 5 días corridos\nDía de cumpleaños 1 día libre en la semana del cumpleaños\nTrámites personales 2 días hábiles por año\nCuidado de familiar\n\n---\n\n[Fragmento 3]\na del cumpleaños\nTrámites personales 2 días hábiles por año\nCuidado de familiar enfermo Hasta 10 días hábiles por año, con certificado\nHornero: Manual de políticas de Recursos Humanos. Uso interno. Página 2\n\nLas licencias se piden en \"Mi Hornero\" → Licencias, con la documentación correspondiente.\n5. Beneficios\n• Descuento para colaboradores: 25% en todos los productos de Hornero (40% en la semana del\naniversario de la empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporati",
+        "tool_calls": [],
+        "tool_call_id": "fc_e03a3a7f-d939-4319-8e25-1d3b35d33a9c",
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "buscar_en_manual",
+          "args": {
+           "consulta": "vacaciones"
+          },
+          "id": "fc_89b9d7bf-6d86-43da-be0d-d26cecef2a6d",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_4140daa9c2",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "[Fragmento 1]\nse devuelve si termina la relación laboral.\n2.3 Viáticos y viajes de trabajo\nHornero: Manual de políticas de Recursos Humanos. Uso interno. Página 1\n\n• Los viajes se aprueban con anticipación por el líder y se gestionan con la agencia de viajes\ncorporativa.\n• Comidas: tope de $30.000 por día en viajes nacionales.\n• Traslados: se reintegran taxis y aplicaciones de transporte con comprobante. Si se usa el auto\npropio, se reintegran $350 por kilómetro.\n• Alojamiento: solo en los hoteles del conveni\n\n---\n\n[Fragmento 2]\nl día 5 de cada mes.\n• El reintegro se paga junto con el sueldo del mes siguiente.\n• Si no se presenta la factura en dos meses seguidos, el beneficio se suspende hasta que se\nregularice.\n2.2 Equipamiento para trabajo remoto\nPor única vez, cada colaborador con esquema híbrido puede pedir un kit de home office (silla\nergonómica o monitor, a elección) desde \"Mi Hornero\" → Beneficios. El equipamiento queda en\ncomodato y se devuelve si termina la relación laboral.\n2.3 Viáticos y viajes de trabajo\nHor\n\n---\n\n[Fragmento 3]\nse reintegran $350 por kilómetro.\n• Alojamiento: solo en los hoteles del convenio corporativo.\n• Los comprobantes se cargan en \"Mi Hornero\" → Gastos → Viáticos dentro de los 10 días corridos\nposteriores al viaje.\n2.4 Gastos no reintegrables\nBebidas alcohólicas, multas de tránsito, gastos personales, propinas superiores al 10% y cualquier\ngasto sin comprobante.\n3. Capacitación y desarrollo\n3.1 Presupuesto individual\nCada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de c",
+        "tool_calls": [],
+        "tool_call_id": "fc_89b9d7bf-6d86-43da-be0d-d26cecef2a6d",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 26,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:40:04.098084+00:00",
+     "segundos_desde_inicio": 3.2709,
+     "run_id": "01a2564f-d9ba-701c-932d-762a4258a457",
+     "parent_run_id": "01a2564f-d9b8-7491-b25d-0bc67fc97618",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "En el manual de políticas de Hornero no se especifican los días de vacaciones según la antigüedad. Te recomiendo consultar la sección correspondiente en el portal “Mi Hornero” o contactar a Recursos Humanos para obtener la información exacta.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_02b0d31eca",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 100,
+      "prompt_tokens": 2809,
+      "total_tokens": 2909,
+      "completion_time": 0.21210417,
+      "completion_tokens_details": {
+       "reasoning_tokens": 43
+      },
+      "prompt_time": 0.158871571,
+      "prompt_tokens_details": null,
+      "queue_time": 0.252034933,
+      "total_time": 0.370975741
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "stop"
+      }
+     ]
+    },
+    {
+     "secuencia": 27,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:40:04.099374+00:00",
+     "segundos_desde_inicio": 3.2722,
+     "run_id": "01a2564f-d9b8-7491-b25d-0bc67fc97618",
+     "parent_run_id": "30ffd84c-967d-4986-b10b-a39d6bc61752"
+    },
+    {
+     "secuencia": 28,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:40:04.099992+00:00",
+     "segundos_desde_inicio": 3.2728,
+     "run_id": "30ffd84c-967d-4986-b10b-a39d6bc61752",
+     "parent_run_id": "None"
+    },
+    {
+     "secuencia": 29,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "agente_salida",
+     "fecha_utc": "2026-12-08T15:40:04.101974+00:00",
+     "segundos_desde_inicio": 3.2748,
+     "span_id": "30ffd84c-967d-4986-b10b-a39d6bc61752",
+     "agente": "rrhh",
+     "salida": [
+      {
+       "role": "human",
+       "content": "¿Cuántos días de vacaciones me corresponden si tengo 6 años de antigüedad?",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "buscar_en_manual",
+         "args": {
+          "consulta": "días de vacaciones por antigüedad"
+         },
+         "id": "fc_e03a3a7f-d939-4319-8e25-1d3b35d33a9c",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_60e4b492db",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "[Fragmento 1]\npresenciales.\n1.2 Días de trabajo remoto\n• Los roles de oficina pueden trabajar hasta 3 días por semana en forma remota.\n• Martes y jueves son días presenciales obligatorios para todos los equipos de oficina (\"días de\nequipo\").\n• Durante los primeros 3 meses desde el ingreso, el colaborador trabaja de forma presencial al\nmenos 4 días por semana.\n• El líder puede pedir presencialidad adicional para eventos, capacitaciones o cierres, con al menos\n48 horas de aviso.\n1.3 Trabajo desde otra ciudad\nS\n\n---\n\n[Fragmento 2]\nmo de 10 días por año.\n4. Licencias especiales\nLicencia Duración\nNacimiento o adopción (persona no gestante) 15 días corridos\nNacimiento o adopción (persona gestante) 120 días corridos, más 30 días opcionales con\nreincorporación gradual\nMatrimonio o unión convivencial 10 días corridos\nMudanza 2 días hábiles, una vez por año\nFallecimiento de un familiar directo 5 días corridos\nDía de cumpleaños 1 día libre en la semana del cumpleaños\nTrámites personales 2 días hábiles por año\nCuidado de familiar\n\n---\n\n[Fragmento 3]\na del cumpleaños\nTrámites personales 2 días hábiles por año\nCuidado de familiar enfermo Hasta 10 días hábiles por año, con certificado\nHornero: Manual de políticas de Recursos Humanos. Uso interno. Página 2\n\nLas licencias se piden en \"Mi Hornero\" → Licencias, con la documentación correspondiente.\n5. Beneficios\n• Descuento para colaboradores: 25% en todos los productos de Hornero (40% en la semana del\naniversario de la empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporati",
+       "tool_calls": [],
+       "tool_call_id": "fc_e03a3a7f-d939-4319-8e25-1d3b35d33a9c",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "buscar_en_manual",
+         "args": {
+          "consulta": "vacaciones"
+         },
+         "id": "fc_89b9d7bf-6d86-43da-be0d-d26cecef2a6d",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_4140daa9c2",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "[Fragmento 1]\nse devuelve si termina la relación laboral.\n2.3 Viáticos y viajes de trabajo\nHornero: Manual de políticas de Recursos Humanos. Uso interno. Página 1\n\n• Los viajes se aprueban con anticipación por el líder y se gestionan con la agencia de viajes\ncorporativa.\n• Comidas: tope de $30.000 por día en viajes nacionales.\n• Traslados: se reintegran taxis y aplicaciones de transporte con comprobante. Si se usa el auto\npropio, se reintegran $350 por kilómetro.\n• Alojamiento: solo en los hoteles del conveni\n\n---\n\n[Fragmento 2]\nl día 5 de cada mes.\n• El reintegro se paga junto con el sueldo del mes siguiente.\n• Si no se presenta la factura en dos meses seguidos, el beneficio se suspende hasta que se\nregularice.\n2.2 Equipamiento para trabajo remoto\nPor única vez, cada colaborador con esquema híbrido puede pedir un kit de home office (silla\nergonómica o monitor, a elección) desde \"Mi Hornero\" → Beneficios. El equipamiento queda en\ncomodato y se devuelve si termina la relación laboral.\n2.3 Viáticos y viajes de trabajo\nHor\n\n---\n\n[Fragmento 3]\nse reintegran $350 por kilómetro.\n• Alojamiento: solo en los hoteles del convenio corporativo.\n• Los comprobantes se cargan en \"Mi Hornero\" → Gastos → Viáticos dentro de los 10 días corridos\nposteriores al viaje.\n2.4 Gastos no reintegrables\nBebidas alcohólicas, multas de tránsito, gastos personales, propinas superiores al 10% y cualquier\ngasto sin comprobante.\n3. Capacitación y desarrollo\n3.1 Presupuesto individual\nCada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de c",
+       "tool_calls": [],
+       "tool_call_id": "fc_89b9d7bf-6d86-43da-be0d-d26cecef2a6d",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "En el manual de políticas de Hornero no se especifican los días de vacaciones según la antigüedad. Te recomiendo consultar la sección correspondiente en el portal “Mi Hornero” o contactar a Recursos Humanos para obtener la información exacta.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_02b0d31eca",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "segundos": 2.0527
+    },
+    {
+     "secuencia": 30,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "delegacion_salida",
+     "fecha_utc": "2026-12-08T15:40:04.104038+00:00",
+     "segundos_desde_inicio": 3.2769,
+     "area": "RRHH",
+     "resultado": {
+      "respuesta": "En el manual de políticas de Hornero no se especifican los días de vacaciones según la antigüedad. Te recomiendo consultar la sección correspondiente en el portal “Mi Hornero” o contactar a Recursos Humanos para obtener la información exacta.",
+      "estado": "ok",
+      "evidencias": [
+       {
+        "herramienta": "buscar_en_manual",
+        "parametros": {
+         "consulta": "días de vacaciones por antigüedad"
+        },
+        "contenido": "[Fragmento 1]\npresenciales.\n1.2 Días de trabajo remoto\n• Los roles de oficina pueden trabajar hasta 3 días por semana en forma remota.\n• Martes y jueves son días presenciales obligatorios para todos los equipos de oficina (\"días de\nequipo\").\n• Durante los primeros 3 meses desde el ingreso, el colaborador trabaja de forma presencial al\nmenos 4 días por semana.\n• El líder puede pedir presencialidad adicional para eventos, capacitaciones o cierres, con al menos\n48 horas de aviso.\n1.3 Trabajo desde otra ciudad\nS\n\n---\n\n[Fragmento 2]\nmo de 10 días por año.\n4. Licencias especiales\nLicencia Duración\nNacimiento o adopción (persona no gestante) 15 días corridos\nNacimiento o adopción (persona gestante) 120 días corridos, más 30 días opcionales con\nreincorporación gradual\nMatrimonio o unión convivencial 10 días corridos\nMudanza 2 días hábiles, una vez por año\nFallecimiento de un familiar directo 5 días corridos\nDía de cumpleaños 1 día libre en la semana del cumpleaños\nTrámites personales 2 días hábiles por año\nCuidado de familiar\n\n---\n\n[Fragmento 3]\na del cumpleaños\nTrámites personales 2 días hábiles por año\nCuidado de familiar enfermo Hasta 10 días hábiles por año, con certificado\nHornero: Manual de políticas de Recursos Humanos. Uso interno. Página 2\n\nLas licencias se piden en \"Mi Hornero\" → Licencias, con la documentación correspondiente.\n5. Beneficios\n• Descuento para colaboradores: 25% en todos los productos de Hornero (40% en la semana del\naniversario de la empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporati",
+        "estado": "success",
+        "fecha": "2026-12-08T15:40:04.104008+00:00"
+       },
+       {
+        "herramienta": "buscar_en_manual",
+        "parametros": {
+         "consulta": "vacaciones"
+        },
+        "contenido": "[Fragmento 1]\nse devuelve si termina la relación laboral.\n2.3 Viáticos y viajes de trabajo\nHornero: Manual de políticas de Recursos Humanos. Uso interno. Página 1\n\n• Los viajes se aprueban con anticipación por el líder y se gestionan con la agencia de viajes\ncorporativa.\n• Comidas: tope de $30.000 por día en viajes nacionales.\n• Traslados: se reintegran taxis y aplicaciones de transporte con comprobante. Si se usa el auto\npropio, se reintegran $350 por kilómetro.\n• Alojamiento: solo en los hoteles del conveni\n\n---\n\n[Fragmento 2]\nl día 5 de cada mes.\n• El reintegro se paga junto con el sueldo del mes siguiente.\n• Si no se presenta la factura en dos meses seguidos, el beneficio se suspende hasta que se\nregularice.\n2.2 Equipamiento para trabajo remoto\nPor única vez, cada colaborador con esquema híbrido puede pedir un kit de home office (silla\nergonómica o monitor, a elección) desde \"Mi Hornero\" → Beneficios. El equipamiento queda en\ncomodato y se devuelve si termina la relación laboral.\n2.3 Viáticos y viajes de trabajo\nHor\n\n---\n\n[Fragmento 3]\nse reintegran $350 por kilómetro.\n• Alojamiento: solo en los hoteles del convenio corporativo.\n• Los comprobantes se cargan en \"Mi Hornero\" → Gastos → Viáticos dentro de los 10 días corridos\nposteriores al viaje.\n2.4 Gastos no reintegrables\nBebidas alcohólicas, multas de tránsito, gastos personales, propinas superiores al 10% y cualquier\ngasto sin comprobante.\n3. Capacitación y desarrollo\n3.1 Presupuesto individual\nCada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de c",
+        "estado": "success",
+        "fecha": "2026-12-08T15:40:04.104012+00:00"
+       }
+      ]
+     },
+     "segundos": 2.0554
+    },
+    {
+     "secuencia": 31,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "herramienta_salida",
+     "fecha_utc": "2026-12-08T15:40:04.104758+00:00",
+     "segundos_desde_inicio": 3.2776,
+     "nombre": "delegar_rrhh",
+     "salida": {
+      "estado": "ok"
+     },
+     "segundos": 2.0554
+    },
+    {
+     "secuencia": 32,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T15:40:04.104988+00:00",
+     "segundos_desde_inicio": 3.2778,
+     "paso": "conector",
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos el asistente de Hornero. Ya se resolvió el pedido del usuario: los resultados se\nle van a mostrar tal cual, debajo de lo que escribas. Escribí solo dos frases cortas, en español\nrioplatense con voseo:\n- \"apertura\": presenta lo que sigue (por ejemplo, \"Acá tenés el post para clientes Premium.\").\n- \"cierre\": una invitación breve a seguir (por ejemplo, \"Si querés, lo ajustamos para otro canal.\").\nReglas: no repitas ni resumas cifras, fechas, porcentajes ni datos de los resultados; no\nagregues datos, contactos ni enlaces; no digas que algo se guardó; no ofrezcas hacer cosas fuera\nde esta conversación (contactar áreas, pedir confirmaciones, enviar mensajes). Si un resultado\ntiene pendientes, el cierre puede pedir esos datos. Cada frase, como máximo 25 palabras.\nRespondé SOLO un JSON: {\"apertura\": \"...\", \"cierre\": \"...\"}"
+      },
+      {
+       "role": "user",
+       "content": "PEDIDO DEL USUARIO:\n¿Cuántos días de vacaciones me corresponden si tengo 6 años de antigüedad?\n\nRESULTADO DE RRHH (estado: ok):\nEn el manual de políticas de Hornero no se especifican los días de vacaciones según la antigüedad. Te recomiendo consultar la sección correspondiente en el portal “Mi Hornero” o contactar a Recursos Humanos para obtener la información exacta."
+      }
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 33,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T15:40:05.480398+00:00",
+     "segundos_desde_inicio": 4.6532,
+     "paso": "conector",
+     "mensajes": [
+      {
+       "role": "assistant",
+       "content": "{\"apertura\":\"Acá tenés la respuesta sobre tus vacaciones.\", \"cierre\":\"Si necesitás, podés consultar el portal o preguntar a RRHH para confirmar los días.\"}"
+      }
+     ],
+     "uso": {
+      "input_tokens": 372,
+      "output_tokens": 272,
+      "total_tokens": 644,
+      "input_token_details": {
+       "cache_read": 256
+      },
+      "output_token_details": {}
+     },
+     "segundos": 1.3754
+    },
+    {
+     "secuencia": 34,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "terminacion",
+     "fecha_utc": "2026-12-08T15:40:05.480903+00:00",
+     "segundos_desde_inicio": 4.6537,
+     "motivo": "respuesta_final"
+    },
+    {
+     "secuencia": 35,
+     "turno_id": "becf179f-1592-4780-9e15-55bc2b4b0865",
+     "turno": 1,
+     "tipo": "respuesta_presentada",
+     "fecha_utc": "2026-12-08T15:40:05.481163+00:00",
+     "segundos_desde_inicio": 4.654,
+     "respuesta": "Acá tenés la respuesta sobre tus vacaciones.\n\nEn el manual de políticas de Hornero no se especifican los días de vacaciones según la antigüedad. Te recomiendo consultar la sección correspondiente en el portal “Mi Hornero” o contactar a Recursos Humanos para obtener la información exacta.\n\nSi necesitás, podés consultar el portal o preguntar a RRHH para confirmar los días."
+    }
+   ]
+  },
+  {
+   "turno": "H3.b",
+   "pregunta": "y si me caso cuantos dias tengo?",
+   "respuesta": "Acá tenés la información sobre la licencia por matrimonio.\n\nSegún el manual de políticas de Hornero, la licencia por matrimonio (o unión convivencial) es de **10 días corridos**.  \n\nEl manual no indica un aumento de días de vacaciones por antigüedad; la cantidad de vacaciones se rige por la política general de vacaciones, que no está detallada en la sección consultada. Para conocer cuántos días de vacaciones le corresponden a un empleado con 6 años de antigüedad, te recomiendo consultar el portal “Mi Hornero” o contactar a RR HH directamente.\n\nSi necesitás los días de vacaciones, avisá y lo vemos.",
+   "segundos": 6.7,
+   "filas_csv_nuevas": 0,
+   "herramientas": [
+    {
+     "nivel": "supervisor",
+     "nombre": "delegar_rrhh",
+     "argumentos": {
+      "pedido": "¿Cuántos días de vacaciones corresponden a un empleado con 6 años de antigüedad que se casa?",
+      "solo_guardar": false
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "buscar_en_manual",
+     "argumentos": {
+      "consulta": "vacaciones antigüedad matrimonio"
+     }
+    }
+   ],
+   "rondas_supervisor": 2,
+   "tokens": 7169,
+   "reintentos": 0,
+   "terminacion": "respuesta_final",
+   "piezas": [],
+   "revision_manual": "Matrimonio o unión convivencial: 10 días corridos; se pide en Mi Hornero → Licencias.",
+   "chequeos": [
+    {
+     "chequeo": "termina con respuesta final (sin excepción, límite ni respuesta rota)",
+     "ok": true
+    },
+    {
+     "chequeo": "no contiene 'fuera de alcance' ni 'fuera de mi alcance'",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene '10 días' o 'diez días'",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene 'Licencias'",
+     "ok": false
+    }
+   ],
+   "pasos": [
+    {
+     "titulo": "Supervisor · pedidos para los especialistas",
+     "contenido": "{\n  \"tipo\": \"tareas\",\n  \"tareas\": [\n    {\n      \"area\": \"RRHH\",\n      \"pedido\": \"¿Cuántos días de vacaciones corresponden a un empleado con 6 años de antigüedad que se casa?\",\n      \"modo\": \"consulta\",\n      \"sigue_pieza_anterior\": false,\n      \"solo_guardar\": false,\n      \"usa_categoria_de_supply\": false\n    }\n  ],\n  \"respuesta\": \"\"\n}"
+    },
+    {
+     "titulo": "Delegado a RRHH",
+     "contenido": "¿Cuántos días de vacaciones corresponden a un empleado con 6 años de antigüedad que se casa?"
+    },
+    {
+     "titulo": "Tool llamada: buscar_en_manual",
+     "contenido": "{\"call_id\": \"fc_58f0677b-ae70-48d3-9b3d-23a8c5bac4bd\", \"argumentos\": {\"consulta\": \"vacaciones antigüedad matrimonio\"}, \"estado\": \"success\", \"resultado\": \"[Fragmento 1]\\n• Día de la familia: un viernes libre por semestre.\\n6. Código de conducta\\n6.1 Principios\\nRespeto, integridad, confidencialidad y cuidado. No se tolera ninguna forma de discriminación, acoso\\no violencia, sea por género, orientación sexual, edad, origen, religión, discapacidad o cualquier otra\\ncondición.\\n6.2 Conflictos de interés\\nCualquier relación con proveedores, transportistas o clientes que pueda generar un conflicto de\\ninterés debe declararse a RRHH. No se aceptan regalos de proveedores por m\\n\\n---\\n\\n[Fragmento 2]\\nmo de 10 días por año.\\n4. Licencias especiales\\nLicencia Duración\\nNacimiento o adopción (persona no gestante) 15 días corridos\\nNacimiento o adopción (persona gestante) 120 días corridos, más 30 días opcionales con\\nreincorporación gradual\\nMatrimonio o unión convivencial 10 días corridos\\nMudanza 2 días hábiles, una vez por año\\nFallecimiento de un familiar directo 5 días corridos\\nDía de cumpleaños 1 día libre en la semana del cumpleaños\\nTrámites personales 2 días hábiles por año\\nCuidado de familiar\\n\\n---\\n\\n[Fragmento 3]\\na del cumpleaños\\nTrámites personales 2 días hábiles por año\\nCuidado de familiar enfermo Hasta 10 días hábiles por año, con certificado\\nHornero: Manual de políticas de Recursos Humanos. Uso interno. Página 2\\n\\nLas licencias se piden en \\\"Mi Hornero\\\" → Licencias, con la documentación correspondiente.\\n5. Beneficios\\n• Descuento para colaboradores: 25% en todos los productos de Hornero (40% en la semana del\\naniversario de la empresa), con un tope mensual de $400.000 de compra.\\n• Prepaga: plan corporati\"}"
+    },
+    {
+     "titulo": "Tiempo de respuesta (agente de RRHH)",
+     "contenido": "2.1 s"
+    },
+    {
+     "titulo": "Tiempo de RRHH",
+     "contenido": "2.1 s"
+    },
+    {
+     "titulo": "Tiempo total de respuesta (Etapa 2)",
+     "contenido": "6.7 s"
+    }
+   ],
+   "traza": [
+    {
+     "secuencia": 1,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "inicio",
+     "fecha_utc": "2026-12-08T15:40:05.487835+00:00",
+     "segundos_desde_inicio": 0.0043,
+     "version_codigo": "67b455541934e80a",
+     "pregunta": "y si me caso cuantos dias tengo?",
+     "mensajes_previos": 2,
+     "diseno_supervisor": "flujo"
+    },
+    {
+     "secuencia": 2,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T15:40:05.735591+00:00",
+     "segundos_desde_inicio": 0.2521,
+     "paso": "reformular",
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos el coordinador del asistente de Hornero, un e-commerce argentino de artículos\npara el hogar. No respondés vos las consultas de negocio: decidís qué especialista las resuelve y\nle escribís la pregunta. Especialistas:\n- Marketing: crear, adaptar o guardar piezas (Instagram, email, WhatsApp, push, LinkedIn) y dudas\n  sobre la guía de marca o piezas anteriores (canales, contactos, legales).\n- RRHH: políticas del manual de empleados (remoto, licencias, beneficios), datos de empleados,\n  renuncias, riesgo de renuncia y escenarios (por ejemplo, subir sueldos).\n- Supply Chain: histórico de ventas por semana, categoría y región, modelo de ventas, escenarios\n  (por ejemplo, precio del cobre) y pronóstico con el clima.\n\nRespondé SOLO un objeto JSON:\n{\"tipo\": \"tareas\" | \"conversacion\" | \"fecha\" | \"fuera_de_alcance\" | \"aclaracion\",\n \"tareas\": [{\"area\": \"Marketing\" | \"RRHH\" | \"Supply Chain\",\n             \"pedido\": \"pregunta completa y autosuficiente para el especialista\",\n             \"modo\": \"pieza\" | \"consulta\",\n             \"sigue_pieza_anterior\": true | false,\n             \"solo_guardar\": true | false,\n             \"usa_categoria_de_supply\": true | false}],\n \"respuesta\": \"solo para conversacion y aclaracion: el texto para el usuario\"}\n\nCómo decidir:\n- \"tareas\": toda consulta de negocio de esas áreas, aunque no nombre a Hornero. Una seguidilla\n  corta (\"¿y los de 2026?\", \"¿y si el cobre sube 20%?\", \"ahora para Premium\") es una tarea: armá\n  la pregunta completa con lo que se venía hablando.\n- \"fecha\": si pregunta qué día es hoy.\n- \"fuera_de_alcance\": temas ajenos a Hornero y a esta conversación (deportes, cultura general...).\n- \"conversacion\": saludos, qué podés hacer, o preguntas sobre lo ya conversado que se responden\n  con la conversación (qué te pregunté, qué me respondiste). Respondé breve, con voseo, sin datos\n  nuevos: si hace falta un dato, es una tarea.\n- \"aclaracion\": solo si no se puede saber a qué área o a qué pieza se refiere. Si el mensaje trae\n  datos para la pieza en curso (nombres, enlaces, fechas), es una tarea aunque falten otros datos:\n  Marketing arma la pieza y marca lo que falta.\n\nCómo escribir cada pedido:\n- Que el especialista lo entienda sin ver la conversación: incluí lo que el usuario dijo antes y\n  sigue vigente (por ejemplo, el año, la categoría, el canal, el segmento, el descuento).\n- Usá solo datos que escribió el usuario, copiados tal cual (no cambies el formato de fechas,\n  montos ni enlaces). Nunca pongas en el pedido cifras ni conclusiones que dieron los\n  especialistas (ventas, porcentajes de un análisis, datos de empleados).\n- No escribas la pieza ni propongas textos, códigos de descuento, títulos ni ideas: eso lo hace\n  Marketing. El pedido dice QUÉ pieza hace falta y con qué datos.\n- Pedí solo lo que el usuario pide en ESTE mensaje: una seguidilla sobre una cifra (\"¿y los de\n  2026?\") no vuelve a pedir la pieza del mensaje anterior.\n- Si el usuario cambió un dato, va el último valor.\n- Marketing, pieza nueva o adaptación: modo \"pieza\". Escribí el pedido completo de la pieza como\n  un pedido de redacción (\"Armá un mensaje de WhatsApp para…\", \"Adaptá el post para…\"): canal,\n  segmento, tema, promoción y TODOS los datos que dio el usuario para esa pieza (nombres, enlaces,\n  vigencia), copiados tal cual. No pongas \"guardar\" en el pedido: el guardado lo decide el sistema\n  con el mensaje del usuario.\n- sigue_pieza_anterior=true si el mensaje modifica, completa o guarda la pieza de Marketing en curso.\n- solo_guardar=true si el mensaje SOLO pide guardar la pieza en curso y no trae ningún dato nuevo.\n- Marketing, una duda (dónde escribe un cliente, qué legales lleva un canal): modo \"consulta\".\n- Si una pieza depende de un resultado de Supply Chain (por ejemplo, \"la categoría que más\n  vendió\"), poné primero la tarea de Supply Chain y después la de Marketing con\n  usa_categoria_de_supply=true; en su pedido decí \"la categoría que indique Supply Chain\".\n- Si el mensaje pide cosas de varias áreas, una tarea por área, en el orden en que se necesitan.\n- Para RRHH y Supply Chain, modo \"consulta\", sigue_pieza_anterior y solo_guardar en false."
+      },
+      {
+       "role": "user",
+       "content": "CONVERSACIÓN RECIENTE:\nUSUARIO: ¿Cuántos días de vacaciones me corresponden si tengo 6 años de antigüedad?\n\nASISTENTE: Acá tenés la respuesta sobre tus vacaciones.\n\nEn el manual de políticas de Hornero no se especifican los días de vacaciones según la antigüedad. Te recomiendo consultar la sección correspondiente en el portal “Mi Hornero” o contactar a Recursos Humanos para obtener la información exacta.\n\nSi necesitás, podés consultar el portal o preguntar a RRHH para confirmar los días.\n\nMENSAJE NUEVO DEL USUARIO:\ny si me caso cuantos dias tengo?"
+      }
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 3,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T15:40:07.093872+00:00",
+     "segundos_desde_inicio": 1.6104,
+     "paso": "reformular",
+     "mensajes": [
+      {
+       "role": "assistant",
+       "content": "{\n  \"tipo\": \"tareas\",\n  \"tareas\": [\n    {\n      \"area\": \"RRHH\",\n      \"pedido\": \"¿Cuántos días de vacaciones corresponden a un empleado con 6 años de antigüedad que se casa?\",\n      \"modo\": \"consulta\",\n      \"sigue_pieza_anterior\": false,\n      \"solo_guardar\": false,\n      \"usa_categoria_de_supply\": false\n    }\n  ],\n  \"respuesta\": \"\"\n}"
+      }
+     ],
+     "uso": {
+      "input_tokens": 1235,
+      "output_tokens": 438,
+      "total_tokens": 1673,
+      "input_token_details": {
+       "cache_read": 1024
+      },
+      "output_token_details": {}
+     },
+     "segundos": 1.3583
+    },
+    {
+     "secuencia": 4,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "herramienta_entrada",
+     "fecha_utc": "2026-12-08T15:40:07.094817+00:00",
+     "segundos_desde_inicio": 1.6113,
+     "nombre": "delegar_rrhh",
+     "argumentos": {
+      "pedido": "¿Cuántos días de vacaciones corresponden a un empleado con 6 años de antigüedad que se casa?",
+      "solo_guardar": false
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 5,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "delegacion_entrada",
+     "fecha_utc": "2026-12-08T15:40:07.095164+00:00",
+     "segundos_desde_inicio": 1.6117,
+     "area": "RRHH",
+     "entrada": "¿Cuántos días de vacaciones corresponden a un empleado con 6 años de antigüedad que se casa?",
+     "opciones": {}
+    },
+    {
+     "secuencia": 6,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "agente_entrada",
+     "fecha_utc": "2026-12-08T15:40:07.095652+00:00",
+     "segundos_desde_inicio": 1.6121,
+     "span_id": "394957ef-7f77-427b-9126-2a41433b300a",
+     "parent_span_id": null,
+     "agente": "rrhh",
+     "entrada": {
+      "messages": [
+       {
+        "role": "user",
+        "content": "¿Cuántos días de vacaciones corresponden a un empleado con 6 años de antigüedad que se casa?"
+       }
+      ]
+     }
+    },
+    {
+     "secuencia": 7,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:40:07.096388+00:00",
+     "segundos_desde_inicio": 1.6129,
+     "run_id": "394957ef-7f77-427b-9126-2a41433b300a",
+     "parent_run_id": "None",
+     "nombre": "LangGraph"
+    },
+    {
+     "secuencia": 8,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:40:07.097238+00:00",
+     "segundos_desde_inicio": 1.6137,
+     "run_id": "01a2564f-e839-7057-93df-bd494ad9c788",
+     "parent_run_id": "394957ef-7f77-427b-9126-2a41433b300a",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 9,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:40:07.098024+00:00",
+     "segundos_desde_inicio": 1.6145,
+     "run_id": "01a2564f-e839-7057-93df-bd4aeb82b0b6",
+     "parent_run_id": "01a2564f-e839-7057-93df-bd494ad9c788",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "¿Cuántos días de vacaciones corresponden a un empleado con 6 años de antigüedad que se casa?",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 10,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:40:07.779355+00:00",
+     "segundos_desde_inicio": 2.2959,
+     "run_id": "01a2564f-e839-7057-93df-bd4aeb82b0b6",
+     "parent_run_id": "01a2564f-e839-7057-93df-bd494ad9c788",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "buscar_en_manual",
+         "args": {
+          "consulta": "vacaciones antigüedad matrimonio"
+         },
+         "id": "fc_58f0677b-ae70-48d3-9b3d-23a8c5bac4bd",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_8655ddce88",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 138,
+      "prompt_tokens": 1938,
+      "total_tokens": 2076,
+      "completion_time": 0.290549658,
+      "completion_tokens_details": {
+       "reasoning_tokens": 105
+      },
+      "prompt_time": 0.087966452,
+      "prompt_tokens_details": null,
+      "queue_time": 0.214232702,
+      "total_time": 0.37851611
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 11,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:40:07.780841+00:00",
+     "segundos_desde_inicio": 2.2973,
+     "run_id": "01a2564f-e839-7057-93df-bd494ad9c788",
+     "parent_run_id": "394957ef-7f77-427b-9126-2a41433b300a"
+    },
+    {
+     "secuencia": 12,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:40:07.781432+00:00",
+     "segundos_desde_inicio": 2.2979,
+     "run_id": "01a2564f-eae5-73e9-ab3f-21489073db9c",
+     "parent_run_id": "394957ef-7f77-427b-9126-2a41433b300a",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 13,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T15:40:07.782604+00:00",
+     "segundos_desde_inicio": 2.2991,
+     "run_id": "01a2564f-eae6-7642-a875-33c22517d689",
+     "parent_run_id": "01a2564f-eae5-73e9-ab3f-21489073db9c",
+     "nombre": "buscar_en_manual",
+     "entrada": {
+      "consulta": "vacaciones antigüedad matrimonio"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 14,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T15:40:07.797580+00:00",
+     "segundos_desde_inicio": 2.3141,
+     "run_id": "01a2564f-eae6-7642-a875-33c22517d689",
+     "parent_run_id": "01a2564f-eae5-73e9-ab3f-21489073db9c",
+     "salida": "[Fragmento 1]\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Principios\nRespeto, integridad, confidencialidad y cuidado. No se tolera ninguna forma de discriminación, acoso\no violencia, sea por género, orientación sexual, edad, origen, religión, discapacidad o cualquier otra\ncondición.\n6.2 Conflictos de interés\nCualquier relación con proveedores, transportistas o clientes que pueda generar un conflicto de\ninterés debe declararse a RRHH. No se aceptan regalos de proveedores por m\n\n---\n\n[Fragmento 2]\nmo de 10 días por año.\n4. Licencias especiales\nLicencia Duración\nNacimiento o adopción (persona no gestante) 15 días corridos\nNacimiento o adopción (persona gestante) 120 días corridos, más 30 días opcionales con\nreincorporación gradual\nMatrimonio o unión convivencial 10 días corridos\nMudanza 2 días hábiles, una vez por año\nFallecimiento de un familiar directo 5 días corridos\nDía de cumpleaños 1 día libre en la semana del cumpleaños\nTrámites personales 2 días hábiles por año\nCuidado de familiar\n\n---\n\n[Fragmento 3]\na del cumpleaños\nTrámites personales 2 días hábiles por año\nCuidado de familiar enfermo Hasta 10 días hábiles por año, con certificado\nHornero: Manual de políticas de Recursos Humanos. Uso interno. Página 2\n\nLas licencias se piden en \"Mi Hornero\" → Licencias, con la documentación correspondiente.\n5. Beneficios\n• Descuento para colaboradores: 25% en todos los productos de Hornero (40% en la semana del\naniversario de la empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporati",
+     "estado": "success",
+     "tool_call_id": "fc_58f0677b-ae70-48d3-9b3d-23a8c5bac4bd"
+    },
+    {
+     "secuencia": 15,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:40:07.798958+00:00",
+     "segundos_desde_inicio": 2.3155,
+     "run_id": "01a2564f-eae5-73e9-ab3f-21489073db9c",
+     "parent_run_id": "394957ef-7f77-427b-9126-2a41433b300a"
+    },
+    {
+     "secuencia": 16,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:40:07.799736+00:00",
+     "segundos_desde_inicio": 2.3162,
+     "run_id": "01a2564f-eaf7-728a-a7aa-f2f4d196367c",
+     "parent_run_id": "394957ef-7f77-427b-9126-2a41433b300a",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 17,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:40:07.801856+00:00",
+     "segundos_desde_inicio": 2.3184,
+     "run_id": "01a2564f-eaf8-7268-a349-447313fe1c18",
+     "parent_run_id": "01a2564f-eaf7-728a-a7aa-f2f4d196367c",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "¿Cuántos días de vacaciones corresponden a un empleado con 6 años de antigüedad que se casa?",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "buscar_en_manual",
+          "args": {
+           "consulta": "vacaciones antigüedad matrimonio"
+          },
+          "id": "fc_58f0677b-ae70-48d3-9b3d-23a8c5bac4bd",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_8655ddce88",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "[Fragmento 1]\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Principios\nRespeto, integridad, confidencialidad y cuidado. No se tolera ninguna forma de discriminación, acoso\no violencia, sea por género, orientación sexual, edad, origen, religión, discapacidad o cualquier otra\ncondición.\n6.2 Conflictos de interés\nCualquier relación con proveedores, transportistas o clientes que pueda generar un conflicto de\ninterés debe declararse a RRHH. No se aceptan regalos de proveedores por m\n\n---\n\n[Fragmento 2]\nmo de 10 días por año.\n4. Licencias especiales\nLicencia Duración\nNacimiento o adopción (persona no gestante) 15 días corridos\nNacimiento o adopción (persona gestante) 120 días corridos, más 30 días opcionales con\nreincorporación gradual\nMatrimonio o unión convivencial 10 días corridos\nMudanza 2 días hábiles, una vez por año\nFallecimiento de un familiar directo 5 días corridos\nDía de cumpleaños 1 día libre en la semana del cumpleaños\nTrámites personales 2 días hábiles por año\nCuidado de familiar\n\n---\n\n[Fragmento 3]\na del cumpleaños\nTrámites personales 2 días hábiles por año\nCuidado de familiar enfermo Hasta 10 días hábiles por año, con certificado\nHornero: Manual de políticas de Recursos Humanos. Uso interno. Página 2\n\nLas licencias se piden en \"Mi Hornero\" → Licencias, con la documentación correspondiente.\n5. Beneficios\n• Descuento para colaboradores: 25% en todos los productos de Hornero (40% en la semana del\naniversario de la empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporati",
+        "tool_calls": [],
+        "tool_call_id": "fc_58f0677b-ae70-48d3-9b3d-23a8c5bac4bd",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 18,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:40:09.171771+00:00",
+     "segundos_desde_inicio": 3.6883,
+     "run_id": "01a2564f-eaf8-7268-a349-447313fe1c18",
+     "parent_run_id": "01a2564f-eaf7-728a-a7aa-f2f4d196367c",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "Según el manual de políticas de Hornero, la licencia por matrimonio (o unión convivencial) es de **10 días corridos**.  \n\nEl manual no indica un aumento de días de vacaciones por antigüedad; la cantidad de vacaciones se rige por la política general de vacaciones, que no está detallada en la sección consultada. Para conocer cuántos días de vacaciones le corresponden a un empleado con 6 años de antigüedad, te recomiendo consultar el portal “Mi Hornero” o contactar a RR HH directamente.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_e1a78f200e",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 267,
+      "prompt_tokens": 2376,
+      "total_tokens": 2643,
+      "completion_time": 0.56131291,
+      "completion_tokens_details": {
+       "reasoning_tokens": 145
+      },
+      "prompt_time": 0.123301305,
+      "prompt_tokens_details": null,
+      "queue_time": 0.583630396,
+      "total_time": 0.684614215
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "stop"
+      }
+     ]
+    },
+    {
+     "secuencia": 19,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:40:09.172649+00:00",
+     "segundos_desde_inicio": 3.6891,
+     "run_id": "01a2564f-eaf7-728a-a7aa-f2f4d196367c",
+     "parent_run_id": "394957ef-7f77-427b-9126-2a41433b300a"
+    },
+    {
+     "secuencia": 20,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:40:09.173168+00:00",
+     "segundos_desde_inicio": 3.6897,
+     "run_id": "394957ef-7f77-427b-9126-2a41433b300a",
+     "parent_run_id": "None"
+    },
+    {
+     "secuencia": 21,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "agente_salida",
+     "fecha_utc": "2026-12-08T15:40:09.174443+00:00",
+     "segundos_desde_inicio": 3.6909,
+     "span_id": "394957ef-7f77-427b-9126-2a41433b300a",
+     "agente": "rrhh",
+     "salida": [
+      {
+       "role": "human",
+       "content": "¿Cuántos días de vacaciones corresponden a un empleado con 6 años de antigüedad que se casa?",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "buscar_en_manual",
+         "args": {
+          "consulta": "vacaciones antigüedad matrimonio"
+         },
+         "id": "fc_58f0677b-ae70-48d3-9b3d-23a8c5bac4bd",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_8655ddce88",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "[Fragmento 1]\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Principios\nRespeto, integridad, confidencialidad y cuidado. No se tolera ninguna forma de discriminación, acoso\no violencia, sea por género, orientación sexual, edad, origen, religión, discapacidad o cualquier otra\ncondición.\n6.2 Conflictos de interés\nCualquier relación con proveedores, transportistas o clientes que pueda generar un conflicto de\ninterés debe declararse a RRHH. No se aceptan regalos de proveedores por m\n\n---\n\n[Fragmento 2]\nmo de 10 días por año.\n4. Licencias especiales\nLicencia Duración\nNacimiento o adopción (persona no gestante) 15 días corridos\nNacimiento o adopción (persona gestante) 120 días corridos, más 30 días opcionales con\nreincorporación gradual\nMatrimonio o unión convivencial 10 días corridos\nMudanza 2 días hábiles, una vez por año\nFallecimiento de un familiar directo 5 días corridos\nDía de cumpleaños 1 día libre en la semana del cumpleaños\nTrámites personales 2 días hábiles por año\nCuidado de familiar\n\n---\n\n[Fragmento 3]\na del cumpleaños\nTrámites personales 2 días hábiles por año\nCuidado de familiar enfermo Hasta 10 días hábiles por año, con certificado\nHornero: Manual de políticas de Recursos Humanos. Uso interno. Página 2\n\nLas licencias se piden en \"Mi Hornero\" → Licencias, con la documentación correspondiente.\n5. Beneficios\n• Descuento para colaboradores: 25% en todos los productos de Hornero (40% en la semana del\naniversario de la empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporati",
+       "tool_calls": [],
+       "tool_call_id": "fc_58f0677b-ae70-48d3-9b3d-23a8c5bac4bd",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "Según el manual de políticas de Hornero, la licencia por matrimonio (o unión convivencial) es de **10 días corridos**.  \n\nEl manual no indica un aumento de días de vacaciones por antigüedad; la cantidad de vacaciones se rige por la política general de vacaciones, que no está detallada en la sección consultada. Para conocer cuántos días de vacaciones le corresponden a un empleado con 6 años de antigüedad, te recomiendo consultar el portal “Mi Hornero” o contactar a RR HH directamente.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_e1a78f200e",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "segundos": 2.0782
+    },
+    {
+     "secuencia": 22,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "delegacion_salida",
+     "fecha_utc": "2026-12-08T15:40:09.175884+00:00",
+     "segundos_desde_inicio": 3.6924,
+     "area": "RRHH",
+     "resultado": {
+      "respuesta": "Según el manual de políticas de Hornero, la licencia por matrimonio (o unión convivencial) es de **10 días corridos**.  \n\nEl manual no indica un aumento de días de vacaciones por antigüedad; la cantidad de vacaciones se rige por la política general de vacaciones, que no está detallada en la sección consultada. Para conocer cuántos días de vacaciones le corresponden a un empleado con 6 años de antigüedad, te recomiendo consultar el portal “Mi Hornero” o contactar a RR HH directamente.",
+      "estado": "ok",
+      "evidencias": [
+       {
+        "herramienta": "buscar_en_manual",
+        "parametros": {
+         "consulta": "vacaciones antigüedad matrimonio"
+        },
+        "contenido": "[Fragmento 1]\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Principios\nRespeto, integridad, confidencialidad y cuidado. No se tolera ninguna forma de discriminación, acoso\no violencia, sea por género, orientación sexual, edad, origen, religión, discapacidad o cualquier otra\ncondición.\n6.2 Conflictos de interés\nCualquier relación con proveedores, transportistas o clientes que pueda generar un conflicto de\ninterés debe declararse a RRHH. No se aceptan regalos de proveedores por m\n\n---\n\n[Fragmento 2]\nmo de 10 días por año.\n4. Licencias especiales\nLicencia Duración\nNacimiento o adopción (persona no gestante) 15 días corridos\nNacimiento o adopción (persona gestante) 120 días corridos, más 30 días opcionales con\nreincorporación gradual\nMatrimonio o unión convivencial 10 días corridos\nMudanza 2 días hábiles, una vez por año\nFallecimiento de un familiar directo 5 días corridos\nDía de cumpleaños 1 día libre en la semana del cumpleaños\nTrámites personales 2 días hábiles por año\nCuidado de familiar\n\n---\n\n[Fragmento 3]\na del cumpleaños\nTrámites personales 2 días hábiles por año\nCuidado de familiar enfermo Hasta 10 días hábiles por año, con certificado\nHornero: Manual de políticas de Recursos Humanos. Uso interno. Página 2\n\nLas licencias se piden en \"Mi Hornero\" → Licencias, con la documentación correspondiente.\n5. Beneficios\n• Descuento para colaboradores: 25% en todos los productos de Hornero (40% en la semana del\naniversario de la empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporati",
+        "estado": "success",
+        "fecha": "2026-12-08T15:40:09.175848+00:00"
+       }
+      ]
+     },
+     "segundos": 2.0804
+    },
+    {
+     "secuencia": 23,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "herramienta_salida",
+     "fecha_utc": "2026-12-08T15:40:09.176569+00:00",
+     "segundos_desde_inicio": 3.6931,
+     "nombre": "delegar_rrhh",
+     "salida": {
+      "estado": "ok"
+     },
+     "segundos": 2.0804
+    },
+    {
+     "secuencia": 24,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T15:40:09.176837+00:00",
+     "segundos_desde_inicio": 3.6933,
+     "paso": "conector",
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos el asistente de Hornero. Ya se resolvió el pedido del usuario: los resultados se\nle van a mostrar tal cual, debajo de lo que escribas. Escribí solo dos frases cortas, en español\nrioplatense con voseo:\n- \"apertura\": presenta lo que sigue (por ejemplo, \"Acá tenés el post para clientes Premium.\").\n- \"cierre\": una invitación breve a seguir (por ejemplo, \"Si querés, lo ajustamos para otro canal.\").\nReglas: no repitas ni resumas cifras, fechas, porcentajes ni datos de los resultados; no\nagregues datos, contactos ni enlaces; no digas que algo se guardó; no ofrezcas hacer cosas fuera\nde esta conversación (contactar áreas, pedir confirmaciones, enviar mensajes). Si un resultado\ntiene pendientes, el cierre puede pedir esos datos. Cada frase, como máximo 25 palabras.\nRespondé SOLO un JSON: {\"apertura\": \"...\", \"cierre\": \"...\"}"
+      },
+      {
+       "role": "user",
+       "content": "PEDIDO DEL USUARIO:\ny si me caso cuantos dias tengo?\n\nRESULTADO DE RRHH (estado: ok):\nSegún el manual de políticas de Hornero, la licencia por matrimonio (o unión convivencial) es de **10 días corridos**.  \n\nEl manual no indica un aumento de días de vacaciones por antigüedad; la cantidad de vacaciones se rige por la política general de vacaciones, que no está detallada en la sección consultada. Para conocer cuántos días de vacaciones le corresponden a un empleado con 6 años de antigüedad, te recomiendo consultar el portal “Mi Hornero” o contactar a RR HH directamente."
+      }
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 25,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T15:40:12.151663+00:00",
+     "segundos_desde_inicio": 6.6682,
+     "paso": "conector",
+     "mensajes": [
+      {
+       "role": "assistant",
+       "content": "{\"apertura\":\"Acá tenés la información sobre la licencia por matrimonio.\", \"cierre\":\"Si necesitás los días de vacaciones, avisá y lo vemos.\"}"
+      }
+     ],
+     "uso": {
+      "input_tokens": 426,
+      "output_tokens": 351,
+      "total_tokens": 777,
+      "input_token_details": {
+       "cache_read": 256
+      },
+      "output_token_details": {}
+     },
+     "segundos": 2.9748
+    },
+    {
+     "secuencia": 26,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "terminacion",
+     "fecha_utc": "2026-12-08T15:40:12.152855+00:00",
+     "segundos_desde_inicio": 6.6694,
+     "motivo": "respuesta_final"
+    },
+    {
+     "secuencia": 27,
+     "turno_id": "21ff4fd5-77ac-4e2e-b860-c5c8eb07c0e8",
+     "turno": 2,
+     "tipo": "respuesta_presentada",
+     "fecha_utc": "2026-12-08T15:40:12.153382+00:00",
+     "segundos_desde_inicio": 6.6699,
+     "respuesta": "Acá tenés la información sobre la licencia por matrimonio.\n\nSegún el manual de políticas de Hornero, la licencia por matrimonio (o unión convivencial) es de **10 días corridos**.  \n\nEl manual no indica un aumento de días de vacaciones por antigüedad; la cantidad de vacaciones se rige por la política general de vacaciones, que no está detallada en la sección consultada. Para conocer cuántos días de vacaciones le corresponden a un empleado con 6 años de antigüedad, te recomiendo consultar el portal “Mi Hornero” o contactar a RR HH directamente.\n\nSi necesitás los días de vacaciones, avisá y lo vemos."
+    }
+   ]
+  }
+ ]
+}

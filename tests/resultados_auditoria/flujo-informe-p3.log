@@ -1,0 +1,6 @@
+== P3 (Consulta propia P2 del informe: antigüedad + seguimiento)
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 2979.80it/s]
+  P3.a: 4/4 chequeos · 6.9 s · 8697 tokens · 2 rondas · respuesta_final
+  P3.b: 4/4 chequeos · 5.5 s · 9083 tokens · 2 rondas · respuesta_final
+
+Turnos OK: 2/2 · resumen en C:\Users\belen\Documents\Projects\Agentes_AI_MiM\tests\resultados_auditoria\flujo-informe-p3\resumen.md

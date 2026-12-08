@@ -1,0 +1,926 @@
+{
+ "caso": "E2.4",
+ "origen": "Consulta 4 de la etapa 2",
+ "meta": {
+  "fecha": "2026-12-08 12:16",
+  "modelo": "openai/gpt-oss-120b",
+  "version": "89b0528 + cambios sin commitear"
+ },
+ "turnos": [
+  {
+   "turno": "E2.4",
+   "pregunta": "¿Qué factores explican más las renuncias? ¿Cuántos empleados en riesgo dejarían de estarlo si acercamos los sueldos 10 puntos al mercado?",
+   "respuesta": "Acá tenés la info de los factores que más influyen en las renuncias y la simulación del ajuste salarial.\n\nFactores con mayor aporte predictivo global (no efectos causales):\n\n- 1. sueldo contra el mercado (importancia 0.065): más alto -> MENOS renuncias; subirla 12.1 puntos porcentuales contra el mercado multiplica las chances de renunciar por 0.57.\n- 2. satisfacción con el clima (importancia 0.060): más alto -> MENOS renuncias; subirla 0.8 puntos (escala 1 a 5) multiplica las chances de renunciar por 0.55.\n- 3. meses sin aumento (importancia 0.038): más alto -> MÁS renuncias; subirla 10.7 meses multiplica las chances de renunciar por 1.71.\n- 4. horas extra por mes (importancia 0.023): más alto -> MÁS renuncias; subirla 8.4 horas por mes multiplica las chances de renunciar por 1.53.\n- 5. antigüedad (importancia 0.015): más alto -> MENOS renuncias; subirla 3.0 años multiplica las chances de renunciar por 0.77.\n\nSimulación sobre empleados activos:\n\nEscenario: sueldo contra el mercado +10 puntos porcentuales contra el mercado, aplicado a 1434 empleados activos (784 cambian de valor).\nSe acerca el sueldo al mercado sin superarlo: nadie pasa de 0 y quien ya cobraba por encima del mercado no cambia.\nEmpleados en riesgo (probabilidad >= 60%): 57 antes -> 29 después.\n- Dejan de estar en riesgo: 28\n- Pasan a estar en riesgo: 0\nProbabilidad media de renuncia de los activos: 21.3% -> 18.4%.\nRenuncias esperadas entre los activos (suma de probabilidades): 305 -> 264.\nEs una estimación del modelo: muestra asociación en los datos históricos, no garantiza que el cambio cause ese efecto.\n\nDecinos si necesitás ajustar otros parámetros o ver más escenarios.",
+   "segundos": 5.2,
+   "filas_csv_nuevas": 0,
+   "herramientas": [
+    {
+     "nivel": "supervisor",
+     "nombre": "delegar_rrhh",
+     "argumentos": {
+      "pedido": "¿Qué factores explican más las renuncias? ¿Cuántos empleados en riesgo dejarían de estarlo si acercamos los sueldos 10 puntos al mercado?",
+      "solo_guardar": false
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "factores_de_renuncia",
+     "argumentos": {
+      "variable": "todas"
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "simular_escenario",
+     "argumentos": {
+      "cambio": 10,
+      "tipo": "puntos",
+      "variable": "sueldo_vs_mercado_pct"
+     }
+    }
+   ],
+   "rondas_supervisor": 2,
+   "tokens": 10188,
+   "reintentos": 0,
+   "terminacion": "respuesta_final",
+   "piezas": [],
+   "revision_manual": "Factores con sentido; 57 → 29, salen 28 (umbral 60%); población, umbral y supuestos; no causal.",
+   "chequeos": [
+    {
+     "chequeo": "termina con respuesta final (sin excepción, límite ni respuesta rota)",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene 'sueldo'",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene '57'",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene '29'",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene '28'",
+     "ok": true
+    }
+   ],
+   "pasos": [
+    {
+     "titulo": "Supervisor · pedidos para los especialistas",
+     "contenido": "{\n  \"tipo\": \"tareas\",\n  \"tareas\": [\n    {\n      \"area\": \"RRHH\",\n      \"pedido\": \"¿Qué factores explican más las renuncias? ¿Cuántos empleados en riesgo dejarían de estarlo si acercamos los sueldos 10 puntos al mercado?\",\n      \"modo\": \"consulta\",\n      \"sigue_pieza_anterior\": false,\n      \"solo_guardar\": false,\n      \"usa_categoria_de_supply\": false\n    }\n  ],\n  \"respuesta\": \"\"\n}"
+    },
+    {
+     "titulo": "Delegado a RRHH",
+     "contenido": "¿Qué factores explican más las renuncias? ¿Cuántos empleados en riesgo dejarían de estarlo si acercamos los sueldos 10 puntos al mercado?"
+    },
+    {
+     "titulo": "Tool llamada: factores_de_renuncia",
+     "contenido": "{\"call_id\": \"fc_e0d42205-5447-4ec4-ac97-63a468620d42\", \"argumentos\": {\"variable\": \"todas\"}, \"estado\": \"success\", \"resultado\": \"Modelo: regresión logística, AUC 0.814 en datos de prueba. Factores de mayor a menor peso, de 13 variables (importancia = cuánto empeora el AUC del modelo si esa variable se mezcla al azar; menos de 0.005 es un peso bajo: casi no suma una vez que el modelo tiene las demás variables, aunque por sí sola pueda mostrar diferencias):\\n1. sueldo contra el mercado (importancia 0.065): más alto -> MENOS renuncias; subirla 12.1 puntos porcentuales contra el mercado multiplica las chances de renunciar por 0.57.\\n2. satisfacción con el clima (importancia 0.060): más alto -> MENOS renuncias; subirla 0.8 puntos (escala 1 a 5) multiplica las chances de renunciar por 0.55.\\n3. meses sin aumento (importancia 0.038): más alto -> MÁS renuncias; subirla 10.7 meses multiplica las chances de renunciar por 1.71.\\n4. horas extra por mes (importancia 0.023): más alto -> MÁS renuncias; subirla 8.4 horas por mes multiplica las chances de renunciar por 1.53.\\n5. antigüedad (importancia 0.015): más alto -> MENOS renuncias; subirla 3.0 años multiplica las chances de renunciar por 0.77.\\n6. capacitaciones en el último año (importancia 0.014): más alto -> MENOS renuncias; subirla 1.2 capacitaciones por año multiplica las chances de renunciar por 0.74.\\n7. distancia al trabajo (importancia 0.006): más alto -> MÁS renuncias; subirla 8.6 km multiplica las chances de renunciar por 1.21.\\n8. área (importancia 0.004, peso bajo): más riesgo en Atención al cliente, menos en Logística.\\n9. última evaluación (importancia 0.003, peso bajo): más alto -> MENOS renuncias; subirla 0.7 puntos (escala 1 a 5) multiplica las chances de renunciar por 0.87.\\n10. nivel (importancia 0.001, peso bajo): más riesgo en Líder, menos en Junior.\\n11. modalidad (importancia 0.000, peso bajo): más riesgo en presencial, menos en remoto.\\n12. sueldo bruto (importancia 0.000, peso bajo): más alto -> MÁS renuncias; subirla 606525.7 pesos multiplica las chances de renunciar por 1.02.\\n13. centro (importancia -0.002, peso bajo): más riesgo en CD Tucumán, menos en Oficina Central CABA.\"}"
+    },
+    {
+     "titulo": "Tool llamada: simular_escenario",
+     "contenido": "{\"call_id\": \"fc_98b54c9e-7dc3-4b00-af61-c60400ee216a\", \"argumentos\": {\"cambio\": 10, \"tipo\": \"puntos\", \"variable\": \"sueldo_vs_mercado_pct\"}, \"estado\": \"success\", \"resultado\": \"Escenario: sueldo contra el mercado +10 puntos porcentuales contra el mercado, aplicado a 1434 empleados activos (784 cambian de valor).\\nSe acerca el sueldo al mercado sin superarlo: nadie pasa de 0 y quien ya cobraba por encima del mercado no cambia.\\nEmpleados en riesgo (probabilidad >= 60%): 57 antes -> 29 después.\\n- Dejan de estar en riesgo: 28\\n- Pasan a estar en riesgo: 0\\nProbabilidad media de renuncia de los activos: 21.3% -> 18.4%.\\nRenuncias esperadas entre los activos (suma de probabilidades): 305 -> 264.\\nEs una estimación del modelo: muestra asociación en los datos históricos, no garantiza que el cambio cause ese efecto.\"}"
+    },
+    {
+     "titulo": "Tiempo de respuesta (agente de RRHH)",
+     "contenido": "2.7 s"
+    },
+    {
+     "titulo": "Tiempo de RRHH",
+     "contenido": "2.7 s"
+    },
+    {
+     "titulo": "Tiempo total de respuesta (Etapa 2)",
+     "contenido": "5.2 s"
+    }
+   ],
+   "traza": [
+    {
+     "secuencia": 1,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "inicio",
+     "fecha_utc": "2026-12-08T15:18:52.687643+00:00",
+     "segundos_desde_inicio": 0.0076,
+     "version_codigo": "67b455541934e80a",
+     "pregunta": "¿Qué factores explican más las renuncias? ¿Cuántos empleados en riesgo dejarían de estarlo si acercamos los sueldos 10 puntos al mercado?",
+     "mensajes_previos": 0,
+     "diseno_supervisor": "flujo"
+    },
+    {
+     "secuencia": 2,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T15:18:52.937092+00:00",
+     "segundos_desde_inicio": 0.2571,
+     "paso": "reformular",
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos el coordinador del asistente de Hornero, un e-commerce argentino de artículos\npara el hogar. No respondés vos las consultas de negocio: decidís qué especialista las resuelve y\nle escribís la pregunta. Especialistas:\n- Marketing: crear, adaptar o guardar piezas (Instagram, email, WhatsApp, push, LinkedIn) y dudas\n  sobre la guía de marca o piezas anteriores (canales, contactos, legales).\n- RRHH: políticas del manual de empleados (remoto, licencias, beneficios), datos de empleados,\n  renuncias, riesgo de renuncia y escenarios (por ejemplo, subir sueldos).\n- Supply Chain: histórico de ventas por semana, categoría y región, modelo de ventas, escenarios\n  (por ejemplo, precio del cobre) y pronóstico con el clima.\n\nRespondé SOLO un objeto JSON:\n{\"tipo\": \"tareas\" | \"conversacion\" | \"fecha\" | \"fuera_de_alcance\" | \"aclaracion\",\n \"tareas\": [{\"area\": \"Marketing\" | \"RRHH\" | \"Supply Chain\",\n             \"pedido\": \"pregunta completa y autosuficiente para el especialista\",\n             \"modo\": \"pieza\" | \"consulta\",\n             \"sigue_pieza_anterior\": true | false,\n             \"solo_guardar\": true | false,\n             \"usa_categoria_de_supply\": true | false}],\n \"respuesta\": \"solo para conversacion y aclaracion: el texto para el usuario\"}\n\nCómo decidir:\n- \"tareas\": toda consulta de negocio de esas áreas, aunque no nombre a Hornero. Una seguidilla\n  corta (\"¿y los de 2026?\", \"¿y si el cobre sube 20%?\", \"ahora para Premium\") es una tarea: armá\n  la pregunta completa con lo que se venía hablando.\n- \"fecha\": si pregunta qué día es hoy.\n- \"fuera_de_alcance\": temas ajenos a Hornero y a esta conversación (deportes, cultura general...).\n- \"conversacion\": saludos, qué podés hacer, o preguntas sobre lo ya conversado que se responden\n  con la conversación (qué te pregunté, qué me respondiste). Respondé breve, con voseo, sin datos\n  nuevos: si hace falta un dato, es una tarea.\n- \"aclaracion\": solo si no se puede saber a qué área o a qué pieza se refiere. Si el mensaje trae\n  datos para la pieza en curso (nombres, enlaces, fechas), es una tarea aunque falten otros datos:\n  Marketing arma la pieza y marca lo que falta.\n\nCómo escribir cada pedido:\n- Que el especialista lo entienda sin ver la conversación: incluí lo que el usuario dijo antes y\n  sigue vigente (por ejemplo, el año, la categoría, el canal, el segmento, el descuento).\n- Usá solo datos que escribió el usuario, copiados tal cual (no cambies el formato de fechas,\n  montos ni enlaces). Nunca pongas en el pedido cifras ni conclusiones que dieron los\n  especialistas (ventas, porcentajes de un análisis, datos de empleados).\n- No escribas la pieza ni propongas textos, códigos de descuento, títulos ni ideas: eso lo hace\n  Marketing. El pedido dice QUÉ pieza hace falta y con qué datos.\n- Pedí solo lo que el usuario pide en ESTE mensaje: una seguidilla sobre una cifra (\"¿y los de\n  2026?\") no vuelve a pedir la pieza del mensaje anterior.\n- Si el usuario cambió un dato, va el último valor.\n- Marketing, pieza nueva o adaptación: modo \"pieza\". Escribí el pedido completo de la pieza como\n  un pedido de redacción (\"Armá un mensaje de WhatsApp para…\", \"Adaptá el post para…\"): canal,\n  segmento, tema, promoción y TODOS los datos que dio el usuario para esa pieza (nombres, enlaces,\n  vigencia), copiados tal cual. No pongas \"guardar\" en el pedido: el guardado lo decide el sistema\n  con el mensaje del usuario.\n- sigue_pieza_anterior=true si el mensaje modifica, completa o guarda la pieza de Marketing en curso.\n- solo_guardar=true si el mensaje SOLO pide guardar la pieza en curso y no trae ningún dato nuevo.\n- Marketing, una duda (dónde escribe un cliente, qué legales lleva un canal): modo \"consulta\".\n- Si una pieza depende de un resultado de Supply Chain (por ejemplo, \"la categoría que más\n  vendió\"), poné primero la tarea de Supply Chain y después la de Marketing con\n  usa_categoria_de_supply=true; en su pedido decí \"la categoría que indique Supply Chain\".\n- Si el mensaje pide cosas de varias áreas, una tarea por área, en el orden en que se necesitan.\n- Para RRHH y Supply Chain, modo \"consulta\", sigue_pieza_anterior y solo_guardar en false."
+      },
+      {
+       "role": "user",
+       "content": "CONVERSACIÓN RECIENTE:\n(sin mensajes anteriores)\n\nMENSAJE NUEVO DEL USUARIO:\n¿Qué factores explican más las renuncias? ¿Cuántos empleados en riesgo dejarían de estarlo si acercamos los sueldos 10 puntos al mercado?"
+      }
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 3,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T15:18:53.733719+00:00",
+     "segundos_desde_inicio": 1.0537,
+     "paso": "reformular",
+     "mensajes": [
+      {
+       "role": "assistant",
+       "content": "{\n  \"tipo\": \"tareas\",\n  \"tareas\": [\n    {\n      \"area\": \"RRHH\",\n      \"pedido\": \"¿Qué factores explican más las renuncias? ¿Cuántos empleados en riesgo dejarían de estarlo si acercamos los sueldos 10 puntos al mercado?\",\n      \"modo\": \"consulta\",\n      \"sigue_pieza_anterior\": false,\n      \"solo_guardar\": false,\n      \"usa_categoria_de_supply\": false\n    }\n  ],\n  \"respuesta\": \"\"\n}"
+      }
+     ],
+     "uso": {
+      "input_tokens": 1163,
+      "output_tokens": 312,
+      "total_tokens": 1475,
+      "output_token_details": {}
+     },
+     "segundos": 0.7966
+    },
+    {
+     "secuencia": 4,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "herramienta_entrada",
+     "fecha_utc": "2026-12-08T15:18:53.735253+00:00",
+     "segundos_desde_inicio": 1.0553,
+     "nombre": "delegar_rrhh",
+     "argumentos": {
+      "pedido": "¿Qué factores explican más las renuncias? ¿Cuántos empleados en riesgo dejarían de estarlo si acercamos los sueldos 10 puntos al mercado?",
+      "solo_guardar": false
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 5,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "delegacion_entrada",
+     "fecha_utc": "2026-12-08T15:18:53.735938+00:00",
+     "segundos_desde_inicio": 1.0559,
+     "area": "RRHH",
+     "entrada": "¿Qué factores explican más las renuncias? ¿Cuántos empleados en riesgo dejarían de estarlo si acercamos los sueldos 10 puntos al mercado?",
+     "opciones": {}
+    },
+    {
+     "secuencia": 6,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "agente_entrada",
+     "fecha_utc": "2026-12-08T15:18:53.736582+00:00",
+     "segundos_desde_inicio": 1.0566,
+     "span_id": "7c0ed007-7523-47a7-9586-5e71a39329f3",
+     "parent_span_id": null,
+     "agente": "rrhh",
+     "entrada": {
+      "messages": [
+       {
+        "role": "user",
+        "content": "¿Qué factores explican más las renuncias? ¿Cuántos empleados en riesgo dejarían de estarlo si acercamos los sueldos 10 puntos al mercado?"
+       }
+      ]
+     }
+    },
+    {
+     "secuencia": 7,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:18:53.737398+00:00",
+     "segundos_desde_inicio": 1.0574,
+     "run_id": "7c0ed007-7523-47a7-9586-5e71a39329f3",
+     "parent_run_id": "None",
+     "nombre": "LangGraph"
+    },
+    {
+     "secuencia": 8,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:18:53.738587+00:00",
+     "segundos_desde_inicio": 1.0586,
+     "run_id": "01a2563c-7a2a-7551-bc2c-cf68830bd6d5",
+     "parent_run_id": "7c0ed007-7523-47a7-9586-5e71a39329f3",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 9,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:18:53.739619+00:00",
+     "segundos_desde_inicio": 1.0596,
+     "run_id": "01a2563c-7a2b-72f9-9790-d8f81e74eb85",
+     "parent_run_id": "01a2563c-7a2a-7551-bc2c-cf68830bd6d5",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "¿Qué factores explican más las renuncias? ¿Cuántos empleados en riesgo dejarían de estarlo si acercamos los sueldos 10 puntos al mercado?",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 10,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:18:54.484151+00:00",
+     "segundos_desde_inicio": 1.8042,
+     "run_id": "01a2563c-7a2b-72f9-9790-d8f81e74eb85",
+     "parent_run_id": "01a2563c-7a2a-7551-bc2c-cf68830bd6d5",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "factores_de_renuncia",
+         "args": {
+          "variable": "todas"
+         },
+         "id": "fc_e0d42205-5447-4ec4-ac97-63a468620d42",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_c652c0ffaa",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 161,
+      "prompt_tokens": 1950,
+      "total_tokens": 2111,
+      "completion_time": 0.359799732,
+      "completion_tokens_details": {
+       "reasoning_tokens": 129
+      },
+      "prompt_time": 0.029545428,
+      "prompt_tokens_details": {
+       "cached_tokens": 1792
+      },
+      "queue_time": 0.283442396,
+      "total_time": 0.38934516
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 11,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:18:54.485153+00:00",
+     "segundos_desde_inicio": 1.8051,
+     "run_id": "01a2563c-7a2a-7551-bc2c-cf68830bd6d5",
+     "parent_run_id": "7c0ed007-7523-47a7-9586-5e71a39329f3"
+    },
+    {
+     "secuencia": 12,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:18:54.485807+00:00",
+     "segundos_desde_inicio": 1.8058,
+     "run_id": "01a2563c-7d15-777f-807b-06405181abc1",
+     "parent_run_id": "7c0ed007-7523-47a7-9586-5e71a39329f3",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 13,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T15:18:54.487155+00:00",
+     "segundos_desde_inicio": 1.8072,
+     "run_id": "01a2563c-7d16-74b3-8807-dbef446541dc",
+     "parent_run_id": "01a2563c-7d15-777f-807b-06405181abc1",
+     "nombre": "factores_de_renuncia",
+     "entrada": {
+      "variable": "todas"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 14,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T15:18:54.490013+00:00",
+     "segundos_desde_inicio": 1.81,
+     "run_id": "01a2563c-7d16-74b3-8807-dbef446541dc",
+     "parent_run_id": "01a2563c-7d15-777f-807b-06405181abc1",
+     "salida": "Modelo: regresión logística, AUC 0.814 en datos de prueba. Factores de mayor a menor peso, de 13 variables (importancia = cuánto empeora el AUC del modelo si esa variable se mezcla al azar; menos de 0.005 es un peso bajo: casi no suma una vez que el modelo tiene las demás variables, aunque por sí sola pueda mostrar diferencias):\n1. sueldo contra el mercado (importancia 0.065): más alto -> MENOS renuncias; subirla 12.1 puntos porcentuales contra el mercado multiplica las chances de renunciar por 0.57.\n2. satisfacción con el clima (importancia 0.060): más alto -> MENOS renuncias; subirla 0.8 puntos (escala 1 a 5) multiplica las chances de renunciar por 0.55.\n3. meses sin aumento (importancia 0.038): más alto -> MÁS renuncias; subirla 10.7 meses multiplica las chances de renunciar por 1.71.\n4. horas extra por mes (importancia 0.023): más alto -> MÁS renuncias; subirla 8.4 horas por mes multiplica las chances de renunciar por 1.53.\n5. antigüedad (importancia 0.015): más alto -> MENOS renuncias; subirla 3.0 años multiplica las chances de renunciar por 0.77.\n6. capacitaciones en el último año (importancia 0.014): más alto -> MENOS renuncias; subirla 1.2 capacitaciones por año multiplica las chances de renunciar por 0.74.\n7. distancia al trabajo (importancia 0.006): más alto -> MÁS renuncias; subirla 8.6 km multiplica las chances de renunciar por 1.21.\n8. área (importancia 0.004, peso bajo): más riesgo en Atención al cliente, menos en Logística.\n9. última evaluación (importancia 0.003, peso bajo): más alto -> MENOS renuncias; subirla 0.7 puntos (escala 1 a 5) multiplica las chances de renunciar por 0.87.\n10. nivel (importancia 0.001, peso bajo): más riesgo en Líder, menos en Junior.\n11. modalidad (importancia 0.000, peso bajo): más riesgo en presencial, menos en remoto.\n12. sueldo bruto (importancia 0.000, peso bajo): más alto -> MÁS renuncias; subirla 606525.7 pesos multiplica las chances de renunciar por 1.02.\n13. centro (importancia -0.002, peso bajo): más riesgo en CD Tucumán, menos en Oficina Central CABA.",
+     "estado": "success",
+     "tool_call_id": "fc_e0d42205-5447-4ec4-ac97-63a468620d42"
+    },
+    {
+     "secuencia": 15,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:18:54.491153+00:00",
+     "segundos_desde_inicio": 1.8111,
+     "run_id": "01a2563c-7d15-777f-807b-06405181abc1",
+     "parent_run_id": "7c0ed007-7523-47a7-9586-5e71a39329f3"
+    },
+    {
+     "secuencia": 16,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:18:54.491693+00:00",
+     "segundos_desde_inicio": 1.8117,
+     "run_id": "01a2563c-7d1b-73a2-b999-9118e592a589",
+     "parent_run_id": "7c0ed007-7523-47a7-9586-5e71a39329f3",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 17,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:18:54.493225+00:00",
+     "segundos_desde_inicio": 1.8132,
+     "run_id": "01a2563c-7d1c-765a-abf2-326c3ed0f1ae",
+     "parent_run_id": "01a2563c-7d1b-73a2-b999-9118e592a589",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "¿Qué factores explican más las renuncias? ¿Cuántos empleados en riesgo dejarían de estarlo si acercamos los sueldos 10 puntos al mercado?",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "factores_de_renuncia",
+          "args": {
+           "variable": "todas"
+          },
+          "id": "fc_e0d42205-5447-4ec4-ac97-63a468620d42",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_c652c0ffaa",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "Modelo: regresión logística, AUC 0.814 en datos de prueba. Factores de mayor a menor peso, de 13 variables (importancia = cuánto empeora el AUC del modelo si esa variable se mezcla al azar; menos de 0.005 es un peso bajo: casi no suma una vez que el modelo tiene las demás variables, aunque por sí sola pueda mostrar diferencias):\n1. sueldo contra el mercado (importancia 0.065): más alto -> MENOS renuncias; subirla 12.1 puntos porcentuales contra el mercado multiplica las chances de renunciar por 0.57.\n2. satisfacción con el clima (importancia 0.060): más alto -> MENOS renuncias; subirla 0.8 puntos (escala 1 a 5) multiplica las chances de renunciar por 0.55.\n3. meses sin aumento (importancia 0.038): más alto -> MÁS renuncias; subirla 10.7 meses multiplica las chances de renunciar por 1.71.\n4. horas extra por mes (importancia 0.023): más alto -> MÁS renuncias; subirla 8.4 horas por mes multiplica las chances de renunciar por 1.53.\n5. antigüedad (importancia 0.015): más alto -> MENOS renuncias; subirla 3.0 años multiplica las chances de renunciar por 0.77.\n6. capacitaciones en el último año (importancia 0.014): más alto -> MENOS renuncias; subirla 1.2 capacitaciones por año multiplica las chances de renunciar por 0.74.\n7. distancia al trabajo (importancia 0.006): más alto -> MÁS renuncias; subirla 8.6 km multiplica las chances de renunciar por 1.21.\n8. área (importancia 0.004, peso bajo): más riesgo en Atención al cliente, menos en Logística.\n9. última evaluación (importancia 0.003, peso bajo): más alto -> MENOS renuncias; subirla 0.7 puntos (escala 1 a 5) multiplica las chances de renunciar por 0.87.\n10. nivel (importancia 0.001, peso bajo): más riesgo en Líder, menos en Junior.\n11. modalidad (importancia 0.000, peso bajo): más riesgo en presencial, menos en remoto.\n12. sueldo bruto (importancia 0.000, peso bajo): más alto -> MÁS renuncias; subirla 606525.7 pesos multiplica las chances de renunciar por 1.02.\n13. centro (importancia -0.002, peso bajo): más riesgo en CD Tucumán, menos en Oficina Central CABA.",
+        "tool_calls": [],
+        "tool_call_id": "fc_e0d42205-5447-4ec4-ac97-63a468620d42",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 18,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:18:55.107175+00:00",
+     "segundos_desde_inicio": 2.4272,
+     "run_id": "01a2563c-7d1c-765a-abf2-326c3ed0f1ae",
+     "parent_run_id": "01a2563c-7d1b-73a2-b999-9118e592a589",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "simular_escenario",
+         "args": {
+          "cambio": 10,
+          "tipo": "puntos",
+          "variable": "sueldo_vs_mercado_pct"
+         },
+         "id": "fc_98b54c9e-7dc3-4b00-af61-c60400ee216a",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_0708ac49a5",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 115,
+      "prompt_tokens": 2581,
+      "total_tokens": 2696,
+      "completion_time": 0.25171003,
+      "completion_tokens_details": {
+       "reasoning_tokens": 63
+      },
+      "prompt_time": 0.125490662,
+      "prompt_tokens_details": {
+       "cached_tokens": 1792
+      },
+      "queue_time": 0.162880033,
+      "total_time": 0.377200692
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 19,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:18:55.108062+00:00",
+     "segundos_desde_inicio": 2.4281,
+     "run_id": "01a2563c-7d1b-73a2-b999-9118e592a589",
+     "parent_run_id": "7c0ed007-7523-47a7-9586-5e71a39329f3"
+    },
+    {
+     "secuencia": 20,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:18:55.108590+00:00",
+     "segundos_desde_inicio": 2.4286,
+     "run_id": "01a2563c-7f84-748e-b33c-af8a5ac2cba7",
+     "parent_run_id": "7c0ed007-7523-47a7-9586-5e71a39329f3",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 21,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T15:18:55.109830+00:00",
+     "segundos_desde_inicio": 2.4298,
+     "run_id": "01a2563c-7f85-7253-855d-664782944942",
+     "parent_run_id": "01a2563c-7f84-748e-b33c-af8a5ac2cba7",
+     "nombre": "simular_escenario",
+     "entrada": {
+      "cambio": 10,
+      "tipo": "puntos",
+      "variable": "sueldo_vs_mercado_pct"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 22,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T15:18:55.390975+00:00",
+     "segundos_desde_inicio": 2.711,
+     "run_id": "01a2563c-7f85-7253-855d-664782944942",
+     "parent_run_id": "01a2563c-7f84-748e-b33c-af8a5ac2cba7",
+     "salida": "Escenario: sueldo contra el mercado +10 puntos porcentuales contra el mercado, aplicado a 1434 empleados activos (784 cambian de valor).\nSe acerca el sueldo al mercado sin superarlo: nadie pasa de 0 y quien ya cobraba por encima del mercado no cambia.\nEmpleados en riesgo (probabilidad >= 60%): 57 antes -> 29 después.\n- Dejan de estar en riesgo: 28\n- Pasan a estar en riesgo: 0\nProbabilidad media de renuncia de los activos: 21.3% -> 18.4%.\nRenuncias esperadas entre los activos (suma de probabilidades): 305 -> 264.\nEs una estimación del modelo: muestra asociación en los datos históricos, no garantiza que el cambio cause ese efecto.",
+     "estado": "success",
+     "tool_call_id": "fc_98b54c9e-7dc3-4b00-af61-c60400ee216a"
+    },
+    {
+     "secuencia": 23,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:18:55.392080+00:00",
+     "segundos_desde_inicio": 2.7121,
+     "run_id": "01a2563c-7f84-748e-b33c-af8a5ac2cba7",
+     "parent_run_id": "7c0ed007-7523-47a7-9586-5e71a39329f3"
+    },
+    {
+     "secuencia": 24,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:18:55.392672+00:00",
+     "segundos_desde_inicio": 2.7127,
+     "run_id": "01a2563c-80a0-7400-91a1-13e477c1c7f8",
+     "parent_run_id": "7c0ed007-7523-47a7-9586-5e71a39329f3",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 25,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:18:55.394803+00:00",
+     "segundos_desde_inicio": 2.7148,
+     "run_id": "01a2563c-80a1-77ac-92a4-2068d36359d3",
+     "parent_run_id": "01a2563c-80a0-7400-91a1-13e477c1c7f8",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "¿Qué factores explican más las renuncias? ¿Cuántos empleados en riesgo dejarían de estarlo si acercamos los sueldos 10 puntos al mercado?",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "factores_de_renuncia",
+          "args": {
+           "variable": "todas"
+          },
+          "id": "fc_e0d42205-5447-4ec4-ac97-63a468620d42",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_c652c0ffaa",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "Modelo: regresión logística, AUC 0.814 en datos de prueba. Factores de mayor a menor peso, de 13 variables (importancia = cuánto empeora el AUC del modelo si esa variable se mezcla al azar; menos de 0.005 es un peso bajo: casi no suma una vez que el modelo tiene las demás variables, aunque por sí sola pueda mostrar diferencias):\n1. sueldo contra el mercado (importancia 0.065): más alto -> MENOS renuncias; subirla 12.1 puntos porcentuales contra el mercado multiplica las chances de renunciar por 0.57.\n2. satisfacción con el clima (importancia 0.060): más alto -> MENOS renuncias; subirla 0.8 puntos (escala 1 a 5) multiplica las chances de renunciar por 0.55.\n3. meses sin aumento (importancia 0.038): más alto -> MÁS renuncias; subirla 10.7 meses multiplica las chances de renunciar por 1.71.\n4. horas extra por mes (importancia 0.023): más alto -> MÁS renuncias; subirla 8.4 horas por mes multiplica las chances de renunciar por 1.53.\n5. antigüedad (importancia 0.015): más alto -> MENOS renuncias; subirla 3.0 años multiplica las chances de renunciar por 0.77.\n6. capacitaciones en el último año (importancia 0.014): más alto -> MENOS renuncias; subirla 1.2 capacitaciones por año multiplica las chances de renunciar por 0.74.\n7. distancia al trabajo (importancia 0.006): más alto -> MÁS renuncias; subirla 8.6 km multiplica las chances de renunciar por 1.21.\n8. área (importancia 0.004, peso bajo): más riesgo en Atención al cliente, menos en Logística.\n9. última evaluación (importancia 0.003, peso bajo): más alto -> MENOS renuncias; subirla 0.7 puntos (escala 1 a 5) multiplica las chances de renunciar por 0.87.\n10. nivel (importancia 0.001, peso bajo): más riesgo en Líder, menos en Junior.\n11. modalidad (importancia 0.000, peso bajo): más riesgo en presencial, menos en remoto.\n12. sueldo bruto (importancia 0.000, peso bajo): más alto -> MÁS renuncias; subirla 606525.7 pesos multiplica las chances de renunciar por 1.02.\n13. centro (importancia -0.002, peso bajo): más riesgo en CD Tucumán, menos en Oficina Central CABA.",
+        "tool_calls": [],
+        "tool_call_id": "fc_e0d42205-5447-4ec4-ac97-63a468620d42",
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "simular_escenario",
+          "args": {
+           "cambio": 10,
+           "tipo": "puntos",
+           "variable": "sueldo_vs_mercado_pct"
+          },
+          "id": "fc_98b54c9e-7dc3-4b00-af61-c60400ee216a",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_0708ac49a5",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "Escenario: sueldo contra el mercado +10 puntos porcentuales contra el mercado, aplicado a 1434 empleados activos (784 cambian de valor).\nSe acerca el sueldo al mercado sin superarlo: nadie pasa de 0 y quien ya cobraba por encima del mercado no cambia.\nEmpleados en riesgo (probabilidad >= 60%): 57 antes -> 29 después.\n- Dejan de estar en riesgo: 28\n- Pasan a estar en riesgo: 0\nProbabilidad media de renuncia de los activos: 21.3% -> 18.4%.\nRenuncias esperadas entre los activos (suma de probabilidades): 305 -> 264.\nEs una estimación del modelo: muestra asociación en los datos históricos, no garantiza que el cambio cause ese efecto.",
+        "tool_calls": [],
+        "tool_call_id": "fc_98b54c9e-7dc3-4b00-af61-c60400ee216a",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 26,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:18:56.441950+00:00",
+     "segundos_desde_inicio": 3.762,
+     "run_id": "01a2563c-80a1-77ac-92a4-2068d36359d3",
+     "parent_run_id": "01a2563c-80a0-7400-91a1-13e477c1c7f8",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "Los factores que más influyen en la probabilidad de renuncia, según el modelo, son (de mayor a menor peso):\n\n1. **Sueldo respecto al mercado** – cuanto más bajo el sueldo frente al mercado, mayor la probabilidad de renuncia.  \n2. **Satisfacción con el clima laboral** – menor satisfacción aumenta el riesgo.  \n3. **Meses sin aumento** – más tiempo sin aumento eleva la probabilidad.  \n4. **Horas extra mensuales** – mayor carga extra incrementa el riesgo.  \n5. **Antigüedad** – mayor antigüedad tiende a reducir la probabilidad.  \n6. **Capacitaciones en el último año** – más capacitaciones reducen el riesgo.  \n7. **Distancia al trabajo** – mayor distancia aumenta la probabilidad.  \n8. **Área, última evaluación, nivel, modalidad, sueldo bruto y centro** – tienen peso bajo en el modelo.\n\n---\n\n**Escenario “acercar los sueldos 10 puntos al mercado”**  \n- Empleados activos analizados: 1 434.  \n- Empleados en riesgo (probabilidad ≥ 60 %) antes del cambio: **57**.  \n- Empleados en riesgo después del cambio: **29**.  \n\n**Resultado:** 28 empleados dejarían de estar en riesgo.  \n\n*Nota:* son estimaciones del modelo; la asociación observada no garantiza que el ajuste real produzca exactamente esos efectos.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_bb691ea66b",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 310,
+      "prompt_tokens": 2798,
+      "total_tokens": 3108,
+      "completion_time": 0.67449993,
+      "completion_tokens_details": null,
+      "prompt_time": 0.071661589,
+      "prompt_tokens_details": {
+       "cached_tokens": 1792
+      },
+      "queue_time": 0.221321306,
+      "total_time": 0.746161519
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "stop"
+      }
+     ]
+    },
+    {
+     "secuencia": 27,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:18:56.442673+00:00",
+     "segundos_desde_inicio": 3.7627,
+     "run_id": "01a2563c-80a0-7400-91a1-13e477c1c7f8",
+     "parent_run_id": "7c0ed007-7523-47a7-9586-5e71a39329f3"
+    },
+    {
+     "secuencia": 28,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:18:56.443085+00:00",
+     "segundos_desde_inicio": 3.7631,
+     "run_id": "7c0ed007-7523-47a7-9586-5e71a39329f3",
+     "parent_run_id": "None"
+    },
+    {
+     "secuencia": 29,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "agente_salida",
+     "fecha_utc": "2026-12-08T15:18:56.444914+00:00",
+     "segundos_desde_inicio": 3.7649,
+     "span_id": "7c0ed007-7523-47a7-9586-5e71a39329f3",
+     "agente": "rrhh",
+     "salida": [
+      {
+       "role": "human",
+       "content": "¿Qué factores explican más las renuncias? ¿Cuántos empleados en riesgo dejarían de estarlo si acercamos los sueldos 10 puntos al mercado?",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "factores_de_renuncia",
+         "args": {
+          "variable": "todas"
+         },
+         "id": "fc_e0d42205-5447-4ec4-ac97-63a468620d42",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_c652c0ffaa",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "Modelo: regresión logística, AUC 0.814 en datos de prueba. Factores de mayor a menor peso, de 13 variables (importancia = cuánto empeora el AUC del modelo si esa variable se mezcla al azar; menos de 0.005 es un peso bajo: casi no suma una vez que el modelo tiene las demás variables, aunque por sí sola pueda mostrar diferencias):\n1. sueldo contra el mercado (importancia 0.065): más alto -> MENOS renuncias; subirla 12.1 puntos porcentuales contra el mercado multiplica las chances de renunciar por 0.57.\n2. satisfacción con el clima (importancia 0.060): más alto -> MENOS renuncias; subirla 0.8 puntos (escala 1 a 5) multiplica las chances de renunciar por 0.55.\n3. meses sin aumento (importancia 0.038): más alto -> MÁS renuncias; subirla 10.7 meses multiplica las chances de renunciar por 1.71.\n4. horas extra por mes (importancia 0.023): más alto -> MÁS renuncias; subirla 8.4 horas por mes multiplica las chances de renunciar por 1.53.\n5. antigüedad (importancia 0.015): más alto -> MENOS renuncias; subirla 3.0 años multiplica las chances de renunciar por 0.77.\n6. capacitaciones en el último año (importancia 0.014): más alto -> MENOS renuncias; subirla 1.2 capacitaciones por año multiplica las chances de renunciar por 0.74.\n7. distancia al trabajo (importancia 0.006): más alto -> MÁS renuncias; subirla 8.6 km multiplica las chances de renunciar por 1.21.\n8. área (importancia 0.004, peso bajo): más riesgo en Atención al cliente, menos en Logística.\n9. última evaluación (importancia 0.003, peso bajo): más alto -> MENOS renuncias; subirla 0.7 puntos (escala 1 a 5) multiplica las chances de renunciar por 0.87.\n10. nivel (importancia 0.001, peso bajo): más riesgo en Líder, menos en Junior.\n11. modalidad (importancia 0.000, peso bajo): más riesgo en presencial, menos en remoto.\n12. sueldo bruto (importancia 0.000, peso bajo): más alto -> MÁS renuncias; subirla 606525.7 pesos multiplica las chances de renunciar por 1.02.\n13. centro (importancia -0.002, peso bajo): más riesgo en CD Tucumán, menos en Oficina Central CABA.",
+       "tool_calls": [],
+       "tool_call_id": "fc_e0d42205-5447-4ec4-ac97-63a468620d42",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "simular_escenario",
+         "args": {
+          "cambio": 10,
+          "tipo": "puntos",
+          "variable": "sueldo_vs_mercado_pct"
+         },
+         "id": "fc_98b54c9e-7dc3-4b00-af61-c60400ee216a",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_0708ac49a5",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "Escenario: sueldo contra el mercado +10 puntos porcentuales contra el mercado, aplicado a 1434 empleados activos (784 cambian de valor).\nSe acerca el sueldo al mercado sin superarlo: nadie pasa de 0 y quien ya cobraba por encima del mercado no cambia.\nEmpleados en riesgo (probabilidad >= 60%): 57 antes -> 29 después.\n- Dejan de estar en riesgo: 28\n- Pasan a estar en riesgo: 0\nProbabilidad media de renuncia de los activos: 21.3% -> 18.4%.\nRenuncias esperadas entre los activos (suma de probabilidades): 305 -> 264.\nEs una estimación del modelo: muestra asociación en los datos históricos, no garantiza que el cambio cause ese efecto.",
+       "tool_calls": [],
+       "tool_call_id": "fc_98b54c9e-7dc3-4b00-af61-c60400ee216a",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "Los factores que más influyen en la probabilidad de renuncia, según el modelo, son (de mayor a menor peso):\n\n1. **Sueldo respecto al mercado** – cuanto más bajo el sueldo frente al mercado, mayor la probabilidad de renuncia.  \n2. **Satisfacción con el clima laboral** – menor satisfacción aumenta el riesgo.  \n3. **Meses sin aumento** – más tiempo sin aumento eleva la probabilidad.  \n4. **Horas extra mensuales** – mayor carga extra incrementa el riesgo.  \n5. **Antigüedad** – mayor antigüedad tiende a reducir la probabilidad.  \n6. **Capacitaciones en el último año** – más capacitaciones reducen el riesgo.  \n7. **Distancia al trabajo** – mayor distancia aumenta la probabilidad.  \n8. **Área, última evaluación, nivel, modalidad, sueldo bruto y centro** – tienen peso bajo en el modelo.\n\n---\n\n**Escenario “acercar los sueldos 10 puntos al mercado”**  \n- Empleados activos analizados: 1 434.  \n- Empleados en riesgo (probabilidad ≥ 60 %) antes del cambio: **57**.  \n- Empleados en riesgo después del cambio: **29**.  \n\n**Resultado:** 28 empleados dejarían de estar en riesgo.  \n\n*Nota:* son estimaciones del modelo; la asociación observada no garantiza que el ajuste real produzca exactamente esos efectos.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_bb691ea66b",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "segundos": 2.7077
+    },
+    {
+     "secuencia": 30,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "delegacion_salida",
+     "fecha_utc": "2026-12-08T15:18:56.447365+00:00",
+     "segundos_desde_inicio": 3.7674,
+     "area": "RRHH",
+     "resultado": {
+      "respuesta": "Factores con mayor aporte predictivo global (no efectos causales):\n\n- 1. sueldo contra el mercado (importancia 0.065): más alto -> MENOS renuncias; subirla 12.1 puntos porcentuales contra el mercado multiplica las chances de renunciar por 0.57.\n- 2. satisfacción con el clima (importancia 0.060): más alto -> MENOS renuncias; subirla 0.8 puntos (escala 1 a 5) multiplica las chances de renunciar por 0.55.\n- 3. meses sin aumento (importancia 0.038): más alto -> MÁS renuncias; subirla 10.7 meses multiplica las chances de renunciar por 1.71.\n- 4. horas extra por mes (importancia 0.023): más alto -> MÁS renuncias; subirla 8.4 horas por mes multiplica las chances de renunciar por 1.53.\n- 5. antigüedad (importancia 0.015): más alto -> MENOS renuncias; subirla 3.0 años multiplica las chances de renunciar por 0.77.\n\nSimulación sobre empleados activos:\n\nEscenario: sueldo contra el mercado +10 puntos porcentuales contra el mercado, aplicado a 1434 empleados activos (784 cambian de valor).\nSe acerca el sueldo al mercado sin superarlo: nadie pasa de 0 y quien ya cobraba por encima del mercado no cambia.\nEmpleados en riesgo (probabilidad >= 60%): 57 antes -> 29 después.\n- Dejan de estar en riesgo: 28\n- Pasan a estar en riesgo: 0\nProbabilidad media de renuncia de los activos: 21.3% -> 18.4%.\nRenuncias esperadas entre los activos (suma de probabilidades): 305 -> 264.\nEs una estimación del modelo: muestra asociación en los datos históricos, no garantiza que el cambio cause ese efecto.",
+      "estado": "ok",
+      "evidencias": [
+       {
+        "herramienta": "factores_de_renuncia",
+        "parametros": {
+         "variable": "todas"
+        },
+        "contenido": "Modelo: regresión logística, AUC 0.814 en datos de prueba. Factores de mayor a menor peso, de 13 variables (importancia = cuánto empeora el AUC del modelo si esa variable se mezcla al azar; menos de 0.005 es un peso bajo: casi no suma una vez que el modelo tiene las demás variables, aunque por sí sola pueda mostrar diferencias):\n1. sueldo contra el mercado (importancia 0.065): más alto -> MENOS renuncias; subirla 12.1 puntos porcentuales contra el mercado multiplica las chances de renunciar por 0.57.\n2. satisfacción con el clima (importancia 0.060): más alto -> MENOS renuncias; subirla 0.8 puntos (escala 1 a 5) multiplica las chances de renunciar por 0.55.\n3. meses sin aumento (importancia 0.038): más alto -> MÁS renuncias; subirla 10.7 meses multiplica las chances de renunciar por 1.71.\n4. horas extra por mes (importancia 0.023): más alto -> MÁS renuncias; subirla 8.4 horas por mes multiplica las chances de renunciar por 1.53.\n5. antigüedad (importancia 0.015): más alto -> MENOS renuncias; subirla 3.0 años multiplica las chances de renunciar por 0.77.\n6. capacitaciones en el último año (importancia 0.014): más alto -> MENOS renuncias; subirla 1.2 capacitaciones por año multiplica las chances de renunciar por 0.74.\n7. distancia al trabajo (importancia 0.006): más alto -> MÁS renuncias; subirla 8.6 km multiplica las chances de renunciar por 1.21.\n8. área (importancia 0.004, peso bajo): más riesgo en Atención al cliente, menos en Logística.\n9. última evaluación (importancia 0.003, peso bajo): más alto -> MENOS renuncias; subirla 0.7 puntos (escala 1 a 5) multiplica las chances de renunciar por 0.87.\n10. nivel (importancia 0.001, peso bajo): más riesgo en Líder, menos en Junior.\n11. modalidad (importancia 0.000, peso bajo): más riesgo en presencial, menos en remoto.\n12. sueldo bruto (importancia 0.000, peso bajo): más alto -> MÁS renuncias; subirla 606525.7 pesos multiplica las chances de renunciar por 1.02.\n13. centro (importancia -0.002, peso bajo): más riesgo en CD Tucumán, menos en Oficina Central CABA.",
+        "estado": "success",
+        "fecha": "2026-12-08T15:18:56.447297+00:00"
+       },
+       {
+        "herramienta": "simular_escenario",
+        "parametros": {
+         "cambio": 10,
+         "tipo": "puntos",
+         "variable": "sueldo_vs_mercado_pct"
+        },
+        "contenido": "Escenario: sueldo contra el mercado +10 puntos porcentuales contra el mercado, aplicado a 1434 empleados activos (784 cambian de valor).\nSe acerca el sueldo al mercado sin superarlo: nadie pasa de 0 y quien ya cobraba por encima del mercado no cambia.\nEmpleados en riesgo (probabilidad >= 60%): 57 antes -> 29 después.\n- Dejan de estar en riesgo: 28\n- Pasan a estar en riesgo: 0\nProbabilidad media de renuncia de los activos: 21.3% -> 18.4%.\nRenuncias esperadas entre los activos (suma de probabilidades): 305 -> 264.\nEs una estimación del modelo: muestra asociación en los datos históricos, no garantiza que el cambio cause ese efecto.",
+        "estado": "success",
+        "fecha": "2026-12-08T15:18:56.447302+00:00"
+       }
+      ]
+     },
+     "segundos": 2.711
+    },
+    {
+     "secuencia": 31,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "herramienta_salida",
+     "fecha_utc": "2026-12-08T15:18:56.448186+00:00",
+     "segundos_desde_inicio": 3.7682,
+     "nombre": "delegar_rrhh",
+     "salida": {
+      "estado": "ok"
+     },
+     "segundos": 2.711
+    },
+    {
+     "secuencia": 32,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T15:18:56.448425+00:00",
+     "segundos_desde_inicio": 3.7684,
+     "paso": "conector",
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos el asistente de Hornero. Ya se resolvió el pedido del usuario: los resultados se\nle van a mostrar tal cual, debajo de lo que escribas. Escribí solo dos frases cortas, en español\nrioplatense con voseo:\n- \"apertura\": presenta lo que sigue (por ejemplo, \"Acá tenés el post para clientes Premium.\").\n- \"cierre\": una invitación breve a seguir (por ejemplo, \"Si querés, lo ajustamos para otro canal.\").\nReglas: no repitas ni resumas cifras, fechas, porcentajes ni datos de los resultados; no\nagregues datos, contactos ni enlaces; no digas que algo se guardó; no ofrezcas hacer cosas fuera\nde esta conversación (contactar áreas, pedir confirmaciones, enviar mensajes). Si un resultado\ntiene pendientes, el cierre puede pedir esos datos. Cada frase, como máximo 25 palabras.\nRespondé SOLO un JSON: {\"apertura\": \"...\", \"cierre\": \"...\"}"
+      },
+      {
+       "role": "user",
+       "content": "PEDIDO DEL USUARIO:\n¿Qué factores explican más las renuncias? ¿Cuántos empleados en riesgo dejarían de estarlo si acercamos los sueldos 10 puntos al mercado?\n\nRESULTADO DE RRHH (estado: ok):\nFactores con mayor aporte predictivo global (no efectos causales):\n\n- 1. sueldo contra el mercado (importancia 0.065): más alto -> MENOS renuncias; subirla 12.1 puntos porcentuales contra el mercado multiplica las chances de renunciar por 0.57.\n- 2. satisfacción con el clima (importancia 0.060): más alto -> MENOS renuncias; subirla 0.8 puntos (escala 1 a 5) multiplica las chances de renunciar por 0.55.\n- 3. meses sin aumento (importancia 0.038): más alto -> MÁS renuncias; subirla 10.7 meses multiplica las chances de renunciar por 1.71.\n- 4. horas extra por mes (importancia 0.023): más alto -> MÁS renuncias; subirla 8.4 horas por mes multiplica las chances de renunciar por 1.53.\n- 5. antigüedad (importancia 0.015): más alto -> MENOS renuncias; subirla 3.0 años multiplica las chances de renunciar por 0.77.\n\nSimulación sobre empleados activos:\n\nEscenario: sueldo contra el mercado +10 puntos"
+      }
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 33,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T15:18:57.921340+00:00",
+     "segundos_desde_inicio": 5.2413,
+     "paso": "conector",
+     "mensajes": [
+      {
+       "role": "assistant",
+       "content": "{\"apertura\":\"Acá tenés la info de los factores que más influyen en las renuncias y la simulación del ajuste salarial.\", \"cierre\":\"Decinos si necesitás ajustar otros parámetros o ver más escenarios.\"}"
+      }
+     ],
+     "uso": {
+      "input_tokens": 607,
+      "output_tokens": 191,
+      "total_tokens": 798,
+      "input_token_details": {
+       "cache_read": 256
+      },
+      "output_token_details": {}
+     },
+     "segundos": 1.4729
+    },
+    {
+     "secuencia": 34,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "terminacion",
+     "fecha_utc": "2026-12-08T15:18:57.922115+00:00",
+     "segundos_desde_inicio": 5.2421,
+     "motivo": "respuesta_final"
+    },
+    {
+     "secuencia": 35,
+     "turno_id": "aaf95054-a9ea-475c-80ca-60c0a9119aaf",
+     "turno": 1,
+     "tipo": "respuesta_presentada",
+     "fecha_utc": "2026-12-08T15:18:57.922483+00:00",
+     "segundos_desde_inicio": 5.2425,
+     "respuesta": "Acá tenés la info de los factores que más influyen en las renuncias y la simulación del ajuste salarial.\n\nFactores con mayor aporte predictivo global (no efectos causales):\n\n- 1. sueldo contra el mercado (importancia 0.065): más alto -> MENOS renuncias; subirla 12.1 puntos porcentuales contra el mercado multiplica las chances de renunciar por 0.57.\n- 2. satisfacción con el clima (importancia 0.060): más alto -> MENOS renuncias; subirla 0.8 puntos (escala 1 a 5) multiplica las chances de renunciar por 0.55.\n- 3. meses sin aumento (importancia 0.038): más alto -> MÁS renuncias; subirla 10.7 meses multiplica las chances de renunciar por 1.71.\n- 4. horas extra por mes (importancia 0.023): más alto -> MÁS renuncias; subirla 8.4 horas por mes multiplica las chances de renunciar por 1.53.\n- 5. antigüedad (importancia 0.015): más alto -> MENOS renuncias; subirla 3.0 años multiplica las chances de renunciar por 0.77.\n\nSimulación sobre empleados activos:\n\nEscenario: sueldo contra el mercado +10 puntos porcentuales contra el mercado, aplicado a 1434 empleados activos (784 cambian de valor).\nSe acerca el sueldo al mercado sin superarlo: nadie pasa de 0 y quien ya cobraba por encima del mercado no cambia.\nEmpleados en riesgo (probabilidad >= 60%): 57 antes -> 29 después.\n- Dejan de estar en riesgo: 28\n- Pasan a estar en riesgo: 0\nProbabilidad media de renuncia de los activos: 21.3% -> 18.4%.\nRenuncias esperadas entre los activos (suma de probabilidades): 305 -> 264.\nEs una estimación del modelo: muestra asociación en los datos históricos, no garantiza que el cambio cause ese efecto.\n\nDecinos si necesitás ajustar otros parámetros o ver más escenarios."
+    }
+   ]
+  }
+ ]
+}

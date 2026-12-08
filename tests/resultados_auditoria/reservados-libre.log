@@ -1,0 +1,14 @@
+== H1 (Reservado: RRHH y Supply en un mismo mensaje)
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 2320.94it/s]
+  H1: 5/5 chequeos · 12.8 s · 19672 tokens · 3 rondas · respuesta_final
+== H2 (Reservado: pieza de Marketing y cambio en el seguimiento)
+  H2.a: 5/5 chequeos · 17.2 s · 25737 tokens · 4 rondas · respuesta_final
+  H2.b: 5/5 chequeos · 15.7 s · 20527 tokens · 2 rondas · respuesta_final
+== H3 (Reservado: política que el manual no tiene + seguimiento de licencias)
+  H3.a: 4/4 chequeos · 4.4 s · 9354 tokens · 2 rondas · respuesta_final
+  H3.b: 4/4 chequeos · 3.0 s · 9645 tokens · 2 rondas · respuesta_final
+== H4 (Reservado: pedido mezclado con algo fuera de alcance + simulación nueva)
+  H4.a: 4/4 chequeos · 6.8 s · 10319 tokens · 2 rondas · respuesta_final
+  H4.b: 5/5 chequeos · 8.4 s · 9778 tokens · 2 rondas · respuesta_final
+
+Turnos OK: 7/7 · resumen en C:\Users\belen\Documents\Projects\Agentes_AI_MiM\tests\resultados_auditoria\reservados-libre\resumen.md

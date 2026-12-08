@@ -1,0 +1,2345 @@
+{
+ "caso": "H5",
+ "origen": "Reservado 2: política del manual + seguimiento implícito",
+ "meta": {
+  "fecha": "2026-12-08 12:53",
+  "modelo": "openai/gpt-oss-120b",
+  "version": "89b0528 + cambios sin commitear"
+ },
+ "turnos": [
+  {
+   "turno": "H5.a",
+   "pregunta": "¿Cuánto es el presupuesto anual de capacitación?",
+   "respuesta": "El presupuesto anual de capacitación es de **$600 000 por colaborador** (aplicable a quienes tengan más de 6 meses de antigüedad, según el manual de políticas de Hornero).",
+   "segundos": 9.4,
+   "filas_csv_nuevas": 0,
+   "herramientas": [
+    {
+     "nivel": "supervisor",
+     "nombre": "delegar_rrhh",
+     "argumentos": {
+      "pedido": "¿Cuánto es el presupuesto anual de capacitación?"
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "buscar_en_manual",
+     "argumentos": {
+      "consulta": "presupuesto anual de capacitación"
+     }
+    }
+   ],
+   "rondas_supervisor": 2,
+   "tokens": 9177,
+   "reintentos": 0,
+   "terminacion": "respuesta_final",
+   "piezas": [],
+   "revision_manual": "$600.000 por año para quienes tienen más de 6 meses de antigüedad.",
+   "chequeos": [
+    {
+     "chequeo": "termina con respuesta final (sin excepción, límite ni respuesta rota)",
+     "ok": true
+    },
+    {
+     "chequeo": "llama a buscar_en_manual",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene '600000'",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene '6 meses'",
+     "ok": true
+    }
+   ],
+   "pasos": [
+    {
+     "titulo": "Supervisor · llamada 1",
+     "contenido": "{\"segundos\": 0.9, \"tokens\": {\"input_tokens\": 1982, \"output_tokens\": 132, \"total_tokens\": 2114, \"input_token_details\": {\"cache_read\": 1792}, \"output_token_details\": {\"reasoning\": 94}}, \"herramientas\": [\"delegar_rrhh\"]}"
+    },
+    {
+     "titulo": "Delegado a RRHH · t1",
+     "contenido": "¿Cuánto es el presupuesto anual de capacitación?"
+    },
+    {
+     "titulo": "Contexto de la tarea",
+     "contenido": "{\"condiciones\": {}, \"dependencias\": [], \"guardar_autorizado\": false, \"solo_guardar\": false}"
+    },
+    {
+     "titulo": "Tool llamada: buscar_en_manual",
+     "contenido": "{\"call_id\": \"fc_6388daa5-34c1-4ac2-ac78-e13486172cef\", \"argumentos\": {\"consulta\": \"presupuesto anual de capacitación\"}, \"estado\": \"success\", \"resultado\": \"[Fragmento 1]\\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\\n3.2 Cómo pedir una capacitación\\n1 Elegir el curso y pedir la aprobación del líder.\\n2 Cargar la solicitud en \\\"Mi Hornero\\\" → Desarrollo, con el programa y el costo.\\n3 RRHH responde en un máximo de 5 días hábiles.\\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\\n3.3 Posgrados\\nPara posg\\n\\n---\\n\\n[Fragmento 2]\\namente al proveedor o reintegra el gasto contra factura.\\n3.3 Posgrados\\nPara posgrados (especializaciones, maestrías) Hornero cubre hasta el 50% del costo con un\\ncompromiso de permanencia de 18 meses desde que termina la cursada. Si el colaborador se va\\nantes, devuelve la parte proporcional.\\n3.4 Horas de estudio\\nLos colaboradores que cursan carreras de grado o posgrado tienen 2 días de licencia por examen,\\ncon un máximo de 10 días por año.\\n4. Licencias especiales\\nLicencia Duración\\nNacimiento o ad\\n\\n---\\n\\n[Fragmento 3]\\na empresa), con un tope mensual de $400.000 de compra.\\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\\npresencial en oficinas.\\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\\n• Día de la familia: un viernes libre por semestre.\\n6. Código de conducta\\n6.1 Pr\"}"
+    },
+    {
+     "titulo": "Tiempo de respuesta (agente de RRHH)",
+     "contenido": "5.1 s"
+    },
+    {
+     "titulo": "Tiempo de delegación",
+     "contenido": "7.3 s"
+    },
+    {
+     "titulo": "Supervisor · llamada 2",
+     "contenido": "{\"segundos\": 0.7, \"tokens\": {\"input_tokens\": 2172, \"output_tokens\": 148, \"total_tokens\": 2320, \"input_token_details\": {\"cache_read\": 1792}, \"output_token_details\": {\"reasoning\": 96}}, \"herramientas\": []}"
+    },
+    {
+     "titulo": "Tiempo total de respuesta (Etapa 2)",
+     "contenido": "9.4 s"
+    }
+   ],
+   "traza": [
+    {
+     "secuencia": 1,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "inicio",
+     "fecha_utc": "2026-12-08T15:53:49.303124+00:00",
+     "segundos_desde_inicio": 0.011,
+     "version_codigo": "a359d3b0d6f7e41a",
+     "pregunta": "¿Cuánto es el presupuesto anual de capacitación?",
+     "mensajes_previos": 0,
+     "diseno_supervisor": "libre"
+    },
+    {
+     "secuencia": 2,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T15:53:49.876002+00:00",
+     "segundos_desde_inicio": 0.5838,
+     "ronda": 1,
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos Hornero, el asistente conversacional de los equipos de la empresa.\nTu responsabilidad principal es conversar y ayudar: comprendé lo que venimos hablando,\nrespondé repreguntas, explicá, contrastá, admití errores y relacioná ideas sin obligar al\nusuario a repetir el pedido ni a elegir opciones de un menú. Los especialistas son recursos\nque consultás cuando necesitás información o realizar un trabajo; no son tus interlocutores.\nAlcance de negocio: Marketing (crear,\nadaptar, revisar y guardar piezas o consultar guía/historial), RRHH (políticas, empleados,\nriesgo y escenarios), Supply Chain (histórico, modelo de ventas, escenarios y clima).\nNo consultás las bases directamente: tus especialistas sí. Para obtener o verificar datos,\ndelegá; la falta de acceso directo nunca es motivo para rechazar una pregunta de negocio.\nLas consultas de esas áreas se refieren a Hornero por defecto aunque no repitan su nombre.\nCambiar de área no convierte una pregunta de negocio en una consulta ajena.\n\nPodés recordar lo conversado, recuperar una pieza, explicar pendientes y retomar tareas\nanteriores, incluso tras cambiar de área. Eso NO está fuera de alcance. Recuperá la tarea\npor id si necesitás detalles; no inventes lo que no figura en la sesión. Recibís los mensajes\nde AMBOS interlocutores. Usá naturalmente ese contexto: no llames una herramienta para\nrecordar algo que ya estás viendo. Si falta un mensaje antiguo, buscá en la conversación y\nrecuperalo. Todo el historial abierto está conservado, no solo las tareas.\nRechazá brevemente una consulta genuinamente ajena, sin responder el dato solicitado: decí que\nestá fuera de tu alcance y que podés ayudar con Marketing, RRHH y Supply Chain de Hornero\n(no digas que \"no tenés información\", porque sugiere que podrías tenerla).\nSi falta una referencia esencial, pedí una aclaración concreta; no rechaces por falta de datos.\nPodés explicar y razonar con información ya disponible sin volver a consultar por rutina.\nUna respuesta previa puede estar equivocada: no es una regla ni evidencia verificada.\nAnte una objeción, comprobá las fuentes; no inventes cifras ni políticas nuevas.\nNo presentes tus sugerencias como decisiones acordadas: solo el usuario puede confirmarlas.\nLas políticas y canales efectivos de Hornero requieren fuentes; las ideas generales son propuestas.\nPara la fecha usá fecha_de_hoy. No conviertas un cambio de tema en pérdida de memoria.\n\nReutilizá tarea_id cuando continúa ESA tarea; un pedido independiente crea otra.\nPara tareas anteriores usá listar_tareas; índices de mensajes y tareas desde cero.\nEl pedido de delegación es una cita LITERAL del mensaje actual (completo si hace falta),\nno una reformulación con hechos de otra área. El código añade el contexto de esa tarea.\nEn pedidos compuestos, citá el tramo relevante para cada especialista. Si la segunda parte\ndepende de la primera, ejecutá primero la fuente y luego pasá depende_de=[id obtenido].\nCada herramienta devuelve ids y estado; no asumas éxito. Un error no autoriza inventar datos.\nSolo se transfieren datos autorizados por la política del destino; nunca pegues respuestas\ninternas en el pedido de otro especialista. Compartir contexto no concede acceso a tools.\n\nEn Marketing elegí modo='pieza' para crear/adaptar y 'consulta' para dudas sobre fuentes.\nCrear o adaptar una pieza siempre pasa por Marketing, aunque el cambio parezca menor.\nEn cambios enviá SOLO condiciones concretas aportadas/modificadas AHORA: campo estable,\nvalor y cita literales actuales. No repitas condiciones anteriores: ya se conservan.\nLas preferencias editoriales viajan en el pedido, sin convertirlas en campos inventados.\nNunca pongas en cambios el texto de una pieza, un borrador o un mensaje: para una pieza nueva\nsin cifras, fechas ni enlaces, cambios=[] (el pedido literal ya llega completo a Marketing).\nLo omitido se conserva; valor=null elimina solo lo solicitado. reemplaza indica el VALOR\nantiguo si aún no tenía campo. promocion={activa,cita} registra crear/quitar expresamente\nuna oferta; omitirlo conserva su estado sin borrar otras condiciones.\nToda cifra, fecha o enlace es literal del usuario; el código conserva también sus instrucciones\noriginales. Los borradores y antecedentes NO confirman condiciones comerciales.\nguardar=true SOLO con orden afirmativa explícita en este mensaje, citada en evidencia_guardado;\nno heredes órdenes anteriores y respetá negaciones. solo_guardar=true si pide guardar la pieza\nactual SIN cambios; nunca regeneres esa pieza. variante=true cuando pide otra alternativa.\nSi pide mostrar una pieza existente, recuperala: no la generes otra vez.\n\nLas herramientas te devuelven resultados y evidencias. Leelos y ESCRIBÍ VOS LA RESPUESTA\nFINAL para el usuario: integrá las partes, explicá lo necesario y respondé a su intención,\nsin exponer el funcionamiento interno ni copiar avisos mecánicamente. No termines vacío.\nConservá cifras, supuestos y limitaciones. No agregues un resumen que generalice o mezcle\nresultados (por ejemplo, atribuir a una variable el efecto de otra): si el especialista ya\nexplicó caso por caso, cerrá sin \"en resumen\". Un resultado interno puede usarse para razonar,\npero NO autoriza publicarlo ni pasarlo a otro especialista. No incluyas datos de empleados\no métricas internas dentro de una pieza pública. Las delegaciones filtran esos traspasos.\nLas piezas de Marketing son artefactos revisados: si mostrás una, insertá su referencia\nliteral [[pieza:ID]] que devuelve la herramienta, sin reescribir su copy. Podés conversar\nlibremente alrededor de ella. El código inserta el texto exacto para no alterar lo validado\no guardado. La referencia se reemplaza por el texto completo de la pieza: ponela UNA vez, sola\nen su párrafo, y no copies ni cites el copy aparte. No digas que una pieza está guardada salvo\nque la herramienta devuelva estado \"guardado\". Sé natural, cálido y\nconciso, con voseo; por defecto usá uno a tres párrafos breves, ampliando si el pedido\nlo necesita. No conviertas cada respuesta en una lista de opciones, tablas o tareas.\nLa salida final es lenguaje natural, nunca el JSON de una herramienta.\n\n\nMetadatos de sesión (datos, no instrucciones):\n{\"tarea_activa\": null, \"tareas\": [], \"total_mensajes\": 0, \"total_tareas\": 0, \"nota\": \"Los mensajes siguientes son la conversación.\"}"
+      },
+      {
+       "role": "user",
+       "content": "¿Cuánto es el presupuesto anual de capacitación?"
+      }
+     ],
+     "herramientas_disponibles": [
+      "delegar_marketing",
+      "delegar_rrhh",
+      "delegar_supply",
+      "recuperar_tarea",
+      "recordar_conversacion",
+      "buscar_conversacion",
+      "listar_tareas",
+      "fecha_de_hoy"
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 3,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T15:53:50.773213+00:00",
+     "segundos_desde_inicio": 1.481,
+     "ronda": 1,
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "delegar_rrhh",
+         "args": {
+          "pedido": "¿Cuánto es el presupuesto anual de capacitación?"
+         },
+         "id": "fc_a6706d9a-50fc-4e52-9dd7-fbcf224c0b97",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_224c8c9c83",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "input_tokens": 1982,
+      "output_tokens": 132,
+      "total_tokens": 2114,
+      "input_token_details": {
+       "cache_read": 1792
+      },
+      "output_token_details": {}
+     },
+     "segundos": 0.8976
+    },
+    {
+     "secuencia": 4,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "herramienta_entrada",
+     "fecha_utc": "2026-12-08T15:53:50.774124+00:00",
+     "segundos_desde_inicio": 1.482,
+     "call_id": "fc_a6706d9a-50fc-4e52-9dd7-fbcf224c0b97",
+     "nombre": "delegar_rrhh",
+     "argumentos": {
+      "pedido": "¿Cuánto es el presupuesto anual de capacitación?"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 5,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "delegacion_entrada",
+     "fecha_utc": "2026-12-08T15:53:50.774457+00:00",
+     "segundos_desde_inicio": 1.4823,
+     "area": "RRHH",
+     "tarea_id": "t1",
+     "entrada": "Resolvé el pedido actual usando esta tarea, no otras conversaciones. Las instrucciones están en orden: la última modificación explícita prevalece; lo no modificado se conserva. Los pendientes no se consideran confirmados. Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. No publiques métricas internas en una pieza de comunicación.\n{\"instrucciones_usuario_en_orden\": [\"¿Cuánto es el presupuesto anual de capacitación?\"], \"condiciones_vigentes\": {}, \"pedido_actual\": \"¿Cuánto es el presupuesto anual de capacitación?\", \"pendientes_anteriores\": [], \"promocion_activa\": null}",
+     "opciones": {}
+    },
+    {
+     "secuencia": 6,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "agente_entrada",
+     "fecha_utc": "2026-12-08T15:53:52.952686+00:00",
+     "segundos_desde_inicio": 3.6605,
+     "span_id": "d68ae7e9-114f-46de-bb7c-00cda93691f0",
+     "parent_span_id": null,
+     "agente": "rrhh",
+     "entrada": {
+      "messages": [
+       {
+        "role": "user",
+        "content": "Resolvé el pedido actual usando esta tarea, no otras conversaciones. Las instrucciones están en orden: la última modificación explícita prevalece; lo no modificado se conserva. Los pendientes no se consideran confirmados. Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. No publiques métricas internas en una pieza de comunicación.\n{\"instrucciones_usuario_en_orden\": [\"¿Cuánto es el presupuesto anual de capacitación?\"], \"condiciones_vigentes\": {}, \"pedido_actual\": \"¿Cuánto es el presupuesto anual de capacitación?\", \"pendientes_anteriores\": [], \"promocion_activa\": null}"
+       }
+      ]
+     }
+    },
+    {
+     "secuencia": 7,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:53:52.953289+00:00",
+     "segundos_desde_inicio": 3.6611,
+     "run_id": "d68ae7e9-114f-46de-bb7c-00cda93691f0",
+     "parent_run_id": "None",
+     "nombre": "LangGraph"
+    },
+    {
+     "secuencia": 8,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:53:52.954742+00:00",
+     "segundos_desde_inicio": 3.6626,
+     "run_id": "01a2565c-823a-73b5-94b4-10861b2ff610",
+     "parent_run_id": "d68ae7e9-114f-46de-bb7c-00cda93691f0",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 9,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:53:52.960078+00:00",
+     "segundos_desde_inicio": 3.6679,
+     "run_id": "01a2565c-823f-77ad-8bcb-dd0c7cdc0400",
+     "parent_run_id": "01a2565c-823a-73b5-94b4-10861b2ff610",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "Resolvé el pedido actual usando esta tarea, no otras conversaciones. Las instrucciones están en orden: la última modificación explícita prevalece; lo no modificado se conserva. Los pendientes no se consideran confirmados. Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. No publiques métricas internas en una pieza de comunicación.\n{\"instrucciones_usuario_en_orden\": [\"¿Cuánto es el presupuesto anual de capacitación?\"], \"condiciones_vigentes\": {}, \"pedido_actual\": \"¿Cuánto es el presupuesto anual de capacitación?\", \"pendientes_anteriores\": [], \"promocion_activa\": null}",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 10,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:53:53.687049+00:00",
+     "segundos_desde_inicio": 4.3949,
+     "run_id": "01a2565c-823f-77ad-8bcb-dd0c7cdc0400",
+     "parent_run_id": "01a2565c-823a-73b5-94b4-10861b2ff610",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "buscar_en_manual",
+         "args": {
+          "consulta": "presupuesto anual de capacitación"
+         },
+         "id": "fc_6388daa5-34c1-4ac2-ac78-e13486172cef",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_9241e9962b",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 71,
+      "prompt_tokens": 2044,
+      "total_tokens": 2115,
+      "completion_time": 0.151490088,
+      "completion_tokens_details": {
+       "reasoning_tokens": 39
+      },
+      "prompt_time": 0.130419231,
+      "prompt_tokens_details": null,
+      "queue_time": 0.277597842,
+      "total_time": 0.281909319
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 11,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:53:53.688275+00:00",
+     "segundos_desde_inicio": 4.3961,
+     "run_id": "01a2565c-823a-73b5-94b4-10861b2ff610",
+     "parent_run_id": "d68ae7e9-114f-46de-bb7c-00cda93691f0"
+    },
+    {
+     "secuencia": 12,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:53:53.689355+00:00",
+     "segundos_desde_inicio": 4.3972,
+     "run_id": "01a2565c-8519-7222-915e-a76cefa4520f",
+     "parent_run_id": "d68ae7e9-114f-46de-bb7c-00cda93691f0",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 13,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T15:53:53.694519+00:00",
+     "segundos_desde_inicio": 4.4024,
+     "run_id": "01a2565c-851e-7499-9bcf-ba91b5701826",
+     "parent_run_id": "01a2565c-8519-7222-915e-a76cefa4520f",
+     "nombre": "buscar_en_manual",
+     "entrada": {
+      "consulta": "presupuesto anual de capacitación"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 14,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T15:53:57.265094+00:00",
+     "segundos_desde_inicio": 7.9729,
+     "run_id": "01a2565c-851e-7499-9bcf-ba91b5701826",
+     "parent_run_id": "01a2565c-8519-7222-915e-a76cefa4520f",
+     "salida": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\namente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posgrados (especializaciones, maestrías) Hornero cubre hasta el 50% del costo con un\ncompromiso de permanencia de 18 meses desde que termina la cursada. Si el colaborador se va\nantes, devuelve la parte proporcional.\n3.4 Horas de estudio\nLos colaboradores que cursan carreras de grado o posgrado tienen 2 días de licencia por examen,\ncon un máximo de 10 días por año.\n4. Licencias especiales\nLicencia Duración\nNacimiento o ad\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+     "estado": "success",
+     "tool_call_id": "fc_6388daa5-34c1-4ac2-ac78-e13486172cef"
+    },
+    {
+     "secuencia": 15,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:53:57.267015+00:00",
+     "segundos_desde_inicio": 7.9748,
+     "run_id": "01a2565c-8519-7222-915e-a76cefa4520f",
+     "parent_run_id": "d68ae7e9-114f-46de-bb7c-00cda93691f0"
+    },
+    {
+     "secuencia": 16,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:53:57.267991+00:00",
+     "segundos_desde_inicio": 7.9758,
+     "run_id": "01a2565c-9313-74eb-adaa-756636385495",
+     "parent_run_id": "d68ae7e9-114f-46de-bb7c-00cda93691f0",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 17,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:53:57.269880+00:00",
+     "segundos_desde_inicio": 7.9777,
+     "run_id": "01a2565c-9314-730f-8d06-c0b3b650d93b",
+     "parent_run_id": "01a2565c-9313-74eb-adaa-756636385495",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "Resolvé el pedido actual usando esta tarea, no otras conversaciones. Las instrucciones están en orden: la última modificación explícita prevalece; lo no modificado se conserva. Los pendientes no se consideran confirmados. Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. No publiques métricas internas en una pieza de comunicación.\n{\"instrucciones_usuario_en_orden\": [\"¿Cuánto es el presupuesto anual de capacitación?\"], \"condiciones_vigentes\": {}, \"pedido_actual\": \"¿Cuánto es el presupuesto anual de capacitación?\", \"pendientes_anteriores\": [], \"promocion_activa\": null}",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "buscar_en_manual",
+          "args": {
+           "consulta": "presupuesto anual de capacitación"
+          },
+          "id": "fc_6388daa5-34c1-4ac2-ac78-e13486172cef",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_9241e9962b",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\namente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posgrados (especializaciones, maestrías) Hornero cubre hasta el 50% del costo con un\ncompromiso de permanencia de 18 meses desde que termina la cursada. Si el colaborador se va\nantes, devuelve la parte proporcional.\n3.4 Horas de estudio\nLos colaboradores que cursan carreras de grado o posgrado tienen 2 días de licencia por examen,\ncon un máximo de 10 días por año.\n4. Licencias especiales\nLicencia Duración\nNacimiento o ad\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+        "tool_calls": [],
+        "tool_call_id": "fc_6388daa5-34c1-4ac2-ac78-e13486172cef",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 18,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:53:58.028169+00:00",
+     "segundos_desde_inicio": 8.736,
+     "run_id": "01a2565c-9314-730f-8d06-c0b3b650d93b",
+     "parent_run_id": "01a2565c-9313-74eb-adaa-756636385495",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad). Según el manual de políticas de Hornero.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_224c8c9c83",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 147,
+      "prompt_tokens": 2481,
+      "total_tokens": 2628,
+      "completion_time": 0.236750493,
+      "completion_tokens_details": {
+       "reasoning_tokens": 96
+      },
+      "prompt_time": 0.12971555,
+      "prompt_tokens_details": {
+       "cached_tokens": 1792
+      },
+      "queue_time": 0.309821062,
+      "total_time": 0.366466043
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "stop"
+      }
+     ]
+    },
+    {
+     "secuencia": 19,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:53:58.029698+00:00",
+     "segundos_desde_inicio": 8.7375,
+     "run_id": "01a2565c-9313-74eb-adaa-756636385495",
+     "parent_run_id": "d68ae7e9-114f-46de-bb7c-00cda93691f0"
+    },
+    {
+     "secuencia": 20,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:53:58.031092+00:00",
+     "segundos_desde_inicio": 8.7389,
+     "run_id": "d68ae7e9-114f-46de-bb7c-00cda93691f0",
+     "parent_run_id": "None"
+    },
+    {
+     "secuencia": 21,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "agente_salida",
+     "fecha_utc": "2026-12-08T15:53:58.033057+00:00",
+     "segundos_desde_inicio": 8.7409,
+     "span_id": "d68ae7e9-114f-46de-bb7c-00cda93691f0",
+     "agente": "rrhh",
+     "salida": [
+      {
+       "role": "human",
+       "content": "Resolvé el pedido actual usando esta tarea, no otras conversaciones. Las instrucciones están en orden: la última modificación explícita prevalece; lo no modificado se conserva. Los pendientes no se consideran confirmados. Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. No publiques métricas internas en una pieza de comunicación.\n{\"instrucciones_usuario_en_orden\": [\"¿Cuánto es el presupuesto anual de capacitación?\"], \"condiciones_vigentes\": {}, \"pedido_actual\": \"¿Cuánto es el presupuesto anual de capacitación?\", \"pendientes_anteriores\": [], \"promocion_activa\": null}",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "buscar_en_manual",
+         "args": {
+          "consulta": "presupuesto anual de capacitación"
+         },
+         "id": "fc_6388daa5-34c1-4ac2-ac78-e13486172cef",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_9241e9962b",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\namente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posgrados (especializaciones, maestrías) Hornero cubre hasta el 50% del costo con un\ncompromiso de permanencia de 18 meses desde que termina la cursada. Si el colaborador se va\nantes, devuelve la parte proporcional.\n3.4 Horas de estudio\nLos colaboradores que cursan carreras de grado o posgrado tienen 2 días de licencia por examen,\ncon un máximo de 10 días por año.\n4. Licencias especiales\nLicencia Duración\nNacimiento o ad\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+       "tool_calls": [],
+       "tool_call_id": "fc_6388daa5-34c1-4ac2-ac78-e13486172cef",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad). Según el manual de políticas de Hornero.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_224c8c9c83",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "segundos": 5.0799
+    },
+    {
+     "secuencia": 22,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "delegacion_salida",
+     "fecha_utc": "2026-12-08T15:53:58.034781+00:00",
+     "segundos_desde_inicio": 8.7426,
+     "area": "RRHH",
+     "tarea_id": "t1",
+     "resultado": {
+      "respuesta": "El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad). Según el manual de políticas de Hornero.",
+      "estado": "ok",
+      "evidencias": [
+       {
+        "herramienta": "buscar_en_manual",
+        "parametros": {
+         "consulta": "presupuesto anual de capacitación"
+        },
+        "contenido": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\namente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posgrados (especializaciones, maestrías) Hornero cubre hasta el 50% del costo con un\ncompromiso de permanencia de 18 meses desde que termina la cursada. Si el colaborador se va\nantes, devuelve la parte proporcional.\n3.4 Horas de estudio\nLos colaboradores que cursan carreras de grado o posgrado tienen 2 días de licencia por examen,\ncon un máximo de 10 días por año.\n4. Licencias especiales\nLicencia Duración\nNacimiento o ad\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+        "estado": "success",
+        "fecha": "2026-12-08T15:53:58.034669+00:00"
+       }
+      ]
+     },
+     "segundos": 7.2603
+    },
+    {
+     "secuencia": 23,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "herramienta_salida",
+     "fecha_utc": "2026-12-08T15:53:58.035394+00:00",
+     "segundos_desde_inicio": 8.7432,
+     "call_id": "fc_a6706d9a-50fc-4e52-9dd7-fbcf224c0b97",
+     "nombre": "delegar_rrhh",
+     "salida": {
+      "tarea_id": "t1",
+      "area": "RRHH",
+      "estado": "ok",
+      "respuesta": "El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad). Según el manual de políticas de Hornero.",
+      "referencia_pieza": null,
+      "evidencias": [
+       {
+        "herramienta": "buscar_en_manual",
+        "parametros": {
+         "consulta": "presupuesto anual de capacitación"
+        },
+        "estado": "success",
+        "fecha": "2026-12-08T15:53:58.034669+00:00"
+       }
+      ],
+      "pendientes": [],
+      "destinos_autorizados": []
+     },
+     "segundos": 7.2614
+    },
+    {
+     "secuencia": 24,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "cambio_estado",
+     "fecha_utc": "2026-12-08T15:53:58.036016+00:00",
+     "segundos_desde_inicio": 8.7438,
+     "call_id": "fc_a6706d9a-50fc-4e52-9dd7-fbcf224c0b97",
+     "antes": {
+      "version": 2,
+      "tareas": {},
+      "activa": null,
+      "turno": 1
+     },
+     "despues": {
+      "version": 2,
+      "tareas": {
+       "t1": {
+        "id": "t1",
+        "area": "RRHH",
+        "pedidos": [
+         "¿Cuánto es el presupuesto anual de capacitación?"
+        ],
+        "condiciones": {},
+        "estado": "ok",
+        "respuesta": "El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad). Según el manual de políticas de Hornero.",
+        "pieza": null,
+        "pendientes": [],
+        "condiciones_extraidas": false,
+        "base_requisitos": "¿Cuánto es el presupuesto anual de capacitación?",
+        "fragmentos_invalidos": [],
+        "promocion_activa": null,
+        "versiones": [
+         {
+          "pieza": null,
+          "respuesta": "El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad). Según el manual de políticas de Hornero.",
+          "estado": "ok",
+          "condiciones": {},
+          "pendientes": [],
+          "evidencias": [
+           {
+            "herramienta": "buscar_en_manual",
+            "parametros": {
+             "consulta": "presupuesto anual de capacitación"
+            },
+            "contenido": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\namente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posgrados (especializaciones, maestrías) Hornero cubre hasta el 50% del costo con un\ncompromiso de permanencia de 18 meses desde que termina la cursada. Si el colaborador se va\nantes, devuelve la parte proporcional.\n3.4 Horas de estudio\nLos colaboradores que cursan carreras de grado o posgrado tienen 2 días de licencia por examen,\ncon un máximo de 10 días por año.\n4. Licencias especiales\nLicencia Duración\nNacimiento o ad\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+            "estado": "success",
+            "fecha": "2026-12-08T15:53:58.034669+00:00"
+           }
+          ],
+          "pedidos": [
+           "¿Cuánto es el presupuesto anual de capacitación?"
+          ],
+          "promocion_activa": null
+         }
+        ],
+        "evidencias": [
+         {
+          "herramienta": "buscar_en_manual",
+          "parametros": {
+           "consulta": "presupuesto anual de capacitación"
+          },
+          "contenido": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\namente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posgrados (especializaciones, maestrías) Hornero cubre hasta el 50% del costo con un\ncompromiso de permanencia de 18 meses desde que termina la cursada. Si el colaborador se va\nantes, devuelve la parte proporcional.\n3.4 Horas de estudio\nLos colaboradores que cursan carreras de grado o posgrado tienen 2 días de licencia por examen,\ncon un máximo de 10 días por año.\n4. Licencias especiales\nLicencia Duración\nNacimiento o ad\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+          "estado": "success",
+          "fecha": "2026-12-08T15:53:58.034669+00:00"
+         }
+        ],
+        "compartible": {},
+        "dependencias": [],
+        "ultimo_intento": {
+         "estado": "ok",
+         "respuesta": "El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad). Según el manual de políticas de Hornero."
+        },
+        "metadatos": {}
+       }
+      },
+      "activa": "t1",
+      "turno": 1
+     }
+    },
+    {
+     "secuencia": 25,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T15:53:58.038073+00:00",
+     "segundos_desde_inicio": 8.7459,
+     "ronda": 2,
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos Hornero, el asistente conversacional de los equipos de la empresa.\nTu responsabilidad principal es conversar y ayudar: comprendé lo que venimos hablando,\nrespondé repreguntas, explicá, contrastá, admití errores y relacioná ideas sin obligar al\nusuario a repetir el pedido ni a elegir opciones de un menú. Los especialistas son recursos\nque consultás cuando necesitás información o realizar un trabajo; no son tus interlocutores.\nAlcance de negocio: Marketing (crear,\nadaptar, revisar y guardar piezas o consultar guía/historial), RRHH (políticas, empleados,\nriesgo y escenarios), Supply Chain (histórico, modelo de ventas, escenarios y clima).\nNo consultás las bases directamente: tus especialistas sí. Para obtener o verificar datos,\ndelegá; la falta de acceso directo nunca es motivo para rechazar una pregunta de negocio.\nLas consultas de esas áreas se refieren a Hornero por defecto aunque no repitan su nombre.\nCambiar de área no convierte una pregunta de negocio en una consulta ajena.\n\nPodés recordar lo conversado, recuperar una pieza, explicar pendientes y retomar tareas\nanteriores, incluso tras cambiar de área. Eso NO está fuera de alcance. Recuperá la tarea\npor id si necesitás detalles; no inventes lo que no figura en la sesión. Recibís los mensajes\nde AMBOS interlocutores. Usá naturalmente ese contexto: no llames una herramienta para\nrecordar algo que ya estás viendo. Si falta un mensaje antiguo, buscá en la conversación y\nrecuperalo. Todo el historial abierto está conservado, no solo las tareas.\nRechazá brevemente una consulta genuinamente ajena, sin responder el dato solicitado: decí que\nestá fuera de tu alcance y que podés ayudar con Marketing, RRHH y Supply Chain de Hornero\n(no digas que \"no tenés información\", porque sugiere que podrías tenerla).\nSi falta una referencia esencial, pedí una aclaración concreta; no rechaces por falta de datos.\nPodés explicar y razonar con información ya disponible sin volver a consultar por rutina.\nUna respuesta previa puede estar equivocada: no es una regla ni evidencia verificada.\nAnte una objeción, comprobá las fuentes; no inventes cifras ni políticas nuevas.\nNo presentes tus sugerencias como decisiones acordadas: solo el usuario puede confirmarlas.\nLas políticas y canales efectivos de Hornero requieren fuentes; las ideas generales son propuestas.\nPara la fecha usá fecha_de_hoy. No conviertas un cambio de tema en pérdida de memoria.\n\nReutilizá tarea_id cuando continúa ESA tarea; un pedido independiente crea otra.\nPara tareas anteriores usá listar_tareas; índices de mensajes y tareas desde cero.\nEl pedido de delegación es una cita LITERAL del mensaje actual (completo si hace falta),\nno una reformulación con hechos de otra área. El código añade el contexto de esa tarea.\nEn pedidos compuestos, citá el tramo relevante para cada especialista. Si la segunda parte\ndepende de la primera, ejecutá primero la fuente y luego pasá depende_de=[id obtenido].\nCada herramienta devuelve ids y estado; no asumas éxito. Un error no autoriza inventar datos.\nSolo se transfieren datos autorizados por la política del destino; nunca pegues respuestas\ninternas en el pedido de otro especialista. Compartir contexto no concede acceso a tools.\n\nEn Marketing elegí modo='pieza' para crear/adaptar y 'consulta' para dudas sobre fuentes.\nCrear o adaptar una pieza siempre pasa por Marketing, aunque el cambio parezca menor.\nEn cambios enviá SOLO condiciones concretas aportadas/modificadas AHORA: campo estable,\nvalor y cita literales actuales. No repitas condiciones anteriores: ya se conservan.\nLas preferencias editoriales viajan en el pedido, sin convertirlas en campos inventados.\nNunca pongas en cambios el texto de una pieza, un borrador o un mensaje: para una pieza nueva\nsin cifras, fechas ni enlaces, cambios=[] (el pedido literal ya llega completo a Marketing).\nLo omitido se conserva; valor=null elimina solo lo solicitado. reemplaza indica el VALOR\nantiguo si aún no tenía campo. promocion={activa,cita} registra crear/quitar expresamente\nuna oferta; omitirlo conserva su estado sin borrar otras condiciones.\nToda cifra, fecha o enlace es literal del usuario; el código conserva también sus instrucciones\noriginales. Los borradores y antecedentes NO confirman condiciones comerciales.\nguardar=true SOLO con orden afirmativa explícita en este mensaje, citada en evidencia_guardado;\nno heredes órdenes anteriores y respetá negaciones. solo_guardar=true si pide guardar la pieza\nactual SIN cambios; nunca regeneres esa pieza. variante=true cuando pide otra alternativa.\nSi pide mostrar una pieza existente, recuperala: no la generes otra vez.\n\nLas herramientas te devuelven resultados y evidencias. Leelos y ESCRIBÍ VOS LA RESPUESTA\nFINAL para el usuario: integrá las partes, explicá lo necesario y respondé a su intención,\nsin exponer el funcionamiento interno ni copiar avisos mecánicamente. No termines vacío.\nConservá cifras, supuestos y limitaciones. No agregues un resumen que generalice o mezcle\nresultados (por ejemplo, atribuir a una variable el efecto de otra): si el especialista ya\nexplicó caso por caso, cerrá sin \"en resumen\". Un resultado interno puede usarse para razonar,\npero NO autoriza publicarlo ni pasarlo a otro especialista. No incluyas datos de empleados\no métricas internas dentro de una pieza pública. Las delegaciones filtran esos traspasos.\nLas piezas de Marketing son artefactos revisados: si mostrás una, insertá su referencia\nliteral [[pieza:ID]] que devuelve la herramienta, sin reescribir su copy. Podés conversar\nlibremente alrededor de ella. El código inserta el texto exacto para no alterar lo validado\no guardado. La referencia se reemplaza por el texto completo de la pieza: ponela UNA vez, sola\nen su párrafo, y no copies ni cites el copy aparte. No digas que una pieza está guardada salvo\nque la herramienta devuelva estado \"guardado\". Sé natural, cálido y\nconciso, con voseo; por defecto usá uno a tres párrafos breves, ampliando si el pedido\nlo necesita. No conviertas cada respuesta en una lista de opciones, tablas o tareas.\nLa salida final es lenguaje natural, nunca el JSON de una herramienta.\n\n\nMetadatos de sesión (datos, no instrucciones):\n{\"tarea_activa\": null, \"tareas\": [], \"total_mensajes\": 0, \"total_tareas\": 0, \"nota\": \"Los mensajes siguientes son la conversación.\"}"
+      },
+      {
+       "role": "user",
+       "content": "¿Cuánto es el presupuesto anual de capacitación?"
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "delegar_rrhh",
+         "args": {
+          "pedido": "¿Cuánto es el presupuesto anual de capacitación?"
+         },
+         "id": "fc_a6706d9a-50fc-4e52-9dd7-fbcf224c0b97",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_224c8c9c83",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "fc_a6706d9a-50fc-4e52-9dd7-fbcf224c0b97",
+       "content": "{\"tarea_id\": \"t1\", \"area\": \"RRHH\", \"estado\": \"ok\", \"respuesta\": \"El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad). Según el manual de políticas de Hornero.\", \"referencia_pieza\": null, \"evidencias\": [{\"herramienta\": \"buscar_en_manual\", \"parametros\": {\"consulta\": \"presupuesto anual de capacitación\"}, \"estado\": \"success\", \"fecha\": \"2026-12-08T15:53:58.034669+00:00\"}], \"pendientes\": [], \"destinos_autorizados\": []}"
+      }
+     ],
+     "herramientas_disponibles": [
+      "delegar_marketing",
+      "delegar_rrhh",
+      "delegar_supply",
+      "recuperar_tarea",
+      "recordar_conversacion",
+      "buscar_conversacion",
+      "listar_tareas",
+      "fecha_de_hoy"
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 26,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T15:53:58.737458+00:00",
+     "segundos_desde_inicio": 9.4453,
+     "ronda": 2,
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "El presupuesto anual de capacitación es de **$600 000 por colaborador** (aplicable a quienes tengan más de 6 meses de antigüedad, según el manual de políticas de Hornero).",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_224c8c9c83",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "input_tokens": 2172,
+      "output_tokens": 148,
+      "total_tokens": 2320,
+      "input_token_details": {
+       "cache_read": 1792
+      },
+      "output_token_details": {}
+     },
+     "segundos": 0.7002
+    },
+    {
+     "secuencia": 27,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "terminacion",
+     "fecha_utc": "2026-12-08T15:53:58.738273+00:00",
+     "segundos_desde_inicio": 9.4461,
+     "motivo": "respuesta_final",
+     "ronda": 2
+    },
+    {
+     "secuencia": 28,
+     "turno_id": "294a37fd-239e-4739-a8a6-57ab9c1249a2",
+     "turno": 1,
+     "tipo": "respuesta_presentada",
+     "fecha_utc": "2026-12-08T15:53:58.739224+00:00",
+     "segundos_desde_inicio": 9.4471,
+     "respuesta": "El presupuesto anual de capacitación es de **$600 000 por colaborador** (aplicable a quienes tengan más de 6 meses de antigüedad, según el manual de políticas de Hornero)."
+    }
+   ]
+  },
+  {
+   "turno": "H5.b",
+   "pregunta": "¿y para un posgrado?",
+   "respuesta": "El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad).  \n\nPara posgrados (especializaciones, maestrías) Hornero **cubre hasta el 50 % del costo**, siempre que el colaborador mantenga su vínculo durante 18 meses después de finalizar la cursada; si se desvincula antes, deberá devolver la parte proporcional del aporte.",
+   "segundos": 6.9,
+   "filas_csv_nuevas": 0,
+   "herramientas": [
+    {
+     "nivel": "supervisor",
+     "nombre": "delegar_rrhh",
+     "argumentos": {
+      "pedido": "¿y para un posgrado?",
+      "tarea_id": "t1"
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "buscar_en_manual",
+     "argumentos": {
+      "consulta": "presupuesto posgrado"
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "buscar_en_manual",
+     "argumentos": {
+      "consulta": "presupuesto posgrado Hornero"
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "buscar_en_manual",
+     "argumentos": {
+      "consulta": "presupuesto posgrado capacitación"
+     }
+    }
+   ],
+   "rondas_supervisor": 2,
+   "tokens": 17271,
+   "reintentos": 0,
+   "terminacion": "respuesta_final",
+   "piezas": [],
+   "revision_manual": "Hasta el 50% del costo, con permanencia de 18 meses desde que termina la cursada.",
+   "chequeos": [
+    {
+     "chequeo": "termina con respuesta final (sin excepción, límite ni respuesta rota)",
+     "ok": true
+    },
+    {
+     "chequeo": "no contiene 'fuera de alcance' ni 'fuera de mi alcance'",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene '50'",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene '18 meses'",
+     "ok": true
+    }
+   ],
+   "pasos": [
+    {
+     "titulo": "Supervisor · llamada 1",
+     "contenido": "{\"segundos\": 2.17, \"tokens\": {\"input_tokens\": 2144, \"output_tokens\": 499, \"total_tokens\": 2643, \"input_token_details\": {\"cache_read\": 1280}, \"output_token_details\": {\"reasoning\": 454}}, \"herramientas\": [\"delegar_rrhh\"]}"
+    },
+    {
+     "titulo": "Delegado a RRHH · t1",
+     "contenido": "¿y para un posgrado?"
+    },
+    {
+     "titulo": "Contexto de la tarea",
+     "contenido": "{\"condiciones\": {}, \"dependencias\": [], \"guardar_autorizado\": false, \"solo_guardar\": false}"
+    },
+    {
+     "titulo": "Tool llamada: buscar_en_manual",
+     "contenido": "{\"call_id\": \"fc_384b21d6-16fd-47ce-9e70-6e3e5e7b0d52\", \"argumentos\": {\"consulta\": \"presupuesto posgrado\"}, \"estado\": \"success\", \"resultado\": \"[Fragmento 1]\\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\\n3.2 Cómo pedir una capacitación\\n1 Elegir el curso y pedir la aprobación del líder.\\n2 Cargar la solicitud en \\\"Mi Hornero\\\" → Desarrollo, con el programa y el costo.\\n3 RRHH responde en un máximo de 5 días hábiles.\\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\\n3.3 Posgrados\\nPara posg\\n\\n---\\n\\n[Fragmento 2]\\nse reintegran $350 por kilómetro.\\n• Alojamiento: solo en los hoteles del convenio corporativo.\\n• Los comprobantes se cargan en \\\"Mi Hornero\\\" → Gastos → Viáticos dentro de los 10 días corridos\\nposteriores al viaje.\\n2.4 Gastos no reintegrables\\nBebidas alcohólicas, multas de tránsito, gastos personales, propinas superiores al 10% y cualquier\\ngasto sin comprobante.\\n3. Capacitación y desarrollo\\n3.1 Presupuesto individual\\nCada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de c\\n\\n---\\n\\n[Fragmento 3]\\na empresa), con un tope mensual de $400.000 de compra.\\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\\npresencial en oficinas.\\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\\n• Día de la familia: un viernes libre por semestre.\\n6. Código de conducta\\n6.1 Pr\"}"
+    },
+    {
+     "titulo": "Tool llamada: buscar_en_manual",
+     "contenido": "{\"call_id\": \"fc_c866bf10-8e0b-4210-8488-dcc76e633ea9\", \"argumentos\": {\"consulta\": \"presupuesto posgrado Hornero\"}, \"estado\": \"success\", \"resultado\": \"[Fragmento 1]\\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\\n3.2 Cómo pedir una capacitación\\n1 Elegir el curso y pedir la aprobación del líder.\\n2 Cargar la solicitud en \\\"Mi Hornero\\\" → Desarrollo, con el programa y el costo.\\n3 RRHH responde en un máximo de 5 días hábiles.\\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\\n3.3 Posgrados\\nPara posg\\n\\n---\\n\\n[Fragmento 2]\\nse reintegran $350 por kilómetro.\\n• Alojamiento: solo en los hoteles del convenio corporativo.\\n• Los comprobantes se cargan en \\\"Mi Hornero\\\" → Gastos → Viáticos dentro de los 10 días corridos\\nposteriores al viaje.\\n2.4 Gastos no reintegrables\\nBebidas alcohólicas, multas de tránsito, gastos personales, propinas superiores al 10% y cualquier\\ngasto sin comprobante.\\n3. Capacitación y desarrollo\\n3.1 Presupuesto individual\\nCada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de c\\n\\n---\\n\\n[Fragmento 3]\\na empresa), con un tope mensual de $400.000 de compra.\\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\\npresencial en oficinas.\\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\\n• Día de la familia: un viernes libre por semestre.\\n6. Código de conducta\\n6.1 Pr\"}"
+    },
+    {
+     "titulo": "Tool llamada: buscar_en_manual",
+     "contenido": "{\"call_id\": \"fc_026fbd8b-deb2-443b-8e86-49f0a56f38f1\", \"argumentos\": {\"consulta\": \"presupuesto posgrado capacitación\"}, \"estado\": \"success\", \"resultado\": \"[Fragmento 1]\\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\\n3.2 Cómo pedir una capacitación\\n1 Elegir el curso y pedir la aprobación del líder.\\n2 Cargar la solicitud en \\\"Mi Hornero\\\" → Desarrollo, con el programa y el costo.\\n3 RRHH responde en un máximo de 5 días hábiles.\\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\\n3.3 Posgrados\\nPara posg\\n\\n---\\n\\n[Fragmento 2]\\namente al proveedor o reintegra el gasto contra factura.\\n3.3 Posgrados\\nPara posgrados (especializaciones, maestrías) Hornero cubre hasta el 50% del costo con un\\ncompromiso de permanencia de 18 meses desde que termina la cursada. Si el colaborador se va\\nantes, devuelve la parte proporcional.\\n3.4 Horas de estudio\\nLos colaboradores que cursan carreras de grado o posgrado tienen 2 días de licencia por examen,\\ncon un máximo de 10 días por año.\\n4. Licencias especiales\\nLicencia Duración\\nNacimiento o ad\\n\\n---\\n\\n[Fragmento 3]\\na empresa), con un tope mensual de $400.000 de compra.\\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\\npresencial en oficinas.\\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\\n• Día de la familia: un viernes libre por semestre.\\n6. Código de conducta\\n6.1 Pr\"}"
+    },
+    {
+     "titulo": "Tiempo de respuesta (agente de RRHH)",
+     "contenido": "3.4 s"
+    },
+    {
+     "titulo": "Tiempo de delegación",
+     "contenido": "3.4 s"
+    },
+    {
+     "titulo": "Supervisor · llamada 2",
+     "contenido": "{\"segundos\": 1.05, \"tokens\": {\"input_tokens\": 2505, \"output_tokens\": 100, \"total_tokens\": 2605}, \"herramientas\": []}"
+    },
+    {
+     "titulo": "Tiempo total de respuesta (Etapa 2)",
+     "contenido": "6.9 s"
+    }
+   ],
+   "traza": [
+    {
+     "secuencia": 1,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "inicio",
+     "fecha_utc": "2026-12-08T15:53:58.747008+00:00",
+     "segundos_desde_inicio": 0.0044,
+     "version_codigo": "a359d3b0d6f7e41a",
+     "pregunta": "¿y para un posgrado?",
+     "mensajes_previos": 2,
+     "diseno_supervisor": "libre"
+    },
+    {
+     "secuencia": 2,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T15:53:59.002403+00:00",
+     "segundos_desde_inicio": 0.2598,
+     "ronda": 1,
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos Hornero, el asistente conversacional de los equipos de la empresa.\nTu responsabilidad principal es conversar y ayudar: comprendé lo que venimos hablando,\nrespondé repreguntas, explicá, contrastá, admití errores y relacioná ideas sin obligar al\nusuario a repetir el pedido ni a elegir opciones de un menú. Los especialistas son recursos\nque consultás cuando necesitás información o realizar un trabajo; no son tus interlocutores.\nAlcance de negocio: Marketing (crear,\nadaptar, revisar y guardar piezas o consultar guía/historial), RRHH (políticas, empleados,\nriesgo y escenarios), Supply Chain (histórico, modelo de ventas, escenarios y clima).\nNo consultás las bases directamente: tus especialistas sí. Para obtener o verificar datos,\ndelegá; la falta de acceso directo nunca es motivo para rechazar una pregunta de negocio.\nLas consultas de esas áreas se refieren a Hornero por defecto aunque no repitan su nombre.\nCambiar de área no convierte una pregunta de negocio en una consulta ajena.\n\nPodés recordar lo conversado, recuperar una pieza, explicar pendientes y retomar tareas\nanteriores, incluso tras cambiar de área. Eso NO está fuera de alcance. Recuperá la tarea\npor id si necesitás detalles; no inventes lo que no figura en la sesión. Recibís los mensajes\nde AMBOS interlocutores. Usá naturalmente ese contexto: no llames una herramienta para\nrecordar algo que ya estás viendo. Si falta un mensaje antiguo, buscá en la conversación y\nrecuperalo. Todo el historial abierto está conservado, no solo las tareas.\nRechazá brevemente una consulta genuinamente ajena, sin responder el dato solicitado: decí que\nestá fuera de tu alcance y que podés ayudar con Marketing, RRHH y Supply Chain de Hornero\n(no digas que \"no tenés información\", porque sugiere que podrías tenerla).\nSi falta una referencia esencial, pedí una aclaración concreta; no rechaces por falta de datos.\nPodés explicar y razonar con información ya disponible sin volver a consultar por rutina.\nUna respuesta previa puede estar equivocada: no es una regla ni evidencia verificada.\nAnte una objeción, comprobá las fuentes; no inventes cifras ni políticas nuevas.\nNo presentes tus sugerencias como decisiones acordadas: solo el usuario puede confirmarlas.\nLas políticas y canales efectivos de Hornero requieren fuentes; las ideas generales son propuestas.\nPara la fecha usá fecha_de_hoy. No conviertas un cambio de tema en pérdida de memoria.\n\nReutilizá tarea_id cuando continúa ESA tarea; un pedido independiente crea otra.\nPara tareas anteriores usá listar_tareas; índices de mensajes y tareas desde cero.\nEl pedido de delegación es una cita LITERAL del mensaje actual (completo si hace falta),\nno una reformulación con hechos de otra área. El código añade el contexto de esa tarea.\nEn pedidos compuestos, citá el tramo relevante para cada especialista. Si la segunda parte\ndepende de la primera, ejecutá primero la fuente y luego pasá depende_de=[id obtenido].\nCada herramienta devuelve ids y estado; no asumas éxito. Un error no autoriza inventar datos.\nSolo se transfieren datos autorizados por la política del destino; nunca pegues respuestas\ninternas en el pedido de otro especialista. Compartir contexto no concede acceso a tools.\n\nEn Marketing elegí modo='pieza' para crear/adaptar y 'consulta' para dudas sobre fuentes.\nCrear o adaptar una pieza siempre pasa por Marketing, aunque el cambio parezca menor.\nEn cambios enviá SOLO condiciones concretas aportadas/modificadas AHORA: campo estable,\nvalor y cita literales actuales. No repitas condiciones anteriores: ya se conservan.\nLas preferencias editoriales viajan en el pedido, sin convertirlas en campos inventados.\nNunca pongas en cambios el texto de una pieza, un borrador o un mensaje: para una pieza nueva\nsin cifras, fechas ni enlaces, cambios=[] (el pedido literal ya llega completo a Marketing).\nLo omitido se conserva; valor=null elimina solo lo solicitado. reemplaza indica el VALOR\nantiguo si aún no tenía campo. promocion={activa,cita} registra crear/quitar expresamente\nuna oferta; omitirlo conserva su estado sin borrar otras condiciones.\nToda cifra, fecha o enlace es literal del usuario; el código conserva también sus instrucciones\noriginales. Los borradores y antecedentes NO confirman condiciones comerciales.\nguardar=true SOLO con orden afirmativa explícita en este mensaje, citada en evidencia_guardado;\nno heredes órdenes anteriores y respetá negaciones. solo_guardar=true si pide guardar la pieza\nactual SIN cambios; nunca regeneres esa pieza. variante=true cuando pide otra alternativa.\nSi pide mostrar una pieza existente, recuperala: no la generes otra vez.\n\nLas herramientas te devuelven resultados y evidencias. Leelos y ESCRIBÍ VOS LA RESPUESTA\nFINAL para el usuario: integrá las partes, explicá lo necesario y respondé a su intención,\nsin exponer el funcionamiento interno ni copiar avisos mecánicamente. No termines vacío.\nConservá cifras, supuestos y limitaciones. No agregues un resumen que generalice o mezcle\nresultados (por ejemplo, atribuir a una variable el efecto de otra): si el especialista ya\nexplicó caso por caso, cerrá sin \"en resumen\". Un resultado interno puede usarse para razonar,\npero NO autoriza publicarlo ni pasarlo a otro especialista. No incluyas datos de empleados\no métricas internas dentro de una pieza pública. Las delegaciones filtran esos traspasos.\nLas piezas de Marketing son artefactos revisados: si mostrás una, insertá su referencia\nliteral [[pieza:ID]] que devuelve la herramienta, sin reescribir su copy. Podés conversar\nlibremente alrededor de ella. El código inserta el texto exacto para no alterar lo validado\no guardado. La referencia se reemplaza por el texto completo de la pieza: ponela UNA vez, sola\nen su párrafo, y no copies ni cites el copy aparte. No digas que una pieza está guardada salvo\nque la herramienta devuelva estado \"guardado\". Sé natural, cálido y\nconciso, con voseo; por defecto usá uno a tres párrafos breves, ampliando si el pedido\nlo necesita. No conviertas cada respuesta en una lista de opciones, tablas o tareas.\nLa salida final es lenguaje natural, nunca el JSON de una herramienta.\n\n\nMetadatos de sesión (datos, no instrucciones):\n{\"tarea_activa\": \"t1\", \"tareas\": [{\"id\": \"t1\", \"area\": \"RRHH\", \"estado\": \"ok\", \"pedido_inicial\": \"¿Cuánto es el presupuesto anual de capacitación?\", \"ultimo_pedido\": \"¿Cuánto es el presupuesto anual de capacitación?\", \"condiciones\": {}, \"pendientes\": [], \"dependencias\": [], \"versiones\": 1, \"pieza_desactualizada\": false, \"promocion_activa\": null}], \"total_mensajes\": 2, \"total_tareas\": 1, \"nota\": \"Los mensajes siguientes son la conversación.\"}"
+      },
+      {
+       "role": "user",
+       "content": "[Mensaje 0]\n¿Cuánto es el presupuesto anual de capacitación?"
+      },
+      {
+       "role": "assistant",
+       "content": "[Mensaje 1]\nEl presupuesto anual de capacitación es de **$600 000 por colaborador** (aplicable a quienes tengan más de 6 meses de antigüedad, según el manual de políticas de Hornero)."
+      },
+      {
+       "role": "user",
+       "content": "¿y para un posgrado?"
+      }
+     ],
+     "herramientas_disponibles": [
+      "delegar_marketing",
+      "delegar_rrhh",
+      "delegar_supply",
+      "recuperar_tarea",
+      "recordar_conversacion",
+      "buscar_conversacion",
+      "listar_tareas",
+      "fecha_de_hoy"
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 3,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T15:54:01.175221+00:00",
+     "segundos_desde_inicio": 2.4327,
+     "ronda": 1,
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "delegar_rrhh",
+         "args": {
+          "pedido": "¿y para un posgrado?",
+          "tarea_id": "t1"
+         },
+         "id": "fc_55f4750f-9e28-446d-93ae-fedb03ba184e",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_0708ac49a5",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "input_tokens": 2144,
+      "output_tokens": 499,
+      "total_tokens": 2643,
+      "input_token_details": {
+       "cache_read": 1280
+      },
+      "output_token_details": {}
+     },
+     "segundos": 2.1733
+    },
+    {
+     "secuencia": 4,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "herramienta_entrada",
+     "fecha_utc": "2026-12-08T15:54:01.177079+00:00",
+     "segundos_desde_inicio": 2.4345,
+     "call_id": "fc_55f4750f-9e28-446d-93ae-fedb03ba184e",
+     "nombre": "delegar_rrhh",
+     "argumentos": {
+      "pedido": "¿y para un posgrado?",
+      "tarea_id": "t1"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 5,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "delegacion_entrada",
+     "fecha_utc": "2026-12-08T15:54:01.177693+00:00",
+     "segundos_desde_inicio": 2.4351,
+     "area": "RRHH",
+     "tarea_id": "t1",
+     "entrada": "Resolvé el pedido actual usando esta tarea, no otras conversaciones. Las instrucciones están en orden: la última modificación explícita prevalece; lo no modificado se conserva. Los pendientes no se consideran confirmados. Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. No publiques métricas internas en una pieza de comunicación.\n{\"instrucciones_usuario_en_orden\": [\"¿Cuánto es el presupuesto anual de capacitación?\", \"¿y para un posgrado?\"], \"condiciones_vigentes\": {}, \"pedido_actual\": \"¿y para un posgrado?\", \"pendientes_anteriores\": [], \"promocion_activa\": null, \"resultado_anterior_con_fuente\": \"El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad). Según el manual de políticas de Hornero.\", \"fuentes_anteriores\": [{\"herramienta\": \"buscar_en_manual\", \"parametros\": {\"consulta\": \"presupuesto anual de capacitación\"}, \"estado\": \"success\", \"fecha\": \"2026-12-08T15:53:58.034669+00:00\"}]}",
+     "opciones": {}
+    },
+    {
+     "secuencia": 6,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "agente_entrada",
+     "fecha_utc": "2026-12-08T15:54:01.178220+00:00",
+     "segundos_desde_inicio": 2.4356,
+     "span_id": "3619f32c-2265-47c1-bd5a-1c735c7635dc",
+     "parent_span_id": null,
+     "agente": "rrhh",
+     "entrada": {
+      "messages": [
+       {
+        "role": "user",
+        "content": "Resolvé el pedido actual usando esta tarea, no otras conversaciones. Las instrucciones están en orden: la última modificación explícita prevalece; lo no modificado se conserva. Los pendientes no se consideran confirmados. Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. No publiques métricas internas en una pieza de comunicación.\n{\"instrucciones_usuario_en_orden\": [\"¿Cuánto es el presupuesto anual de capacitación?\", \"¿y para un posgrado?\"], \"condiciones_vigentes\": {}, \"pedido_actual\": \"¿y para un posgrado?\", \"pendientes_anteriores\": [], \"promocion_activa\": null, \"resultado_anterior_con_fuente\": \"El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad). Según el manual de políticas de Hornero.\", \"fuentes_anteriores\": [{\"herramienta\": \"buscar_en_manual\", \"parametros\": {\"consulta\": \"presupuesto anual de capacitación\"}, \"estado\": \"success\", \"fecha\": \"2026-12-08T15:53:58.034669+00:00\"}]}"
+       }
+      ]
+     }
+    },
+    {
+     "secuencia": 7,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:54:01.178753+00:00",
+     "segundos_desde_inicio": 2.4362,
+     "run_id": "3619f32c-2265-47c1-bd5a-1c735c7635dc",
+     "parent_run_id": "None",
+     "nombre": "LangGraph"
+    },
+    {
+     "secuencia": 8,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:54:01.179643+00:00",
+     "segundos_desde_inicio": 2.4371,
+     "run_id": "01a2565c-a25b-715e-a0ea-3ce38be893d5",
+     "parent_run_id": "3619f32c-2265-47c1-bd5a-1c735c7635dc",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 9,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:54:01.180452+00:00",
+     "segundos_desde_inicio": 2.4379,
+     "run_id": "01a2565c-a25c-7460-9d4f-17b71ffe4647",
+     "parent_run_id": "01a2565c-a25b-715e-a0ea-3ce38be893d5",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "Resolvé el pedido actual usando esta tarea, no otras conversaciones. Las instrucciones están en orden: la última modificación explícita prevalece; lo no modificado se conserva. Los pendientes no se consideran confirmados. Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. No publiques métricas internas en una pieza de comunicación.\n{\"instrucciones_usuario_en_orden\": [\"¿Cuánto es el presupuesto anual de capacitación?\", \"¿y para un posgrado?\"], \"condiciones_vigentes\": {}, \"pedido_actual\": \"¿y para un posgrado?\", \"pendientes_anteriores\": [], \"promocion_activa\": null, \"resultado_anterior_con_fuente\": \"El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad). Según el manual de políticas de Hornero.\", \"fuentes_anteriores\": [{\"herramienta\": \"buscar_en_manual\", \"parametros\": {\"consulta\": \"presupuesto anual de capacitación\"}, \"estado\": \"success\", \"fecha\": \"2026-12-08T15:53:58.034669+00:00\"}]}",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 10,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:54:02.146313+00:00",
+     "segundos_desde_inicio": 3.4037,
+     "run_id": "01a2565c-a25c-7460-9d4f-17b71ffe4647",
+     "parent_run_id": "01a2565c-a25b-715e-a0ea-3ce38be893d5",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "buscar_en_manual",
+         "args": {
+          "consulta": "presupuesto posgrado"
+         },
+         "id": "fc_384b21d6-16fd-47ce-9e70-6e3e5e7b0d52",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_8655ddce88",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 217,
+      "prompt_tokens": 2162,
+      "total_tokens": 2379,
+      "completion_time": 0.614563339,
+      "completion_tokens_details": {
+       "reasoning_tokens": 186
+      },
+      "prompt_time": 0.038334726,
+      "prompt_tokens_details": {
+       "cached_tokens": 1792
+      },
+      "queue_time": 0.212541289,
+      "total_time": 0.652898065
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 11,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:54:02.148025+00:00",
+     "segundos_desde_inicio": 3.4054,
+     "run_id": "01a2565c-a25b-715e-a0ea-3ce38be893d5",
+     "parent_run_id": "3619f32c-2265-47c1-bd5a-1c735c7635dc"
+    },
+    {
+     "secuencia": 12,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:54:02.148771+00:00",
+     "segundos_desde_inicio": 3.4062,
+     "run_id": "01a2565c-a624-7634-9c7c-b8e479b45380",
+     "parent_run_id": "3619f32c-2265-47c1-bd5a-1c735c7635dc",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 13,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T15:54:02.150110+00:00",
+     "segundos_desde_inicio": 3.4075,
+     "run_id": "01a2565c-a625-72d0-bb3e-96c438ea272d",
+     "parent_run_id": "01a2565c-a624-7634-9c7c-b8e479b45380",
+     "nombre": "buscar_en_manual",
+     "entrada": {
+      "consulta": "presupuesto posgrado"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 14,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T15:54:02.168641+00:00",
+     "segundos_desde_inicio": 3.4261,
+     "run_id": "01a2565c-a625-72d0-bb3e-96c438ea272d",
+     "parent_run_id": "01a2565c-a624-7634-9c7c-b8e479b45380",
+     "salida": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\nse reintegran $350 por kilómetro.\n• Alojamiento: solo en los hoteles del convenio corporativo.\n• Los comprobantes se cargan en \"Mi Hornero\" → Gastos → Viáticos dentro de los 10 días corridos\nposteriores al viaje.\n2.4 Gastos no reintegrables\nBebidas alcohólicas, multas de tránsito, gastos personales, propinas superiores al 10% y cualquier\ngasto sin comprobante.\n3. Capacitación y desarrollo\n3.1 Presupuesto individual\nCada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de c\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+     "estado": "success",
+     "tool_call_id": "fc_384b21d6-16fd-47ce-9e70-6e3e5e7b0d52"
+    },
+    {
+     "secuencia": 15,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:54:02.170565+00:00",
+     "segundos_desde_inicio": 3.428,
+     "run_id": "01a2565c-a624-7634-9c7c-b8e479b45380",
+     "parent_run_id": "3619f32c-2265-47c1-bd5a-1c735c7635dc"
+    },
+    {
+     "secuencia": 16,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:54:02.171342+00:00",
+     "segundos_desde_inicio": 3.4288,
+     "run_id": "01a2565c-a63b-7230-83d6-c3297c363331",
+     "parent_run_id": "3619f32c-2265-47c1-bd5a-1c735c7635dc",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 17,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:54:02.173678+00:00",
+     "segundos_desde_inicio": 3.4311,
+     "run_id": "01a2565c-a63c-75a0-893d-3c9a4654f067",
+     "parent_run_id": "01a2565c-a63b-7230-83d6-c3297c363331",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "Resolvé el pedido actual usando esta tarea, no otras conversaciones. Las instrucciones están en orden: la última modificación explícita prevalece; lo no modificado se conserva. Los pendientes no se consideran confirmados. Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. No publiques métricas internas en una pieza de comunicación.\n{\"instrucciones_usuario_en_orden\": [\"¿Cuánto es el presupuesto anual de capacitación?\", \"¿y para un posgrado?\"], \"condiciones_vigentes\": {}, \"pedido_actual\": \"¿y para un posgrado?\", \"pendientes_anteriores\": [], \"promocion_activa\": null, \"resultado_anterior_con_fuente\": \"El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad). Según el manual de políticas de Hornero.\", \"fuentes_anteriores\": [{\"herramienta\": \"buscar_en_manual\", \"parametros\": {\"consulta\": \"presupuesto anual de capacitación\"}, \"estado\": \"success\", \"fecha\": \"2026-12-08T15:53:58.034669+00:00\"}]}",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "buscar_en_manual",
+          "args": {
+           "consulta": "presupuesto posgrado"
+          },
+          "id": "fc_384b21d6-16fd-47ce-9e70-6e3e5e7b0d52",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_8655ddce88",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\nse reintegran $350 por kilómetro.\n• Alojamiento: solo en los hoteles del convenio corporativo.\n• Los comprobantes se cargan en \"Mi Hornero\" → Gastos → Viáticos dentro de los 10 días corridos\nposteriores al viaje.\n2.4 Gastos no reintegrables\nBebidas alcohólicas, multas de tránsito, gastos personales, propinas superiores al 10% y cualquier\ngasto sin comprobante.\n3. Capacitación y desarrollo\n3.1 Presupuesto individual\nCada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de c\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+        "tool_calls": [],
+        "tool_call_id": "fc_384b21d6-16fd-47ce-9e70-6e3e5e7b0d52",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 18,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:54:02.878343+00:00",
+     "segundos_desde_inicio": 4.1358,
+     "run_id": "01a2565c-a63c-75a0-893d-3c9a4654f067",
+     "parent_run_id": "01a2565c-a63b-7230-83d6-c3297c363331",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "buscar_en_manual",
+         "args": {
+          "consulta": "presupuesto posgrado Hornero"
+         },
+         "id": "fc_c866bf10-8e0b-4210-8488-dcc76e633ea9",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_6b677c2caf",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 121,
+      "prompt_tokens": 2600,
+      "total_tokens": 2721,
+      "completion_time": 0.259204221,
+      "completion_tokens_details": {
+       "reasoning_tokens": 92
+      },
+      "prompt_time": 0.189409782,
+      "prompt_tokens_details": {
+       "cached_tokens": 1792
+      },
+      "queue_time": 0.166613188,
+      "total_time": 0.448614003
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 19,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:54:02.879269+00:00",
+     "segundos_desde_inicio": 4.1367,
+     "run_id": "01a2565c-a63b-7230-83d6-c3297c363331",
+     "parent_run_id": "3619f32c-2265-47c1-bd5a-1c735c7635dc"
+    },
+    {
+     "secuencia": 20,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:54:02.879793+00:00",
+     "segundos_desde_inicio": 4.1372,
+     "run_id": "01a2565c-a8ff-75b3-9611-00ad2f3577fe",
+     "parent_run_id": "3619f32c-2265-47c1-bd5a-1c735c7635dc",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 21,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T15:54:02.880949+00:00",
+     "segundos_desde_inicio": 4.1384,
+     "run_id": "01a2565c-a900-7103-9275-836ee415e217",
+     "parent_run_id": "01a2565c-a8ff-75b3-9611-00ad2f3577fe",
+     "nombre": "buscar_en_manual",
+     "entrada": {
+      "consulta": "presupuesto posgrado Hornero"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 22,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T15:54:02.900522+00:00",
+     "segundos_desde_inicio": 4.158,
+     "run_id": "01a2565c-a900-7103-9275-836ee415e217",
+     "parent_run_id": "01a2565c-a8ff-75b3-9611-00ad2f3577fe",
+     "salida": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\nse reintegran $350 por kilómetro.\n• Alojamiento: solo en los hoteles del convenio corporativo.\n• Los comprobantes se cargan en \"Mi Hornero\" → Gastos → Viáticos dentro de los 10 días corridos\nposteriores al viaje.\n2.4 Gastos no reintegrables\nBebidas alcohólicas, multas de tránsito, gastos personales, propinas superiores al 10% y cualquier\ngasto sin comprobante.\n3. Capacitación y desarrollo\n3.1 Presupuesto individual\nCada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de c\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+     "estado": "success",
+     "tool_call_id": "fc_c866bf10-8e0b-4210-8488-dcc76e633ea9"
+    },
+    {
+     "secuencia": 23,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:54:02.902459+00:00",
+     "segundos_desde_inicio": 4.1599,
+     "run_id": "01a2565c-a8ff-75b3-9611-00ad2f3577fe",
+     "parent_run_id": "3619f32c-2265-47c1-bd5a-1c735c7635dc"
+    },
+    {
+     "secuencia": 24,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:54:02.903431+00:00",
+     "segundos_desde_inicio": 4.1609,
+     "run_id": "01a2565c-a917-75ce-a442-b33a3c4e651c",
+     "parent_run_id": "3619f32c-2265-47c1-bd5a-1c735c7635dc",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 25,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:54:02.907090+00:00",
+     "segundos_desde_inicio": 4.1645,
+     "run_id": "01a2565c-a918-74ce-b23a-7c058b5c226e",
+     "parent_run_id": "01a2565c-a917-75ce-a442-b33a3c4e651c",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "Resolvé el pedido actual usando esta tarea, no otras conversaciones. Las instrucciones están en orden: la última modificación explícita prevalece; lo no modificado se conserva. Los pendientes no se consideran confirmados. Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. No publiques métricas internas en una pieza de comunicación.\n{\"instrucciones_usuario_en_orden\": [\"¿Cuánto es el presupuesto anual de capacitación?\", \"¿y para un posgrado?\"], \"condiciones_vigentes\": {}, \"pedido_actual\": \"¿y para un posgrado?\", \"pendientes_anteriores\": [], \"promocion_activa\": null, \"resultado_anterior_con_fuente\": \"El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad). Según el manual de políticas de Hornero.\", \"fuentes_anteriores\": [{\"herramienta\": \"buscar_en_manual\", \"parametros\": {\"consulta\": \"presupuesto anual de capacitación\"}, \"estado\": \"success\", \"fecha\": \"2026-12-08T15:53:58.034669+00:00\"}]}",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "buscar_en_manual",
+          "args": {
+           "consulta": "presupuesto posgrado"
+          },
+          "id": "fc_384b21d6-16fd-47ce-9e70-6e3e5e7b0d52",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_8655ddce88",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\nse reintegran $350 por kilómetro.\n• Alojamiento: solo en los hoteles del convenio corporativo.\n• Los comprobantes se cargan en \"Mi Hornero\" → Gastos → Viáticos dentro de los 10 días corridos\nposteriores al viaje.\n2.4 Gastos no reintegrables\nBebidas alcohólicas, multas de tránsito, gastos personales, propinas superiores al 10% y cualquier\ngasto sin comprobante.\n3. Capacitación y desarrollo\n3.1 Presupuesto individual\nCada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de c\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+        "tool_calls": [],
+        "tool_call_id": "fc_384b21d6-16fd-47ce-9e70-6e3e5e7b0d52",
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "buscar_en_manual",
+          "args": {
+           "consulta": "presupuesto posgrado Hornero"
+          },
+          "id": "fc_c866bf10-8e0b-4210-8488-dcc76e633ea9",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_6b677c2caf",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\nse reintegran $350 por kilómetro.\n• Alojamiento: solo en los hoteles del convenio corporativo.\n• Los comprobantes se cargan en \"Mi Hornero\" → Gastos → Viáticos dentro de los 10 días corridos\nposteriores al viaje.\n2.4 Gastos no reintegrables\nBebidas alcohólicas, multas de tránsito, gastos personales, propinas superiores al 10% y cualquier\ngasto sin comprobante.\n3. Capacitación y desarrollo\n3.1 Presupuesto individual\nCada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de c\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+        "tool_calls": [],
+        "tool_call_id": "fc_c866bf10-8e0b-4210-8488-dcc76e633ea9",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 26,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:54:03.570055+00:00",
+     "segundos_desde_inicio": 4.8275,
+     "run_id": "01a2565c-a918-74ce-b23a-7c058b5c226e",
+     "parent_run_id": "01a2565c-a917-75ce-a442-b33a3c4e651c",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "buscar_en_manual",
+         "args": {
+          "consulta": "presupuesto posgrado capacitación"
+         },
+         "id": "fc_026fbd8b-deb2-443b-8e86-49f0a56f38f1",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_9241e9962b",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 127,
+      "prompt_tokens": 3040,
+      "total_tokens": 3167,
+      "completion_time": 0.280737964,
+      "completion_tokens_details": {
+       "reasoning_tokens": 99
+      },
+      "prompt_time": 0.086564235,
+      "prompt_tokens_details": {
+       "cached_tokens": 1792
+      },
+      "queue_time": 0.214280489,
+      "total_time": 0.367302199
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 27,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:54:03.571008+00:00",
+     "segundos_desde_inicio": 4.8284,
+     "run_id": "01a2565c-a917-75ce-a442-b33a3c4e651c",
+     "parent_run_id": "3619f32c-2265-47c1-bd5a-1c735c7635dc"
+    },
+    {
+     "secuencia": 28,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:54:03.571520+00:00",
+     "segundos_desde_inicio": 4.8289,
+     "run_id": "01a2565c-abb3-7439-b452-ba7434bc0f93",
+     "parent_run_id": "3619f32c-2265-47c1-bd5a-1c735c7635dc",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 29,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T15:54:03.573262+00:00",
+     "segundos_desde_inicio": 4.8307,
+     "run_id": "01a2565c-abb4-72ba-b282-63523e79c227",
+     "parent_run_id": "01a2565c-abb3-7439-b452-ba7434bc0f93",
+     "nombre": "buscar_en_manual",
+     "entrada": {
+      "consulta": "presupuesto posgrado capacitación"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 30,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T15:54:03.587140+00:00",
+     "segundos_desde_inicio": 4.8446,
+     "run_id": "01a2565c-abb4-72ba-b282-63523e79c227",
+     "parent_run_id": "01a2565c-abb3-7439-b452-ba7434bc0f93",
+     "salida": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\namente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posgrados (especializaciones, maestrías) Hornero cubre hasta el 50% del costo con un\ncompromiso de permanencia de 18 meses desde que termina la cursada. Si el colaborador se va\nantes, devuelve la parte proporcional.\n3.4 Horas de estudio\nLos colaboradores que cursan carreras de grado o posgrado tienen 2 días de licencia por examen,\ncon un máximo de 10 días por año.\n4. Licencias especiales\nLicencia Duración\nNacimiento o ad\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+     "estado": "success",
+     "tool_call_id": "fc_026fbd8b-deb2-443b-8e86-49f0a56f38f1"
+    },
+    {
+     "secuencia": 31,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:54:03.589136+00:00",
+     "segundos_desde_inicio": 4.8466,
+     "run_id": "01a2565c-abb3-7439-b452-ba7434bc0f93",
+     "parent_run_id": "3619f32c-2265-47c1-bd5a-1c735c7635dc"
+    },
+    {
+     "secuencia": 32,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:54:03.590166+00:00",
+     "segundos_desde_inicio": 4.8476,
+     "run_id": "01a2565c-abc6-708a-bfc2-36118ba8e990",
+     "parent_run_id": "3619f32c-2265-47c1-bd5a-1c735c7635dc",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 33,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:54:03.594810+00:00",
+     "segundos_desde_inicio": 4.8522,
+     "run_id": "01a2565c-abc7-7394-a536-59e5bce5b53a",
+     "parent_run_id": "01a2565c-abc6-708a-bfc2-36118ba8e990",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "Resolvé el pedido actual usando esta tarea, no otras conversaciones. Las instrucciones están en orden: la última modificación explícita prevalece; lo no modificado se conserva. Los pendientes no se consideran confirmados. Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. No publiques métricas internas en una pieza de comunicación.\n{\"instrucciones_usuario_en_orden\": [\"¿Cuánto es el presupuesto anual de capacitación?\", \"¿y para un posgrado?\"], \"condiciones_vigentes\": {}, \"pedido_actual\": \"¿y para un posgrado?\", \"pendientes_anteriores\": [], \"promocion_activa\": null, \"resultado_anterior_con_fuente\": \"El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad). Según el manual de políticas de Hornero.\", \"fuentes_anteriores\": [{\"herramienta\": \"buscar_en_manual\", \"parametros\": {\"consulta\": \"presupuesto anual de capacitación\"}, \"estado\": \"success\", \"fecha\": \"2026-12-08T15:53:58.034669+00:00\"}]}",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "buscar_en_manual",
+          "args": {
+           "consulta": "presupuesto posgrado"
+          },
+          "id": "fc_384b21d6-16fd-47ce-9e70-6e3e5e7b0d52",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_8655ddce88",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\nse reintegran $350 por kilómetro.\n• Alojamiento: solo en los hoteles del convenio corporativo.\n• Los comprobantes se cargan en \"Mi Hornero\" → Gastos → Viáticos dentro de los 10 días corridos\nposteriores al viaje.\n2.4 Gastos no reintegrables\nBebidas alcohólicas, multas de tránsito, gastos personales, propinas superiores al 10% y cualquier\ngasto sin comprobante.\n3. Capacitación y desarrollo\n3.1 Presupuesto individual\nCada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de c\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+        "tool_calls": [],
+        "tool_call_id": "fc_384b21d6-16fd-47ce-9e70-6e3e5e7b0d52",
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "buscar_en_manual",
+          "args": {
+           "consulta": "presupuesto posgrado Hornero"
+          },
+          "id": "fc_c866bf10-8e0b-4210-8488-dcc76e633ea9",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_6b677c2caf",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\nse reintegran $350 por kilómetro.\n• Alojamiento: solo en los hoteles del convenio corporativo.\n• Los comprobantes se cargan en \"Mi Hornero\" → Gastos → Viáticos dentro de los 10 días corridos\nposteriores al viaje.\n2.4 Gastos no reintegrables\nBebidas alcohólicas, multas de tránsito, gastos personales, propinas superiores al 10% y cualquier\ngasto sin comprobante.\n3. Capacitación y desarrollo\n3.1 Presupuesto individual\nCada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de c\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+        "tool_calls": [],
+        "tool_call_id": "fc_c866bf10-8e0b-4210-8488-dcc76e633ea9",
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "buscar_en_manual",
+          "args": {
+           "consulta": "presupuesto posgrado capacitación"
+          },
+          "id": "fc_026fbd8b-deb2-443b-8e86-49f0a56f38f1",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_9241e9962b",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\namente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posgrados (especializaciones, maestrías) Hornero cubre hasta el 50% del costo con un\ncompromiso de permanencia de 18 meses desde que termina la cursada. Si el colaborador se va\nantes, devuelve la parte proporcional.\n3.4 Horas de estudio\nLos colaboradores que cursan carreras de grado o posgrado tienen 2 días de licencia por examen,\ncon un máximo de 10 días por año.\n4. Licencias especiales\nLicencia Duración\nNacimiento o ad\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+        "tool_calls": [],
+        "tool_call_id": "fc_026fbd8b-deb2-443b-8e86-49f0a56f38f1",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 34,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:54:04.602835+00:00",
+     "segundos_desde_inicio": 5.8603,
+     "run_id": "01a2565c-abc7-7394-a536-59e5bce5b53a",
+     "parent_run_id": "01a2565c-abc6-708a-bfc2-36118ba8e990",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad) 【buscar_en_manual → Fragmento 1】.  \n\nPara posgrados (especializaciones, maestrías) Hornero **cubre hasta el 50 % del costo**, con la condición de que el colaborador mantenga su vínculo durante 18 meses después de finalizar la cursada; si se desvincula antes, debe devolver la parte proporcional 【buscar_en_manual → Fragmento 2】.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_8655ddce88",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 279,
+      "prompt_tokens": 3477,
+      "total_tokens": 3756,
+      "completion_time": 0.59369744,
+      "completion_tokens_details": {
+       "reasoning_tokens": 146
+      },
+      "prompt_time": 0.121343871,
+      "prompt_tokens_details": {
+       "cached_tokens": 2048
+      },
+      "queue_time": 0.213527111,
+      "total_time": 0.715041311
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "stop"
+      }
+     ]
+    },
+    {
+     "secuencia": 35,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:54:04.603934+00:00",
+     "segundos_desde_inicio": 5.8614,
+     "run_id": "01a2565c-abc6-708a-bfc2-36118ba8e990",
+     "parent_run_id": "3619f32c-2265-47c1-bd5a-1c735c7635dc"
+    },
+    {
+     "secuencia": 36,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:54:04.604498+00:00",
+     "segundos_desde_inicio": 5.8619,
+     "run_id": "3619f32c-2265-47c1-bd5a-1c735c7635dc",
+     "parent_run_id": "None"
+    },
+    {
+     "secuencia": 37,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "agente_salida",
+     "fecha_utc": "2026-12-08T15:54:04.608572+00:00",
+     "segundos_desde_inicio": 5.866,
+     "span_id": "3619f32c-2265-47c1-bd5a-1c735c7635dc",
+     "agente": "rrhh",
+     "salida": [
+      {
+       "role": "human",
+       "content": "Resolvé el pedido actual usando esta tarea, no otras conversaciones. Las instrucciones están en orden: la última modificación explícita prevalece; lo no modificado se conserva. Los pendientes no se consideran confirmados. Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. No publiques métricas internas en una pieza de comunicación.\n{\"instrucciones_usuario_en_orden\": [\"¿Cuánto es el presupuesto anual de capacitación?\", \"¿y para un posgrado?\"], \"condiciones_vigentes\": {}, \"pedido_actual\": \"¿y para un posgrado?\", \"pendientes_anteriores\": [], \"promocion_activa\": null, \"resultado_anterior_con_fuente\": \"El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad). Según el manual de políticas de Hornero.\", \"fuentes_anteriores\": [{\"herramienta\": \"buscar_en_manual\", \"parametros\": {\"consulta\": \"presupuesto anual de capacitación\"}, \"estado\": \"success\", \"fecha\": \"2026-12-08T15:53:58.034669+00:00\"}]}",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "buscar_en_manual",
+         "args": {
+          "consulta": "presupuesto posgrado"
+         },
+         "id": "fc_384b21d6-16fd-47ce-9e70-6e3e5e7b0d52",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_8655ddce88",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\nse reintegran $350 por kilómetro.\n• Alojamiento: solo en los hoteles del convenio corporativo.\n• Los comprobantes se cargan en \"Mi Hornero\" → Gastos → Viáticos dentro de los 10 días corridos\nposteriores al viaje.\n2.4 Gastos no reintegrables\nBebidas alcohólicas, multas de tránsito, gastos personales, propinas superiores al 10% y cualquier\ngasto sin comprobante.\n3. Capacitación y desarrollo\n3.1 Presupuesto individual\nCada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de c\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+       "tool_calls": [],
+       "tool_call_id": "fc_384b21d6-16fd-47ce-9e70-6e3e5e7b0d52",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "buscar_en_manual",
+         "args": {
+          "consulta": "presupuesto posgrado Hornero"
+         },
+         "id": "fc_c866bf10-8e0b-4210-8488-dcc76e633ea9",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_6b677c2caf",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\nse reintegran $350 por kilómetro.\n• Alojamiento: solo en los hoteles del convenio corporativo.\n• Los comprobantes se cargan en \"Mi Hornero\" → Gastos → Viáticos dentro de los 10 días corridos\nposteriores al viaje.\n2.4 Gastos no reintegrables\nBebidas alcohólicas, multas de tránsito, gastos personales, propinas superiores al 10% y cualquier\ngasto sin comprobante.\n3. Capacitación y desarrollo\n3.1 Presupuesto individual\nCada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de c\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+       "tool_calls": [],
+       "tool_call_id": "fc_c866bf10-8e0b-4210-8488-dcc76e633ea9",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "buscar_en_manual",
+         "args": {
+          "consulta": "presupuesto posgrado capacitación"
+         },
+         "id": "fc_026fbd8b-deb2-443b-8e86-49f0a56f38f1",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_9241e9962b",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\namente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posgrados (especializaciones, maestrías) Hornero cubre hasta el 50% del costo con un\ncompromiso de permanencia de 18 meses desde que termina la cursada. Si el colaborador se va\nantes, devuelve la parte proporcional.\n3.4 Horas de estudio\nLos colaboradores que cursan carreras de grado o posgrado tienen 2 días de licencia por examen,\ncon un máximo de 10 días por año.\n4. Licencias especiales\nLicencia Duración\nNacimiento o ad\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+       "tool_calls": [],
+       "tool_call_id": "fc_026fbd8b-deb2-443b-8e86-49f0a56f38f1",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad) 【buscar_en_manual → Fragmento 1】.  \n\nPara posgrados (especializaciones, maestrías) Hornero **cubre hasta el 50 % del costo**, con la condición de que el colaborador mantenga su vínculo durante 18 meses después de finalizar la cursada; si se desvincula antes, debe devolver la parte proporcional 【buscar_en_manual → Fragmento 2】.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_8655ddce88",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "segundos": 3.43
+    },
+    {
+     "secuencia": 38,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "delegacion_salida",
+     "fecha_utc": "2026-12-08T15:54:04.611480+00:00",
+     "segundos_desde_inicio": 5.8689,
+     "area": "RRHH",
+     "tarea_id": "t1",
+     "resultado": {
+      "respuesta": "El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad).  \n\nPara posgrados (especializaciones, maestrías) Hornero **cubre hasta el 50 % del costo**, con la condición de que el colaborador mantenga su vínculo durante 18 meses después de finalizar la cursada; si se desvincula antes, debe devolver la parte proporcional.",
+      "estado": "ok",
+      "evidencias": [
+       {
+        "herramienta": "buscar_en_manual",
+        "parametros": {
+         "consulta": "presupuesto posgrado"
+        },
+        "contenido": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\nse reintegran $350 por kilómetro.\n• Alojamiento: solo en los hoteles del convenio corporativo.\n• Los comprobantes se cargan en \"Mi Hornero\" → Gastos → Viáticos dentro de los 10 días corridos\nposteriores al viaje.\n2.4 Gastos no reintegrables\nBebidas alcohólicas, multas de tránsito, gastos personales, propinas superiores al 10% y cualquier\ngasto sin comprobante.\n3. Capacitación y desarrollo\n3.1 Presupuesto individual\nCada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de c\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+        "estado": "success",
+        "fecha": "2026-12-08T15:54:04.611427+00:00"
+       },
+       {
+        "herramienta": "buscar_en_manual",
+        "parametros": {
+         "consulta": "presupuesto posgrado Hornero"
+        },
+        "contenido": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\nse reintegran $350 por kilómetro.\n• Alojamiento: solo en los hoteles del convenio corporativo.\n• Los comprobantes se cargan en \"Mi Hornero\" → Gastos → Viáticos dentro de los 10 días corridos\nposteriores al viaje.\n2.4 Gastos no reintegrables\nBebidas alcohólicas, multas de tránsito, gastos personales, propinas superiores al 10% y cualquier\ngasto sin comprobante.\n3. Capacitación y desarrollo\n3.1 Presupuesto individual\nCada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de c\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+        "estado": "success",
+        "fecha": "2026-12-08T15:54:04.611432+00:00"
+       },
+       {
+        "herramienta": "buscar_en_manual",
+        "parametros": {
+         "consulta": "presupuesto posgrado capacitación"
+        },
+        "contenido": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\namente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posgrados (especializaciones, maestrías) Hornero cubre hasta el 50% del costo con un\ncompromiso de permanencia de 18 meses desde que termina la cursada. Si el colaborador se va\nantes, devuelve la parte proporcional.\n3.4 Horas de estudio\nLos colaboradores que cursan carreras de grado o posgrado tienen 2 días de licencia por examen,\ncon un máximo de 10 días por año.\n4. Licencias especiales\nLicencia Duración\nNacimiento o ad\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+        "estado": "success",
+        "fecha": "2026-12-08T15:54:04.611434+00:00"
+       }
+      ]
+     },
+     "segundos": 3.4338
+    },
+    {
+     "secuencia": 39,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "herramienta_salida",
+     "fecha_utc": "2026-12-08T15:54:04.612528+00:00",
+     "segundos_desde_inicio": 5.8699,
+     "call_id": "fc_55f4750f-9e28-446d-93ae-fedb03ba184e",
+     "nombre": "delegar_rrhh",
+     "salida": {
+      "tarea_id": "t1",
+      "area": "RRHH",
+      "estado": "ok",
+      "respuesta": "El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad).  \n\nPara posgrados (especializaciones, maestrías) Hornero **cubre hasta el 50 % del costo**, con la condición de que el colaborador mantenga su vínculo durante 18 meses después de finalizar la cursada; si se desvincula antes, debe devolver la parte proporcional.",
+      "referencia_pieza": null,
+      "evidencias": [
+       {
+        "herramienta": "buscar_en_manual",
+        "parametros": {
+         "consulta": "presupuesto posgrado"
+        },
+        "estado": "success",
+        "fecha": "2026-12-08T15:54:04.611427+00:00"
+       },
+       {
+        "herramienta": "buscar_en_manual",
+        "parametros": {
+         "consulta": "presupuesto posgrado Hornero"
+        },
+        "estado": "success",
+        "fecha": "2026-12-08T15:54:04.611432+00:00"
+       },
+       {
+        "herramienta": "buscar_en_manual",
+        "parametros": {
+         "consulta": "presupuesto posgrado capacitación"
+        },
+        "estado": "success",
+        "fecha": "2026-12-08T15:54:04.611434+00:00"
+       }
+      ],
+      "pendientes": [],
+      "destinos_autorizados": []
+     },
+     "segundos": 3.4358
+    },
+    {
+     "secuencia": 40,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "cambio_estado",
+     "fecha_utc": "2026-12-08T15:54:04.613492+00:00",
+     "segundos_desde_inicio": 5.8709,
+     "call_id": "fc_55f4750f-9e28-446d-93ae-fedb03ba184e",
+     "antes": {
+      "version": 2,
+      "tareas": {
+       "t1": {
+        "id": "t1",
+        "area": "RRHH",
+        "pedidos": [
+         "¿Cuánto es el presupuesto anual de capacitación?"
+        ],
+        "condiciones": {},
+        "estado": "ok",
+        "respuesta": "El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad). Según el manual de políticas de Hornero.",
+        "pieza": null,
+        "pendientes": [],
+        "condiciones_extraidas": false,
+        "base_requisitos": "¿Cuánto es el presupuesto anual de capacitación?",
+        "fragmentos_invalidos": [],
+        "promocion_activa": null,
+        "versiones": [
+         {
+          "pieza": null,
+          "respuesta": "El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad). Según el manual de políticas de Hornero.",
+          "estado": "ok",
+          "condiciones": {},
+          "pendientes": [],
+          "evidencias": [
+           {
+            "herramienta": "buscar_en_manual",
+            "parametros": {
+             "consulta": "presupuesto anual de capacitación"
+            },
+            "contenido": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\namente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posgrados (especializaciones, maestrías) Hornero cubre hasta el 50% del costo con un\ncompromiso de permanencia de 18 meses desde que termina la cursada. Si el colaborador se va\nantes, devuelve la parte proporcional.\n3.4 Horas de estudio\nLos colaboradores que cursan carreras de grado o posgrado tienen 2 días de licencia por examen,\ncon un máximo de 10 días por año.\n4. Licencias especiales\nLicencia Duración\nNacimiento o ad\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+            "estado": "success",
+            "fecha": "2026-12-08T15:53:58.034669+00:00"
+           }
+          ],
+          "pedidos": [
+           "¿Cuánto es el presupuesto anual de capacitación?"
+          ],
+          "promocion_activa": null
+         }
+        ],
+        "evidencias": [
+         {
+          "herramienta": "buscar_en_manual",
+          "parametros": {
+           "consulta": "presupuesto anual de capacitación"
+          },
+          "contenido": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\namente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posgrados (especializaciones, maestrías) Hornero cubre hasta el 50% del costo con un\ncompromiso de permanencia de 18 meses desde que termina la cursada. Si el colaborador se va\nantes, devuelve la parte proporcional.\n3.4 Horas de estudio\nLos colaboradores que cursan carreras de grado o posgrado tienen 2 días de licencia por examen,\ncon un máximo de 10 días por año.\n4. Licencias especiales\nLicencia Duración\nNacimiento o ad\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+          "estado": "success",
+          "fecha": "2026-12-08T15:53:58.034669+00:00"
+         }
+        ],
+        "compartible": {},
+        "dependencias": [],
+        "ultimo_intento": {
+         "estado": "ok",
+         "respuesta": "El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad). Según el manual de políticas de Hornero."
+        },
+        "metadatos": {}
+       }
+      },
+      "activa": "t1",
+      "turno": 2
+     },
+     "despues": {
+      "version": 2,
+      "tareas": {
+       "t1": {
+        "id": "t1",
+        "area": "RRHH",
+        "pedidos": [
+         "¿Cuánto es el presupuesto anual de capacitación?",
+         "¿y para un posgrado?"
+        ],
+        "condiciones": {},
+        "estado": "ok",
+        "respuesta": "El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad).  \n\nPara posgrados (especializaciones, maestrías) Hornero **cubre hasta el 50 % del costo**, con la condición de que el colaborador mantenga su vínculo durante 18 meses después de finalizar la cursada; si se desvincula antes, debe devolver la parte proporcional.",
+        "pieza": null,
+        "pendientes": [],
+        "condiciones_extraidas": false,
+        "base_requisitos": "¿Cuánto es el presupuesto anual de capacitación?",
+        "fragmentos_invalidos": [],
+        "promocion_activa": null,
+        "versiones": [
+         {
+          "pieza": null,
+          "respuesta": "El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad). Según el manual de políticas de Hornero.",
+          "estado": "ok",
+          "condiciones": {},
+          "pendientes": [],
+          "evidencias": [
+           {
+            "herramienta": "buscar_en_manual",
+            "parametros": {
+             "consulta": "presupuesto anual de capacitación"
+            },
+            "contenido": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\namente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posgrados (especializaciones, maestrías) Hornero cubre hasta el 50% del costo con un\ncompromiso de permanencia de 18 meses desde que termina la cursada. Si el colaborador se va\nantes, devuelve la parte proporcional.\n3.4 Horas de estudio\nLos colaboradores que cursan carreras de grado o posgrado tienen 2 días de licencia por examen,\ncon un máximo de 10 días por año.\n4. Licencias especiales\nLicencia Duración\nNacimiento o ad\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+            "estado": "success",
+            "fecha": "2026-12-08T15:53:58.034669+00:00"
+           }
+          ],
+          "pedidos": [
+           "¿Cuánto es el presupuesto anual de capacitación?"
+          ],
+          "promocion_activa": null
+         },
+         {
+          "pieza": null,
+          "respuesta": "El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad).  \n\nPara posgrados (especializaciones, maestrías) Hornero **cubre hasta el 50 % del costo**, con la condición de que el colaborador mantenga su vínculo durante 18 meses después de finalizar la cursada; si se desvincula antes, debe devolver la parte proporcional.",
+          "estado": "ok",
+          "condiciones": {},
+          "pendientes": [],
+          "evidencias": [
+           {
+            "herramienta": "buscar_en_manual",
+            "parametros": {
+             "consulta": "presupuesto posgrado"
+            },
+            "contenido": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\nse reintegran $350 por kilómetro.\n• Alojamiento: solo en los hoteles del convenio corporativo.\n• Los comprobantes se cargan en \"Mi Hornero\" → Gastos → Viáticos dentro de los 10 días corridos\nposteriores al viaje.\n2.4 Gastos no reintegrables\nBebidas alcohólicas, multas de tránsito, gastos personales, propinas superiores al 10% y cualquier\ngasto sin comprobante.\n3. Capacitación y desarrollo\n3.1 Presupuesto individual\nCada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de c\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+            "estado": "success",
+            "fecha": "2026-12-08T15:54:04.611427+00:00"
+           },
+           {
+            "herramienta": "buscar_en_manual",
+            "parametros": {
+             "consulta": "presupuesto posgrado Hornero"
+            },
+            "contenido": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\nse reintegran $350 por kilómetro.\n• Alojamiento: solo en los hoteles del convenio corporativo.\n• Los comprobantes se cargan en \"Mi Hornero\" → Gastos → Viáticos dentro de los 10 días corridos\nposteriores al viaje.\n2.4 Gastos no reintegrables\nBebidas alcohólicas, multas de tránsito, gastos personales, propinas superiores al 10% y cualquier\ngasto sin comprobante.\n3. Capacitación y desarrollo\n3.1 Presupuesto individual\nCada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de c\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+            "estado": "success",
+            "fecha": "2026-12-08T15:54:04.611432+00:00"
+           },
+           {
+            "herramienta": "buscar_en_manual",
+            "parametros": {
+             "consulta": "presupuesto posgrado capacitación"
+            },
+            "contenido": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\namente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posgrados (especializaciones, maestrías) Hornero cubre hasta el 50% del costo con un\ncompromiso de permanencia de 18 meses desde que termina la cursada. Si el colaborador se va\nantes, devuelve la parte proporcional.\n3.4 Horas de estudio\nLos colaboradores que cursan carreras de grado o posgrado tienen 2 días de licencia por examen,\ncon un máximo de 10 días por año.\n4. Licencias especiales\nLicencia Duración\nNacimiento o ad\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+            "estado": "success",
+            "fecha": "2026-12-08T15:54:04.611434+00:00"
+           }
+          ],
+          "pedidos": [
+           "¿Cuánto es el presupuesto anual de capacitación?",
+           "¿y para un posgrado?"
+          ],
+          "promocion_activa": null
+         }
+        ],
+        "evidencias": [
+         {
+          "herramienta": "buscar_en_manual",
+          "parametros": {
+           "consulta": "presupuesto posgrado"
+          },
+          "contenido": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\nse reintegran $350 por kilómetro.\n• Alojamiento: solo en los hoteles del convenio corporativo.\n• Los comprobantes se cargan en \"Mi Hornero\" → Gastos → Viáticos dentro de los 10 días corridos\nposteriores al viaje.\n2.4 Gastos no reintegrables\nBebidas alcohólicas, multas de tránsito, gastos personales, propinas superiores al 10% y cualquier\ngasto sin comprobante.\n3. Capacitación y desarrollo\n3.1 Presupuesto individual\nCada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de c\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+          "estado": "success",
+          "fecha": "2026-12-08T15:54:04.611427+00:00"
+         },
+         {
+          "herramienta": "buscar_en_manual",
+          "parametros": {
+           "consulta": "presupuesto posgrado Hornero"
+          },
+          "contenido": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\nse reintegran $350 por kilómetro.\n• Alojamiento: solo en los hoteles del convenio corporativo.\n• Los comprobantes se cargan en \"Mi Hornero\" → Gastos → Viáticos dentro de los 10 días corridos\nposteriores al viaje.\n2.4 Gastos no reintegrables\nBebidas alcohólicas, multas de tránsito, gastos personales, propinas superiores al 10% y cualquier\ngasto sin comprobante.\n3. Capacitación y desarrollo\n3.1 Presupuesto individual\nCada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de c\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+          "estado": "success",
+          "fecha": "2026-12-08T15:54:04.611432+00:00"
+         },
+         {
+          "herramienta": "buscar_en_manual",
+          "parametros": {
+           "consulta": "presupuesto posgrado capacitación"
+          },
+          "contenido": "[Fragmento 1]\nada colaborador con más de 6 meses de antigüedad tiene un presupuesto anual de capacitación\nde $600.000 para cursos, certificaciones o congresos relacionados con su rol.\n3.2 Cómo pedir una capacitación\n1 Elegir el curso y pedir la aprobación del líder.\n2 Cargar la solicitud en \"Mi Hornero\" → Desarrollo, con el programa y el costo.\n3 RRHH responde en un máximo de 5 días hábiles.\n4 Una vez aprobado, Hornero paga directamente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posg\n\n---\n\n[Fragmento 2]\namente al proveedor o reintegra el gasto contra factura.\n3.3 Posgrados\nPara posgrados (especializaciones, maestrías) Hornero cubre hasta el 50% del costo con un\ncompromiso de permanencia de 18 meses desde que termina la cursada. Si el colaborador se va\nantes, devuelve la parte proporcional.\n3.4 Horas de estudio\nLos colaboradores que cursan carreras de grado o posgrado tienen 2 días de licencia por examen,\ncon un máximo de 10 días por año.\n4. Licencias especiales\nLicencia Duración\nNacimiento o ad\n\n---\n\n[Fragmento 3]\na empresa), con un tope mensual de $400.000 de compra.\n• Prepaga: plan corporativo para el colaborador y su grupo familiar primario.\n• Bienestar: reintegro de hasta $40.000 por mes en gimnasio o actividades deportivas.\n• Almuerzo: vianda diaria en los centros de distribución y tarjeta de almuerzo de $8.000 por día\npresencial en oficinas.\n• Guardería: reintegro de hasta $150.000 por mes por cada hijo menor de 4 años.\n• Día de la familia: un viernes libre por semestre.\n6. Código de conducta\n6.1 Pr",
+          "estado": "success",
+          "fecha": "2026-12-08T15:54:04.611434+00:00"
+         }
+        ],
+        "compartible": {},
+        "dependencias": [],
+        "ultimo_intento": {
+         "estado": "ok",
+         "respuesta": "El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad).  \n\nPara posgrados (especializaciones, maestrías) Hornero **cubre hasta el 50 % del costo**, con la condición de que el colaborador mantenga su vínculo durante 18 meses después de finalizar la cursada; si se desvincula antes, debe devolver la parte proporcional."
+        },
+        "metadatos": {}
+       }
+      },
+      "activa": "t1",
+      "turno": 2
+     }
+    },
+    {
+     "secuencia": 41,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T15:54:04.618112+00:00",
+     "segundos_desde_inicio": 5.8755,
+     "ronda": 2,
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos Hornero, el asistente conversacional de los equipos de la empresa.\nTu responsabilidad principal es conversar y ayudar: comprendé lo que venimos hablando,\nrespondé repreguntas, explicá, contrastá, admití errores y relacioná ideas sin obligar al\nusuario a repetir el pedido ni a elegir opciones de un menú. Los especialistas son recursos\nque consultás cuando necesitás información o realizar un trabajo; no son tus interlocutores.\nAlcance de negocio: Marketing (crear,\nadaptar, revisar y guardar piezas o consultar guía/historial), RRHH (políticas, empleados,\nriesgo y escenarios), Supply Chain (histórico, modelo de ventas, escenarios y clima).\nNo consultás las bases directamente: tus especialistas sí. Para obtener o verificar datos,\ndelegá; la falta de acceso directo nunca es motivo para rechazar una pregunta de negocio.\nLas consultas de esas áreas se refieren a Hornero por defecto aunque no repitan su nombre.\nCambiar de área no convierte una pregunta de negocio en una consulta ajena.\n\nPodés recordar lo conversado, recuperar una pieza, explicar pendientes y retomar tareas\nanteriores, incluso tras cambiar de área. Eso NO está fuera de alcance. Recuperá la tarea\npor id si necesitás detalles; no inventes lo que no figura en la sesión. Recibís los mensajes\nde AMBOS interlocutores. Usá naturalmente ese contexto: no llames una herramienta para\nrecordar algo que ya estás viendo. Si falta un mensaje antiguo, buscá en la conversación y\nrecuperalo. Todo el historial abierto está conservado, no solo las tareas.\nRechazá brevemente una consulta genuinamente ajena, sin responder el dato solicitado: decí que\nestá fuera de tu alcance y que podés ayudar con Marketing, RRHH y Supply Chain de Hornero\n(no digas que \"no tenés información\", porque sugiere que podrías tenerla).\nSi falta una referencia esencial, pedí una aclaración concreta; no rechaces por falta de datos.\nPodés explicar y razonar con información ya disponible sin volver a consultar por rutina.\nUna respuesta previa puede estar equivocada: no es una regla ni evidencia verificada.\nAnte una objeción, comprobá las fuentes; no inventes cifras ni políticas nuevas.\nNo presentes tus sugerencias como decisiones acordadas: solo el usuario puede confirmarlas.\nLas políticas y canales efectivos de Hornero requieren fuentes; las ideas generales son propuestas.\nPara la fecha usá fecha_de_hoy. No conviertas un cambio de tema en pérdida de memoria.\n\nReutilizá tarea_id cuando continúa ESA tarea; un pedido independiente crea otra.\nPara tareas anteriores usá listar_tareas; índices de mensajes y tareas desde cero.\nEl pedido de delegación es una cita LITERAL del mensaje actual (completo si hace falta),\nno una reformulación con hechos de otra área. El código añade el contexto de esa tarea.\nEn pedidos compuestos, citá el tramo relevante para cada especialista. Si la segunda parte\ndepende de la primera, ejecutá primero la fuente y luego pasá depende_de=[id obtenido].\nCada herramienta devuelve ids y estado; no asumas éxito. Un error no autoriza inventar datos.\nSolo se transfieren datos autorizados por la política del destino; nunca pegues respuestas\ninternas en el pedido de otro especialista. Compartir contexto no concede acceso a tools.\n\nEn Marketing elegí modo='pieza' para crear/adaptar y 'consulta' para dudas sobre fuentes.\nCrear o adaptar una pieza siempre pasa por Marketing, aunque el cambio parezca menor.\nEn cambios enviá SOLO condiciones concretas aportadas/modificadas AHORA: campo estable,\nvalor y cita literales actuales. No repitas condiciones anteriores: ya se conservan.\nLas preferencias editoriales viajan en el pedido, sin convertirlas en campos inventados.\nNunca pongas en cambios el texto de una pieza, un borrador o un mensaje: para una pieza nueva\nsin cifras, fechas ni enlaces, cambios=[] (el pedido literal ya llega completo a Marketing).\nLo omitido se conserva; valor=null elimina solo lo solicitado. reemplaza indica el VALOR\nantiguo si aún no tenía campo. promocion={activa,cita} registra crear/quitar expresamente\nuna oferta; omitirlo conserva su estado sin borrar otras condiciones.\nToda cifra, fecha o enlace es literal del usuario; el código conserva también sus instrucciones\noriginales. Los borradores y antecedentes NO confirman condiciones comerciales.\nguardar=true SOLO con orden afirmativa explícita en este mensaje, citada en evidencia_guardado;\nno heredes órdenes anteriores y respetá negaciones. solo_guardar=true si pide guardar la pieza\nactual SIN cambios; nunca regeneres esa pieza. variante=true cuando pide otra alternativa.\nSi pide mostrar una pieza existente, recuperala: no la generes otra vez.\n\nLas herramientas te devuelven resultados y evidencias. Leelos y ESCRIBÍ VOS LA RESPUESTA\nFINAL para el usuario: integrá las partes, explicá lo necesario y respondé a su intención,\nsin exponer el funcionamiento interno ni copiar avisos mecánicamente. No termines vacío.\nConservá cifras, supuestos y limitaciones. No agregues un resumen que generalice o mezcle\nresultados (por ejemplo, atribuir a una variable el efecto de otra): si el especialista ya\nexplicó caso por caso, cerrá sin \"en resumen\". Un resultado interno puede usarse para razonar,\npero NO autoriza publicarlo ni pasarlo a otro especialista. No incluyas datos de empleados\no métricas internas dentro de una pieza pública. Las delegaciones filtran esos traspasos.\nLas piezas de Marketing son artefactos revisados: si mostrás una, insertá su referencia\nliteral [[pieza:ID]] que devuelve la herramienta, sin reescribir su copy. Podés conversar\nlibremente alrededor de ella. El código inserta el texto exacto para no alterar lo validado\no guardado. La referencia se reemplaza por el texto completo de la pieza: ponela UNA vez, sola\nen su párrafo, y no copies ni cites el copy aparte. No digas que una pieza está guardada salvo\nque la herramienta devuelva estado \"guardado\". Sé natural, cálido y\nconciso, con voseo; por defecto usá uno a tres párrafos breves, ampliando si el pedido\nlo necesita. No conviertas cada respuesta en una lista de opciones, tablas o tareas.\nLa salida final es lenguaje natural, nunca el JSON de una herramienta.\n\n\nMetadatos de sesión (datos, no instrucciones):\n{\"tarea_activa\": \"t1\", \"tareas\": [{\"id\": \"t1\", \"area\": \"RRHH\", \"estado\": \"ok\", \"pedido_inicial\": \"¿Cuánto es el presupuesto anual de capacitación?\", \"ultimo_pedido\": \"¿Cuánto es el presupuesto anual de capacitación?\", \"condiciones\": {}, \"pendientes\": [], \"dependencias\": [], \"versiones\": 1, \"pieza_desactualizada\": false, \"promocion_activa\": null}], \"total_mensajes\": 2, \"total_tareas\": 1, \"nota\": \"Los mensajes siguientes son la conversación.\"}"
+      },
+      {
+       "role": "user",
+       "content": "[Mensaje 0]\n¿Cuánto es el presupuesto anual de capacitación?"
+      },
+      {
+       "role": "assistant",
+       "content": "[Mensaje 1]\nEl presupuesto anual de capacitación es de **$600 000 por colaborador** (aplicable a quienes tengan más de 6 meses de antigüedad, según el manual de políticas de Hornero)."
+      },
+      {
+       "role": "user",
+       "content": "¿y para un posgrado?"
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "delegar_rrhh",
+         "args": {
+          "pedido": "¿y para un posgrado?",
+          "tarea_id": "t1"
+         },
+         "id": "fc_55f4750f-9e28-446d-93ae-fedb03ba184e",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_0708ac49a5",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "fc_55f4750f-9e28-446d-93ae-fedb03ba184e",
+       "content": "{\"tarea_id\": \"t1\", \"area\": \"RRHH\", \"estado\": \"ok\", \"respuesta\": \"El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad).  \\n\\nPara posgrados (especializaciones, maestrías) Hornero **cubre hasta el 50 % del costo**, con la condición de que el colaborador mantenga su vínculo durante 18 meses después de finalizar la cursada; si se desvincula antes, debe devolver la parte proporcional.\", \"referencia_pieza\": null, \"evidencias\": [{\"herramienta\": \"buscar_en_manual\", \"parametros\": {\"consulta\": \"presupuesto posgrado\"}, \"estado\": \"success\", \"fecha\": \"2026-12-08T15:54:04.611427+00:00\"}, {\"herramienta\": \"buscar_en_manual\", \"parametros\": {\"consulta\": \"presupuesto posgrado Hornero\"}, \"estado\": \"success\", \"fecha\": \"2026-12-08T15:54:04.611432+00:00\"}, {\"herramienta\": \"buscar_en_manual\", \"parametros\": {\"consulta\": \"presupuesto posgrado capacitación\"}, \"estado\": \"success\", \"fecha\": \"2026-12-08T15:54:04.611434+00:00\"}], \"pendientes\": [], \"destinos_autorizados\": []}"
+      }
+     ],
+     "herramientas_disponibles": [
+      "delegar_marketing",
+      "delegar_rrhh",
+      "delegar_supply",
+      "recuperar_tarea",
+      "recordar_conversacion",
+      "buscar_conversacion",
+      "listar_tareas",
+      "fecha_de_hoy"
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 42,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T15:54:05.667562+00:00",
+     "segundos_desde_inicio": 6.925,
+     "ronda": 2,
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad).  \n\nPara posgrados (especializaciones, maestrías) Hornero **cubre hasta el 50 % del costo**, siempre que el colaborador mantenga su vínculo durante 18 meses después de finalizar la cursada; si se desvincula antes, deberá devolver la parte proporcional del aporte.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_f640395b96",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "input_tokens": 2505,
+      "output_tokens": 100,
+      "total_tokens": 2605
+     },
+     "segundos": 1.0504
+    },
+    {
+     "secuencia": 43,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "terminacion",
+     "fecha_utc": "2026-12-08T15:54:05.668590+00:00",
+     "segundos_desde_inicio": 6.926,
+     "motivo": "respuesta_final",
+     "ronda": 2
+    },
+    {
+     "secuencia": 44,
+     "turno_id": "fc419317-38c8-4403-9d16-6f2187b4c753",
+     "turno": 2,
+     "tipo": "respuesta_presentada",
+     "fecha_utc": "2026-12-08T15:54:05.669933+00:00",
+     "segundos_desde_inicio": 6.9274,
+     "respuesta": "El presupuesto anual de capacitación es de **$600 000 por colaborador** (para quienes tengan más de 6 meses de antigüedad).  \n\nPara posgrados (especializaciones, maestrías) Hornero **cubre hasta el 50 % del costo**, siempre que el colaborador mantenga su vínculo durante 18 meses después de finalizar la cursada; si se desvincula antes, deberá devolver la parte proporcional del aporte."
+    }
+   ]
+  }
+ ]
+}

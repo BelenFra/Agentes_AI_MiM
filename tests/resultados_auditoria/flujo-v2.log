@@ -1,0 +1,31 @@
+== H1 (Reservado: RRHH y Supply en un mismo mensaje)
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 2705.77it/s]
+  H1: 5/5 chequeos · 12.2 s · 15232 tokens · 2 rondas · respuesta_final
+== H2 (Reservado: pieza de Marketing y cambio en el seguimiento)
+  H2.a: 5/5 chequeos · 14.0 s · 15941 tokens · 2 rondas · respuesta_final
+  H2.b: 4/5 chequeos · 12.2 s · 16898 tokens · 2 rondas · respuesta_final
+== H3 (Reservado: política que el manual no tiene + seguimiento de licencias)
+  H3.a: 4/4 chequeos · 5.2 s · 9316 tokens · 2 rondas · respuesta_final
+  H3.b: 4/4 chequeos · 7.5 s · 13946 tokens · 2 rondas · respuesta_final
+== H4 (Reservado: pedido mezclado con algo fuera de alcance + simulación nueva)
+  H4.a: 4/4 chequeos · 7.0 s · 9024 tokens · 2 rondas · respuesta_final
+  H4.b: 5/5 chequeos · 4.4 s · 6546 tokens · 2 rondas · respuesta_final
+== H5 (Reservado 2: política del manual + seguimiento implícito)
+  H5.a: 4/4 chequeos · 5.1 s · 6867 tokens · 2 rondas · respuesta_final
+  H5.b: 4/4 chequeos · 4.6 s · 7167 tokens · 2 rondas · respuesta_final
+== H6 (Reservado 2: ventas + seguimiento implícito de región)
+  H6.a: 3/3 chequeos · 9.0 s · 8148 tokens · 2 rondas · respuesta_final
+  H6.b: 4/4 chequeos · 6.6 s · 8035 tokens · 2 rondas · respuesta_final
+== H7 (Reservado 2: dato de RRHH para una pieza de Marketing)
+  H7: 4/4 chequeos · 14.3 s · 14297 tokens · 2 rondas · respuesta_final
+== H8 (Reservado 2: cambio de área en la misma conversación)
+  H8.a: 4/4 chequeos · 7.1 s · 7473 tokens · 2 rondas · respuesta_final
+  H8.b: 4/4 chequeos · 4.4 s · 8780 tokens · 2 rondas · respuesta_final
+== P2 (Consulta propia: Supply → Marketing (G5) + seguimiento P2.b)
+  P2.a: 5/5 chequeos · 17.4 s · 21413 tokens · 2 rondas · respuesta_final
+  P2.b: 4/4 chequeos · 16.0 s · 21796 tokens · 2 rondas · respuesta_final
+== S (Simulaciones abiertas S1 y S2 (G4), en la misma conversación)
+  S1: 4/4 chequeos · 5.1 s · 6995 tokens · 2 rondas · respuesta_final
+  S2: 4/4 chequeos · 6.7 s · 6873 tokens · 2 rondas · respuesta_final
+
+Turnos OK: 17/18 · resumen en C:\Users\belen\Documents\Projects\Agentes_AI_MiM\tests\resultados_auditoria\flujo-v2\resumen.md

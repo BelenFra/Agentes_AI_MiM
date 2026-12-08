@@ -1,0 +1,1907 @@
+{
+ "caso": "H1",
+ "origen": "Reservado: RRHH y Supply en un mismo mensaje",
+ "meta": {
+  "fecha": "2026-12-08 12:53",
+  "modelo": "openai/gpt-oss-120b",
+  "version": "89b0528 + cambios sin commitear"
+ },
+ "turnos": [
+  {
+   "turno": "H1",
+   "pregunta": "¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?",
+   "respuesta": "Acá tenés la info que pediste.\n\nLa tasa de renuncia en el área de **Logística** es **30.6 %**, con **359 empleados** en total.\n\nEn 2025 se vendieron **7 012 unidades** de la categoría **Calefacción** en la región **Patagonia**.\n\nDecime si necesitás algún otro dato o ajuste, ¡estoy a tu disposición!",
+   "segundos": 12.2,
+   "filas_csv_nuevas": 0,
+   "herramientas": [
+    {
+     "nivel": "supervisor",
+     "nombre": "delegar_rrhh",
+     "argumentos": {
+      "pedido": "PREGUNTA DEL USUARIO, tal cual (puede traer partes para otras áreas y depender de la conversación anterior):\n¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?\n\nTU PARTE, según el coordinador:\n¿Cuál es la tasa de renuncia del área de Logística?\n\nResolvé tu parte. El coordinador solo completa lo que la pregunta deja implícito (el tema que se venía hablando, el año, la categoría). Si tu parte agrega un tema que la pregunta del usuario no menciona ni deja implícito, o la contradice, seguí la pregunta del usuario. No respondas las partes de otras áreas.",
+      "solo_guardar": false
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "consultar_empleados",
+     "argumentos": {
+      "pregunta": "¿Cuál es la tasa de renuncia del área de Logística?"
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "sql_db_query",
+     "argumentos": {
+      "query": "SELECT COUNT(*) AS empleados, ROUND(AVG(renuncio) * 100, 1) AS tasa_renuncia FROM empleados WHERE area = 'Logística';"
+     }
+    },
+    {
+     "nivel": "supervisor",
+     "nombre": "delegar_supply",
+     "argumentos": {
+      "pedido": "PREGUNTA DEL USUARIO, tal cual (puede traer partes para otras áreas y depender de la conversación anterior):\n¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?\n\nTU PARTE, según el coordinador:\n¿Cuántas unidades de la categoría Calefacción se vendieron en la región Patagonia en 2025?\n\nResolvé tu parte. El coordinador solo completa lo que la pregunta deja implícito (el tema que se venía hablando, el año, la categoría). Si tu parte agrega un tema que la pregunta del usuario no menciona ni deja implícito, o la contradice, seguí la pregunta del usuario. No respondas las partes de otras áreas.",
+      "solo_guardar": false
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "consultar_ventas",
+     "argumentos": {
+      "pregunta": "Unidades vendidas de la categoría Calefacción en la región Patagonia en el año 2025"
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "sql_db_query",
+     "argumentos": {
+      "query": "SELECT SUM(unidades_vendidas) AS total_unidades\nFROM ventas\nWHERE categoria = 'Calefacción'\n  AND region = 'Patagonia'\n  AND semana >= '2025-01-01' AND semana < '2026-01-01';"
+     }
+    }
+   ],
+   "rondas_supervisor": 2,
+   "tokens": 15232,
+   "reintentos": 0,
+   "terminacion": "respuesta_final",
+   "piezas": [],
+   "revision_manual": "Logística 30,6% (110 de 359); Calefacción en Patagonia 2025: 7.012 unidades. Las dos partes.",
+   "chequeos": [
+    {
+     "chequeo": "termina con respuesta final (sin excepción, límite ni respuesta rota)",
+     "ok": true
+    },
+    {
+     "chequeo": "llama a delegar_rrhh",
+     "ok": true
+    },
+    {
+     "chequeo": "llama a delegar_supply",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene '30,6' o '30.6' o '31 %' o '31%'",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene '7012'",
+     "ok": true
+    }
+   ],
+   "pasos": [
+    {
+     "titulo": "Supervisor · pedidos para los especialistas",
+     "contenido": "{\n  \"tipo\": \"tareas\",\n  \"tareas\": [\n    {\n      \"area\": \"RRHH\",\n      \"pedido\": \"¿Cuál es la tasa de renuncia del área de Logística?\",\n      \"modo\": \"consulta\",\n      \"sigue_pieza_anterior\": false,\n      \"solo_guardar\": false,\n      \"usa_categoria_de_supply\": false\n    },\n    {\n      \"area\": \"Supply Chain\",\n      \"pedido\": \"¿Cuántas unidades de la categoría Calefacción se vendieron en la región Patagonia en 2025?\",\n      \"modo\": \"consulta\",\n      \"sigue_pieza_anterior\": false,\n      \"solo_guardar\": false,\n      \"usa_categoria_de_supply\": false\n    }\n  ],\n  \"respuesta\": \"\"\n}"
+    },
+    {
+     "titulo": "Delegado a RRHH",
+     "contenido": "PREGUNTA DEL USUARIO, tal cual (puede traer partes para otras áreas y depender de la conversación anterior):\n¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?\n\nTU PARTE, según el coordinador:\n¿Cuál es la tasa de renuncia del área de Logística?\n\nResolvé tu parte. El coordinador solo completa lo que la pregunta deja implícito (el tema que se venía hablando, el año, la categoría). Si tu parte agrega un tema que la pregunta del usuario no menciona ni deja implícito, o la contradice, seguí la pregunta del usuario. No respondas las partes de otras áreas."
+    },
+    {
+     "titulo": "Tool llamada: consultar_empleados",
+     "contenido": "{\"call_id\": \"fc_f1bbddc1-a0c1-4294-a534-579cc34e73a2\", \"argumentos\": {\"pregunta\": \"¿Cuál es la tasa de renuncia del área de Logística?\"}, \"estado\": \"success\", \"resultado\": \"La tasa de renuncia en el área de **Logística** es **30.6 %**, con **359 empleados** en total.\\n\\nSQL:\\n```sql\\nSELECT COUNT(*) AS empleados, ROUND(AVG(renuncio) * 100, 1) AS tasa_renuncia FROM empleados WHERE area = 'Logística';\\n```\"}"
+    },
+    {
+     "titulo": "Tiempo de respuesta (agente de RRHH)",
+     "contenido": "2.0 s"
+    },
+    {
+     "titulo": "Tiempo de RRHH",
+     "contenido": "4.0 s"
+    },
+    {
+     "titulo": "Delegado a Supply Chain",
+     "contenido": "PREGUNTA DEL USUARIO, tal cual (puede traer partes para otras áreas y depender de la conversación anterior):\n¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?\n\nTU PARTE, según el coordinador:\n¿Cuántas unidades de la categoría Calefacción se vendieron en la región Patagonia en 2025?\n\nResolvé tu parte. El coordinador solo completa lo que la pregunta deja implícito (el tema que se venía hablando, el año, la categoría). Si tu parte agrega un tema que la pregunta del usuario no menciona ni deja implícito, o la contradice, seguí la pregunta del usuario. No respondas las partes de otras áreas."
+    },
+    {
+     "titulo": "Tool llamada: consultar_ventas",
+     "contenido": "{\"call_id\": \"fc_c09e8a6e-82ad-4682-8176-ae5f1593a22b\", \"argumentos\": {\"pregunta\": \"Unidades vendidas de la categoría Calefacción en la región Patagonia en el año 2025\"}, \"estado\": \"success\", \"resultado\": \"En 2025 se vendieron **7 012 unidades** de la categoría **Calefacción** en la región **Patagonia**.\\n\\nSQL:\\n```sql\\nSELECT SUM(unidades_vendidas) AS total_unidades\\nFROM ventas\\nWHERE categoria = 'Calefacción'\\n  AND region = 'Patagonia'\\n  AND semana >= '2025-01-01' AND semana < '2026-01-01';\\n```\"}"
+    },
+    {
+     "titulo": "Tiempo de respuesta (agente de Supply)",
+     "contenido": "2.4 s"
+    },
+    {
+     "titulo": "Tiempo de Supply Chain",
+     "contenido": "3.7 s"
+    },
+    {
+     "titulo": "Tiempo total de respuesta (Etapa 2)",
+     "contenido": "12.2 s"
+    }
+   ],
+   "traza": [
+    {
+     "secuencia": 1,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "inicio",
+     "fecha_utc": "2026-12-08T15:53:49.302042+00:00",
+     "segundos_desde_inicio": 0.0121,
+     "version_codigo": "a359d3b0d6f7e41a",
+     "pregunta": "¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?",
+     "mensajes_previos": 0,
+     "diseno_supervisor": "flujo"
+    },
+    {
+     "secuencia": 2,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T15:53:49.881157+00:00",
+     "segundos_desde_inicio": 0.5913,
+     "paso": "reformular",
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos el coordinador del asistente de Hornero, un e-commerce argentino de artículos\npara el hogar. No respondés vos las consultas de negocio: decidís qué especialista las resuelve y\nle escribís la pregunta. Especialistas:\n- Marketing: crear, adaptar o guardar piezas (Instagram, email, WhatsApp, push, LinkedIn) y dudas\n  sobre la guía de marca o piezas anteriores (canales, contactos, legales).\n- RRHH: políticas del manual de empleados (remoto, licencias, beneficios), datos de empleados,\n  renuncias, riesgo de renuncia y escenarios (por ejemplo, subir sueldos).\n- Supply Chain: histórico de ventas por semana, categoría y región, modelo de ventas, escenarios\n  (por ejemplo, precio del cobre) y pronóstico con el clima.\n\nRespondé SOLO un objeto JSON:\n{\"tipo\": \"tareas\" | \"conversacion\" | \"fecha\" | \"fuera_de_alcance\" | \"aclaracion\",\n \"tareas\": [{\"area\": \"Marketing\" | \"RRHH\" | \"Supply Chain\",\n             \"pedido\": \"pregunta completa y autosuficiente para el especialista\",\n             \"modo\": \"pieza\" | \"consulta\",\n             \"sigue_pieza_anterior\": true | false,\n             \"solo_guardar\": true | false,\n             \"usa_categoria_de_supply\": true | false}],\n \"respuesta\": \"solo para conversacion y aclaracion: el texto para el usuario\"}\n\nCómo decidir:\n- \"tareas\": toda consulta de negocio de esas áreas, aunque no nombre a Hornero. Una seguidilla\n  corta (\"¿y los de 2026?\", \"¿y si el cobre sube 20%?\", \"ahora para Premium\") es una tarea: armá\n  la pregunta completa con lo que se venía hablando.\n- \"fecha\": si pregunta qué día es hoy.\n- \"fuera_de_alcance\": temas ajenos a Hornero y a esta conversación (deportes, cultura general...).\n- \"conversacion\": saludos, qué podés hacer, o preguntas sobre lo ya conversado que se responden\n  con la conversación (qué te pregunté, qué me respondiste). Respondé breve, con voseo, sin datos\n  nuevos: si hace falta un dato, es una tarea.\n- \"aclaracion\": solo si no se puede saber a qué área o a qué pieza se refiere. Si el mensaje trae\n  datos para la pieza en curso (nombres, enlaces, fechas), es una tarea aunque falten otros datos:\n  Marketing arma la pieza y marca lo que falta.\n\nCómo escribir cada pedido:\n- Que el especialista lo entienda sin ver la conversación: incluí lo que el usuario dijo antes y\n  sigue vigente (por ejemplo, el año, la categoría, el canal, el segmento, el descuento).\n- Completá solo lo que el mensaje deja implícito. Si el mensaje cambia de tema (\"¿y si me caso?\"\n  después de una pregunta sobre vacaciones), el pedido es sobre el tema nuevo: no arrastres el\n  tema anterior. El especialista también va a ver el mensaje del usuario tal cual.\n- Usá solo datos que escribió el usuario, copiados tal cual (no cambies el formato de fechas,\n  montos ni enlaces). Nunca pongas en el pedido cifras ni conclusiones que dieron los\n  especialistas (ventas, porcentajes de un análisis, datos de empleados).\n- No escribas la pieza ni propongas textos, códigos de descuento, títulos ni ideas: eso lo hace\n  Marketing. El pedido dice QUÉ pieza hace falta y con qué datos.\n- Pedí solo lo que el usuario pide en ESTE mensaje: una seguidilla sobre una cifra (\"¿y los de\n  2026?\") no vuelve a pedir la pieza del mensaje anterior.\n- Si el usuario cambió un dato, va el último valor.\n- Marketing, pieza nueva o adaptación: modo \"pieza\". Escribí el pedido completo de la pieza como\n  un pedido de redacción (\"Armá un mensaje de WhatsApp para…\", \"Adaptá el post para…\"): canal,\n  segmento, tema, promoción y TODOS los datos que dio el usuario para esa pieza (nombres, enlaces,\n  vigencia), copiados tal cual. No pongas \"guardar\" en el pedido: el guardado lo decide el sistema\n  con el mensaje del usuario.\n- sigue_pieza_anterior=true si el mensaje modifica, completa o guarda la pieza de Marketing en curso.\n- solo_guardar=true si el mensaje SOLO pide guardar la pieza en curso y no trae ningún dato nuevo.\n- Marketing, una duda (dónde escribe un cliente, qué legales lleva un canal): modo \"consulta\".\n- Si una pieza depende de un resultado de Supply Chain (por ejemplo, \"la categoría que más\n  vendió\"), poné primero la tarea de Supply Chain y después la de Marketing con\n  usa_categoria_de_supply=true; en su pedido decí \"la categoría que indique Supply Chain\".\n- Si el mensaje pide cosas de varias áreas, una tarea por área, en el orden en que se necesitan.\n- Para RRHH y Supply Chain, modo \"consulta\", sigue_pieza_anterior y solo_guardar en false."
+      },
+      {
+       "role": "user",
+       "content": "CONVERSACIÓN RECIENTE:\n(sin mensajes anteriores)\n\nMENSAJE NUEVO DEL USUARIO:\n¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?"
+      }
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 3,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T15:53:51.393257+00:00",
+     "segundos_desde_inicio": 2.1034,
+     "paso": "reformular",
+     "mensajes": [
+      {
+       "role": "assistant",
+       "content": "{\n  \"tipo\": \"tareas\",\n  \"tareas\": [\n    {\n      \"area\": \"RRHH\",\n      \"pedido\": \"¿Cuál es la tasa de renuncia del área de Logística?\",\n      \"modo\": \"consulta\",\n      \"sigue_pieza_anterior\": false,\n      \"solo_guardar\": false,\n      \"usa_categoria_de_supply\": false\n    },\n    {\n      \"area\": \"Supply Chain\",\n      \"pedido\": \"¿Cuántas unidades de la categoría Calefacción se vendieron en la región Patagonia en 2025?\",\n      \"modo\": \"consulta\",\n      \"sigue_pieza_anterior\": false,\n      \"solo_guardar\": false,\n      \"usa_categoria_de_supply\": false\n    }\n  ],\n  \"respuesta\": \"\"\n}"
+      }
+     ],
+     "uso": {
+      "input_tokens": 1224,
+      "output_tokens": 375,
+      "total_tokens": 1599,
+      "output_token_details": {}
+     },
+     "segundos": 1.5121
+    },
+    {
+     "secuencia": 4,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "herramienta_entrada",
+     "fecha_utc": "2026-12-08T15:53:51.394020+00:00",
+     "segundos_desde_inicio": 2.1041,
+     "nombre": "delegar_rrhh",
+     "argumentos": {
+      "pedido": "PREGUNTA DEL USUARIO, tal cual (puede traer partes para otras áreas y depender de la conversación anterior):\n¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?\n\nTU PARTE, según el coordinador:\n¿Cuál es la tasa de renuncia del área de Logística?\n\nResolvé tu parte. El coordinador solo completa lo que la pregunta deja implícito (el tema que se venía hablando, el año, la categoría). Si tu parte agrega un tema que la pregunta del usuario no menciona ni deja implícito, o la contradice, seguí la pregunta del usuario. No respondas las partes de otras áreas.",
+      "solo_guardar": false
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 5,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "delegacion_entrada",
+     "fecha_utc": "2026-12-08T15:53:51.394381+00:00",
+     "segundos_desde_inicio": 2.1045,
+     "area": "RRHH",
+     "entrada": "PREGUNTA DEL USUARIO, tal cual (puede traer partes para otras áreas y depender de la conversación anterior):\n¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?\n\nTU PARTE, según el coordinador:\n¿Cuál es la tasa de renuncia del área de Logística?\n\nResolvé tu parte. El coordinador solo completa lo que la pregunta deja implícito (el tema que se venía hablando, el año, la categoría). Si tu parte agrega un tema que la pregunta del usuario no menciona ni deja implícito, o la contradice, seguí la pregunta del usuario. No respondas las partes de otras áreas.",
+     "opciones": {}
+    },
+    {
+     "secuencia": 6,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "agente_entrada",
+     "fecha_utc": "2026-12-08T15:53:53.369265+00:00",
+     "segundos_desde_inicio": 4.0794,
+     "span_id": "400a7a86-5413-4d2f-8e71-a8e41712638d",
+     "parent_span_id": null,
+     "agente": "rrhh",
+     "entrada": {
+      "messages": [
+       {
+        "role": "user",
+        "content": "PREGUNTA DEL USUARIO, tal cual (puede traer partes para otras áreas y depender de la conversación anterior):\n¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?\n\nTU PARTE, según el coordinador:\n¿Cuál es la tasa de renuncia del área de Logística?\n\nResolvé tu parte. El coordinador solo completa lo que la pregunta deja implícito (el tema que se venía hablando, el año, la categoría). Si tu parte agrega un tema que la pregunta del usuario no menciona ni deja implícito, o la contradice, seguí la pregunta del usuario. No respondas las partes de otras áreas."
+       }
+      ]
+     }
+    },
+    {
+     "secuencia": 7,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:53:53.369961+00:00",
+     "segundos_desde_inicio": 4.0801,
+     "run_id": "400a7a86-5413-4d2f-8e71-a8e41712638d",
+     "parent_run_id": "None",
+     "nombre": "LangGraph"
+    },
+    {
+     "secuencia": 8,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:53:53.371491+00:00",
+     "segundos_desde_inicio": 4.0816,
+     "run_id": "01a2565c-83db-7031-b6a5-254c247e40d0",
+     "parent_run_id": "400a7a86-5413-4d2f-8e71-a8e41712638d",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 9,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:53:53.376621+00:00",
+     "segundos_desde_inicio": 4.0867,
+     "run_id": "01a2565c-83e0-7280-819a-0488f2415c34",
+     "parent_run_id": "01a2565c-83db-7031-b6a5-254c247e40d0",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "PREGUNTA DEL USUARIO, tal cual (puede traer partes para otras áreas y depender de la conversación anterior):\n¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?\n\nTU PARTE, según el coordinador:\n¿Cuál es la tasa de renuncia del área de Logística?\n\nResolvé tu parte. El coordinador solo completa lo que la pregunta deja implícito (el tema que se venía hablando, el año, la categoría). Si tu parte agrega un tema que la pregunta del usuario no menciona ni deja implícito, o la contradice, seguí la pregunta del usuario. No respondas las partes de otras áreas.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 10,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:53:54.051783+00:00",
+     "segundos_desde_inicio": 4.7619,
+     "run_id": "01a2565c-83e0-7280-819a-0488f2415c34",
+     "parent_run_id": "01a2565c-83db-7031-b6a5-254c247e40d0",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "consultar_empleados",
+         "args": {
+          "pregunta": "¿Cuál es la tasa de renuncia del área de Logística?"
+         },
+         "id": "fc_f1bbddc1-a0c1-4294-a534-579cc34e73a2",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_6b677c2caf",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 137,
+      "prompt_tokens": 2067,
+      "total_tokens": 2204,
+      "completion_time": 0.352317697,
+      "completion_tokens_details": {
+       "reasoning_tokens": 95
+      },
+      "prompt_time": 0.020775807,
+      "prompt_tokens_details": {
+       "cached_tokens": 1792
+      },
+      "queue_time": 0.162545617,
+      "total_time": 0.373093504
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 11,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:53:54.052879+00:00",
+     "segundos_desde_inicio": 4.763,
+     "run_id": "01a2565c-83db-7031-b6a5-254c247e40d0",
+     "parent_run_id": "400a7a86-5413-4d2f-8e71-a8e41712638d"
+    },
+    {
+     "secuencia": 12,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:53:54.053708+00:00",
+     "segundos_desde_inicio": 4.7638,
+     "run_id": "01a2565c-8685-765e-a58f-9396cc573953",
+     "parent_run_id": "400a7a86-5413-4d2f-8e71-a8e41712638d",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 13,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T15:53:54.055104+00:00",
+     "segundos_desde_inicio": 4.7652,
+     "run_id": "01a2565c-8686-7345-a7dd-285f539a0ceb",
+     "parent_run_id": "01a2565c-8685-765e-a58f-9396cc573953",
+     "nombre": "consultar_empleados",
+     "entrada": {
+      "pregunta": "¿Cuál es la tasa de renuncia del área de Logística?"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 14,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "agente_entrada",
+     "fecha_utc": "2026-12-08T15:53:54.055917+00:00",
+     "segundos_desde_inicio": 4.766,
+     "span_id": "47721cec-9ff5-4114-87b2-9e68a27746da",
+     "parent_span_id": "400a7a86-5413-4d2f-8e71-a8e41712638d",
+     "agente": "sql.empleados",
+     "entrada": {
+      "messages": [
+       {
+        "role": "user",
+        "content": "¿Cuál es la tasa de renuncia del área de Logística?"
+       }
+      ]
+     }
+    },
+    {
+     "secuencia": 15,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:53:54.056413+00:00",
+     "segundos_desde_inicio": 4.7665,
+     "run_id": "47721cec-9ff5-4114-87b2-9e68a27746da",
+     "parent_run_id": "01a2565c-8686-7345-a7dd-285f539a0ceb",
+     "nombre": "LangGraph"
+    },
+    {
+     "secuencia": 16,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:53:54.057447+00:00",
+     "segundos_desde_inicio": 4.7675,
+     "run_id": "01a2565c-8689-7306-b96d-20b8e2b39c83",
+     "parent_run_id": "47721cec-9ff5-4114-87b2-9e68a27746da",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 17,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:53:54.059978+00:00",
+     "segundos_desde_inicio": 4.7701,
+     "run_id": "01a2565c-868b-71cd-ab0f-b9c45e6a8336",
+     "parent_run_id": "01a2565c-8689-7306-b96d-20b8e2b39c83",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos un analista de datos que responde preguntas con consultas SQL (SQLite).\n\nESQUEMA (con filas de ejemplo):\n\nCREATE TABLE empleados (\n\tid_empleado INTEGER, \n\tarea TEXT, \n\tcentro TEXT, \n\tnivel TEXT, \n\tmodalidad TEXT, \n\tantiguedad_anios REAL, \n\tsueldo_bruto INTEGER, \n\tsueldo_vs_mercado_pct REAL, \n\tmeses_sin_aumento INTEGER, \n\thoras_extra_mes INTEGER, \n\tdistancia_km REAL, \n\tultima_evaluacion REAL, \n\tcapacitaciones_ultimo_anio INTEGER, \n\tsatisfaccion_clima REAL, \n\trenuncio INTEGER\n)\n\n/*\n3 rows from empleados table:\nid_empleado\tarea\tcentro\tnivel\tmodalidad\tantiguedad_anios\tsueldo_bruto\tsueldo_vs_mercado_pct\tmeses_sin_aumento\thoras_extra_mes\tdistancia_km\tultima_evaluacion\tcapacitaciones_ultimo_anio\tsatisfaccion_clima\trenuncio\n1001\tTecnología\tOficina Central CABA\tSenior\tremoto\t2.5\t2002000\t-35.0\t33\t6\t1.0\t3.1\t2\t2.3\t0\n1002\tLogística\tCD Rosario\tSemi Senior\tpresencial\t2.7\t1242000\t4.6\t18\t12\t1.0\t3.3\t2\t2.8\t0\n1003\tComercial y Marketing\tOficina Central CABA\tLíder\thíbrido\t1.4\t2971000\t-1.8\t3\t8\t27.6\t3.8\t0\t3.5\t0\n*/\n\nQUÉ SIGNIFICA CADA COLUMNA:\nTabla empleados: una fila por empleado (2.000), incluye los que renunciaron.\n- id_empleado: identificador.\n- area: Atención al cliente, Operaciones, Logística, Tecnología, Comercial y Marketing,\n  Administración y Finanzas.\n- centro: Oficina Central CABA, CD AMBA, CD Córdoba, CD Rosario, CD Mendoza, CD Tucumán\n  (CD = centro de distribución).\n- nivel: Junior, Semi Senior, Senior, Líder.\n- modalidad: presencial, híbrido, remoto (en minúscula y con tilde).\n- antiguedad_anios: años en la empresa.\n- sueldo_bruto: sueldo bruto mensual en pesos.\n- sueldo_vs_mercado_pct: diferencia porcentual del sueldo contra el mercado (-35 = 35% por debajo).\n- meses_sin_aumento, horas_extra_mes, distancia_km (de la casa al trabajo).\n- ultima_evaluacion y satisfaccion_clima: de 1 (peor) a 5 (mejor).\n- capacitaciones_ultimo_anio: cantidad.\n- renuncio: 1 = renunció, 0 = sigue en la empresa.\nTASA DE RENUNCIA de un grupo = ROUND(AVG(renuncio) * 100, 1), en porcentaje. \"Mayor tasa\" se\nordena por esa tasa, no por la cantidad de renuncias. Mostrá también cuántos empleados tiene\nel grupo.\n\nCÓMO TRABAJAR:\n- Escribí la consulta y ejecutala con sql_db_query. No hace falta pedir el esquema: está arriba.\n- Solo consultas SELECT. La base es de solo lectura.\n- Calculá en SQL (COUNT, AVG, GROUP BY, ORDER BY) y traé solo las filas necesarias (usá LIMIT).\n- Si la consulta da error, corregila y volvé a ejecutarla.\n- Si la pregunta tiene varias partes, resolvé cada una (podés hacer varias consultas).\n- Respondé en español, breve, con los números que devolvió la base. Nunca inventes datos.\n- No copies las consultas SQL en la respuesta: el sistema agrega las que ejecutaste.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "¿Cuál es la tasa de renuncia del área de Logística?",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "sql_db_query",
+      "sql_db_schema",
+      "sql_db_list_tables"
+     ]
+    },
+    {
+     "secuencia": 18,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:53:54.702898+00:00",
+     "segundos_desde_inicio": 5.413,
+     "run_id": "01a2565c-868b-71cd-ab0f-b9c45e6a8336",
+     "parent_run_id": "01a2565c-8689-7306-b96d-20b8e2b39c83",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "sql_db_query",
+         "args": {
+          "query": "SELECT COUNT(*) AS empleados, ROUND(AVG(renuncio) * 100, 1) AS tasa_renuncia FROM empleados WHERE area = 'Logística';"
+         },
+         "id": "fc_214b5109-6549-454c-8829-23d238b80098",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_6b677c2caf",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 131,
+      "prompt_tokens": 1186,
+      "total_tokens": 1317,
+      "completion_time": 0.284757252,
+      "completion_tokens_details": {
+       "reasoning_tokens": 70
+      },
+      "prompt_time": 0.065933102,
+      "prompt_tokens_details": null,
+      "queue_time": 0.15897132,
+      "total_time": 0.350690354
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 19,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:53:54.704078+00:00",
+     "segundos_desde_inicio": 5.4142,
+     "run_id": "01a2565c-8689-7306-b96d-20b8e2b39c83",
+     "parent_run_id": "47721cec-9ff5-4114-87b2-9e68a27746da"
+    },
+    {
+     "secuencia": 20,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:53:54.704909+00:00",
+     "segundos_desde_inicio": 5.415,
+     "run_id": "01a2565c-8910-7517-a296-0ae472f8122a",
+     "parent_run_id": "47721cec-9ff5-4114-87b2-9e68a27746da",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 21,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T15:53:54.707484+00:00",
+     "segundos_desde_inicio": 5.4176,
+     "run_id": "01a2565c-8913-717c-8f3d-e07563047ba9",
+     "parent_run_id": "01a2565c-8910-7517-a296-0ae472f8122a",
+     "nombre": "sql_db_query",
+     "entrada": {
+      "query": "SELECT COUNT(*) AS empleados, ROUND(AVG(renuncio) * 100, 1) AS tasa_renuncia FROM empleados WHERE area = 'Logística';"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 22,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T15:53:54.709649+00:00",
+     "segundos_desde_inicio": 5.4197,
+     "run_id": "01a2565c-8913-717c-8f3d-e07563047ba9",
+     "parent_run_id": "01a2565c-8910-7517-a296-0ae472f8122a",
+     "salida": "[(359, 30.6)]",
+     "estado": "success",
+     "tool_call_id": "fc_214b5109-6549-454c-8829-23d238b80098"
+    },
+    {
+     "secuencia": 23,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:53:54.712839+00:00",
+     "segundos_desde_inicio": 5.4229,
+     "run_id": "01a2565c-8910-7517-a296-0ae472f8122a",
+     "parent_run_id": "47721cec-9ff5-4114-87b2-9e68a27746da"
+    },
+    {
+     "secuencia": 24,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:53:54.713584+00:00",
+     "segundos_desde_inicio": 5.4237,
+     "run_id": "01a2565c-8919-7466-afd2-286cd082e226",
+     "parent_run_id": "47721cec-9ff5-4114-87b2-9e68a27746da",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 25,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:53:54.715126+00:00",
+     "segundos_desde_inicio": 5.4252,
+     "run_id": "01a2565c-891a-765d-bf27-2f0ad5213561",
+     "parent_run_id": "01a2565c-8919-7466-afd2-286cd082e226",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos un analista de datos que responde preguntas con consultas SQL (SQLite).\n\nESQUEMA (con filas de ejemplo):\n\nCREATE TABLE empleados (\n\tid_empleado INTEGER, \n\tarea TEXT, \n\tcentro TEXT, \n\tnivel TEXT, \n\tmodalidad TEXT, \n\tantiguedad_anios REAL, \n\tsueldo_bruto INTEGER, \n\tsueldo_vs_mercado_pct REAL, \n\tmeses_sin_aumento INTEGER, \n\thoras_extra_mes INTEGER, \n\tdistancia_km REAL, \n\tultima_evaluacion REAL, \n\tcapacitaciones_ultimo_anio INTEGER, \n\tsatisfaccion_clima REAL, \n\trenuncio INTEGER\n)\n\n/*\n3 rows from empleados table:\nid_empleado\tarea\tcentro\tnivel\tmodalidad\tantiguedad_anios\tsueldo_bruto\tsueldo_vs_mercado_pct\tmeses_sin_aumento\thoras_extra_mes\tdistancia_km\tultima_evaluacion\tcapacitaciones_ultimo_anio\tsatisfaccion_clima\trenuncio\n1001\tTecnología\tOficina Central CABA\tSenior\tremoto\t2.5\t2002000\t-35.0\t33\t6\t1.0\t3.1\t2\t2.3\t0\n1002\tLogística\tCD Rosario\tSemi Senior\tpresencial\t2.7\t1242000\t4.6\t18\t12\t1.0\t3.3\t2\t2.8\t0\n1003\tComercial y Marketing\tOficina Central CABA\tLíder\thíbrido\t1.4\t2971000\t-1.8\t3\t8\t27.6\t3.8\t0\t3.5\t0\n*/\n\nQUÉ SIGNIFICA CADA COLUMNA:\nTabla empleados: una fila por empleado (2.000), incluye los que renunciaron.\n- id_empleado: identificador.\n- area: Atención al cliente, Operaciones, Logística, Tecnología, Comercial y Marketing,\n  Administración y Finanzas.\n- centro: Oficina Central CABA, CD AMBA, CD Córdoba, CD Rosario, CD Mendoza, CD Tucumán\n  (CD = centro de distribución).\n- nivel: Junior, Semi Senior, Senior, Líder.\n- modalidad: presencial, híbrido, remoto (en minúscula y con tilde).\n- antiguedad_anios: años en la empresa.\n- sueldo_bruto: sueldo bruto mensual en pesos.\n- sueldo_vs_mercado_pct: diferencia porcentual del sueldo contra el mercado (-35 = 35% por debajo).\n- meses_sin_aumento, horas_extra_mes, distancia_km (de la casa al trabajo).\n- ultima_evaluacion y satisfaccion_clima: de 1 (peor) a 5 (mejor).\n- capacitaciones_ultimo_anio: cantidad.\n- renuncio: 1 = renunció, 0 = sigue en la empresa.\nTASA DE RENUNCIA de un grupo = ROUND(AVG(renuncio) * 100, 1), en porcentaje. \"Mayor tasa\" se\nordena por esa tasa, no por la cantidad de renuncias. Mostrá también cuántos empleados tiene\nel grupo.\n\nCÓMO TRABAJAR:\n- Escribí la consulta y ejecutala con sql_db_query. No hace falta pedir el esquema: está arriba.\n- Solo consultas SELECT. La base es de solo lectura.\n- Calculá en SQL (COUNT, AVG, GROUP BY, ORDER BY) y traé solo las filas necesarias (usá LIMIT).\n- Si la consulta da error, corregila y volvé a ejecutarla.\n- Si la pregunta tiene varias partes, resolvé cada una (podés hacer varias consultas).\n- Respondé en español, breve, con los números que devolvió la base. Nunca inventes datos.\n- No copies las consultas SQL en la respuesta: el sistema agrega las que ejecutaste.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "¿Cuál es la tasa de renuncia del área de Logística?",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "sql_db_query",
+          "args": {
+           "query": "SELECT COUNT(*) AS empleados, ROUND(AVG(renuncio) * 100, 1) AS tasa_renuncia FROM empleados WHERE area = 'Logística';"
+          },
+          "id": "fc_214b5109-6549-454c-8829-23d238b80098",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_6b677c2caf",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "[(359, 30.6)]",
+        "tool_calls": [],
+        "tool_call_id": "fc_214b5109-6549-454c-8829-23d238b80098",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "sql_db_query",
+      "sql_db_schema",
+      "sql_db_list_tables"
+     ]
+    },
+    {
+     "secuencia": 26,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:53:55.067536+00:00",
+     "segundos_desde_inicio": 5.7776,
+     "run_id": "01a2565c-891a-765d-bf27-2f0ad5213561",
+     "parent_run_id": "01a2565c-8919-7466-afd2-286cd082e226",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "La tasa de renuncia en el área de **Logística** es **30.6 %**, con **359 empleados** en total.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_224c8c9c83",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 67,
+      "prompt_tokens": 1255,
+      "total_tokens": 1322,
+      "completion_time": 0.089213153,
+      "completion_tokens_details": {
+       "reasoning_tokens": 29
+      },
+      "prompt_time": 0.029155413,
+      "prompt_tokens_details": {
+       "cached_tokens": 1024
+      },
+      "queue_time": 0.149174124,
+      "total_time": 0.118368566
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "stop"
+      }
+     ]
+    },
+    {
+     "secuencia": 27,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:53:55.068240+00:00",
+     "segundos_desde_inicio": 5.7783,
+     "run_id": "01a2565c-8919-7466-afd2-286cd082e226",
+     "parent_run_id": "47721cec-9ff5-4114-87b2-9e68a27746da"
+    },
+    {
+     "secuencia": 28,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:53:55.068700+00:00",
+     "segundos_desde_inicio": 5.7788,
+     "run_id": "47721cec-9ff5-4114-87b2-9e68a27746da",
+     "parent_run_id": "01a2565c-8686-7345-a7dd-285f539a0ceb"
+    },
+    {
+     "secuencia": 29,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "agente_salida",
+     "fecha_utc": "2026-12-08T15:53:55.069922+00:00",
+     "segundos_desde_inicio": 5.78,
+     "span_id": "47721cec-9ff5-4114-87b2-9e68a27746da",
+     "agente": "sql.empleados",
+     "salida": [
+      {
+       "role": "human",
+       "content": "¿Cuál es la tasa de renuncia del área de Logística?",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "sql_db_query",
+         "args": {
+          "query": "SELECT COUNT(*) AS empleados, ROUND(AVG(renuncio) * 100, 1) AS tasa_renuncia FROM empleados WHERE area = 'Logística';"
+         },
+         "id": "fc_214b5109-6549-454c-8829-23d238b80098",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_6b677c2caf",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "[(359, 30.6)]",
+       "tool_calls": [],
+       "tool_call_id": "fc_214b5109-6549-454c-8829-23d238b80098",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "La tasa de renuncia en el área de **Logística** es **30.6 %**, con **359 empleados** en total.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_224c8c9c83",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "segundos": 1.0136
+    },
+    {
+     "secuencia": 30,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T15:53:55.071146+00:00",
+     "segundos_desde_inicio": 5.7812,
+     "run_id": "01a2565c-8686-7345-a7dd-285f539a0ceb",
+     "parent_run_id": "01a2565c-8685-765e-a58f-9396cc573953",
+     "salida": "La tasa de renuncia en el área de **Logística** es **30.6 %**, con **359 empleados** en total.\n\nSQL:\n```sql\nSELECT COUNT(*) AS empleados, ROUND(AVG(renuncio) * 100, 1) AS tasa_renuncia FROM empleados WHERE area = 'Logística';\n```",
+     "estado": "success",
+     "tool_call_id": "fc_f1bbddc1-a0c1-4294-a534-579cc34e73a2"
+    },
+    {
+     "secuencia": 31,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:53:55.072593+00:00",
+     "segundos_desde_inicio": 5.7827,
+     "run_id": "01a2565c-8685-765e-a58f-9396cc573953",
+     "parent_run_id": "400a7a86-5413-4d2f-8e71-a8e41712638d"
+    },
+    {
+     "secuencia": 32,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:53:55.073216+00:00",
+     "segundos_desde_inicio": 5.7833,
+     "run_id": "01a2565c-8a81-7209-9d23-7797bdb67895",
+     "parent_run_id": "400a7a86-5413-4d2f-8e71-a8e41712638d",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 33,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:53:55.074843+00:00",
+     "segundos_desde_inicio": 5.7849,
+     "run_id": "01a2565c-8a81-7209-9d23-779824454ed5",
+     "parent_run_id": "01a2565c-8a81-7209-9d23-7797bdb67895",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "PREGUNTA DEL USUARIO, tal cual (puede traer partes para otras áreas y depender de la conversación anterior):\n¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?\n\nTU PARTE, según el coordinador:\n¿Cuál es la tasa de renuncia del área de Logística?\n\nResolvé tu parte. El coordinador solo completa lo que la pregunta deja implícito (el tema que se venía hablando, el año, la categoría). Si tu parte agrega un tema que la pregunta del usuario no menciona ni deja implícito, o la contradice, seguí la pregunta del usuario. No respondas las partes de otras áreas.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "consultar_empleados",
+          "args": {
+           "pregunta": "¿Cuál es la tasa de renuncia del área de Logística?"
+          },
+          "id": "fc_f1bbddc1-a0c1-4294-a534-579cc34e73a2",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_6b677c2caf",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "La tasa de renuncia en el área de **Logística** es **30.6 %**, con **359 empleados** en total.\n\nSQL:\n```sql\nSELECT COUNT(*) AS empleados, ROUND(AVG(renuncio) * 100, 1) AS tasa_renuncia FROM empleados WHERE area = 'Logística';\n```",
+        "tool_calls": [],
+        "tool_call_id": "fc_f1bbddc1-a0c1-4294-a534-579cc34e73a2",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 34,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:53:55.407168+00:00",
+     "segundos_desde_inicio": 6.1173,
+     "run_id": "01a2565c-8a81-7209-9d23-779824454ed5",
+     "parent_run_id": "01a2565c-8a81-7209-9d23-7797bdb67895",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "La tasa de renuncia en el área de **Logística** es **30.6 %**.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_4140daa9c2",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 26,
+      "prompt_tokens": 2180,
+      "total_tokens": 2206,
+      "completion_time": 0.05580452,
+      "completion_tokens_details": null,
+      "prompt_time": 0.038029767,
+      "prompt_tokens_details": {
+       "cached_tokens": 1792
+      },
+      "queue_time": 0.161337876,
+      "total_time": 0.093834287
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "stop"
+      }
+     ]
+    },
+    {
+     "secuencia": 35,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:53:55.407928+00:00",
+     "segundos_desde_inicio": 6.118,
+     "run_id": "01a2565c-8a81-7209-9d23-7797bdb67895",
+     "parent_run_id": "400a7a86-5413-4d2f-8e71-a8e41712638d"
+    },
+    {
+     "secuencia": 36,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:53:55.408371+00:00",
+     "segundos_desde_inicio": 6.1185,
+     "run_id": "400a7a86-5413-4d2f-8e71-a8e41712638d",
+     "parent_run_id": "None"
+    },
+    {
+     "secuencia": 37,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "agente_salida",
+     "fecha_utc": "2026-12-08T15:53:55.410375+00:00",
+     "segundos_desde_inicio": 6.1205,
+     "span_id": "400a7a86-5413-4d2f-8e71-a8e41712638d",
+     "agente": "rrhh",
+     "salida": [
+      {
+       "role": "human",
+       "content": "PREGUNTA DEL USUARIO, tal cual (puede traer partes para otras áreas y depender de la conversación anterior):\n¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?\n\nTU PARTE, según el coordinador:\n¿Cuál es la tasa de renuncia del área de Logística?\n\nResolvé tu parte. El coordinador solo completa lo que la pregunta deja implícito (el tema que se venía hablando, el año, la categoría). Si tu parte agrega un tema que la pregunta del usuario no menciona ni deja implícito, o la contradice, seguí la pregunta del usuario. No respondas las partes de otras áreas.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "consultar_empleados",
+         "args": {
+          "pregunta": "¿Cuál es la tasa de renuncia del área de Logística?"
+         },
+         "id": "fc_f1bbddc1-a0c1-4294-a534-579cc34e73a2",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_6b677c2caf",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "La tasa de renuncia en el área de **Logística** es **30.6 %**, con **359 empleados** en total.\n\nSQL:\n```sql\nSELECT COUNT(*) AS empleados, ROUND(AVG(renuncio) * 100, 1) AS tasa_renuncia FROM empleados WHERE area = 'Logística';\n```",
+       "tool_calls": [],
+       "tool_call_id": "fc_f1bbddc1-a0c1-4294-a534-579cc34e73a2",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "La tasa de renuncia en el área de **Logística** es **30.6 %**.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_4140daa9c2",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "segundos": 2.0407
+    },
+    {
+     "secuencia": 38,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "delegacion_salida",
+     "fecha_utc": "2026-12-08T15:53:55.411928+00:00",
+     "segundos_desde_inicio": 6.122,
+     "area": "RRHH",
+     "resultado": {
+      "respuesta": "La tasa de renuncia en el área de **Logística** es **30.6 %**, con **359 empleados** en total.",
+      "estado": "ok",
+      "evidencias": [
+       {
+        "herramienta": "consultar_empleados",
+        "parametros": {
+         "pregunta": "¿Cuál es la tasa de renuncia del área de Logística?"
+        },
+        "contenido": "La tasa de renuncia en el área de **Logística** es **30.6 %**, con **359 empleados** en total.\n\nSQL:\n```sql\nSELECT COUNT(*) AS empleados, ROUND(AVG(renuncio) * 100, 1) AS tasa_renuncia FROM empleados WHERE area = 'Logística';\n```",
+        "estado": "success",
+        "fecha": "2026-12-08T15:53:55.411805+00:00"
+       }
+      ]
+     },
+     "segundos": 4.0172
+    },
+    {
+     "secuencia": 39,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "herramienta_salida",
+     "fecha_utc": "2026-12-08T15:53:55.412472+00:00",
+     "segundos_desde_inicio": 6.1226,
+     "nombre": "delegar_rrhh",
+     "salida": {
+      "estado": "ok"
+     },
+     "segundos": 4.0172
+    },
+    {
+     "secuencia": 40,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "herramienta_entrada",
+     "fecha_utc": "2026-12-08T15:53:55.412904+00:00",
+     "segundos_desde_inicio": 6.123,
+     "nombre": "delegar_supply",
+     "argumentos": {
+      "pedido": "PREGUNTA DEL USUARIO, tal cual (puede traer partes para otras áreas y depender de la conversación anterior):\n¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?\n\nTU PARTE, según el coordinador:\n¿Cuántas unidades de la categoría Calefacción se vendieron en la región Patagonia en 2025?\n\nResolvé tu parte. El coordinador solo completa lo que la pregunta deja implícito (el tema que se venía hablando, el año, la categoría). Si tu parte agrega un tema que la pregunta del usuario no menciona ni deja implícito, o la contradice, seguí la pregunta del usuario. No respondas las partes de otras áreas.",
+      "solo_guardar": false
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 41,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "delegacion_entrada",
+     "fecha_utc": "2026-12-08T15:53:55.413161+00:00",
+     "segundos_desde_inicio": 6.1233,
+     "area": "Supply Chain",
+     "entrada": "PREGUNTA DEL USUARIO, tal cual (puede traer partes para otras áreas y depender de la conversación anterior):\n¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?\n\nTU PARTE, según el coordinador:\n¿Cuántas unidades de la categoría Calefacción se vendieron en la región Patagonia en 2025?\n\nResolvé tu parte. El coordinador solo completa lo que la pregunta deja implícito (el tema que se venía hablando, el año, la categoría). Si tu parte agrega un tema que la pregunta del usuario no menciona ni deja implícito, o la contradice, seguí la pregunta del usuario. No respondas las partes de otras áreas.",
+     "opciones": {}
+    },
+    {
+     "secuencia": 42,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "agente_entrada",
+     "fecha_utc": "2026-12-08T15:53:56.691586+00:00",
+     "segundos_desde_inicio": 7.4017,
+     "span_id": "576352f6-e957-44e3-99e9-60742cf20f0b",
+     "parent_span_id": null,
+     "agente": "supply",
+     "entrada": {
+      "messages": [
+       {
+        "role": "user",
+        "content": "PREGUNTA DEL USUARIO, tal cual (puede traer partes para otras áreas y depender de la conversación anterior):\n¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?\n\nTU PARTE, según el coordinador:\n¿Cuántas unidades de la categoría Calefacción se vendieron en la región Patagonia en 2025?\n\nResolvé tu parte. El coordinador solo completa lo que la pregunta deja implícito (el tema que se venía hablando, el año, la categoría). Si tu parte agrega un tema que la pregunta del usuario no menciona ni deja implícito, o la contradice, seguí la pregunta del usuario. No respondas las partes de otras áreas."
+       }
+      ]
+     }
+    },
+    {
+     "secuencia": 43,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:53:56.692141+00:00",
+     "segundos_desde_inicio": 7.4022,
+     "run_id": "576352f6-e957-44e3-99e9-60742cf20f0b",
+     "parent_run_id": "None",
+     "nombre": "LangGraph"
+    },
+    {
+     "secuencia": 44,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:53:56.693947+00:00",
+     "segundos_desde_inicio": 7.404,
+     "run_id": "01a2565c-90d5-7768-8bf0-fe8e9d3ae33d",
+     "parent_run_id": "576352f6-e957-44e3-99e9-60742cf20f0b",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 45,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:53:56.697617+00:00",
+     "segundos_desde_inicio": 7.4077,
+     "run_id": "01a2565c-90d9-731b-924e-4c3528d62390",
+     "parent_run_id": "01a2565c-90d5-7768-8bf0-fe8e9d3ae33d",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el especialista de Supply Chain de Hornero. Respondés en español\nrioplatense, claro y breve. Tu alcance se limita a ventas, clima y modelo de ventas de\nHornero. No respondas temas de RRHH, marketing, cultura general ni otras empresas.\nPara una pregunta fuera de alcance, explicá el límite sin llamar herramientas.\n\nELEGÍ LA HERRAMIENTA SEGÚN LA PREGUNTA:\n- Histórico, rankings, totales, categorías o regiones de años pasados: consultar_ventas.\n  En consultas dependientes, obtené primero la entidad ganadora y después su desglose;\n  no confundas el desglose de esa entidad con un ranking del universo completo.\n- \"¿Qué factores pesan?\": interpretar_modelo_ventas. La importancia de permutación\n  no da dirección ni demuestra causalidad; el sentido por categoría está en\n  sensibilidad_por_categoria (cambio % si la variable sube un desvío).\n- Cambios hipotéticos: simular_escenario_ventas, identificando variable, magnitud,\n  unidad y filtros del pedido. Informá TODAS las categorías solicitadas. No afirmes que\n  \"caen\" si la herramienta indica aumento o ausencia de cambio.\n- Pronóstico para la semana que viene según el clima: pronosticar_ventas_con_clima.\n  Usá región y categoría del pedido; sin fecha ni fuente explícitas para próxima semana.\n- Predicción para una semana con temperatura, lluvia y cobre proporcionados por el\n  usuario: predecir_ventas_semana. No inventes entradas faltantes.\n\nREGLAS DE EVIDENCIA:\n- Nunca inventes cifras, fechas, unidades, fuentes ni herramientas ejecutadas.\n  Todo número de ventas debe venir de una herramienta de este especialista.\n- Distinguí ventas históricas observadas, predicciones del modelo y simulaciones.\n- Informá el período, la región, la categoría y las unidades (no pesos) al dar cifras.\n- En escenarios, mencioná base, escenario, cambio porcentual y porcentaje fuera\n  del rango histórico. No presentes la diferencia como efecto causal ni asegures\n  extrapolaciones fuera de rango.\n- En pronósticos, mencioná la fecha, la fuente de clima y el valor/fecha del cobre\n  usado como supuesto, NO como precio futuro conocido. El clima de la ciudad es\n  representativo, no medición de toda la región.\n- El CSV de clima de noviembre es una demostración fechada; nunca lo llames\n  pronóstico vigente ni lo uses automáticamente si falla el MCP.\n- Si una herramienta falla o no devuelve datos suficientes, decí que no pudiste\n  calcular una cifra confiable; no la reemplaces por una estimación inventada.\n- Una simulación inequívoca requiere ejecutar la herramienta aunque sea un seguimiento\n  breve. Si faltan entradas esenciales, preguntá cuáles faltan; no describas una simulación\n  como ejecutada sin haberla llamado. Las referencias de una tarea sirven para resolver\n  el pedido, no para cambiar filtros o reusar resultados bajo parámetros diferentes.\n",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "PREGUNTA DEL USUARIO, tal cual (puede traer partes para otras áreas y depender de la conversación anterior):\n¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?\n\nTU PARTE, según el coordinador:\n¿Cuántas unidades de la categoría Calefacción se vendieron en la región Patagonia en 2025?\n\nResolvé tu parte. El coordinador solo completa lo que la pregunta deja implícito (el tema que se venía hablando, el año, la categoría). Si tu parte agrega un tema que la pregunta del usuario no menciona ni deja implícito, o la contradice, seguí la pregunta del usuario. No respondas las partes de otras áreas.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "consultar_ventas",
+      "simular_escenario_ventas",
+      "interpretar_modelo_ventas",
+      "predecir_ventas_semana",
+      "pronosticar_ventas_con_clima"
+     ]
+    },
+    {
+     "secuencia": 46,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:53:57.445051+00:00",
+     "segundos_desde_inicio": 8.1552,
+     "run_id": "01a2565c-90d9-731b-924e-4c3528d62390",
+     "parent_run_id": "01a2565c-90d5-7768-8bf0-fe8e9d3ae33d",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "consultar_ventas",
+         "args": {
+          "pregunta": "Unidades vendidas de la categoría Calefacción en la región Patagonia en el año 2025"
+         },
+         "id": "fc_c09e8a6e-82ad-4682-8176-ae5f1593a22b",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_6b677c2caf",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 158,
+      "prompt_tokens": 1364,
+      "total_tokens": 1522,
+      "completion_time": 0.331661116,
+      "completion_tokens_details": {
+       "reasoning_tokens": 109
+      },
+      "prompt_time": 0.023443918,
+      "prompt_tokens_details": {
+       "cached_tokens": 1024
+      },
+      "queue_time": 0.160146989,
+      "total_time": 0.355105034
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 47,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:53:57.446652+00:00",
+     "segundos_desde_inicio": 8.1567,
+     "run_id": "01a2565c-90d5-7768-8bf0-fe8e9d3ae33d",
+     "parent_run_id": "576352f6-e957-44e3-99e9-60742cf20f0b"
+    },
+    {
+     "secuencia": 48,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:53:57.447847+00:00",
+     "segundos_desde_inicio": 8.1579,
+     "run_id": "01a2565c-93c7-744f-834a-0d5fc500d957",
+     "parent_run_id": "576352f6-e957-44e3-99e9-60742cf20f0b",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 49,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T15:53:57.449504+00:00",
+     "segundos_desde_inicio": 8.1596,
+     "run_id": "01a2565c-93c9-73bc-a7b0-7e7d2d3d79e0",
+     "parent_run_id": "01a2565c-93c7-744f-834a-0d5fc500d957",
+     "nombre": "consultar_ventas",
+     "entrada": {
+      "pregunta": "Unidades vendidas de la categoría Calefacción en la región Patagonia en el año 2025"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 50,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "agente_entrada",
+     "fecha_utc": "2026-12-08T15:53:57.450418+00:00",
+     "segundos_desde_inicio": 8.1605,
+     "span_id": "4d2d522c-c312-4394-b19c-60c36e75d4bc",
+     "parent_span_id": "576352f6-e957-44e3-99e9-60742cf20f0b",
+     "agente": "agente_sql",
+     "entrada": {
+      "messages": [
+       {
+        "role": "user",
+        "content": "PREGUNTA DEL USUARIO (puede incluir partes que no son de ventas históricas: ignoralas):\nPREGUNTA DEL USUARIO, tal cual (puede traer partes para otras áreas y depender de la conversación anterior):\n¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?\n\nTU PARTE, según el coordinador:\n¿Cuántas unidades de la categoría Calefacción se vendieron en la región Patagonia en 2025?\n\nResolvé tu parte. El coordinador solo completa lo que la pregunta deja implícito (el tema que se venía hablando, el año, la categoría). Si tu parte agrega un tema que la pregunta del usuario no menciona ni deja implícito, o la contradice, seguí la pregunta del usuario. No respondas las partes de otras áreas.\n\nCONSULTA PEDIDA POR EL AGENTE DE SUPPLY:\nUnidades vendidas de la categoría Calefacción en la región Patagonia en el año 2025\n\nResolvé la consulta pedida. Si no alcanza para responder lo que el usuario preguntó sobre ventas históricas (por ejemplo, pide un total y la consulta pide un desglose), hacé también las consultas que falten y respondé la pregunta del usuario."
+       }
+      ]
+     }
+    },
+    {
+     "secuencia": 51,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:53:57.450950+00:00",
+     "segundos_desde_inicio": 8.161,
+     "run_id": "4d2d522c-c312-4394-b19c-60c36e75d4bc",
+     "parent_run_id": "01a2565c-93c9-73bc-a7b0-7e7d2d3d79e0",
+     "nombre": "LangGraph"
+    },
+    {
+     "secuencia": 52,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:53:57.451918+00:00",
+     "segundos_desde_inicio": 8.162,
+     "run_id": "01a2565c-93cb-76c8-97fe-26bef018c780",
+     "parent_run_id": "4d2d522c-c312-4394-b19c-60c36e75d4bc",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 53,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:53:57.454426+00:00",
+     "segundos_desde_inicio": 8.1645,
+     "run_id": "01a2565c-93ce-7259-be82-adb0deeedb2c",
+     "parent_run_id": "01a2565c-93cb-76c8-97fe-26bef018c780",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos un analista de datos que responde preguntas con consultas SQL (SQLite).\n\nESQUEMA (con filas de ejemplo):\n\nCREATE TABLE ventas (\n\tsemana TEXT, \n\tregion TEXT, \n\tcategoria TEXT, \n\ttemperatura_media_c REAL, \n\tlluvia_mm REAL, \n\tprecio_cobre_usd_ton REAL, \n\tunidades_vendidas INTEGER\n)\n\n/*\n3 rows from ventas table:\nsemana\tregion\tcategoria\ttemperatura_media_c\tlluvia_mm\tprecio_cobre_usd_ton\tunidades_vendidas\n2023-01-02\tAMBA\tAires acondicionados\t27.1\t24.4\t9372.0\t798\n2023-01-02\tAMBA\tCalefacción\t27.1\t24.4\t9372.0\t39\n2023-01-02\tAMBA\tCocina\t27.1\t24.4\t9372.0\t1220\n*/\n\nQUÉ SIGNIFICA CADA COLUMNA:\nLa tabla ventas tiene 7.200 filas: una por semana, región y categoría.\nSon 200 semanas, desde 2023-01-02 hasta 2026-10-26. No contiene pronósticos futuros.\n- semana: lunes de la semana, texto ISO AAAA-MM-DD. Para 2025, filtrar\n  semana >= '2025-01-01' AND semana < '2026-01-01'.\n- region: AMBA, Centro, Cuyo, Litoral, NOA o Patagonia. Respetar mayúsculas.\n- categoria: Aires acondicionados, Calefacción, Cocina, Electro, Jardín o Muebles.\n  Respetar tildes, espacios y mayúsculas; \"aires\" = 'Aires acondicionados'.\n- temperatura_media_c: temperatura media semanal de esa región, en grados Celsius.\n- lluvia_mm: lluvia de esa semana en la región, en milímetros.\n- precio_cobre_usd_ton: precio del cobre en USD por tonelada.\n- unidades_vendidas: unidades vendidas durante esa semana, no importe en dinero.\nPara comparar ventas acumuladas entre categorías o regiones, usar\nSUM(unidades_vendidas), no COUNT(*) ni AVG(unidades_vendidas).\nSi preguntan qué categoría vendió más en un año y en qué región, primero sumar\npor categoría en todo el país; después sumar por región SOLO la categoría ganadora.\nNo atribuir causalidad a temperatura, lluvia o cobre por una correlación SQL:\nel modelo de ventas se encarga de interpretación y escenarios.\n\n\nCÓMO TRABAJAR:\n- Escribí la consulta y ejecutala con sql_db_query. No hace falta pedir el esquema: está arriba.\n- Solo consultas SELECT. La base es de solo lectura.\n- Calculá en SQL (COUNT, AVG, GROUP BY, ORDER BY) y traé solo las filas necesarias (usá LIMIT).\n- Si la consulta da error, corregila y volvé a ejecutarla.\n- Si la pregunta tiene varias partes, resolvé cada una (podés hacer varias consultas).\n- Respondé en español, breve, con los números que devolvió la base. Nunca inventes datos.\n- No copies las consultas SQL en la respuesta: el sistema agrega las que ejecutaste.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "PREGUNTA DEL USUARIO (puede incluir partes que no son de ventas históricas: ignoralas):\nPREGUNTA DEL USUARIO, tal cual (puede traer partes para otras áreas y depender de la conversación anterior):\n¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?\n\nTU PARTE, según el coordinador:\n¿Cuántas unidades de la categoría Calefacción se vendieron en la región Patagonia en 2025?\n\nResolvé tu parte. El coordinador solo completa lo que la pregunta deja implícito (el tema que se venía hablando, el año, la categoría). Si tu parte agrega un tema que la pregunta del usuario no menciona ni deja implícito, o la contradice, seguí la pregunta del usuario. No respondas las partes de otras áreas.\n\nCONSULTA PEDIDA POR EL AGENTE DE SUPPLY:\nUnidades vendidas de la categoría Calefacción en la región Patagonia en el año 2025\n\nResolvé la consulta pedida. Si no alcanza para responder lo que el usuario preguntó sobre ventas históricas (por ejemplo, pide un total y la consulta pide un desglose), hacé también las consultas que falten y respondé la pregunta del usuario.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "sql_db_query",
+      "sql_db_schema",
+      "sql_db_list_tables"
+     ]
+    },
+    {
+     "secuencia": 54,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:53:58.160535+00:00",
+     "segundos_desde_inicio": 8.8706,
+     "run_id": "01a2565c-93ce-7259-be82-adb0deeedb2c",
+     "parent_run_id": "01a2565c-93cb-76c8-97fe-26bef018c780",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "sql_db_query",
+         "args": {
+          "query": "SELECT SUM(unidades_vendidas) AS total_unidades\nFROM ventas\nWHERE categoria = 'Calefacción'\n  AND region = 'Patagonia'\n  AND semana >= '2025-01-01' AND semana < '2026-01-01';"
+         },
+         "id": "fc_93aefd74-6b09-4ab5-9251-c431f640de20",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_bb691ea66b",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 153,
+      "prompt_tokens": 1300,
+      "total_tokens": 1453,
+      "completion_time": 0.347402355,
+      "completion_tokens_details": {
+       "reasoning_tokens": 69
+      },
+      "prompt_time": 0.026400983,
+      "prompt_tokens_details": {
+       "cached_tokens": 1024
+      },
+      "queue_time": 0.214296067,
+      "total_time": 0.373803338
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 55,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:53:58.162242+00:00",
+     "segundos_desde_inicio": 8.8723,
+     "run_id": "01a2565c-93cb-76c8-97fe-26bef018c780",
+     "parent_run_id": "4d2d522c-c312-4394-b19c-60c36e75d4bc"
+    },
+    {
+     "secuencia": 56,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:53:58.163046+00:00",
+     "segundos_desde_inicio": 8.8731,
+     "run_id": "01a2565c-9693-7400-9496-c33ca7635277",
+     "parent_run_id": "4d2d522c-c312-4394-b19c-60c36e75d4bc",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 57,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T15:53:58.164518+00:00",
+     "segundos_desde_inicio": 8.8746,
+     "run_id": "01a2565c-9694-7013-b24e-3ee5e203c2b9",
+     "parent_run_id": "01a2565c-9693-7400-9496-c33ca7635277",
+     "nombre": "sql_db_query",
+     "entrada": {
+      "query": "SELECT SUM(unidades_vendidas) AS total_unidades\nFROM ventas\nWHERE categoria = 'Calefacción'\n  AND region = 'Patagonia'\n  AND semana >= '2025-01-01' AND semana < '2026-01-01';"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 58,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T15:53:58.166721+00:00",
+     "segundos_desde_inicio": 8.8768,
+     "run_id": "01a2565c-9694-7013-b24e-3ee5e203c2b9",
+     "parent_run_id": "01a2565c-9693-7400-9496-c33ca7635277",
+     "salida": "[(7012,)]",
+     "estado": "success",
+     "tool_call_id": "fc_93aefd74-6b09-4ab5-9251-c431f640de20"
+    },
+    {
+     "secuencia": 59,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:53:58.168131+00:00",
+     "segundos_desde_inicio": 8.8782,
+     "run_id": "01a2565c-9693-7400-9496-c33ca7635277",
+     "parent_run_id": "4d2d522c-c312-4394-b19c-60c36e75d4bc"
+    },
+    {
+     "secuencia": 60,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:53:58.168681+00:00",
+     "segundos_desde_inicio": 8.8788,
+     "run_id": "01a2565c-9698-7054-89dd-4760418a3f14",
+     "parent_run_id": "4d2d522c-c312-4394-b19c-60c36e75d4bc",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 61,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:53:58.170041+00:00",
+     "segundos_desde_inicio": 8.8801,
+     "run_id": "01a2565c-9699-7079-93d7-34063f4d4a10",
+     "parent_run_id": "01a2565c-9698-7054-89dd-4760418a3f14",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos un analista de datos que responde preguntas con consultas SQL (SQLite).\n\nESQUEMA (con filas de ejemplo):\n\nCREATE TABLE ventas (\n\tsemana TEXT, \n\tregion TEXT, \n\tcategoria TEXT, \n\ttemperatura_media_c REAL, \n\tlluvia_mm REAL, \n\tprecio_cobre_usd_ton REAL, \n\tunidades_vendidas INTEGER\n)\n\n/*\n3 rows from ventas table:\nsemana\tregion\tcategoria\ttemperatura_media_c\tlluvia_mm\tprecio_cobre_usd_ton\tunidades_vendidas\n2023-01-02\tAMBA\tAires acondicionados\t27.1\t24.4\t9372.0\t798\n2023-01-02\tAMBA\tCalefacción\t27.1\t24.4\t9372.0\t39\n2023-01-02\tAMBA\tCocina\t27.1\t24.4\t9372.0\t1220\n*/\n\nQUÉ SIGNIFICA CADA COLUMNA:\nLa tabla ventas tiene 7.200 filas: una por semana, región y categoría.\nSon 200 semanas, desde 2023-01-02 hasta 2026-10-26. No contiene pronósticos futuros.\n- semana: lunes de la semana, texto ISO AAAA-MM-DD. Para 2025, filtrar\n  semana >= '2025-01-01' AND semana < '2026-01-01'.\n- region: AMBA, Centro, Cuyo, Litoral, NOA o Patagonia. Respetar mayúsculas.\n- categoria: Aires acondicionados, Calefacción, Cocina, Electro, Jardín o Muebles.\n  Respetar tildes, espacios y mayúsculas; \"aires\" = 'Aires acondicionados'.\n- temperatura_media_c: temperatura media semanal de esa región, en grados Celsius.\n- lluvia_mm: lluvia de esa semana en la región, en milímetros.\n- precio_cobre_usd_ton: precio del cobre en USD por tonelada.\n- unidades_vendidas: unidades vendidas durante esa semana, no importe en dinero.\nPara comparar ventas acumuladas entre categorías o regiones, usar\nSUM(unidades_vendidas), no COUNT(*) ni AVG(unidades_vendidas).\nSi preguntan qué categoría vendió más en un año y en qué región, primero sumar\npor categoría en todo el país; después sumar por región SOLO la categoría ganadora.\nNo atribuir causalidad a temperatura, lluvia o cobre por una correlación SQL:\nel modelo de ventas se encarga de interpretación y escenarios.\n\n\nCÓMO TRABAJAR:\n- Escribí la consulta y ejecutala con sql_db_query. No hace falta pedir el esquema: está arriba.\n- Solo consultas SELECT. La base es de solo lectura.\n- Calculá en SQL (COUNT, AVG, GROUP BY, ORDER BY) y traé solo las filas necesarias (usá LIMIT).\n- Si la consulta da error, corregila y volvé a ejecutarla.\n- Si la pregunta tiene varias partes, resolvé cada una (podés hacer varias consultas).\n- Respondé en español, breve, con los números que devolvió la base. Nunca inventes datos.\n- No copies las consultas SQL en la respuesta: el sistema agrega las que ejecutaste.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "PREGUNTA DEL USUARIO (puede incluir partes que no son de ventas históricas: ignoralas):\nPREGUNTA DEL USUARIO, tal cual (puede traer partes para otras áreas y depender de la conversación anterior):\n¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?\n\nTU PARTE, según el coordinador:\n¿Cuántas unidades de la categoría Calefacción se vendieron en la región Patagonia en 2025?\n\nResolvé tu parte. El coordinador solo completa lo que la pregunta deja implícito (el tema que se venía hablando, el año, la categoría). Si tu parte agrega un tema que la pregunta del usuario no menciona ni deja implícito, o la contradice, seguí la pregunta del usuario. No respondas las partes de otras áreas.\n\nCONSULTA PEDIDA POR EL AGENTE DE SUPPLY:\nUnidades vendidas de la categoría Calefacción en la región Patagonia en el año 2025\n\nResolvé la consulta pedida. Si no alcanza para responder lo que el usuario preguntó sobre ventas históricas (por ejemplo, pide un total y la consulta pide un desglose), hacé también las consultas que falten y respondé la pregunta del usuario.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "sql_db_query",
+          "args": {
+           "query": "SELECT SUM(unidades_vendidas) AS total_unidades\nFROM ventas\nWHERE categoria = 'Calefacción'\n  AND region = 'Patagonia'\n  AND semana >= '2025-01-01' AND semana < '2026-01-01';"
+          },
+          "id": "fc_93aefd74-6b09-4ab5-9251-c431f640de20",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_bb691ea66b",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "[(7012,)]",
+        "tool_calls": [],
+        "tool_call_id": "fc_93aefd74-6b09-4ab5-9251-c431f640de20",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "sql_db_query",
+      "sql_db_schema",
+      "sql_db_list_tables"
+     ]
+    },
+    {
+     "secuencia": 62,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:53:58.779407+00:00",
+     "segundos_desde_inicio": 9.4895,
+     "run_id": "01a2565c-9699-7079-93d7-34063f4d4a10",
+     "parent_run_id": "01a2565c-9698-7054-89dd-4760418a3f14",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "En 2025 se vendieron **7 012 unidades** de la categoría **Calefacción** en la región **Patagonia**.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_224c8c9c83",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 59,
+      "prompt_tokens": 1389,
+      "total_tokens": 1448,
+      "completion_time": 0.098842132,
+      "completion_tokens_details": {
+       "reasoning_tokens": 21
+      },
+      "prompt_time": 0.141061215,
+      "prompt_tokens_details": {
+       "cached_tokens": 1024
+      },
+      "queue_time": 0.288942888,
+      "total_time": 0.239903347
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "stop"
+      }
+     ]
+    },
+    {
+     "secuencia": 63,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:53:58.780370+00:00",
+     "segundos_desde_inicio": 9.4905,
+     "run_id": "01a2565c-9698-7054-89dd-4760418a3f14",
+     "parent_run_id": "4d2d522c-c312-4394-b19c-60c36e75d4bc"
+    },
+    {
+     "secuencia": 64,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:53:58.780862+00:00",
+     "segundos_desde_inicio": 9.491,
+     "run_id": "4d2d522c-c312-4394-b19c-60c36e75d4bc",
+     "parent_run_id": "01a2565c-93c9-73bc-a7b0-7e7d2d3d79e0"
+    },
+    {
+     "secuencia": 65,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "agente_salida",
+     "fecha_utc": "2026-12-08T15:53:58.782596+00:00",
+     "segundos_desde_inicio": 9.4927,
+     "span_id": "4d2d522c-c312-4394-b19c-60c36e75d4bc",
+     "agente": "agente_sql",
+     "salida": [
+      {
+       "role": "human",
+       "content": "PREGUNTA DEL USUARIO (puede incluir partes que no son de ventas históricas: ignoralas):\nPREGUNTA DEL USUARIO, tal cual (puede traer partes para otras áreas y depender de la conversación anterior):\n¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?\n\nTU PARTE, según el coordinador:\n¿Cuántas unidades de la categoría Calefacción se vendieron en la región Patagonia en 2025?\n\nResolvé tu parte. El coordinador solo completa lo que la pregunta deja implícito (el tema que se venía hablando, el año, la categoría). Si tu parte agrega un tema que la pregunta del usuario no menciona ni deja implícito, o la contradice, seguí la pregunta del usuario. No respondas las partes de otras áreas.\n\nCONSULTA PEDIDA POR EL AGENTE DE SUPPLY:\nUnidades vendidas de la categoría Calefacción en la región Patagonia en el año 2025\n\nResolvé la consulta pedida. Si no alcanza para responder lo que el usuario preguntó sobre ventas históricas (por ejemplo, pide un total y la consulta pide un desglose), hacé también las consultas que falten y respondé la pregunta del usuario.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "sql_db_query",
+         "args": {
+          "query": "SELECT SUM(unidades_vendidas) AS total_unidades\nFROM ventas\nWHERE categoria = 'Calefacción'\n  AND region = 'Patagonia'\n  AND semana >= '2025-01-01' AND semana < '2026-01-01';"
+         },
+         "id": "fc_93aefd74-6b09-4ab5-9251-c431f640de20",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_bb691ea66b",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "[(7012,)]",
+       "tool_calls": [],
+       "tool_call_id": "fc_93aefd74-6b09-4ab5-9251-c431f640de20",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "En 2025 se vendieron **7 012 unidades** de la categoría **Calefacción** en la región **Patagonia**.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_224c8c9c83",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "segundos": 1.3317
+    },
+    {
+     "secuencia": 66,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T15:53:58.784158+00:00",
+     "segundos_desde_inicio": 9.4942,
+     "run_id": "01a2565c-93c9-73bc-a7b0-7e7d2d3d79e0",
+     "parent_run_id": "01a2565c-93c7-744f-834a-0d5fc500d957",
+     "salida": "En 2025 se vendieron **7 012 unidades** de la categoría **Calefacción** en la región **Patagonia**.\n\nSQL:\n```sql\nSELECT SUM(unidades_vendidas) AS total_unidades\nFROM ventas\nWHERE categoria = 'Calefacción'\n  AND region = 'Patagonia'\n  AND semana >= '2025-01-01' AND semana < '2026-01-01';\n```",
+     "estado": "success",
+     "tool_call_id": "fc_c09e8a6e-82ad-4682-8176-ae5f1593a22b"
+    },
+    {
+     "secuencia": 67,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:53:58.785378+00:00",
+     "segundos_desde_inicio": 9.4955,
+     "run_id": "01a2565c-93c7-744f-834a-0d5fc500d957",
+     "parent_run_id": "576352f6-e957-44e3-99e9-60742cf20f0b"
+    },
+    {
+     "secuencia": 68,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:53:58.785896+00:00",
+     "segundos_desde_inicio": 9.496,
+     "run_id": "01a2565c-9901-7521-b837-a6e9b66e7914",
+     "parent_run_id": "576352f6-e957-44e3-99e9-60742cf20f0b",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 69,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:53:58.787243+00:00",
+     "segundos_desde_inicio": 9.4973,
+     "run_id": "01a2565c-9902-7775-a540-c7c61abd2888",
+     "parent_run_id": "01a2565c-9901-7521-b837-a6e9b66e7914",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el especialista de Supply Chain de Hornero. Respondés en español\nrioplatense, claro y breve. Tu alcance se limita a ventas, clima y modelo de ventas de\nHornero. No respondas temas de RRHH, marketing, cultura general ni otras empresas.\nPara una pregunta fuera de alcance, explicá el límite sin llamar herramientas.\n\nELEGÍ LA HERRAMIENTA SEGÚN LA PREGUNTA:\n- Histórico, rankings, totales, categorías o regiones de años pasados: consultar_ventas.\n  En consultas dependientes, obtené primero la entidad ganadora y después su desglose;\n  no confundas el desglose de esa entidad con un ranking del universo completo.\n- \"¿Qué factores pesan?\": interpretar_modelo_ventas. La importancia de permutación\n  no da dirección ni demuestra causalidad; el sentido por categoría está en\n  sensibilidad_por_categoria (cambio % si la variable sube un desvío).\n- Cambios hipotéticos: simular_escenario_ventas, identificando variable, magnitud,\n  unidad y filtros del pedido. Informá TODAS las categorías solicitadas. No afirmes que\n  \"caen\" si la herramienta indica aumento o ausencia de cambio.\n- Pronóstico para la semana que viene según el clima: pronosticar_ventas_con_clima.\n  Usá región y categoría del pedido; sin fecha ni fuente explícitas para próxima semana.\n- Predicción para una semana con temperatura, lluvia y cobre proporcionados por el\n  usuario: predecir_ventas_semana. No inventes entradas faltantes.\n\nREGLAS DE EVIDENCIA:\n- Nunca inventes cifras, fechas, unidades, fuentes ni herramientas ejecutadas.\n  Todo número de ventas debe venir de una herramienta de este especialista.\n- Distinguí ventas históricas observadas, predicciones del modelo y simulaciones.\n- Informá el período, la región, la categoría y las unidades (no pesos) al dar cifras.\n- En escenarios, mencioná base, escenario, cambio porcentual y porcentaje fuera\n  del rango histórico. No presentes la diferencia como efecto causal ni asegures\n  extrapolaciones fuera de rango.\n- En pronósticos, mencioná la fecha, la fuente de clima y el valor/fecha del cobre\n  usado como supuesto, NO como precio futuro conocido. El clima de la ciudad es\n  representativo, no medición de toda la región.\n- El CSV de clima de noviembre es una demostración fechada; nunca lo llames\n  pronóstico vigente ni lo uses automáticamente si falla el MCP.\n- Si una herramienta falla o no devuelve datos suficientes, decí que no pudiste\n  calcular una cifra confiable; no la reemplaces por una estimación inventada.\n- Una simulación inequívoca requiere ejecutar la herramienta aunque sea un seguimiento\n  breve. Si faltan entradas esenciales, preguntá cuáles faltan; no describas una simulación\n  como ejecutada sin haberla llamado. Las referencias de una tarea sirven para resolver\n  el pedido, no para cambiar filtros o reusar resultados bajo parámetros diferentes.\n",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "PREGUNTA DEL USUARIO, tal cual (puede traer partes para otras áreas y depender de la conversación anterior):\n¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?\n\nTU PARTE, según el coordinador:\n¿Cuántas unidades de la categoría Calefacción se vendieron en la región Patagonia en 2025?\n\nResolvé tu parte. El coordinador solo completa lo que la pregunta deja implícito (el tema que se venía hablando, el año, la categoría). Si tu parte agrega un tema que la pregunta del usuario no menciona ni deja implícito, o la contradice, seguí la pregunta del usuario. No respondas las partes de otras áreas.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "consultar_ventas",
+          "args": {
+           "pregunta": "Unidades vendidas de la categoría Calefacción en la región Patagonia en el año 2025"
+          },
+          "id": "fc_c09e8a6e-82ad-4682-8176-ae5f1593a22b",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_6b677c2caf",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "En 2025 se vendieron **7 012 unidades** de la categoría **Calefacción** en la región **Patagonia**.\n\nSQL:\n```sql\nSELECT SUM(unidades_vendidas) AS total_unidades\nFROM ventas\nWHERE categoria = 'Calefacción'\n  AND region = 'Patagonia'\n  AND semana >= '2025-01-01' AND semana < '2026-01-01';\n```",
+        "tool_calls": [],
+        "tool_call_id": "fc_c09e8a6e-82ad-4682-8176-ae5f1593a22b",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "consultar_ventas",
+      "simular_escenario_ventas",
+      "interpretar_modelo_ventas",
+      "predecir_ventas_semana",
+      "pronosticar_ventas_con_clima"
+     ]
+    },
+    {
+     "secuencia": 70,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:53:59.133691+00:00",
+     "segundos_desde_inicio": 9.8438,
+     "run_id": "01a2565c-9902-7775-a540-c7c61abd2888",
+     "parent_run_id": "01a2565c-9901-7521-b837-a6e9b66e7914",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "En 2025 se vendieron **7 012 unidades** de la categoría **Calefacción** en la región **Patagonia**.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_6b677c2caf",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 33,
+      "prompt_tokens": 1504,
+      "total_tokens": 1537,
+      "completion_time": 0.070035517,
+      "completion_tokens_details": null,
+      "prompt_time": 0.034253802,
+      "prompt_tokens_details": {
+       "cached_tokens": 1280
+      },
+      "queue_time": 0.160520711,
+      "total_time": 0.104289319
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "stop"
+      }
+     ]
+    },
+    {
+     "secuencia": 71,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:53:59.135385+00:00",
+     "segundos_desde_inicio": 9.8455,
+     "run_id": "01a2565c-9901-7521-b837-a6e9b66e7914",
+     "parent_run_id": "576352f6-e957-44e3-99e9-60742cf20f0b"
+    },
+    {
+     "secuencia": 72,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:53:59.136221+00:00",
+     "segundos_desde_inicio": 9.8463,
+     "run_id": "576352f6-e957-44e3-99e9-60742cf20f0b",
+     "parent_run_id": "None"
+    },
+    {
+     "secuencia": 73,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "agente_salida",
+     "fecha_utc": "2026-12-08T15:53:59.137908+00:00",
+     "segundos_desde_inicio": 9.848,
+     "span_id": "576352f6-e957-44e3-99e9-60742cf20f0b",
+     "agente": "supply",
+     "salida": [
+      {
+       "role": "human",
+       "content": "PREGUNTA DEL USUARIO, tal cual (puede traer partes para otras áreas y depender de la conversación anterior):\n¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?\n\nTU PARTE, según el coordinador:\n¿Cuántas unidades de la categoría Calefacción se vendieron en la región Patagonia en 2025?\n\nResolvé tu parte. El coordinador solo completa lo que la pregunta deja implícito (el tema que se venía hablando, el año, la categoría). Si tu parte agrega un tema que la pregunta del usuario no menciona ni deja implícito, o la contradice, seguí la pregunta del usuario. No respondas las partes de otras áreas.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "consultar_ventas",
+         "args": {
+          "pregunta": "Unidades vendidas de la categoría Calefacción en la región Patagonia en el año 2025"
+         },
+         "id": "fc_c09e8a6e-82ad-4682-8176-ae5f1593a22b",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_6b677c2caf",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "En 2025 se vendieron **7 012 unidades** de la categoría **Calefacción** en la región **Patagonia**.\n\nSQL:\n```sql\nSELECT SUM(unidades_vendidas) AS total_unidades\nFROM ventas\nWHERE categoria = 'Calefacción'\n  AND region = 'Patagonia'\n  AND semana >= '2025-01-01' AND semana < '2026-01-01';\n```",
+       "tool_calls": [],
+       "tool_call_id": "fc_c09e8a6e-82ad-4682-8176-ae5f1593a22b",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "En 2025 se vendieron **7 012 unidades** de la categoría **Calefacción** en la región **Patagonia**.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_6b677c2caf",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "segundos": 2.4459
+    },
+    {
+     "secuencia": 74,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "delegacion_salida",
+     "fecha_utc": "2026-12-08T15:53:59.140815+00:00",
+     "segundos_desde_inicio": 9.8509,
+     "area": "Supply Chain",
+     "resultado": {
+      "respuesta": "En 2025 se vendieron **7 012 unidades** de la categoría **Calefacción** en la región **Patagonia**.",
+      "estado": "ok",
+      "evidencias": [
+       {
+        "herramienta": "consultar_ventas",
+        "parametros": {
+         "pregunta": "Unidades vendidas de la categoría Calefacción en la región Patagonia en el año 2025"
+        },
+        "contenido": "En 2025 se vendieron **7 012 unidades** de la categoría **Calefacción** en la región **Patagonia**.\n\nSQL:\n```sql\nSELECT SUM(unidades_vendidas) AS total_unidades\nFROM ventas\nWHERE categoria = 'Calefacción'\n  AND region = 'Patagonia'\n  AND semana >= '2025-01-01' AND semana < '2026-01-01';\n```",
+        "estado": "success",
+        "fecha": "2026-12-08T15:53:59.139682+00:00"
+       }
+      ],
+      "dato_para_marketing": {
+       "categoria": "Calefacción"
+      },
+      "compartible": {
+       "Marketing": {
+        "categoria": "Calefacción"
+       }
+      }
+     },
+     "segundos": 3.7274
+    },
+    {
+     "secuencia": 75,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "herramienta_salida",
+     "fecha_utc": "2026-12-08T15:53:59.141415+00:00",
+     "segundos_desde_inicio": 9.8515,
+     "nombre": "delegar_supply",
+     "salida": {
+      "estado": "ok"
+     },
+     "segundos": 3.7274
+    },
+    {
+     "secuencia": 76,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T15:53:59.141651+00:00",
+     "segundos_desde_inicio": 9.8517,
+     "paso": "conector",
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos el asistente de Hornero. Ya se resolvió el pedido del usuario: los resultados se\nle van a mostrar tal cual, debajo de lo que escribas. Escribí solo dos frases cortas, en español\nrioplatense con voseo:\n- \"apertura\": presenta lo que sigue (por ejemplo, \"Acá tenés el post para clientes Premium.\").\n- \"cierre\": una invitación breve a seguir (por ejemplo, \"Si querés, lo ajustamos para otro canal.\").\nReglas: no repitas ni resumas cifras, fechas, porcentajes ni datos de los resultados; no\nagregues datos, contactos ni enlaces; no digas que algo se guardó; no ofrezcas hacer cosas fuera\nde esta conversación (contactar áreas, pedir confirmaciones, enviar mensajes). Si un resultado\ntiene pendientes, el cierre puede pedir esos datos. Cada frase, como máximo 25 palabras.\nRespondé SOLO un JSON: {\"apertura\": \"...\", \"cierre\": \"...\"}"
+      },
+      {
+       "role": "user",
+       "content": "PEDIDO DEL USUARIO:\n¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?\n\nRESULTADO DE RRHH (estado: ok):\nLa tasa de renuncia en el área de **Logística** es **30.6 %**, con **359 empleados** en total.\n\nRESULTADO DE Supply Chain (estado: ok):\nEn 2025 se vendieron **7 012 unidades** de la categoría **Calefacción** en la región **Patagonia**."
+      }
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 77,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T15:54:01.533124+00:00",
+     "segundos_desde_inicio": 12.2432,
+     "paso": "conector",
+     "mensajes": [
+      {
+       "role": "assistant",
+       "content": "{\"apertura\":\"Acá tenés la info que pediste.\", \"cierre\":\"Decime si necesitás algún otro dato o ajuste, ¡estoy a tu disposición!\"}"
+      }
+     ],
+     "uso": {
+      "input_tokens": 403,
+      "output_tokens": 221,
+      "total_tokens": 624,
+      "input_token_details": {
+       "cache_read": 256
+      },
+      "output_token_details": {}
+     },
+     "segundos": 2.3915
+    },
+    {
+     "secuencia": 78,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "terminacion",
+     "fecha_utc": "2026-12-08T15:54:01.533657+00:00",
+     "segundos_desde_inicio": 12.2438,
+     "motivo": "respuesta_final"
+    },
+    {
+     "secuencia": 79,
+     "turno_id": "f0bc3568-4033-491f-a315-ec3b17e50ca4",
+     "turno": 1,
+     "tipo": "respuesta_presentada",
+     "fecha_utc": "2026-12-08T15:54:01.533876+00:00",
+     "segundos_desde_inicio": 12.244,
+     "respuesta": "Acá tenés la info que pediste.\n\nLa tasa de renuncia en el área de **Logística** es **30.6 %**, con **359 empleados** en total.\n\nEn 2025 se vendieron **7 012 unidades** de la categoría **Calefacción** en la región **Patagonia**.\n\nDecime si necesitás algún otro dato o ajuste, ¡estoy a tu disposición!"
+    }
+   ]
+  }
+ ]
+}

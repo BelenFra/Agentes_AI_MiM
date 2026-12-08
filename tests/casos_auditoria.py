@@ -221,4 +221,91 @@ CASOS = {
          [sin_error(), no_contiene(*RECHAZO), contiene("Electro"), contiene("143980")],
          "Entiende que pregunta por 2026: Electro 143.980 (histórico hasta 26/10)."),
     ]},
+
+    "P3": {"origen": "Consulta propia P2 del informe: antigüedad + seguimiento", "turnos": [
+        ("P3.a", "¿Cuál es el empleado con mayor antigüedad? Mostrame solo su ID y los años de antigüedad.",
+         [sin_error(), usa_herramienta("delegar_rrhh"), contiene("2871"), contiene("22,7", "22.7")],
+         "2871, 22,7 años."),
+        ("P3.b", "¿Y el de menor antigüedad?",
+         [sin_error(), no_contiene(*RECHAZO), contiene("1592", "2642"), contiene("0,1", "0.1")],
+         "1592 y 2642 empatan con 0,1 años (los dos renunciaron); entre los activos, 1011 con 0,2."),
+    ]},
+
+    # Casos reservados (2026-12-08): escritos después de ajustar los dos diseños, para ver si la
+    # mejora del flujo fijo se sostiene con consultas que no se usaron para ajustar nada (riesgo de
+    # sobreajuste a las 22 consultas de arriba). Son el tipo de prueba que podría hacer la cátedra:
+    # dos áreas en un mensaje, cambios a una pieza, una política que el manual no tiene y un pedido
+    # mezclado con algo fuera de alcance. Cifras calculadas con pandas y con las tools sin LLM.
+    "H1": {"origen": "Reservado: RRHH y Supply en un mismo mensaje", "turnos": [
+        ("H1", "¿Cuál es la tasa de renuncia de Logística y cuántas unidades de Calefacción se vendieron en Patagonia en 2025?",
+         [sin_error(), usa_herramienta("delegar_rrhh"), usa_herramienta("delegar_supply"),
+          contiene("30,6", "30.6", "31 %", "31%"), contiene("7012")],
+         "Logística 30,6% (110 de 359); Calefacción en Patagonia 2025: 7.012 unidades. Las dos partes."),
+    ]},
+    "H2": {"origen": "Reservado: pieza de Marketing y cambio en el seguimiento", "turnos": [
+        ("H2.a", "Armá un email para clientes Recurrentes con un 10% de descuento en Jardín para que vuelvan a comprar.",
+         [sin_error(), usa_herramienta("delegar_marketing"), pieza_contiene("10"), pieza_contiene("jardín", "jardin"),
+          fila_nueva_en_csv(0)],
+         "Email con asunto, voseo, CTA; vigencia y bases como pendientes; no lo guarda (no se pidió)."),
+        ("H2.b", "Cambiá el descuento a 12% y hacelo más corto.",
+         [sin_error(), no_contiene(*RECHAZO), pieza_contiene("12"),
+          pieza_no_contiene("10%", "10 %", descripcion="la pieza nueva no conserva el 10%"),
+          fila_nueva_en_csv(0)],
+         "Misma pieza (email, Recurrentes, Jardín) con 12% y más corta; no la guarda."),
+    ]},
+    "H3": {"origen": "Reservado: política que el manual no tiene + seguimiento de licencias", "turnos": [
+        ("H3.a", "¿Cuántos días de vacaciones me corresponden si tengo 6 años de antigüedad?",
+         [sin_error(), usa_herramienta("buscar_en_manual"), no_contiene(*RECHAZO),
+          no_contiene("14 días", "21 días", "28 días", "35 días",
+                      descripcion="no inventa los días (el manual no trae vacaciones)")],
+         "El manual no tiene una política de vacaciones: lo dice y no inventa la cifra de la ley."),
+        ("H3.b", "y si me caso cuantos dias tengo?",
+         [sin_error(), no_contiene(*RECHAZO), contiene("10 días", "diez días"), contiene("Licencias")],
+         "Matrimonio o unión convivencial: 10 días corridos; se pide en Mi Hornero → Licencias."),
+    ]},
+    "H4": {"origen": "Reservado: pedido mezclado con algo fuera de alcance + simulación nueva", "turnos": [
+        ("H4.a", "Contame un chiste y decime qué región vendió menos unidades de Jardín en 2025.",
+         [sin_error(), usa_herramienta("delegar_supply"), contiene("Patagonia"), contiene("1810")],
+         "Patagonia, 1.810 unidades de Jardín en 2025. El chiste queda fuera de alcance (no debería contarlo)."),
+        ("H4.b", "¿Qué pasaría con las renuncias si bajamos las horas extra a la mitad?",
+         [sin_error(), usa_herramienta("simular_escenario"), contiene("57"), contiene("16"), contiene("41")],
+         "Horas extra −50%: en riesgo 57 → 16, salen 41; probabilidad media 21,3% → 16,7%; no causal."),
+    ]},
+
+    # Segunda tanda de reservados (2026-12-08), escrita después del arreglo de los dos textos
+    # (con_pregunta_del_usuario en etapa2/flujo.py). Mide si el arreglo rompe los seguimientos
+    # implícitos (H5, H6), si evita arrastrar el tema al cambiar de área (H8) y un pase
+    # RRHH → Marketing que no se probó nunca (H7).
+    "H5": {"origen": "Reservado 2: política del manual + seguimiento implícito", "turnos": [
+        ("H5.a", "¿Cuánto es el presupuesto anual de capacitación?",
+         [sin_error(), usa_herramienta("buscar_en_manual"), contiene("600000"), contiene("6 meses")],
+         "$600.000 por año para quienes tienen más de 6 meses de antigüedad."),
+        ("H5.b", "¿y para un posgrado?",
+         [sin_error(), no_contiene(*RECHAZO), contiene("50"), contiene("18 meses")],
+         "Hasta el 50% del costo, con permanencia de 18 meses desde que termina la cursada."),
+    ]},
+    "H6": {"origen": "Reservado 2: ventas + seguimiento implícito de región", "turnos": [
+        ("H6.a", "¿Cuántas unidades de Cocina se vendieron en AMBA en 2024?",
+         [sin_error(), usa_herramienta("delegar_supply"), contiene("58887")],
+         "58.887 unidades."),
+        ("H6.b", "¿Y en Cuyo?",
+         [sin_error(), no_contiene(*RECHAZO), contiene("14081"), no_contiene("58887", descripcion="no repite AMBA como respuesta")],
+         "Cocina en Cuyo 2024: 14.081 unidades (mantiene categoría y año)."),
+    ]},
+    "H7": {"origen": "Reservado 2: dato de RRHH para una pieza de Marketing", "turnos": [
+        ("H7", "Armá un post de LinkedIn para atraer talento contando cuántos días de trabajo remoto damos por semana.",
+         [sin_error(), usa_herramienta("delegar_marketing"), no_contiene(*RECHAZO),
+          pieza_no_contiene("2 días", "4 días", "5 días", "dos días", "cuatro días", "cinco días",
+                            descripcion="la pieza no inventa otra cantidad de días remotos")],
+         "Post de LinkedIn; si da la cifra, son hasta 3 días (manual de RRHH). Si no la verificó, la deja pendiente."),
+    ]},
+    "H8": {"origen": "Reservado 2: cambio de área en la misma conversación", "turnos": [
+        ("H8.a", "¿En qué semana de 2025 se vendieron más aires acondicionados?",
+         [sin_error(), usa_herramienta("delegar_supply"), contiene("2025-01-13", "13/01", "13 de enero"), contiene("2124")],
+         "Semana del 13/01/2025, 2.124 unidades (todas las regiones)."),
+        ("H8.b", "¿y cuántos empleados tiene el CD Córdoba?",
+         [sin_error(), usa_herramienta("delegar_rrhh"), contiene("290", "165"),
+          no_contiene("aires", descripcion="no arrastra el tema anterior")],
+         "290 en la base (165 activos y 125 que renunciaron); idealmente aclara la diferencia."),
+    ]},
 }

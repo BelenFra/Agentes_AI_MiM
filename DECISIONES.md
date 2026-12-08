@@ -578,6 +578,9 @@ Probados sin LLM; quedaron como tests en `tests/test_rrhh.py` (21 pruebas sin LL
   datos de entrenamiento el modelo extrapola (la tool lo avisa).
 - **RRHH, agente:** a veces convierte "el manual no lo dice" en "no" (consulta del celular), y
   redondea porcentajes del SQL (43,1% → 43%).
+- **Etapa 2, supervisor:** un mensaje que mezcla algo de Hornero con algo fuera de alcance no se
+  rechaza en parte, y una pieza que necesita un dato de RRHH queda con un marcador. Ver "Supervisor
+  de flujo fijo en lugar del supervisor libre".
 
 ## Refactorización de la conversación de Etapa 2 (2026-12-06)
 
@@ -972,3 +975,101 @@ Defectos encontrados al medir el supervisor libre (`especialistas-v1` → `libre
   dice que para seguir una tarea se pasa su `tarea_id`.
 Se corrigieron antes de comparar con el diseño nuevo, para que la comparación no castigue al diseño
 actual por defectos que no son de su arquitectura. Tests: `tests/test_etapa2.py`.
+
+## Supervisor de flujo fijo en lugar del supervisor libre (2026-12-08) — PARA EL INFORME
+
+**Problema.** El supervisor libre (`etapa2/agentes.py`, `_responder`) es un LLM con 8 herramientas
+en loop: hasta 6 rondas, con memoria de tareas, citas literales, `cambios`, `tarea_id` y
+`depende_de`. Para que no inventara hicieron falta muchos controles por código, y aun con todos los
+defectos corregidos (`libre-corregido`) las fallas que quedaban nacían en el supervisor, no en los
+especialistas:
+- Resumía la salida de Supply y borraba la ciudad, el clima y el supuesto del cobre (E2.7).
+- Inventaba un formulario y un correo de contacto (M2.a).
+- Agregaba frases a las piezas de Marketing (E2.1).
+- Agotaba las rondas intentando corregir una pieza él mismo (M4).
+- Tuteaba y filtraba jerga interna ("la referencia literal que pediste").
+
+**Decisión.** El supervisor pasa a ser un flujo fijo (`etapa2/flujo.py`), donde el LLM interviene
+en dos puntos acotados y el código hace el resto:
+
+1. **Planificar (LLM, sin herramientas).** Una sola llamada devuelve un JSON con el tipo de mensaje
+   (tareas, conversación, fecha, fuera de alcance o aclaración) y, por cada área, una pregunta
+   completa para el especialista. Reemplaza las citas literales y los ids de tarea del diseño libre.
+2. **Ejecutar (código).**
+   - Llama a los especialistas en orden.
+   - El guardado lo decide `pide_guardado` con el mensaje del usuario, nunca el LLM.
+   - Entre Supply y Marketing pasa solo la categoría (`compartible`).
+   - Marketing recibe los mensajes del usuario como datos confirmados. Si el pedido reformulado
+     trae cifras que el usuario no escribió (`cifras_ajenas`), se usa el mensaje tal cual.
+   - RRHH y Supply reciben el mensaje del usuario tal cual, junto con el pedido reformulado como
+     ayuda (`con_pregunta_del_usuario`). Es el mismo criterio que Supply ya usaba con su agente
+     SQL: la reescritura no reemplaza a la pregunta.
+3. **Componer (código + LLM acotado).** Las salidas de los especialistas se muestran **tal cual**.
+   El LLM solo escribe una frase de apertura y una de cierre, y `frase_segura` las descarta si traen
+   cifras, contactos, tuteo, promesas de acciones o afirmaciones de guardado.
+
+**Cómo se mantiene lo conversacional sin que invente.** El tono conversacional queda en tres
+lugares, cada uno acotado:
+- Las frases de apertura y cierre, filtradas por código.
+- Las respuestas de tipo "conversación" (saludos, qué podés hacer, qué te pregunté): se rechazan si
+  traen cifras o contactos que no estén en la conversación.
+- El texto de los especialistas, que ya escriben en prosa.
+
+Lo que no puede hacer el supervisor: escribir datos, piezas ni conclusiones propias.
+
+**Cómo se midió.** Con la auditoría automática (`python -m tests.correr_auditoria`), más una
+revisión manual de cada respuesta contra la salida del especialista. Registro completo en
+`tests/resultados_auditoria/REGISTRO.md`.
+- Primero se corrigieron los defectos del libre, para no castigarlo por errores que no eran de su
+  arquitectura (ver las entradas anteriores).
+- Para medir el sobreajuste, después se escribieron casos **reservados**: H1 a H4, y H5 a H8 tras el
+  último arreglo. Se escribieron después de ajustar los diseños y sus cifras se calcularon con
+  pandas antes de correrlos.
+
+| Medición | Libre | Flujo |
+|---|---|---|
+| 22 consultas de la auditoría, revisión manual | 18/22 | 21/22 |
+| Reservados H1 a H4 | 6/7 | 5/7 (antes del arreglo de los dos textos) |
+| Reservados nuevos H5 a H8 | 6/7 | 6/7 (misma falla) |
+| Tokens por turno (mismos casos) | base | entre 25 % y 37 % menos |
+| Llamadas al LLM del supervisor por turno | de 1 a 6 rondas | 2, siempre |
+| Tuteo o jerga interna en la respuesta | en 4 a 5 turnos por corrida | ninguno |
+
+**Por qué preferimos el flujo (y por qué no es por acierto).** Con las consultas que se usaron para
+ajustar, el flujo acertaba más. Con consultas nuevas los dos aciertan lo mismo, así que buena parte
+de esa ventaja era ajuste a las pruebas. Lo elegimos por razones que se sostuvieron en todas las
+mediciones:
+- **Previsibilidad.** Cada turno es planificar, ejecutar y componer, con 2 llamadas al LLM del
+  supervisor. No hay loops, límite de rondas ni reintentos por rechazos de los controles.
+- **Fidelidad.** Lo que dicen los especialistas llega sin reescribir, así que las cifras, los
+  supuestos y las advertencias (clima, cobre, extrapolación, "no causal") no se pierden.
+- **Menos superficie para inventar.** El supervisor no puede escribir datos ni piezas. En el libre
+  eso dependía de controles aplicados después de que el modelo escribiera.
+- **Costo.** Entre 25 % y 37 % menos tokens, con un costo por turno estable.
+- **Trazabilidad.** El plan es un JSON visible en el detalle de la app: se ve qué entendió el
+  sistema y qué le pidió a cada área.
+
+**Costos del flujo y alternativas descartadas.**
+- El planificador decide todo en una sola llamada y no hay segunda vuelta. En una corrida agregó
+  una tarea que nadie pidió (P2.b: otro post de Electro). En el libre, el modelo podía corregirse
+  con las pistas de los controles.
+- Las respuestas son menos "redactadas". Sin apertura ni cierre, la respuesta es solo el texto del
+  especialista.
+- Descartado: seguir agregando controles al libre. Cada falla del libre nueva pedía un control nuevo,
+  y esas fallas eran de la arquitectura, porque el modelo puede reescribir lo que quiera.
+- Descartado: un flujo sin LLM conversacional (solo salidas de especialistas). Pierde los saludos,
+  "qué podés hacer" y los seguimientos implícitos ("¿y en Cuyo?").
+
+**Limitaciones de los dos diseños.**
+- **Un mensaje que mezcla algo de Hornero con algo fuera de alcance** ("Contame un chiste y decime
+  qué región vendió menos Jardín", H4.a) no se rechaza en parte: los dos cuentan el chiste. En el
+  flujo, al pasar el mensaje tal cual, el chiste lo escribe el especialista. Resolverlo pediría un
+  campo más en el plan y una frase de rechazo fija. Lo dejamos como limitación de los modelos al
+  decidir.
+- **Una pieza de Marketing que necesita un dato de RRHH** (H7: post de LinkedIn con los días de
+  remoto) queda con "[número de días]": ninguno de los dos consulta a RRHH primero. El flujo solo
+  tiene el pase Supply → Marketing.
+
+**El supervisor libre se conserva** para seguir comparando: `HORNERO_SUPERVISOR=libre` en el `.env`.
+Cómo probarlo y qué quedó pendiente: `etapa2/SUPERVISOR_LIBRE.md`. Tests: `tests/test_flujo.py`
+(flujo) y `tests/test_etapa2.py` (libre; `tests/conftest.py` lo fija para esos tests).

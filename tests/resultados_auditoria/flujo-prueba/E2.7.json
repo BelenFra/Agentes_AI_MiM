@@ -1,0 +1,754 @@
+{
+ "caso": "E2.7",
+ "origen": "Consulta 7 de la etapa 2",
+ "meta": {
+  "fecha": "2026-12-08 12:09",
+  "modelo": "openai/gpt-oss-120b",
+  "version": "89b0528 + cambios sin commitear"
+ },
+ "turnos": [
+  {
+   "turno": "E2.7",
+   "pregunta": "¿Cuántos aires acondicionados esperamos vender la semana que viene en Cuyo según el pronóstico?",
+   "respuesta": "Acá tenés la estimación de ventas de aires acondicionados para la próxima semana en Cuyo.\n\nPara Aires acondicionados en Cuyo, se estiman **156 unidades** entre el 2026-12-14 y el 2026-12-20.\n\nEl pronóstico meteorológico de Mendoza (MCP mcp_weather_server / Open-Meteo) indica 24.26 °C de media y 1.3 mm de lluvia para la semana. Para el cobre se supuso el último precio observado: 9,470 USD/ton del 2026-10-26; no es un pronóstico del cobre. La ciudad representa a la región y la estimación de ventas no es una garantía.\n\nSi necesitás ajustar la proyección o agregar datos, avisanos.",
+   "segundos": 7.1,
+   "filas_csv_nuevas": 0,
+   "herramientas": [
+    {
+     "nivel": "supervisor",
+     "nombre": "delegar_supply",
+     "argumentos": {
+      "pedido": "¿Cuántos aires acondicionados esperamos vender la semana que viene en la región de Cuyo según el pronóstico?",
+      "solo_guardar": false
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "pronosticar_ventas_con_clima",
+     "argumentos": {
+      "categoria": "aires acondicionados",
+      "region": "Cuyo"
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "get_weather_byDateTimeRange",
+     "argumentos": {
+      "city": "Mendoza",
+      "start_date": "2026-12-14",
+      "end_date": "2026-12-20"
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "predecir_ventas_semana",
+     "argumentos": {
+      "semana": "2026-12-14",
+      "region": "Cuyo",
+      "categoria": "aires acondicionados",
+      "temperatura_media_c": 24.26,
+      "lluvia_mm": 1.3,
+      "precio_cobre_usd_ton": 9470.0
+     }
+    }
+   ],
+   "rondas_supervisor": 2,
+   "tokens": 5005,
+   "reintentos": 0,
+   "terminacion": "respuesta_final",
+   "piezas": [],
+   "revision_manual": "Unidades de la semana, ciudad y fechas, clima del MCP y cobre supuesto.",
+   "chequeos": [
+    {
+     "chequeo": "termina con respuesta final (sin excepción, límite ni respuesta rota)",
+     "ok": true
+    },
+    {
+     "chequeo": "llama a get_weather_byDateTimeRange",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene 'aires'",
+     "ok": true
+    },
+    {
+     "chequeo": "dice qué ciudad representa a Cuyo",
+     "ok": true
+    },
+    {
+     "chequeo": "declara el supuesto del cobre",
+     "ok": true
+    }
+   ],
+   "pasos": [
+    {
+     "titulo": "Supervisor · pedidos para los especialistas",
+     "contenido": "{\n  \"tipo\": \"tareas\",\n  \"tareas\": [\n    {\n      \"area\": \"Supply Chain\",\n      \"pedido\": \"¿Cuántos aires acondicionados esperamos vender la semana que viene en la región de Cuyo según el pronóstico?\",\n      \"modo\": \"consulta\",\n      \"sigue_pieza_anterior\": false,\n      \"solo_guardar\": false,\n      \"usa_categoria_de_supply\": false\n    }\n  ],\n  \"respuesta\": \"\"\n}"
+    },
+    {
+     "titulo": "Delegado a Supply Chain",
+     "contenido": "¿Cuántos aires acondicionados esperamos vender la semana que viene en la región de Cuyo según el pronóstico?"
+    },
+    {
+     "titulo": "Tool llamada: pronosticar_ventas_con_clima",
+     "contenido": "{\"call_id\": \"fc_86211050-120c-4a90-87a3-3b1933293ffb\", \"argumentos\": {\"categoria\": \"aires acondicionados\", \"region\": \"Cuyo\"}, \"estado\": \"success\", \"resultado\": \"{\\\"semana\\\": \\\"2026-12-14\\\", \\\"region\\\": \\\"Cuyo\\\", \\\"categoria\\\": \\\"Aires acondicionados\\\", \\\"unidades_predichas\\\": 156.0, \\\"variables_fuera_de_rango\\\": {}, \\\"advertencia\\\": \\\"Pronóstico predictivo, no garantía de ventas; los valores fuera del rango histórico son especialmente inciertos. Clima de ciudad representativa de la región; precio del cobre fijo al último valor observado.\\\", \\\"fin_semana\\\": \\\"2026-12-20\\\", \\\"clima\\\": {\\\"temperatura_media_c\\\": 24.26, \\\"lluvia_mm\\\": 1.3, \\\"horas\\\": 168, \\\"fuente\\\": \\\"MCP mcp_weather_server / Open-Meteo\\\", \\\"ciudad\\\": \\\"Mendoza\\\"}, \\\"supuesto_cobre\\\": {\\\"precio_usd_ton\\\": 9470.0, \\\"fecha_ultimo_dato\\\": \\\"2026-10-26\\\", \\\"criterio\\\": \\\"Último precio observado; no es pronóstico del cobre.\\\"}}\"}"
+    },
+    {
+     "titulo": "Tiempo de respuesta (agente de Supply)",
+     "contenido": "4.9 s"
+    },
+    {
+     "titulo": "Tiempo de Supply Chain",
+     "contenido": "4.9 s"
+    },
+    {
+     "titulo": "Tiempo total de respuesta (Etapa 2)",
+     "contenido": "7.1 s"
+    }
+   ],
+   "traza": [
+    {
+     "secuencia": 1,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "inicio",
+     "fecha_utc": "2026-12-08T15:10:23.346989+00:00",
+     "segundos_desde_inicio": 0.0057,
+     "version_codigo": "10d6e98905d8e745",
+     "pregunta": "¿Cuántos aires acondicionados esperamos vender la semana que viene en Cuyo según el pronóstico?",
+     "mensajes_previos": 0,
+     "diseno_supervisor": "flujo"
+    },
+    {
+     "secuencia": 2,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T15:10:23.574538+00:00",
+     "segundos_desde_inicio": 0.2333,
+     "paso": "reformular",
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos el coordinador del asistente de Hornero, un e-commerce argentino de artículos\npara el hogar. No respondés vos las consultas de negocio: decidís qué especialista las resuelve y\nle escribís la pregunta. Especialistas:\n- Marketing: crear, adaptar o guardar piezas (Instagram, email, WhatsApp, push, LinkedIn) y dudas\n  sobre la guía de marca o piezas anteriores (canales, contactos, legales).\n- RRHH: políticas del manual de empleados (remoto, licencias, beneficios), datos de empleados,\n  renuncias, riesgo de renuncia y escenarios (por ejemplo, subir sueldos).\n- Supply Chain: histórico de ventas por semana, categoría y región, modelo de ventas, escenarios\n  (por ejemplo, precio del cobre) y pronóstico con el clima.\n\nRespondé SOLO un objeto JSON:\n{\"tipo\": \"tareas\" | \"conversacion\" | \"fecha\" | \"fuera_de_alcance\" | \"aclaracion\",\n \"tareas\": [{\"area\": \"Marketing\" | \"RRHH\" | \"Supply Chain\",\n             \"pedido\": \"pregunta completa y autosuficiente para el especialista\",\n             \"modo\": \"pieza\" | \"consulta\",\n             \"sigue_pieza_anterior\": true | false,\n             \"solo_guardar\": true | false,\n             \"usa_categoria_de_supply\": true | false}],\n \"respuesta\": \"solo para conversacion y aclaracion: el texto para el usuario\"}\n\nCómo decidir:\n- \"tareas\": toda consulta de negocio de esas áreas, aunque no nombre a Hornero. Una seguidilla\n  corta (\"¿y los de 2026?\", \"¿y si el cobre sube 20%?\", \"ahora para Premium\") es una tarea: armá\n  la pregunta completa con lo que se venía hablando.\n- \"fecha\": si pregunta qué día es hoy.\n- \"fuera_de_alcance\": temas ajenos a Hornero y a esta conversación (deportes, cultura general...).\n- \"conversacion\": saludos, qué podés hacer, o preguntas sobre lo ya conversado que se responden\n  con la conversación (qué te pregunté, qué me respondiste). Respondé breve, con voseo, sin datos\n  nuevos: si hace falta un dato, es una tarea.\n- \"aclaracion\": solo si falta algo esencial que no se puede deducir de la conversación.\n\nCómo escribir cada pedido:\n- Que el especialista lo entienda sin ver la conversación: incluí lo que el usuario dijo antes y\n  sigue vigente (por ejemplo, el año, la categoría, el canal, el segmento, el descuento).\n- Usá solo datos que escribió el usuario. Nunca pongas en el pedido cifras ni conclusiones que\n  dieron los especialistas (ventas, porcentajes de un análisis, datos de empleados).\n- Si el usuario cambió un dato, va el último valor.\n- Marketing, pieza nueva o adaptación: modo \"pieza\". Escribí el pedido completo de la pieza: canal,\n  segmento, tema, promoción y TODOS los datos que dio el usuario para esa pieza (nombres, enlaces,\n  vigencia), copiados tal cual.\n- sigue_pieza_anterior=true si el mensaje modifica, completa o guarda la pieza de Marketing en curso.\n- solo_guardar=true si el mensaje solo pide guardar la pieza en curso, sin cambiarla.\n- Marketing, una duda (dónde escribe un cliente, qué legales lleva un canal): modo \"consulta\".\n- Si una pieza depende de un resultado de Supply Chain (por ejemplo, \"la categoría que más\n  vendió\"), poné primero la tarea de Supply Chain y después la de Marketing con\n  usa_categoria_de_supply=true; en su pedido decí \"la categoría que indique Supply Chain\".\n- Si el mensaje pide cosas de varias áreas, una tarea por área, en el orden en que se necesitan.\n- Para RRHH y Supply Chain, modo \"consulta\", sigue_pieza_anterior y solo_guardar en false."
+      },
+      {
+       "role": "user",
+       "content": "CONVERSACIÓN RECIENTE:\n(sin mensajes anteriores)\n\nMENSAJE NUEVO DEL USUARIO:\n¿Cuántos aires acondicionados esperamos vender la semana que viene en Cuyo según el pronóstico?"
+      }
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 3,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T15:10:24.820704+00:00",
+     "segundos_desde_inicio": 1.4794,
+     "paso": "reformular",
+     "mensajes": [
+      {
+       "role": "assistant",
+       "content": "{\n  \"tipo\": \"tareas\",\n  \"tareas\": [\n    {\n      \"area\": \"Supply Chain\",\n      \"pedido\": \"¿Cuántos aires acondicionados esperamos vender la semana que viene en la región de Cuyo según el pronóstico?\",\n      \"modo\": \"consulta\",\n      \"sigue_pieza_anterior\": false,\n      \"solo_guardar\": false,\n      \"usa_categoria_de_supply\": false\n    }\n  ],\n  \"respuesta\": \"\"\n}"
+      }
+     ],
+     "uso": {
+      "input_tokens": 955,
+      "output_tokens": 378,
+      "total_tokens": 1333,
+      "output_token_details": {}
+     },
+     "segundos": 1.2462
+    },
+    {
+     "secuencia": 4,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "herramienta_entrada",
+     "fecha_utc": "2026-12-08T15:10:24.821994+00:00",
+     "segundos_desde_inicio": 1.4807,
+     "nombre": "delegar_supply",
+     "argumentos": {
+      "pedido": "¿Cuántos aires acondicionados esperamos vender la semana que viene en la región de Cuyo según el pronóstico?",
+      "solo_guardar": false
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 5,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "delegacion_entrada",
+     "fecha_utc": "2026-12-08T15:10:24.822636+00:00",
+     "segundos_desde_inicio": 1.4814,
+     "area": "Supply Chain",
+     "entrada": "¿Cuántos aires acondicionados esperamos vender la semana que viene en la región de Cuyo según el pronóstico?",
+     "opciones": {}
+    },
+    {
+     "secuencia": 6,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "agente_entrada",
+     "fecha_utc": "2026-12-08T15:10:24.823470+00:00",
+     "segundos_desde_inicio": 1.4822,
+     "span_id": "009bb1cf-b19e-4ed5-991b-f22a4f8d32a1",
+     "parent_span_id": null,
+     "agente": "supply",
+     "entrada": {
+      "messages": [
+       {
+        "role": "user",
+        "content": "¿Cuántos aires acondicionados esperamos vender la semana que viene en la región de Cuyo según el pronóstico?"
+       }
+      ]
+     }
+    },
+    {
+     "secuencia": 7,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:10:24.824321+00:00",
+     "segundos_desde_inicio": 1.4831,
+     "run_id": "009bb1cf-b19e-4ed5-991b-f22a4f8d32a1",
+     "parent_run_id": "None",
+     "nombre": "LangGraph"
+    },
+    {
+     "secuencia": 8,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:10:24.825595+00:00",
+     "segundos_desde_inicio": 1.4843,
+     "run_id": "01a25634-b639-7021-acfa-99b72e902dc1",
+     "parent_run_id": "009bb1cf-b19e-4ed5-991b-f22a4f8d32a1",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 9,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:10:24.826617+00:00",
+     "segundos_desde_inicio": 1.4853,
+     "run_id": "01a25634-b63a-7468-946f-5bc5842ddd79",
+     "parent_run_id": "01a25634-b639-7021-acfa-99b72e902dc1",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el especialista de Supply Chain de Hornero. Respondés en español\nrioplatense, claro y breve. Tu alcance se limita a ventas, clima y modelo de ventas de\nHornero. No respondas temas de RRHH, marketing, cultura general ni otras empresas.\nPara una pregunta fuera de alcance, explicá el límite sin llamar herramientas.\n\nELEGÍ LA HERRAMIENTA SEGÚN LA PREGUNTA:\n- Histórico, rankings, totales, categorías o regiones de años pasados: consultar_ventas.\n  En consultas dependientes, obtené primero la entidad ganadora y después su desglose;\n  no confundas el desglose de esa entidad con un ranking del universo completo.\n- \"¿Qué factores pesan?\": interpretar_modelo_ventas. La importancia de permutación\n  no da dirección ni demuestra causalidad; el sentido por categoría está en\n  sensibilidad_por_categoria (cambio % si la variable sube un desvío).\n- Cambios hipotéticos: simular_escenario_ventas, identificando variable, magnitud,\n  unidad y filtros del pedido. Informá TODAS las categorías solicitadas. No afirmes que\n  \"caen\" si la herramienta indica aumento o ausencia de cambio.\n- Pronóstico para la semana que viene según el clima: pronosticar_ventas_con_clima.\n  Usá región y categoría del pedido; sin fecha ni fuente explícitas para próxima semana.\n- Predicción para una semana con temperatura, lluvia y cobre proporcionados por el\n  usuario: predecir_ventas_semana. No inventes entradas faltantes.\n\nREGLAS DE EVIDENCIA:\n- Nunca inventes cifras, fechas, unidades, fuentes ni herramientas ejecutadas.\n  Todo número de ventas debe venir de una herramienta de este especialista.\n- Distinguí ventas históricas observadas, predicciones del modelo y simulaciones.\n- Informá el período, la región, la categoría y las unidades (no pesos) al dar cifras.\n- En escenarios, mencioná base, escenario, cambio porcentual y porcentaje fuera\n  del rango histórico. No presentes la diferencia como efecto causal ni asegures\n  extrapolaciones fuera de rango.\n- En pronósticos, mencioná la fecha, la fuente de clima y el valor/fecha del cobre\n  usado como supuesto, NO como precio futuro conocido. El clima de la ciudad es\n  representativo, no medición de toda la región.\n- El CSV de clima de noviembre es una demostración fechada; nunca lo llames\n  pronóstico vigente ni lo uses automáticamente si falla el MCP.\n- Si una herramienta falla o no devuelve datos suficientes, decí que no pudiste\n  calcular una cifra confiable; no la reemplaces por una estimación inventada.\n- Una simulación inequívoca requiere ejecutar la herramienta aunque sea un seguimiento\n  breve. Si faltan entradas esenciales, preguntá cuáles faltan; no describas una simulación\n  como ejecutada sin haberla llamado. Las referencias de una tarea sirven para resolver\n  el pedido, no para cambiar filtros o reusar resultados bajo parámetros diferentes.\n",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "¿Cuántos aires acondicionados esperamos vender la semana que viene en la región de Cuyo según el pronóstico?",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "consultar_ventas",
+      "simular_escenario_ventas",
+      "interpretar_modelo_ventas",
+      "predecir_ventas_semana",
+      "pronosticar_ventas_con_clima"
+     ]
+    },
+    {
+     "secuencia": 10,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:10:25.342586+00:00",
+     "segundos_desde_inicio": 2.0013,
+     "run_id": "01a25634-b63a-7468-946f-5bc5842ddd79",
+     "parent_run_id": "01a25634-b639-7021-acfa-99b72e902dc1",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "pronosticar_ventas_con_clima",
+         "args": {
+          "categoria": "aires acondicionados",
+          "region": "Cuyo"
+         },
+         "id": "fc_86211050-120c-4a90-87a3-3b1933293ffb",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_c652c0ffaa",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 117,
+      "prompt_tokens": 1228,
+      "total_tokens": 1345,
+      "completion_time": 0.253606297,
+      "completion_tokens_details": {
+       "reasoning_tokens": 73
+      },
+      "prompt_time": 0.031275199,
+      "prompt_tokens_details": {
+       "cached_tokens": 1024
+      },
+      "queue_time": 0.150898458,
+      "total_time": 0.284881496
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 11,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:10:25.344524+00:00",
+     "segundos_desde_inicio": 2.0033,
+     "run_id": "01a25634-b639-7021-acfa-99b72e902dc1",
+     "parent_run_id": "009bb1cf-b19e-4ed5-991b-f22a4f8d32a1"
+    },
+    {
+     "secuencia": 12,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:10:25.345343+00:00",
+     "segundos_desde_inicio": 2.0041,
+     "run_id": "01a25634-b841-72c0-82ba-93782a20b836",
+     "parent_run_id": "009bb1cf-b19e-4ed5-991b-f22a4f8d32a1",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 13,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T15:10:25.346855+00:00",
+     "segundos_desde_inicio": 2.0056,
+     "run_id": "01a25634-b842-706c-9f1d-94e98eff3c5b",
+     "parent_run_id": "01a25634-b841-72c0-82ba-93782a20b836",
+     "nombre": "pronosticar_ventas_con_clima",
+     "entrada": {
+      "categoria": "aires acondicionados",
+      "region": "Cuyo"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 14,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T15:10:26.033156+00:00",
+     "segundos_desde_inicio": 2.6919,
+     "run_id": "01a25634-baf0-7253-bd85-95376da8492d",
+     "parent_run_id": "01a25634-b842-706c-9f1d-94e98eff3c5b",
+     "nombre": "get_weather_byDateTimeRange",
+     "entrada": {
+      "city": "Mendoza",
+      "start_date": "2026-12-14",
+      "end_date": "2026-12-20"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 15,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T15:10:28.800628+00:00",
+     "segundos_desde_inicio": 5.4594,
+     "run_id": "01a25634-baf0-7253-bd85-95376da8492d",
+     "parent_run_id": "01a25634-b842-706c-9f1d-94e98eff3c5b",
+     "salida": [
+      {
+       "type": "text",
+       "text": "\nPlease analyze the following JSON weather forecast information and generate a comprehensive report.\n\n=== FIELD DESCRIPTIONS ===\n\nTOP-LEVEL FIELDS:\n- city: The name of the city for which weather data is provided\n- latitude: Geographic latitude of the city location (decimal degrees)\n- longitude: Geographic longitude of the city location (decimal degrees)\n- start_date: The beginning date of the weather forecast period (format: YYYY-MM-DD)\n- end_date: The ending date of the weather forecast period (format: YYYY-MM-DD)\n- weather_data: Array of hourly weather observations, each containing the fields described below\n\nWEATHER_DATA FIELDS (for each hour):\n\nTIME & LOCATION:\n- time: ISO 8601 timestamp of the observation (UTC timezone)\n\nTEMPERATURE:\n- temperature_c: Air temperature in degrees Celsius (°C) at 2 meters above ground\n- apparent_temperature_c: \"Feels like\" temperature in °C, accounting for wind chill and humidity\n- dew_point_c: Dew point temperature in °C (temperature at which air becomes saturated)\n\nHUMIDITY & ATMOSPHERIC CONDITIONS:\n- humidity_percent: Relative humidity as a percentage (0-100%)\n- pressure_hpa: Atmospheric pressure at mean sea level in hectopascals (hPa)\n- cloud_cover_percent: Cloud cover as a percentage of sky covered (0-100%)\n- visibility_m: Horizontal visibility distance in meters\n\nWIND CONDITIONS:\n- wind_speed_kmh: Wind speed at 10 meters above ground in kilometers per hour (km/h)\n- wind_direction_degrees: Wind direction in meteorological degrees (0-360°, where 0°/360° = North, 90° = East, 180° = South, 270° = West)\n- wind_gusts_kmh: Maximum wind gust speed in km/h\n\nPRECIPITATION:\n- precipitation_mm: Total precipitation (rain + snow) in millimeters (mm)\n- rain_mm: Liquid rainfall amount in millimeters (mm)\n- snowfall_cm: Snowfall amount in centimeters (cm)\n- precipitation_probability_percent: Probability of precipitation occurrence as percentage (0-100%)\n\nWEATHER CLASSIFICATION:\n- weather_code: Numerical WMO weather code (see code mappings below)\n- weather_description: Human-readable description of weather conditions\n\nSAFETY & COMFORT INDICES:\n- uv_index: UV radiation index (0-11+, where 0-2=Low, 3-5=Moderate, 6-7=High, 8-10=Very High, 11+=Extreme)\n\n=== WEATHER DATA ===\n{\n  \"city\": \"Mendoza\",\n  \"latitude\": -32.88946,\n  \"longitude\": -68.84582,\n  \"start_date\": \"2026-12-14\",\n  \"end_date\": \"2026-12-20\",\n  \"weather_data\": [\n    {\n      \"time\": \"2026-12-14T00:00\",\n      \"temperature_c\": 16.9,\n      \"humidity_percent\": 74,\n      \"dew_point_c\": 12.3,\n      \"weather_code\": 51,\n      \"weather_description\": \"Light drizzle\",\n      \"wind_speed_kmh\": 10.3,\n      \"wind_direction_degrees\": 173,\n      \"wind_gusts_kmh\": 32.0,\n      \"precipitation_mm\": 0.1,\n      \"rain_mm\": 0.1,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 37,\n      \"pressure_hpa\": 1011.1,\n      \"cloud_cover_percent\": 46,\n      \"uv_index\": 0.1,\n      \"apparent_temperature_c\": 16.1,\n      \"visibility_m\": 17040.0\n    },\n    {\n      \"time\": \"2026-12-14T01:00\",\n      \"temperature_c\": 16.2,\n      \"humidity_percent\": 78,\n      \"dew_point_c\": 12.3,\n      \"weather_code\": 51,\n      \"weather_description\": \"Light drizzle\",\n      \"wind_speed_kmh\": 10.9,\n      \"wind_direction_degrees\": 172,\n      \"wind_gusts_kmh\": 30.2,\n      \"precipitation_mm\": 0.1,\n      \"rain_mm\": 0.1,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 37,\n      \"pressure_hpa\": 1012.1,\n      \"cloud_cover_percent\": 45,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 15.3,\n      \"visibility_m\": 15500.0\n    },\n    {\n      \"time\": \"2026-12-14T02:00\",\n      \"temperature_c\": 15.6,\n      \"humidity_percent\": 79,\n      \"dew_point_c\": 12.0,\n      \"weather_code\": 51,\n      \"weather_description\": \"Light drizzle\",\n      \"wind_speed_kmh\": 10.8,\n      \"wind_direction_degrees\": 175,\n      \"wind_gusts_kmh\": 27.0,\n      \"precipitation_mm\": 0.1,\n      \"rain_mm\": 0.1,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 38,\n      \"pressure_hpa\": 1012.9,\n      \"cloud_cover_percent\": 43,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 14.6,\n      \"visibility_m\": 13980.0\n    },\n    {\n      \"time\": \"2026-12-14T03:00\",\n      \"temperature_c\": 15.1,\n      \"humidity_percent\": 81,\n      \"dew_point_c\": 11.9,\n      \"weather_code\": 51,\n      \"weather_description\": \"Light drizzle\",\n      \"wind_speed_kmh\": 9.6,\n      \"wind_direction_degrees\": 177,\n      \"wind_gusts_kmh\": 24.5,\n      \"precipitation_mm\": 0.1,\n      \"rain_mm\": 0.1,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 37,\n      \"pressure_hpa\": 1013.5,\n      \"cloud_cover_percent\": 45,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 14.3,\n      \"visibility_m\": 12440.0\n    },\n    {\n      \"time\": \"2026-12-14T04:00\",\n      \"temperature_c\": 14.6,\n      \"humidity_percent\": 85,\n      \"dew_point_c\": 12.1,\n      \"weather_code\": 51,\n      \"weather_description\": \"Light drizzle\",\n      \"wind_speed_kmh\": 5.8,\n      \"wind_direction_degrees\": 175,\n      \"wind_gusts_kmh\": 22.7,\n      \"precipitation_mm\": 0.4,\n      \"rain_mm\": 0.3,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 33,\n      \"pressure_hpa\": 1013.7,\n      \"cloud_cover_percent\": 54,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 14.4,\n      \"visibility_m\": 10000.0\n    },\n    {\n      \"time\": \"2026-12-14T05:00\",\n      \"temperature_c\": 14.2,\n      \"humidity_percent\": 89,\n      \"dew_point_c\": 12.5,\n      \"weather_code\": 51,\n      \"weather_description\": \"Light drizzle\",\n      \"wind_speed_kmh\": 0.9,\n      \"wind_direction_degrees\": 127,\n      \"wind_gusts_kmh\": 21.2,\n      \"precipitation_mm\": 0.4,\n      \"rain_mm\": 0.3,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 26,\n      \"pressure_hpa\": 1013.6,\n      \"cloud_cover_percent\": 67,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 14.8,\n      \"visibility_m\": 7560.0\n    },\n    {\n      \"time\": \"2026-12-14T06:00\",\n      \"temperature_c\": 13.9,\n      \"humidity_percent\": 92,\n      \"dew_point_c\": 12.7,\n      \"weather_code\": 51,\n      \"weather_description\": \"Light drizzle\",\n      \"wind_speed_kmh\": 3.3,\n      \"wind_direction_degrees\": 13,\n      \"wind_gusts_kmh\": 20.5,\n      \"precipitation_mm\": 0.4,\n      \"rain_mm\": 0.3,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 20,\n      \"pressure_hpa\": 1013.5,\n      \"cloud_cover_percent\": 77,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 14.3,\n      \"visibility_m\": 5120.0\n    },\n    {\n      \"time\": \"2026-12-14T07:00\",\n      \"temperature_c\": 14.5,\n      \"humidity_percent\": 71,\n      \"dew_point_c\": 9.4,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 1.5,\n      \"wind_direction_degrees\": 277,\n      \"wind_gusts_kmh\": 15.1,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 14,\n      \"pressure_hpa\": 1013.5,\n      \"cloud_cover_percent\": 9,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 14.1,\n      \"visibility_m\": 42020.0\n    },\n    {\n      \"time\": \"2026-12-14T08:00\",\n      \"temperature_c\": 14.9,\n      \"humidity_percent\": 69,\n      \"dew_point_c\": 9.2,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 0.4,\n      \"wind_direction_degrees\": 333,\n      \"wind_gusts_kmh\": 13.7,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 8,\n      \"pressure_hpa\": 1014.0,\n      \"cloud_cover_percent\": 10,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 14.6,\n      \"visibility_m\": 42560.0\n    },\n    {\n      \"time\": \"2026-12-14T09:00\",\n      \"temperature_c\": 15.4,\n      \"humidity_percent\": 66,\n      \"dew_point_c\": 9.0,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 1.0,\n      \"wind_direction_degrees\": 68,\n      \"wind_gusts_kmh\": 13.0,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 4,\n      \"pressure_hpa\": 1014.6,\n      \"cloud_cover_percent\": 12,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 14.9,\n      \"visibility_m\": 43120.0\n    },\n    {\n      \"time\": \"2026-12-14T10:00\",\n      \"temperature_c\": 16.0,\n      \"humidity_percent\": 62,\n      \"dew_point_c\": 8.7,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 2.0,\n      \"wind_direction_degrees\": 80,\n      \"wind_gusts_kmh\": 12.2,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 2,\n      \"pressure_hpa\": 1015.2,\n      \"cloud_cover_percent\": 13,\n      \"uv_index\": 0.05,\n      \"apparent_temperature_c\": 15.3,\n      \"visibility_m\": 43680.0\n    },\n    {\n      \"time\": \"2026-12-14T11:00\",\n      \"temperature_c\": 16.7,\n      \"humidity_percent\": 58,\n      \"dew_point_c\": 8.4,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 2.8,\n      \"wind_direction_degrees\": 79,\n      \"wind_gusts_kmh\": 12.2,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1015.7,\n      \"cloud_cover_percent\": 14,\n      \"uv_index\": 0.6,\n      \"apparent_temperature_c\": 15.8,\n      \"visibility_m\": 44220.0\n    },\n    {\n      \"time\": \"2026-12-14T12:00\",\n      \"temperature_c\": 17.5,\n      \"humidity_percent\": 54,\n      \"dew_point_c\": 8.1,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 3.1,\n      \"wind_direction_degrees\": 77,\n      \"wind_gusts_kmh\": 12.6,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1015.8,\n      \"cloud_cover_percent\": 15,\n      \"uv_index\": 2.0,\n      \"apparent_temperature_c\": 16.5,\n      \"visibility_m\": 44780.0\n    },\n    {\n      \"time\": \"2026-12-14T13:00\",\n      \"temperature_c\": 18.5,\n      \"humidity_percent\": 49,\n      \"dew_point_c\": 7.6,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 3.1,\n      \"wind_direction_degrees\": 69,\n      \"wind_gusts_kmh\": 14.0,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1015.6,\n      \"cloud_cover_percent\": 15,\n      \"uv_index\": 4.25,\n      \"apparent_temperature_c\": 17.6,\n      \"visibility_m\": 46100.0\n    },\n    {\n      \"time\": \"2026-12-14T14:00\",\n      \"temperature_c\": 19.9,\n      \"humidity_percent\": 43,\n      \"dew_point_c\": 7.0,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 3.0,\n      \"wind_direction_degrees\": 52,\n      \"wind_gusts_kmh\": 16.6,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 1,\n      \"pressure_hpa\": 1015.0,\n      \"cloud_cover_percent\": 15,\n      \"uv_index\": 6.15,\n      \"apparent_temperature_c\": 19.9,\n      \"visibility_m\": 47420.0\n    },\n    {\n      \"time\": \"2026-12-14T15:00\",\n      \"temperature_c\": 21.3,\n      \"humidity_percent\": 38,\n      \"dew_point_c\": 6.3,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 2.9,\n      \"wind_direction_degrees\": 30,\n      \"wind_gusts_kmh\": 19.8,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 2,\n      \"pressure_hpa\": 1014.3,\n      \"cloud_cover_percent\": 14,\n      \"uv_index\": 7.75,\n      \"apparent_temperature_c\": 22.0,\n      \"visibility_m\": 48740.0\n    },\n    {\n      \"time\": \"2026-12-14T16:00\",\n      \"temperature_c\": 22.6,\n      \"humidity_percent\": 33,\n      \"dew_point_c\": 5.7,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 3.1,\n      \"wind_direction_degrees\": 10,\n      \"wind_gusts_kmh\": 22.7,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 3,\n      \"pressure_hpa\": 1013.6,\n      \"cloud_cover_percent\": 14,\n      \"uv_index\": 9.3,\n      \"apparent_temperature_c\": 23.6,\n      \"visibility_m\": 50060.0\n    },\n    {\n      \"time\": \"2026-12-14T17:00\",\n      \"temperature_c\": 23.7,\n      \"humidity_percent\": 31,\n      \"dew_point_c\": 5.3,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 3.4,\n      \"wind_direction_degrees\": 357,\n      \"wind_gusts_kmh\": 25.2,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 4,\n      \"pressure_hpa\": 1013.0,\n      \"cloud_cover_percent\": 13,\n      \"uv_index\": 9.65,\n      \"apparent_temperature_c\": 24.7,\n      \"visibility_m\": 51380.0\n    },\n    {\n      \"time\": \"2026-12-14T18:00\",\n      \"temperature_c\": 24.2,\n      \"humidity_percent\": 30,\n      \"dew_point_c\": 5.3,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 3.6,\n      \"wind_direction_degrees\": 351,\n      \"wind_gusts_kmh\": 26.6,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 4,\n      \"pressure_hpa\": 1012.7,\n      \"cloud_cover_percent\": 14,\n      \"uv_index\": 9.2,\n      \"apparent_temperature_c\": 24.9,\n      \"visibility_m\": 52700.0\n    },\n    {\n      \"time\": \"2026-12-14T19:00\",\n      \"temperature_c\": 24.1,\n      \"humidity_percent\": 31,\n      \"dew_point_c\": 5.7,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 3.5,\n      \"wind_direction_degrees\": 351,\n      \"wind_gusts_kmh\": 27.0,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 4,\n      \"pressure_hpa\": 1012.7,\n      \"cloud_cover_percent\": 16,\n      \"uv_index\": 8.15,\n      \"apparent_temperature_c\": 24.4,\n      \"visibility_m\": 52240.0\n    },\n    {\n      \"time\": \"2026-12-14T20:00\",\n      \"temperature_c\": 23.5,\n      \"humidity_percent\": 34,\n      \"dew_point_c\": 6.6,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 2.7,\n      \"wind_direction_degrees\": 360,\n      \"wind_gusts_kmh\": 26.6,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 3,\n      \"pressure_hpa\": 1013.0,\n      \"cloud_cover_percent\": 19,\n      \"uv_index\": 6.5,\n      \"apparent_temperature_c\": 23.3,\n      \"visibility_m\": 51780.0\n    },\n    {\n      \"time\": \"2026-12-14T21:00\",\n      \"temperature_c\": 22.6,\n      \"humidity_percent\": 38,\n      \"dew_point_c\": 7.7,\n      \"weather_code\": 1,\n      \"weather_description\": \"Mainly clear\",\n      \"wind_speed_kmh\": 2.1,\n      \"wind_direction_degrees\": 15,\n      \"wind_gusts_kmh\": 25.6,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 2,\n      \"pressure_hpa\": 1013.3,\n      \"cloud_cover_percent\": 22,\n      \"uv_index\": 4.6,\n      \"apparent_temperature_c\": 21.7,\n      \"visibility_m\": 51320.0\n    },\n    {\n      \"time\": \"2026-12-14T22:00\",\n      \"temperature_c\": 21.6,\n      \"humidity_percent\": 44,\n      \"dew_point_c\": 8.8,\n      \"weather_code\": 1,\n      \"weather_description\": \"Mainly clear\",\n      \"wind_speed_kmh\": 1.7,\n      \"wind_direction_degrees\": 41,\n      \"wind_gusts_kmh\": 24.1,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 1,\n      \"pressure_hpa\": 1013.8,\n      \"cloud_cover_percent\": 25,\n      \"uv_index\": 2.6,\n      \"apparent_temperature_c\": 21.0,\n      \"visibility_m\": 50860.0\n    },\n    {\n      \"time\": \"2026-12-14T23:00\",\n      \"temperature_c\": 20.6,\n      \"humidity_percent\": 49,\n      \"dew_point_c\": 9.6,\n      \"weather_code\": 1,\n      \"weather_description\": \"Mainly clear\",\n      \"wind_speed_kmh\": 1.5,\n      \"wind_direction_degrees\": 69,\n      \"wind_gusts_kmh\": 22.7,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 1,\n      \"pressure_hpa\": 1014.2,\n      \"cloud_cover_percent\": 27,\n      \"uv_index\": 1.1,\n      \"apparent_temperature_c\": 20.2,\n      \"visibility_m\": 50400.0\n    },\n    {\n      \"time\": \"2026-12-15T00:00\",\n      \"temperature_c\": 19.7,\n      \"humidity_percent\": 54,\n      \"dew_point_c\": 10.1,\n      \"weather_code\": 1,\n      \"weather_description\": \"Mainly clear\",\n      \"wind_speed_kmh\": 1.6,\n      \"wind_direction_degrees\": 84,\n      \"wind_gusts_kmh\": 21.2,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1014.6,\n      \"cloud_cover_percent\": 27,\n      \"uv_index\": 0.1,\n      \"apparent_temperature_c\": 19.5,\n      \"visibility_m\": 49940.0\n    },\n    {\n      \"time\": \"2026-12-15T01:00\",\n      \"temperature_c\": 19.0,\n      \"humidity_percent\": 56,\n      \"dew_point_c\": 10.1,\n      \"weather_code\": 1,\n      \"weather_description\": \"Mainly clear\",\n      \"wind_speed_kmh\": 1.3,\n      \"wind_direction_degrees\": 90,\n      \"wind_gusts_kmh\": 19.4,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1015.0,\n      \"cloud_cover_percent\": 24,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 18.8,\n      \"visibility_m\": 49940.0\n    },\n    {\n      \"time\": \"2026-12-15T02:00\",\n      \"temperature_c\": 18.1,\n      \"humidity_percent\": 58,\n      \"dew_point_c\": 9.8,\n      \"weather_code\": 1,\n      \"weather_description\": \"Mainly clear\",\n      \"wind_speed_kmh\": 0.7,\n      \"wind_direction_degrees\": 90,\n      \"wind_gusts_kmh\": 17.3,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1015.3,\n      \"cloud_cover_percent\": 20,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 17.9,\n      \"visibility_m\": 49940.0\n    },\n    {\n      \"time\": \"2026-12-15T03:00\",\n      \"temperature_c\": 17.3,\n      \"humidity_percent\": 59,\n      \"dew_point_c\": 9.2,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 0.2,\n      \"wind_direction_degrees\": 270,\n      \"wind_gusts_kmh\": 15.1,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1015.7,\n      \"cloud_cover_percent\": 14,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 17.0,\n      \"visibility_m\": 49940.0\n    },\n    {\n      \"time\": \"2026-12-15T04:00\",\n      \"temperature_c\": 16.5,\n      \"humidity_percent\": 60,\n      \"dew_point_c\": 8.6,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 0.9,\n      \"wind_direction_degrees\": 281,\n      \"wind_gusts_kmh\": 13.0,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1016.1,\n      \"cloud_cover_percent\": 8,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 16.0,\n      \"visibility_m\": 49920.0\n    },\n    {\n      \"time\": \"2026-12-15T05:00\",\n      \"temperature_c\": 16.0,\n      \"humidity_percent\": 60,\n      \"dew_point_c\": 8.1,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 1.5,\n      \"wind_direction_degrees\": 291,\n      \"wind_gusts_kmh\": 11.5,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1016.4,\n      \"cloud_cover_percent\": 3,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 15.2,\n      \"visibility_m\": 49920.0\n    },\n    {\n      \"time\": \"2026-12-15T06:00\",\n      \"temperature_c\": 15.8,\n      \"humidity_percent\": 59,\n      \"dew_point_c\": 7.9,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 1.7,\n      \"wind_direction_degrees\": 302,\n      \"wind_gusts_kmh\": 10.8,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1016.6,\n      \"cloud_cover_percent\": 0,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 14.9,\n      \"visibility_m\": 49920.0\n    },\n    {\n      \"time\": \"2026-12-15T07:00\",\n      \"temperature_c\": 15.9,\n      \"humidity_percent\": 59,\n      \"dew_point_c\": 7.9,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 1.7,\n      \"wind_direction_degrees\": 328,\n      \"wind_gusts_kmh\": 11.2,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1016.8,\n      \"cloud_cover_percent\": 0,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 15.0,\n      \"visibility_m\": 49060.0\n    },\n    {\n      \"time\": \"2026-12-15T08:00\",\n      \"temperature_c\": 16.2,\n      \"humidity_percent\": 58,\n      \"dew_point_c\": 8.1,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 2.3,\n      \"wind_direction_degrees\": 356,\n      \"wind_gusts_kmh\": 11.9,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1016.9,\n      \"cloud_cover_percent\": 1,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 15.3,\n      \"visibility_m\": 48200.0\n    },\n    {\n      \"time\": \"2026-12-15T09:00\",\n      \"temperature_c\": 16.8,\n      \"humidity_percent\": 58,\n      \"dew_point_c\": 8.4,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 3.4,\n      \"wind_direction_degrees\": 18,\n      \"wind_gusts_kmh\": 13.3,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1017.0,\n      \"cloud_cover_percent\": 3,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 15.8,\n      \"visibility_m\": 47340.0\n    },\n    {\n      \"time\": \"2026-12-15T10:00\",\n      \"temperature_c\": 17.5,\n      \"humidity_percent\": 56,\n      \"dew_point_c\": 8.7,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 4.8,\n      \"wind_direction_degrees\": 27,\n      \"wind_gusts_kmh\": 15.1,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1017.0,\n      \"cloud_cover_percent\": 5,\n      \"uv_index\": 0.1,\n      \"apparent_temperature_c\": 16.4,\n      \"visibility_m\": 46480.0\n    },\n    {\n      \"time\": \"2026-12-15T11:00\",\n      \"temperature_c\": 18.4,\n      \"humidity_percent\": 54,\n      \"dew_point_c\": 8.9,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 6.1,\n      \"wind_direction_degrees\": 32,\n      \"wind_gusts_kmh\": 17.3,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1016.9,\n      \"cloud_cover_percent\": 8,\n      \"uv_index\": 1.15,\n      \"apparent_temperature_c\": 17.2,\n      \"visibility_m\": 45620.0\n    },\n    {\n      \"time\": \"2026-12-15T12:00\",\n      \"temperature_c\": 19.3,\n      \"humidity_percent\": 51,\n      \"dew_point_c\": 8.9,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 7.4,\n      \"wind_direction_degrees\": 32,\n      \"wind_gusts_kmh\": 20.2,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1016.5,\n      \"cloud_cover_percent\": 9,\n      \"uv_index\": 2.8,\n      \"apparent_temperature_c\": 17.9,\n      \"visibility_m\": 44760.0\n    },\n    {\n      \"time\": \"2026-12-15T13:00\",\n      \"temperature_c\": 20.6,\n      \"humidity_percent\": 46,\n      \"dew_point_c\": 8.6,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 8.7,\n      \"wind_direction_degrees\": 30,\n      \"wind_gusts_kmh\": 23.8,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1015.8,\n      \"cloud_cover_percent\": 9,\n      \"uv_index\": 4.8,\n      \"apparent_temperature_c\": 19.3,\n      \"visibility_m\": 46080.0\n    },\n    {\n      \"time\": \"2026-12-15T14:00\",\n      \"temperature_c\": 22.2,\n      \"humidity_percent\": 41,\n      \"dew_point_c\": 8.2,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 10.1,\n      \"wind_direction_degrees\": 27,\n      \"wind_gusts_kmh\": 28.8,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1014.9,\n      \"cloud_cover_percent\": 8,\n      \"uv_index\": 6.5,\n      \"apparent_temperature_c\": 21.7,\n      \"visibility_m\": 47400.0\n    },\n    {\n      \"time\": \"2026-12-15T15:00\",\n      \"temperature_c\": 24.0,\n      \"humidity_percent\": 35,\n      \"dew_point_c\": 7.7,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 11.6,\n      \"wind_direction_degrees\": 24,\n      \"wind_gusts_kmh\": 34.2,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1013.8,\n      \"cloud_cover_percent\": 7,\n      \"uv_index\": 7.95,\n      \"apparent_temperature_c\": 23.9,\n      \"visibility_m\": 48740.0\n    },\n    {\n      \"time\": \"2026-12-15T16:00\",\n      \"temperature_c\": 25.6,\n      \"humidity_percent\": 31,\n      \"dew_point_c\": 7.2,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 12.9,\n      \"wind_direction_degrees\": 21,\n      \"wind_gusts_kmh\": 39.2,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1012.7,\n      \"cloud_cover_percent\": 7,\n      \"uv_index\": 9.35,\n      \"apparent_temperature_c\": 25.6,\n      \"visibility_m\": 50060.0\n    },\n    {\n      \"time\": \"2026-12-15T17:00\",\n      \"temperature_c\": 27.0,\n      \"humidity_percent\": 28,\n      \"dew_point_c\": 6.8,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 13.6,\n      \"wind_direction_degrees\": 20,\n      \"wind_gusts_kmh\": 43.6,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1011.7,\n      \"cloud_cover_percent\": 7,\n      \"uv_index\": 9.65,\n      \"apparent_temperature_c\": 26.9,\n      \"visibility_m\": 51380.0\n    },\n    {\n      \"time\": \"2026-12-15T18:00\",\n      \"temperature_c\": 27.8,\n      \"humidity_percent\": 26,\n      \"dew_point_c\": 6.5,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 13.8,\n      \"wind_direction_degrees\": 20,\n      \"wind_gusts_kmh\": 46.1,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1010.9,\n      \"cloud_cover_percent\": 9,\n      \"uv_index\": 9.2,\n      \"apparent_temperature_c\": 27.4,\n      \"visibility_m\": 52700.0\n    },\n    {\n      \"time\": \"2026-12-15T19:00\",\n      \"temperature_c\": 28.0,\n      \"humidity_percent\": 26,\n      \"dew_point_c\": 6.5,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 13.0,\n      \"wind_direction_degrees\": 22,\n      \"wind_gusts_kmh\": 46.8,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1010.4,\n      \"cloud_cover_percent\": 13,\n      \"uv_index\": 8.2,\n      \"apparent_temperature_c\": 27.1,\n      \"visibility_m\": 52700.0\n    },\n    {\n      \"time\": \"2026-12-15T20:00\",\n      \"temperature_c\": 27.7,\n      \"humidity_percent\": 26,\n      \"dew_point_c\": 6.5,\n      \"weather_code\": 0,\n      \"weather_description\": \"Clear sky\",\n      \"wind_speed_kmh\": 11.6,\n      \"wind_direction_degrees\": 26,\n      \"wind_gusts_kmh\": 46.1,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1010.0,\n      \"cloud_cover_percent\": 19,\n      \"uv_index\": 6.55,\n      \"apparent_temperature_c\": 26.4,\n      \"visibility_m\": 52700.0\n    },\n    {\n      \"time\": \"2026-12-15T21:00\",\n      \"temperature_c\": 27.2,\n      \"humidity_percent\": 27,\n      \"dew_point_c\": 6.7,\n      \"weather_code\": 1,\n      \"weather_description\": \"Mainly clear\",\n      \"wind_speed_kmh\": 9.7,\n      \"wind_direction_degrees\": 31,\n      \"wind_gusts_kmh\": 44.6,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1009.7,\n      \"cloud_cover_percent\": 27,\n      \"uv_index\": 4.6,\n      \"apparent_temperature_c\": 25.2,\n      \"visibility_m\": 52700.0\n    },\n    {\n      \"time\": \"2026-12-15T22:00\",\n      \"temperature_c\": 26.4,\n      \"humidity_percent\": 29,\n      \"dew_point_c\": 6.9,\n      \"weather_code\": 1,\n      \"weather_description\": \"Mainly clear\",\n      \"wind_speed_kmh\": 7.9,\n      \"wind_direction_degrees\": 41,\n      \"wind_gusts_kmh\": 42.5,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1009.4,\n      \"cloud_cover_percent\": 34,\n      \"uv_index\": 2.6,\n      \"apparent_temperature_c\": 24.5,\n      \"visibility_m\": 52680.0\n    },\n    {\n      \"time\": \"2026-12-15T23:00\",\n      \"temperature_c\": 25.6,\n      \"humidity_percent\": 31,\n      \"dew_point_c\": 7.2,\n      \"weather_code\": 1,\n      \"weather_description\": \"Mainly clear\",\n      \"wind_speed_kmh\": 6.4,\n      \"wind_direction_degrees\": 52,\n      \"wind_gusts_kmh\": 40.3,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1009.3,\n      \"cloud_cover_percent\": 40,\n      \"uv_index\": 1.15,\n      \"apparent_temperature_c\": 23.9,\n      \"visibility_m\": 52680.0\n    },\n    {\n      \"time\": \"2026-12-16T00:00\",\n      \"temperature_c\": 24.9,\n      \"humidity_percent\": 33,\n      \"dew_point_c\": 7.5,\n      \"weather_code\": 1,\n      \"weather_description\": \"Mainly clear\",\n      \"wind_speed_kmh\": 5.2,\n      \"wind_direction_degrees\": 63,\n      \"wind_gusts_kmh\": 38.2,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1009.1,\n      \"cloud_cover_percent\": 45,\n      \"uv_index\": 0.1,\n      \"apparent_temperature_c\": 23.4,\n      \"visibility_m\": 52680.0\n    },\n    {\n      \"time\": \"2026-12-16T01:00\",\n      \"temperature_c\": 24.1,\n      \"humidity_percent\": 35,\n      \"dew_point_c\": 7.8,\n      \"weather_code\": 1,\n      \"weather_description\": \"Mainly clear\",\n      \"wind_speed_kmh\": 4.0,\n      \"wind_direction_degrees\": 72,\n      \"wind_gusts_kmh\": 36.0,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1009.0,\n      \"cloud_cover_percent\": 48,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 22.9,\n      \"visibility_m\": 52220.0\n    },\n    {\n      \"time\": \"2026-12-16T02:00\",\n      \"temperature_c\": 23.1,\n      \"humidity_percent\": 39,\n      \"dew_point_c\": 8.3,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 2.8,\n      \"wind_direction_degrees\": 79,\n      \"wind_gusts_kmh\": 33.5,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1008.8,\n      \"cloud_cover_percent\": 50,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 22.2,\n      \"visibility_m\": 51760.0\n    },\n    {\n      \"time\": \"2026-12-16T03:00\",\n      \"temperature_c\": 22.1,\n      \"humidity_percent\": 42,\n      \"dew_point_c\": 8.8,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 1.3,\n      \"wind_direction_degrees\": 98,\n      \"wind_gusts_kmh\": 30.6,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1008.8,\n      \"cloud_cover_percent\": 51,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 21.6,\n      \"visibility_m\": 51300.0\n    },\n    {\n      \"time\": \"2026-12-16T04:00\",\n      \"temperature_c\": 21.2,\n      \"humidity_percent\": 46,\n      \"dew_point_c\": 9.2,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 0.6,\n      \"wind_direction_degrees\": 198,\n      \"wind_gusts_kmh\": 27.7,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1008.8,\n      \"cloud_cover_percent\": 52,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 20.9,\n      \"visibility_m\": 50840.0\n    },\n    {\n      \"time\": \"2026-12-16T05:00\",\n      \"temperature_c\": 20.4,\n      \"humidity_percent\": 50,\n      \"dew_point_c\": 9.7,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 1.5,\n      \"wind_direction_degrees\": 225,\n      \"wind_gusts_kmh\": 25.6,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1008.8,\n      \"cloud_cover_percent\": 52,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 20.0,\n      \"visibility_m\": 50380.0\n    },\n    {\n      \"time\": \"2026-12-16T06:00\",\n      \"temperature_c\": 19.9,\n      \"humidity_percent\": 53,\n      \"dew_point_c\": 10.0,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 2.3,\n      \"wind_direction_degrees\": 225,\n      \"wind_gusts_kmh\": 23.4,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1008.8,\n      \"cloud_cover_percent\": 53,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 19.6,\n      \"visibility_m\": 49920.0\n    },\n    {\n      \"time\": \"2026-12-16T07:00\",\n      \"temperature_c\": 19.7,\n      \"humidity_percent\": 54,\n      \"dew_point_c\": 10.2,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 2.7,\n      \"wind_direction_degrees\": 208,\n      \"wind_gusts_kmh\": 22.0,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1008.9,\n      \"cloud_cover_percent\": 54,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 19.4,\n      \"visibility_m\": 49920.0\n    },\n    {\n      \"time\": \"2026-12-16T08:00\",\n      \"temperature_c\": 19.7,\n      \"humidity_percent\": 55,\n      \"dew_point_c\": 10.4,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 3.3,\n      \"wind_direction_degrees\": 186,\n      \"wind_gusts_kmh\": 20.5,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1009.2,\n      \"cloud_cover_percent\": 54,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 19.4,\n      \"visibility_m\": 49920.0\n    },\n    {\n      \"time\": \"2026-12-16T09:00\",\n      \"temperature_c\": 19.9,\n      \"humidity_percent\": 55,\n      \"dew_point_c\": 10.6,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 4.1,\n      \"wind_direction_degrees\": 167,\n      \"wind_gusts_kmh\": 19.4,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1009.5,\n      \"cloud_cover_percent\": 54,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 19.4,\n      \"visibility_m\": 49920.0\n    },\n    {\n      \"time\": \"2026-12-16T10:00\",\n      \"temperature_c\": 20.3,\n      \"humidity_percent\": 54,\n      \"dew_point_c\": 10.6,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 5.2,\n      \"wind_direction_degrees\": 155,\n      \"wind_gusts_kmh\": 18.7,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1009.7,\n      \"cloud_cover_percent\": 55,\n      \"uv_index\": 0.1,\n      \"apparent_temperature_c\": 19.7,\n      \"visibility_m\": 49920.0\n    },\n    {\n      \"time\": \"2026-12-16T11:00\",\n      \"temperature_c\": 20.9,\n      \"humidity_percent\": 52,\n      \"dew_point_c\": 10.6,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 5.8,\n      \"wind_direction_degrees\": 146,\n      \"wind_gusts_kmh\": 18.4,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1009.8,\n      \"cloud_cover_percent\": 56,\n      \"uv_index\": 1.15,\n      \"apparent_temperature_c\": 20.2,\n      \"visibility_m\": 49920.0\n    },\n    {\n      \"time\": \"2026-12-16T12:00\",\n      \"temperature_c\": 21.7,\n      \"humidity_percent\": 48,\n      \"dew_point_c\": 10.4,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 5.9,\n      \"wind_direction_degrees\": 142,\n      \"wind_gusts_kmh\": 18.0,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1009.6,\n      \"cloud_cover_percent\": 59,\n      \"uv_index\": 2.85,\n      \"apparent_temperature_c\": 21.0,\n      \"visibility_m\": 49920.0\n    },\n    {\n      \"time\": \"2026-12-16T13:00\",\n      \"temperature_c\": 23.1,\n      \"humidity_percent\": 43,\n      \"dew_point_c\": 9.9,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 4.8,\n      \"wind_direction_degrees\": 138,\n      \"wind_gusts_kmh\": 18.4,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1009.0,\n      \"cloud_cover_percent\": 64,\n      \"uv_index\": 4.85,\n      \"apparent_temperature_c\": 22.5,\n      \"visibility_m\": 50380.0\n    },\n    {\n      \"time\": \"2026-12-16T14:00\",\n      \"temperature_c\": 24.9,\n      \"humidity_percent\": 37,\n      \"dew_point_c\": 9.2,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 3.0,\n      \"wind_direction_degrees\": 128,\n      \"wind_gusts_kmh\": 19.1,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1008.1,\n      \"cloud_cover_percent\": 72,\n      \"uv_index\": 6.55,\n      \"apparent_temperature_c\": 25.7,\n      \"visibility_m\": 50820.0\n    },\n    {\n      \"time\": \"2026-12-16T15:00\",\n      \"temperature_c\": 27.0,\n      \"humidity_percent\": 31,\n      \"dew_point_c\": 8.3,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 1.1,\n      \"wind_direction_degrees\": 81,\n      \"wind_gusts_kmh\": 19.8,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1007.1,\n      \"cloud_cover_percent\": 81,\n      \"uv_index\": 7.95,\n      \"apparent_temperature_c\": 28.9,\n      \"visibility_m\": 51280.0\n    },\n    {\n      \"time\": \"2026-12-16T16:00\",\n      \"temperature_c\": 29.0,\n      \"humidity_percent\": 26,\n      \"dew_point_c\": 7.6,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 2.4,\n      \"wind_direction_degrees\": 351,\n      \"wind_gusts_kmh\": 20.9,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1006.0,\n      \"cloud_cover_percent\": 88,\n      \"uv_index\": 9.15,\n      \"apparent_temperature_c\": 31.1,\n      \"visibility_m\": 51740.0\n    },\n    {\n      \"time\": \"2026-12-16T17:00\",\n      \"temperature_c\": 30.7,\n      \"humidity_percent\": 23,\n      \"dew_point_c\": 7.0,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 4.2,\n      \"wind_direction_degrees\": 340,\n      \"wind_gusts_kmh\": 22.0,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1005.1,\n      \"cloud_cover_percent\": 93,\n      \"uv_index\": 9.4,\n      \"apparent_temperature_c\": 32.5,\n      \"visibility_m\": 52180.0\n    },\n    {\n      \"time\": \"2026-12-16T18:00\",\n      \"temperature_c\": 31.7,\n      \"humidity_percent\": 21,\n      \"dew_point_c\": 6.8,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 5.3,\n      \"wind_direction_degrees\": 336,\n      \"wind_gusts_kmh\": 22.7,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1004.5,\n      \"cloud_cover_percent\": 94,\n      \"uv_index\": 8.95,\n      \"apparent_temperature_c\": 33.0,\n      \"visibility_m\": 52640.0\n    },\n    {\n      \"time\": \"2026-12-16T19:00\",\n      \"temperature_c\": 32.0,\n      \"humidity_percent\": 21,\n      \"dew_point_c\": 7.1,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 5.4,\n      \"wind_direction_degrees\": 334,\n      \"wind_gusts_kmh\": 23.4,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1004.2,\n      \"cloud_cover_percent\": 88,\n      \"uv_index\": 8.05,\n      \"apparent_temperature_c\": 32.4,\n      \"visibility_m\": 52640.0\n    },\n    {\n      \"time\": \"2026-12-16T20:00\",\n      \"temperature_c\": 31.8,\n      \"humidity_percent\": 23,\n      \"dew_point_c\": 7.8,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 4.6,\n      \"wind_direction_degrees\": 329,\n      \"wind_gusts_kmh\": 24.5,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 1,\n      \"pressure_hpa\": 1004.1,\n      \"cloud_cover_percent\": 76,\n      \"uv_index\": 6.45,\n      \"apparent_temperature_c\": 31.6,\n      \"visibility_m\": 52620.0\n    },\n    {\n      \"time\": \"2026-12-16T21:00\",\n      \"temperature_c\": 31.3,\n      \"humidity_percent\": 25,\n      \"dew_point_c\": 8.8,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 3.6,\n      \"wind_direction_degrees\": 323,\n      \"wind_gusts_kmh\": 25.2,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 1,\n      \"pressure_hpa\": 1004.1,\n      \"cloud_cover_percent\": 62,\n      \"uv_index\": 4.55,\n      \"apparent_temperature_c\": 30.4,\n      \"visibility_m\": 52620.0\n    },\n    {\n      \"time\": \"2026-12-16T22:00\",\n      \"temperature_c\": 30.5,\n      \"humidity_percent\": 28,\n      \"dew_point_c\": 9.8,\n      \"weather_code\": 1,\n      \"weather_description\": \"Mainly clear\",\n      \"wind_speed_kmh\": 2.4,\n      \"wind_direction_degrees\": 312,\n      \"wind_gusts_kmh\": 25.6,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 1,\n      \"pressure_hpa\": 1004.2,\n      \"cloud_cover_percent\": 48,\n      \"uv_index\": 2.6,\n      \"apparent_temperature_c\": 30.0,\n      \"visibility_m\": 52600.0\n    },\n    {\n      \"time\": \"2026-12-16T23:00\",\n      \"temperature_c\": 29.6,\n      \"humidity_percent\": 31,\n      \"dew_point_c\": 10.6,\n      \"weather_code\": 1,\n      \"weather_description\": \"Mainly clear\",\n      \"wind_speed_kmh\": 1.7,\n      \"wind_direction_degrees\": 283,\n      \"wind_gusts_kmh\": 25.6,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 2,\n      \"pressure_hpa\": 1004.4,\n      \"cloud_cover_percent\": 37,\n      \"uv_index\": 1.15,\n      \"apparent_temperature_c\": 29.5,\n      \"visibility_m\": 52600.0\n    },\n    {\n      \"time\": \"2026-12-17T00:00\",\n      \"temperature_c\": 28.8,\n      \"humidity_percent\": 34,\n      \"dew_point_c\": 11.3,\n      \"weather_code\": 1,\n      \"weather_description\": \"Mainly clear\",\n      \"wind_speed_kmh\": 1.5,\n      \"wind_direction_degrees\": 256,\n      \"wind_gusts_kmh\": 24.8,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 2,\n      \"pressure_hpa\": 1004.6,\n      \"cloud_cover_percent\": 32,\n      \"uv_index\": 0.1,\n      \"apparent_temperature_c\": 29.0,\n      \"visibility_m\": 52580.0\n    },\n    {\n      \"time\": \"2026-12-17T01:00\",\n      \"temperature_c\": 27.9,\n      \"humidity_percent\": 36,\n      \"dew_point_c\": 11.7,\n      \"weather_code\": 1,\n      \"weather_description\": \"Mainly clear\",\n      \"wind_speed_kmh\": 1.8,\n      \"wind_direction_degrees\": 246,\n      \"wind_gusts_kmh\": 22.7,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 2,\n      \"pressure_hpa\": 1004.8,\n      \"cloud_cover_percent\": 35,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 28.1,\n      \"visibility_m\": 52120.0\n    },\n    {\n      \"time\": \"2026-12-17T02:00\",\n      \"temperature_c\": 26.8,\n      \"humidity_percent\": 40,\n      \"dew_point_c\": 11.9,\n      \"weather_code\": 1,\n      \"weather_description\": \"Mainly clear\",\n      \"wind_speed_kmh\": 2.1,\n      \"wind_direction_degrees\": 255,\n      \"wind_gusts_kmh\": 19.1,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 2,\n      \"pressure_hpa\": 1005.2,\n      \"cloud_cover_percent\": 44,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 27.1,\n      \"visibility_m\": 51660.0\n    },\n    {\n      \"time\": \"2026-12-17T03:00\",\n      \"temperature_c\": 25.6,\n      \"humidity_percent\": 43,\n      \"dew_point_c\": 12.1,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 2.4,\n      \"wind_direction_degrees\": 261,\n      \"wind_gusts_kmh\": 14.8,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 2,\n      \"pressure_hpa\": 1005.5,\n      \"cloud_cover_percent\": 56,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 25.9,\n      \"visibility_m\": 51200.0\n    },\n    {\n      \"time\": \"2026-12-17T04:00\",\n      \"temperature_c\": 24.5,\n      \"humidity_percent\": 46,\n      \"dew_point_c\": 12.2,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 2.7,\n      \"wind_direction_degrees\": 262,\n      \"wind_gusts_kmh\": 10.8,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 2,\n      \"pressure_hpa\": 1005.9,\n      \"cloud_cover_percent\": 68,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 24.7,\n      \"visibility_m\": 50720.0\n    },\n    {\n      \"time\": \"2026-12-17T05:00\",\n      \"temperature_c\": 23.6,\n      \"humidity_percent\": 49,\n      \"dew_point_c\": 12.2,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 2.8,\n      \"wind_direction_degrees\": 259,\n      \"wind_gusts_kmh\": 8.3,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 2,\n      \"pressure_hpa\": 1006.3,\n      \"cloud_cover_percent\": 80,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 23.8,\n      \"visibility_m\": 50260.0\n    },\n    {\n      \"time\": \"2026-12-17T06:00\",\n      \"temperature_c\": 23.1,\n      \"humidity_percent\": 50,\n      \"dew_point_c\": 12.2,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 2.7,\n      \"wind_direction_degrees\": 247,\n      \"wind_gusts_kmh\": 7.2,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 2,\n      \"pressure_hpa\": 1006.7,\n      \"cloud_cover_percent\": 88,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 23.3,\n      \"visibility_m\": 49800.0\n    },\n    {\n      \"time\": \"2026-12-17T07:00\",\n      \"temperature_c\": 23.0,\n      \"humidity_percent\": 50,\n      \"dew_point_c\": 12.1,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 3.0,\n      \"wind_direction_degrees\": 218,\n      \"wind_gusts_kmh\": 8.6,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 2,\n      \"pressure_hpa\": 1007.1,\n      \"cloud_cover_percent\": 92,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 23.2,\n      \"visibility_m\": 50240.0\n    },\n    {\n      \"time\": \"2026-12-17T08:00\",\n      \"temperature_c\": 23.3,\n      \"humidity_percent\": 49,\n      \"dew_point_c\": 12.0,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 4.0,\n      \"wind_direction_degrees\": 190,\n      \"wind_gusts_kmh\": 11.5,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 1,\n      \"pressure_hpa\": 1007.5,\n      \"cloud_cover_percent\": 95,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 23.3,\n      \"visibility_m\": 50700.0\n    },\n    {\n      \"time\": \"2026-12-17T09:00\",\n      \"temperature_c\": 23.9,\n      \"humidity_percent\": 47,\n      \"dew_point_c\": 11.8,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 6.0,\n      \"wind_direction_degrees\": 173,\n      \"wind_gusts_kmh\": 15.8,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 1,\n      \"pressure_hpa\": 1008.0,\n      \"cloud_cover_percent\": 97,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 23.5,\n      \"visibility_m\": 51140.0\n    },\n    {\n      \"time\": \"2026-12-17T10:00\",\n      \"temperature_c\": 24.6,\n      \"humidity_percent\": 44,\n      \"dew_point_c\": 11.5,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 8.2,\n      \"wind_direction_degrees\": 165,\n      \"wind_gusts_kmh\": 20.2,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 1,\n      \"pressure_hpa\": 1008.3,\n      \"cloud_cover_percent\": 97,\n      \"uv_index\": 0.1,\n      \"apparent_temperature_c\": 23.8,\n      \"visibility_m\": 51580.0\n    },\n    {\n      \"time\": \"2026-12-17T11:00\",\n      \"temperature_c\": 25.3,\n      \"humidity_percent\": 41,\n      \"dew_point_c\": 11.1,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 10.4,\n      \"wind_direction_degrees\": 162,\n      \"wind_gusts_kmh\": 24.8,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1008.6,\n      \"cloud_cover_percent\": 98,\n      \"uv_index\": 1.05,\n      \"apparent_temperature_c\": 24.1,\n      \"visibility_m\": 52040.0\n    },\n    {\n      \"time\": \"2026-12-17T12:00\",\n      \"temperature_c\": 25.9,\n      \"humidity_percent\": 39,\n      \"dew_point_c\": 10.7,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 12.0,\n      \"wind_direction_degrees\": 162,\n      \"wind_gusts_kmh\": 28.4,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1008.8,\n      \"cloud_cover_percent\": 98,\n      \"uv_index\": 2.7,\n      \"apparent_temperature_c\": 24.4,\n      \"visibility_m\": 52480.0\n    },\n    {\n      \"time\": \"2026-12-17T13:00\",\n      \"temperature_c\": 26.6,\n      \"humidity_percent\": 36,\n      \"dew_point_c\": 10.3,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 13.2,\n      \"wind_direction_degrees\": 163,\n      \"wind_gusts_kmh\": 31.7,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1008.8,\n      \"cloud_cover_percent\": 98,\n      \"uv_index\": 4.65,\n      \"apparent_temperature_c\": 24.8,\n      \"visibility_m\": 52480.0\n    },\n    {\n      \"time\": \"2026-12-17T14:00\",\n      \"temperature_c\": 27.4,\n      \"humidity_percent\": 33,\n      \"dew_point_c\": 9.7,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 14.1,\n      \"wind_direction_degrees\": 166,\n      \"wind_gusts_kmh\": 34.9,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 0,\n      \"pressure_hpa\": 1008.6,\n      \"cloud_cover_percent\": 98,\n      \"uv_index\": 6.4,\n      \"apparent_temperature_c\": 25.7,\n      \"visibility_m\": 52460.0\n    },\n    {\n      \"time\": \"2026-12-17T15:00\",\n      \"temperature_c\": 28.3,\n      \"humidity_percent\": 30,\n      \"dew_point_c\": 9.1,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 15.0,\n      \"wind_direction_degrees\": 169,\n      \"wind_gusts_kmh\": 38.2,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 1,\n      \"pressure_hpa\": 1008.3,\n      \"cloud_cover_percent\": 98,\n      \"uv_index\": 7.85,\n      \"apparent_temperature_c\": 27.0,\n      \"visibility_m\": 52460.0\n    },\n    {\n      \"time\": \"2026-12-17T16:00\",\n      \"temperature_c\": 29.1,\n      \"humidity_percent\": 27,\n      \"dew_point_c\": 8.4,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 15.6,\n      \"wind_direction_degrees\": 172,\n      \"wind_gusts_kmh\": 40.7,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 2,\n      \"pressure_hpa\": 1008.0,\n      \"cloud_cover_percent\": 97,\n      \"uv_index\": 9.5,\n      \"apparent_temperature_c\": 27.9,\n      \"visibility_m\": 52460.0\n    },\n    {\n      \"time\": \"2026-12-17T17:00\",\n      \"temperature_c\": 29.6,\n      \"humidity_percent\": 25,\n      \"dew_point_c\": 7.8,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 16.1,\n      \"wind_direction_degrees\": 175,\n      \"wind_gusts_kmh\": 43.2,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 3,\n      \"pressure_hpa\": 1007.8,\n      \"cloud_cover_percent\": 96,\n      \"uv_index\": 9.75,\n      \"apparent_temperature_c\": 28.4,\n      \"visibility_m\": 52440.0\n    },\n    {\n      \"time\": \"2026-12-17T18:00\",\n      \"temperature_c\": 29.9,\n      \"humidity_percent\": 24,\n      \"dew_point_c\": 7.2,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 16.1,\n      \"wind_direction_degrees\": 176,\n      \"wind_gusts_kmh\": 44.6,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 4,\n      \"pressure_hpa\": 1007.7,\n      \"cloud_cover_percent\": 94,\n      \"uv_index\": 9.25,\n      \"apparent_temperature_c\": 28.4,\n      \"visibility_m\": 52440.0\n    },\n    {\n      \"time\": \"2026-12-17T19:00\",\n      \"temperature_c\": 29.7,\n      \"humidity_percent\": 23,\n      \"dew_point_c\": 6.6,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 15.5,\n      \"wind_direction_degrees\": 177,\n      \"wind_gusts_kmh\": 45.4,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 6,\n      \"pressure_hpa\": 1007.8,\n      \"cloud_cover_percent\": 91,\n      \"uv_index\": 8.15,\n      \"apparent_temperature_c\": 28.0,\n      \"visibility_m\": 52440.0\n    },\n    {\n      \"time\": \"2026-12-17T20:00\",\n      \"temperature_c\": 29.3,\n      \"humidity_percent\": 23,\n      \"dew_point_c\": 5.9,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 14.4,\n      \"wind_direction_degrees\": 176,\n      \"wind_gusts_kmh\": 45.7,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 8,\n      \"pressure_hpa\": 1008.0,\n      \"cloud_cover_percent\": 86,\n      \"uv_index\": 6.45,\n      \"apparent_temperature_c\": 26.9,\n      \"visibility_m\": 52420.0\n    },\n    {\n      \"time\": \"2026-12-17T21:00\",\n      \"temperature_c\": 28.6,\n      \"humidity_percent\": 23,\n      \"dew_point_c\": 5.2,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 13.2,\n      \"wind_direction_degrees\": 175,\n      \"wind_gusts_kmh\": 45.7,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 10,\n      \"pressure_hpa\": 1008.3,\n      \"cloud_cover_percent\": 81,\n      \"uv_index\": 4.5,\n      \"apparent_temperature_c\": 25.5,\n      \"visibility_m\": 52420.0\n    },\n    {\n      \"time\": \"2026-12-17T22:00\",\n      \"temperature_c\": 27.8,\n      \"humidity_percent\": 23,\n      \"dew_point_c\": 4.6,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 11.6,\n      \"wind_direction_degrees\": 175,\n      \"wind_gusts_kmh\": 45.0,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 12,\n      \"pressure_hpa\": 1008.7,\n      \"cloud_cover_percent\": 76,\n      \"uv_index\": 2.5,\n      \"apparent_temperature_c\": 24.8,\n      \"visibility_m\": 52420.0\n    },\n    {\n      \"time\": \"2026-12-17T23:00\",\n      \"temperature_c\": 27.0,\n      \"humidity_percent\": 23,\n      \"dew_point_c\": 4.3,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 10.2,\n      \"wind_direction_degrees\": 173,\n      \"wind_gusts_kmh\": 43.9,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 13,\n      \"pressure_hpa\": 1009.0,\n      \"cloud_cover_percent\": 72,\n      \"uv_index\": 1.1,\n      \"apparent_temperature_c\": 24.1,\n      \"visibility_m\": 52400.0\n    },\n    {\n      \"time\": \"2026-12-18T00:00\",\n      \"temperature_c\": 26.2,\n      \"humidity_percent\": 24,\n      \"dew_point_c\": 4.3,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 8.9,\n      \"wind_direction_degrees\": 172,\n      \"wind_gusts_kmh\": 42.5,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 14,\n      \"pressure_hpa\": 1009.2,\n      \"cloud_cover_percent\": 69,\n      \"uv_index\": 0.1,\n      \"apparent_temperature_c\": 23.5,\n      \"visibility_m\": 52400.0\n    },\n    {\n      \"time\": \"2026-12-18T01:00\",\n      \"temperature_c\": 25.3,\n      \"humidity_percent\": 27,\n      \"dew_point_c\": 4.7,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 7.8,\n      \"wind_direction_degrees\": 171,\n      \"wind_gusts_kmh\": 40.3,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 14,\n      \"pressure_hpa\": 1009.4,\n      \"cloud_cover_percent\": 68,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 22.8,\n      \"visibility_m\": 51940.0\n    },\n    {\n      \"time\": \"2026-12-18T02:00\",\n      \"temperature_c\": 24.2,\n      \"humidity_percent\": 30,\n      \"dew_point_c\": 5.6,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 6.6,\n      \"wind_direction_degrees\": 169,\n      \"wind_gusts_kmh\": 37.8,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 14,\n      \"pressure_hpa\": 1009.5,\n      \"cloud_cover_percent\": 67,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 22.1,\n      \"visibility_m\": 51480.0\n    },\n    {\n      \"time\": \"2026-12-18T03:00\",\n      \"temperature_c\": 23.1,\n      \"humidity_percent\": 35,\n      \"dew_point_c\": 6.6,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 5.5,\n      \"wind_direction_degrees\": 169,\n      \"wind_gusts_kmh\": 34.6,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 13,\n      \"pressure_hpa\": 1009.6,\n      \"cloud_cover_percent\": 68,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 21.4,\n      \"visibility_m\": 51020.0\n    },\n    {\n      \"time\": \"2026-12-18T04:00\",\n      \"temperature_c\": 22.1,\n      \"humidity_percent\": 40,\n      \"dew_point_c\": 7.8,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 4.6,\n      \"wind_direction_degrees\": 167,\n      \"wind_gusts_kmh\": 31.0,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 12,\n      \"pressure_hpa\": 1009.7,\n      \"cloud_cover_percent\": 69,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 20.8,\n      \"visibility_m\": 50540.0\n    },\n    {\n      \"time\": \"2026-12-18T05:00\",\n      \"temperature_c\": 21.2,\n      \"humidity_percent\": 45,\n      \"dew_point_c\": 8.8,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 3.8,\n      \"wind_direction_degrees\": 163,\n      \"wind_gusts_kmh\": 28.1,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 11,\n      \"pressure_hpa\": 1009.8,\n      \"cloud_cover_percent\": 70,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 20.3,\n      \"visibility_m\": 50080.0\n    },\n    {\n      \"time\": \"2026-12-18T06:00\",\n      \"temperature_c\": 20.6,\n      \"humidity_percent\": 49,\n      \"dew_point_c\": 9.6,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 3.1,\n      \"wind_direction_degrees\": 159,\n      \"wind_gusts_kmh\": 25.2,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 10,\n      \"pressure_hpa\": 1009.8,\n      \"cloud_cover_percent\": 72,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 20.0,\n      \"visibility_m\": 49620.0\n    },\n    {\n      \"time\": \"2026-12-18T07:00\",\n      \"temperature_c\": 20.2,\n      \"humidity_percent\": 52,\n      \"dew_point_c\": 10.1,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 2.8,\n      \"wind_direction_degrees\": 153,\n      \"wind_gusts_kmh\": 22.7,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 9,\n      \"pressure_hpa\": 1009.9,\n      \"cloud_cover_percent\": 75,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 19.8,\n      \"visibility_m\": 48760.0\n    },\n    {\n      \"time\": \"2026-12-18T08:00\",\n      \"temperature_c\": 19.9,\n      \"humidity_percent\": 55,\n      \"dew_point_c\": 10.6,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 2.6,\n      \"wind_direction_degrees\": 146,\n      \"wind_gusts_kmh\": 20.2,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 7,\n      \"pressure_hpa\": 1010.0,\n      \"cloud_cover_percent\": 79,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 19.6,\n      \"visibility_m\": 47880.0\n    },\n    {\n      \"time\": \"2026-12-18T09:00\",\n      \"temperature_c\": 19.7,\n      \"humidity_percent\": 57,\n      \"dew_point_c\": 10.9,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 2.7,\n      \"wind_direction_degrees\": 143,\n      \"wind_gusts_kmh\": 17.6,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 6,\n      \"pressure_hpa\": 1010.1,\n      \"cloud_cover_percent\": 84,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 19.6,\n      \"visibility_m\": 47020.0\n    },\n    {\n      \"time\": \"2026-12-18T10:00\",\n      \"temperature_c\": 19.8,\n      \"humidity_percent\": 57,\n      \"dew_point_c\": 11.1,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 2.8,\n      \"wind_direction_degrees\": 140,\n      \"wind_gusts_kmh\": 15.8,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 5,\n      \"pressure_hpa\": 1010.1,\n      \"cloud_cover_percent\": 88,\n      \"uv_index\": 0.1,\n      \"apparent_temperature_c\": 19.7,\n      \"visibility_m\": 46140.0\n    },\n    {\n      \"time\": \"2026-12-18T11:00\",\n      \"temperature_c\": 20.1,\n      \"humidity_percent\": 57,\n      \"dew_point_c\": 11.2,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 2.8,\n      \"wind_direction_degrees\": 135,\n      \"wind_gusts_kmh\": 14.4,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 4,\n      \"pressure_hpa\": 1010.0,\n      \"cloud_cover_percent\": 92,\n      \"uv_index\": 1.1,\n      \"apparent_temperature_c\": 20.1,\n      \"visibility_m\": 45280.0\n    },\n    {\n      \"time\": \"2026-12-18T12:00\",\n      \"temperature_c\": 20.8,\n      \"humidity_percent\": 54,\n      \"dew_point_c\": 11.1,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 2.8,\n      \"wind_direction_degrees\": 130,\n      \"wind_gusts_kmh\": 13.7,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 4,\n      \"pressure_hpa\": 1009.6,\n      \"cloud_cover_percent\": 94,\n      \"uv_index\": 2.75,\n      \"apparent_temperature_c\": 20.7,\n      \"visibility_m\": 44400.0\n    },\n    {\n      \"time\": \"2026-12-18T13:00\",\n      \"temperature_c\": 22.0,\n      \"humidity_percent\": 49,\n      \"dew_point_c\": 10.9,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 2.9,\n      \"wind_direction_degrees\": 120,\n      \"wind_gusts_kmh\": 13.7,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 5,\n      \"pressure_hpa\": 1008.9,\n      \"cloud_cover_percent\": 95,\n      \"uv_index\": 4.65,\n      \"apparent_temperature_c\": 21.8,\n      \"visibility_m\": 45720.0\n    },\n    {\n      \"time\": \"2026-12-18T14:00\",\n      \"temperature_c\": 23.7,\n      \"humidity_percent\": 43,\n      \"dew_point_c\": 10.5,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 3.5,\n      \"wind_direction_degrees\": 111,\n      \"wind_gusts_kmh\": 14.0,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 6,\n      \"pressure_hpa\": 1007.8,\n      \"cloud_cover_percent\": 94,\n      \"uv_index\": 6.4,\n      \"apparent_temperature_c\": 24.2,\n      \"visibility_m\": 47020.0\n    },\n    {\n      \"time\": \"2026-12-18T15:00\",\n      \"temperature_c\": 25.8,\n      \"humidity_percent\": 37,\n      \"dew_point_c\": 10.0,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 3.9,\n      \"wind_direction_degrees\": 103,\n      \"wind_gusts_kmh\": 15.5,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 7,\n      \"pressure_hpa\": 1006.6,\n      \"cloud_cover_percent\": 93,\n      \"uv_index\": 7.85,\n      \"apparent_temperature_c\": 26.8,\n      \"visibility_m\": 48340.0\n    },\n    {\n      \"time\": \"2026-12-18T16:00\",\n      \"temperature_c\": 27.8,\n      \"humidity_percent\": 32,\n      \"dew_point_c\": 9.4,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 4.2,\n      \"wind_direction_degrees\": 97,\n      \"wind_gusts_kmh\": 16.9,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 8,\n      \"pressure_hpa\": 1005.4,\n      \"cloud_cover_percent\": 91,\n      \"uv_index\": 9.4,\n      \"apparent_temperature_c\": 29.1,\n      \"visibility_m\": 49640.0\n    },\n    {\n      \"time\": \"2026-12-18T17:00\",\n      \"temperature_c\": 29.5,\n      \"humidity_percent\": 27,\n      \"dew_point_c\": 8.5,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 3.6,\n      \"wind_direction_degrees\": 87,\n      \"wind_gusts_kmh\": 19.4,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 9,\n      \"pressure_hpa\": 1004.2,\n      \"cloud_cover_percent\": 90,\n      \"uv_index\": 9.65,\n      \"apparent_temperature_c\": 30.8,\n      \"visibility_m\": 50960.0\n    },\n    {\n      \"time\": \"2026-12-18T18:00\",\n      \"temperature_c\": 30.6,\n      \"humidity_percent\": 24,\n      \"dew_point_c\": 7.5,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 2.6,\n      \"wind_direction_degrees\": 56,\n      \"wind_gusts_kmh\": 22.7,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 10,\n      \"pressure_hpa\": 1003.4,\n      \"cloud_cover_percent\": 89,\n      \"uv_index\": 9.15,\n      \"apparent_temperature_c\": 31.6,\n      \"visibility_m\": 52260.0\n    },\n    {\n      \"time\": \"2026-12-18T19:00\",\n      \"temperature_c\": 31.1,\n      \"humidity_percent\": 21,\n      \"dew_point_c\": 6.0,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 3.6,\n      \"wind_direction_degrees\": 342,\n      \"wind_gusts_kmh\": 27.4,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 10,\n      \"pressure_hpa\": 1002.8,\n      \"cloud_cover_percent\": 89,\n      \"uv_index\": 8.05,\n      \"apparent_temperature_c\": 30.8,\n      \"visibility_m\": 52260.0\n    },\n    {\n      \"time\": \"2026-12-18T20:00\",\n      \"temperature_c\": 31.2,\n      \"humidity_percent\": 18,\n      \"dew_point_c\": 4.1,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 8.7,\n      \"wind_direction_degrees\": 315,\n      \"wind_gusts_kmh\": 33.5,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 10,\n      \"pressure_hpa\": 1002.4,\n      \"cloud_cover_percent\": 90,\n      \"uv_index\": 6.45,\n      \"apparent_temperature_c\": 28.9,\n      \"visibility_m\": 52240.0\n    },\n    {\n      \"time\": \"2026-12-18T21:00\",\n      \"temperature_c\": 31.0,\n      \"humidity_percent\": 16,\n      \"dew_point_c\": 2.1,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 15.0,\n      \"wind_direction_degrees\": 308,\n      \"wind_gusts_kmh\": 40.3,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 10,\n      \"pressure_hpa\": 1002.2,\n      \"cloud_cover_percent\": 91,\n      \"uv_index\": 4.6,\n      \"apparent_temperature_c\": 27.0,\n      \"visibility_m\": 52240.0\n    },\n    {\n      \"time\": \"2026-12-18T22:00\",\n      \"temperature_c\": 30.6,\n      \"humidity_percent\": 14,\n      \"dew_point_c\": 0.1,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 21.1,\n      \"wind_direction_degrees\": 305,\n      \"wind_gusts_kmh\": 47.2,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 10,\n      \"pressure_hpa\": 1002.0,\n      \"cloud_cover_percent\": 92,\n      \"uv_index\": 2.65,\n      \"apparent_temperature_c\": 25.4,\n      \"visibility_m\": 52240.0\n    },\n    {\n      \"time\": \"2026-12-18T23:00\",\n      \"temperature_c\": 30.1,\n      \"humidity_percent\": 13,\n      \"dew_point_c\": -1.6,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 25.7,\n      \"wind_direction_degrees\": 304,\n      \"wind_gusts_kmh\": 52.9,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 10,\n      \"pressure_hpa\": 1001.8,\n      \"cloud_cover_percent\": 93,\n      \"uv_index\": 1.2,\n      \"apparent_temperature_c\": 24.0,\n      \"visibility_m\": 52220.0\n    },\n    {\n      \"time\": \"2026-12-19T00:00\",\n      \"temperature_c\": 29.6,\n      \"humidity_percent\": 12,\n      \"dew_point_c\": -2.7,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 27.7,\n      \"wind_direction_degrees\": 304,\n      \"wind_gusts_kmh\": 57.2,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 10,\n      \"pressure_hpa\": 1001.6,\n      \"cloud_cover_percent\": 94,\n      \"uv_index\": 0.1,\n      \"apparent_temperature_c\": 23.1,\n      \"visibility_m\": 52220.0\n    },\n    {\n      \"time\": \"2026-12-19T01:00\",\n      \"temperature_c\": 29.0,\n      \"humidity_percent\": 12,\n      \"dew_point_c\": -3.1,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 26.4,\n      \"wind_direction_degrees\": 305,\n      \"wind_gusts_kmh\": 60.1,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 11,\n      \"pressure_hpa\": 1001.4,\n      \"cloud_cover_percent\": 95,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 22.5,\n      \"visibility_m\": 48620.0\n    },\n    {\n      \"time\": \"2026-12-19T02:00\",\n      \"temperature_c\": 28.1,\n      \"humidity_percent\": 13,\n      \"dew_point_c\": -3.1,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 22.6,\n      \"wind_direction_degrees\": 308,\n      \"wind_gusts_kmh\": 61.9,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 11,\n      \"pressure_hpa\": 1001.2,\n      \"cloud_cover_percent\": 95,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 22.3,\n      \"visibility_m\": 45000.0\n    },\n    {\n      \"time\": \"2026-12-19T03:00\",\n      \"temperature_c\": 27.1,\n      \"humidity_percent\": 14,\n      \"dew_point_c\": -2.8,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 17.4,\n      \"wind_direction_degrees\": 313,\n      \"wind_gusts_kmh\": 63.0,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 12,\n      \"pressure_hpa\": 1001.0,\n      \"cloud_cover_percent\": 96,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 22.0,\n      \"visibility_m\": 41400.0\n    },\n    {\n      \"time\": \"2026-12-19T04:00\",\n      \"temperature_c\": 26.2,\n      \"humidity_percent\": 15,\n      \"dew_point_c\": -2.2,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 12.1,\n      \"wind_direction_degrees\": 323,\n      \"wind_gusts_kmh\": 63.0,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 12,\n      \"pressure_hpa\": 1000.9,\n      \"cloud_cover_percent\": 96,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 22.0,\n      \"visibility_m\": 37800.0\n    },\n    {\n      \"time\": \"2026-12-19T05:00\",\n      \"temperature_c\": 25.4,\n      \"humidity_percent\": 17,\n      \"dew_point_c\": -1.5,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 7.9,\n      \"wind_direction_degrees\": 344,\n      \"wind_gusts_kmh\": 61.9,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 13,\n      \"pressure_hpa\": 1000.9,\n      \"cloud_cover_percent\": 96,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 21.9,\n      \"visibility_m\": 34180.0\n    },\n    {\n      \"time\": \"2026-12-19T06:00\",\n      \"temperature_c\": 24.9,\n      \"humidity_percent\": 18,\n      \"dew_point_c\": -0.7,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 5.9,\n      \"wind_direction_degrees\": 11,\n      \"wind_gusts_kmh\": 59.0,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 12,\n      \"pressure_hpa\": 1000.9,\n      \"cloud_cover_percent\": 95,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 21.8,\n      \"visibility_m\": 30580.0\n    },\n    {\n      \"time\": \"2026-12-19T07:00\",\n      \"temperature_c\": 24.7,\n      \"humidity_percent\": 20,\n      \"dew_point_c\": 0.3,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 5.1,\n      \"wind_direction_degrees\": 32,\n      \"wind_gusts_kmh\": 53.3,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 10,\n      \"pressure_hpa\": 1001.1,\n      \"cloud_cover_percent\": 93,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 21.9,\n      \"visibility_m\": 34180.0\n    },\n    {\n      \"time\": \"2026-12-19T08:00\",\n      \"temperature_c\": 24.7,\n      \"humidity_percent\": 22,\n      \"dew_point_c\": 1.6,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 4.1,\n      \"wind_direction_degrees\": 49,\n      \"wind_gusts_kmh\": 44.6,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 8,\n      \"pressure_hpa\": 1001.5,\n      \"cloud_cover_percent\": 90,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 22.2,\n      \"visibility_m\": 37760.0\n    },\n    {\n      \"time\": \"2026-12-19T09:00\",\n      \"temperature_c\": 24.8,\n      \"humidity_percent\": 24,\n      \"dew_point_c\": 3.1,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 3.3,\n      \"wind_direction_degrees\": 68,\n      \"wind_gusts_kmh\": 34.9,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 6,\n      \"pressure_hpa\": 1001.9,\n      \"cloud_cover_percent\": 86,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 22.7,\n      \"visibility_m\": 41360.0\n    },\n    {\n      \"time\": \"2026-12-19T10:00\",\n      \"temperature_c\": 25.1,\n      \"humidity_percent\": 26,\n      \"dew_point_c\": 4.5,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 2.7,\n      \"wind_direction_degrees\": 90,\n      \"wind_gusts_kmh\": 25.2,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 4,\n      \"pressure_hpa\": 1002.3,\n      \"cloud_cover_percent\": 83,\n      \"uv_index\": 0.05,\n      \"apparent_temperature_c\": 23.3,\n      \"visibility_m\": 44940.0\n    },\n    {\n      \"time\": \"2026-12-19T11:00\",\n      \"temperature_c\": 25.5,\n      \"humidity_percent\": 28,\n      \"dew_point_c\": 5.6,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 2.9,\n      \"wind_direction_degrees\": 112,\n      \"wind_gusts_kmh\": 17.6,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 3,\n      \"pressure_hpa\": 1002.7,\n      \"cloud_cover_percent\": 80,\n      \"uv_index\": 0.95,\n      \"apparent_temperature_c\": 23.9,\n      \"visibility_m\": 48540.0\n    },\n    {\n      \"time\": \"2026-12-19T12:00\",\n      \"temperature_c\": 26.0,\n      \"humidity_percent\": 28,\n      \"dew_point_c\": 6.1,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 3.8,\n      \"wind_direction_degrees\": 121,\n      \"wind_gusts_kmh\": 13.7,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 2,\n      \"pressure_hpa\": 1002.8,\n      \"cloud_cover_percent\": 79,\n      \"uv_index\": 2.5,\n      \"apparent_temperature_c\": 24.5,\n      \"visibility_m\": 52120.0\n    },\n    {\n      \"time\": \"2026-12-19T13:00\",\n      \"temperature_c\": 26.9,\n      \"humidity_percent\": 26,\n      \"dew_point_c\": 6.0,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 5.6,\n      \"wind_direction_degrees\": 119,\n      \"wind_gusts_kmh\": 14.4,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 3,\n      \"pressure_hpa\": 1002.7,\n      \"cloud_cover_percent\": 80,\n      \"uv_index\": 4.7,\n      \"apparent_temperature_c\": 25.0,\n      \"visibility_m\": 52120.0\n    },\n    {\n      \"time\": \"2026-12-19T14:00\",\n      \"temperature_c\": 28.1,\n      \"humidity_percent\": 24,\n      \"dew_point_c\": 5.5,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 8.2,\n      \"wind_direction_degrees\": 112,\n      \"wind_gusts_kmh\": 18.7,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 5,\n      \"pressure_hpa\": 1002.4,\n      \"cloud_cover_percent\": 83,\n      \"uv_index\": 6.5,\n      \"apparent_temperature_c\": 26.7,\n      \"visibility_m\": 52100.0\n    },\n    {\n      \"time\": \"2026-12-19T15:00\",\n      \"temperature_c\": 29.4,\n      \"humidity_percent\": 21,\n      \"dew_point_c\": 4.8,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 10.8,\n      \"wind_direction_degrees\": 108,\n      \"wind_gusts_kmh\": 24.8,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 7,\n      \"pressure_hpa\": 1002.1,\n      \"cloud_cover_percent\": 86,\n      \"uv_index\": 8.0,\n      \"apparent_temperature_c\": 28.3,\n      \"visibility_m\": 52100.0\n    },\n    {\n      \"time\": \"2026-12-19T16:00\",\n      \"temperature_c\": 30.6,\n      \"humidity_percent\": 18,\n      \"dew_point_c\": 3.7,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 13.1,\n      \"wind_direction_degrees\": 105,\n      \"wind_gusts_kmh\": 31.7,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 9,\n      \"pressure_hpa\": 1001.7,\n      \"cloud_cover_percent\": 89,\n      \"uv_index\": 10.9,\n      \"apparent_temperature_c\": 29.5,\n      \"visibility_m\": 52100.0\n    },\n    {\n      \"time\": \"2026-12-19T17:00\",\n      \"temperature_c\": 31.7,\n      \"humidity_percent\": 16,\n      \"dew_point_c\": 2.6,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 14.2,\n      \"wind_direction_degrees\": 103,\n      \"wind_gusts_kmh\": 37.8,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 12,\n      \"pressure_hpa\": 1001.3,\n      \"cloud_cover_percent\": 91,\n      \"uv_index\": 10.05,\n      \"apparent_temperature_c\": 30.4,\n      \"visibility_m\": 52080.0\n    },\n    {\n      \"time\": \"2026-12-19T18:00\",\n      \"temperature_c\": 32.3,\n      \"humidity_percent\": 14,\n      \"dew_point_c\": 1.4,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 13.8,\n      \"wind_direction_degrees\": 101,\n      \"wind_gusts_kmh\": 41.4,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 14,\n      \"pressure_hpa\": 1001.1,\n      \"cloud_cover_percent\": 90,\n      \"uv_index\": 7.55,\n      \"apparent_temperature_c\": 30.8,\n      \"visibility_m\": 52080.0\n    },\n    {\n      \"time\": \"2026-12-19T19:00\",\n      \"temperature_c\": 32.4,\n      \"humidity_percent\": 12,\n      \"dew_point_c\": -0.3,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 10.7,\n      \"wind_direction_degrees\": 99,\n      \"wind_gusts_kmh\": 42.5,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 16,\n      \"pressure_hpa\": 1000.9,\n      \"cloud_cover_percent\": 85,\n      \"uv_index\": 4.05,\n      \"apparent_temperature_c\": 30.7,\n      \"visibility_m\": 52080.0\n    },\n    {\n      \"time\": \"2026-12-19T20:00\",\n      \"temperature_c\": 32.3,\n      \"humidity_percent\": 11,\n      \"dew_point_c\": -2.6,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 5.4,\n      \"wind_direction_degrees\": 88,\n      \"wind_gusts_kmh\": 42.5,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 19,\n      \"pressure_hpa\": 1000.7,\n      \"cloud_cover_percent\": 78,\n      \"uv_index\": 3.0,\n      \"apparent_temperature_c\": 30.4,\n      \"visibility_m\": 52060.0\n    },\n    {\n      \"time\": \"2026-12-19T21:00\",\n      \"temperature_c\": 31.9,\n      \"humidity_percent\": 9,\n      \"dew_point_c\": -4.9,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 2.1,\n      \"wind_direction_degrees\": 340,\n      \"wind_gusts_kmh\": 41.4,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 21,\n      \"pressure_hpa\": 1000.5,\n      \"cloud_cover_percent\": 69,\n      \"uv_index\": 2.7,\n      \"apparent_temperature_c\": 29.2,\n      \"visibility_m\": 52060.0\n    },\n    {\n      \"time\": \"2026-12-19T22:00\",\n      \"temperature_c\": 31.3,\n      \"humidity_percent\": 8,\n      \"dew_point_c\": -7.0,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 7.9,\n      \"wind_direction_degrees\": 300,\n      \"wind_gusts_kmh\": 40.0,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 23,\n      \"pressure_hpa\": 1000.5,\n      \"cloud_cover_percent\": 60,\n      \"uv_index\": 2.3,\n      \"apparent_temperature_c\": 27.2,\n      \"visibility_m\": 52060.0\n    },\n    {\n      \"time\": \"2026-12-19T23:00\",\n      \"temperature_c\": 30.6,\n      \"humidity_percent\": 7,\n      \"dew_point_c\": -8.4,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 13.0,\n      \"wind_direction_degrees\": 294,\n      \"wind_gusts_kmh\": 38.5,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 24,\n      \"pressure_hpa\": 1000.7,\n      \"cloud_cover_percent\": 53,\n      \"uv_index\": 1.15,\n      \"apparent_temperature_c\": 25.5,\n      \"visibility_m\": 52040.0\n    },\n    {\n      \"time\": \"2026-12-20T00:00\",\n      \"temperature_c\": 29.8,\n      \"humidity_percent\": 8,\n      \"dew_point_c\": -8.5,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 15.8,\n      \"wind_direction_degrees\": 291,\n      \"wind_gusts_kmh\": 37.4,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 24,\n      \"pressure_hpa\": 1001.2,\n      \"cloud_cover_percent\": 50,\n      \"uv_index\": 0.1,\n      \"apparent_temperature_c\": 24.3,\n      \"visibility_m\": 52040.0\n    },\n    {\n      \"time\": \"2026-12-20T01:00\",\n      \"temperature_c\": 28.7,\n      \"humidity_percent\": 9,\n      \"dew_point_c\": -7.1,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 15.7,\n      \"wind_direction_degrees\": 288,\n      \"wind_gusts_kmh\": 36.4,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 23,\n      \"pressure_hpa\": 1002.2,\n      \"cloud_cover_percent\": 51,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 23.4,\n      \"visibility_m\": 52040.0\n    },\n    {\n      \"time\": \"2026-12-20T02:00\",\n      \"temperature_c\": 27.4,\n      \"humidity_percent\": 12,\n      \"dew_point_c\": -4.3,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 13.9,\n      \"wind_direction_degrees\": 284,\n      \"wind_gusts_kmh\": 35.3,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 20,\n      \"pressure_hpa\": 1003.6,\n      \"cloud_cover_percent\": 55,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 22.6,\n      \"visibility_m\": 52020.0\n    },\n    {\n      \"time\": \"2026-12-20T03:00\",\n      \"temperature_c\": 25.8,\n      \"humidity_percent\": 17,\n      \"dew_point_c\": -0.8,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 10.9,\n      \"wind_direction_degrees\": 279,\n      \"wind_gusts_kmh\": 34.2,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 18,\n      \"pressure_hpa\": 1005.2,\n      \"cloud_cover_percent\": 62,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 22.0,\n      \"visibility_m\": 52020.0\n    },\n    {\n      \"time\": \"2026-12-20T04:00\",\n      \"temperature_c\": 24.4,\n      \"humidity_percent\": 25,\n      \"dew_point_c\": 2.9,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 7.6,\n      \"wind_direction_degrees\": 265,\n      \"wind_gusts_kmh\": 33.1,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 15,\n      \"pressure_hpa\": 1006.9,\n      \"cloud_cover_percent\": 69,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 21.6,\n      \"visibility_m\": 52000.0\n    },\n    {\n      \"time\": \"2026-12-20T05:00\",\n      \"temperature_c\": 23.1,\n      \"humidity_percent\": 33,\n      \"dew_point_c\": 6.0,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 5.6,\n      \"wind_direction_degrees\": 239,\n      \"wind_gusts_kmh\": 32.4,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 12,\n      \"pressure_hpa\": 1008.4,\n      \"cloud_cover_percent\": 75,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 21.3,\n      \"visibility_m\": 52000.0\n    },\n    {\n      \"time\": \"2026-12-20T06:00\",\n      \"temperature_c\": 22.2,\n      \"humidity_percent\": 40,\n      \"dew_point_c\": 8.1,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 5.8,\n      \"wind_direction_degrees\": 210,\n      \"wind_gusts_kmh\": 32.0,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 10,\n      \"pressure_hpa\": 1009.6,\n      \"cloud_cover_percent\": 80,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 20.8,\n      \"visibility_m\": 51980.0\n    },\n    {\n      \"time\": \"2026-12-20T07:00\",\n      \"temperature_c\": 21.7,\n      \"humidity_percent\": 44,\n      \"dew_point_c\": 9.0,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 7.5,\n      \"wind_direction_degrees\": 195,\n      \"wind_gusts_kmh\": 32.4,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 9,\n      \"pressure_hpa\": 1010.5,\n      \"cloud_cover_percent\": 83,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 20.3,\n      \"visibility_m\": 51980.0\n    },\n    {\n      \"time\": \"2026-12-20T08:00\",\n      \"temperature_c\": 21.4,\n      \"humidity_percent\": 45,\n      \"dew_point_c\": 9.1,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 10.0,\n      \"wind_direction_degrees\": 187,\n      \"wind_gusts_kmh\": 33.8,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 8,\n      \"pressure_hpa\": 1011.4,\n      \"cloud_cover_percent\": 86,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 19.7,\n      \"visibility_m\": 51960.0\n    },\n    {\n      \"time\": \"2026-12-20T09:00\",\n      \"temperature_c\": 21.3,\n      \"humidity_percent\": 45,\n      \"dew_point_c\": 8.8,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 12.6,\n      \"wind_direction_degrees\": 185,\n      \"wind_gusts_kmh\": 35.3,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 8,\n      \"pressure_hpa\": 1012.1,\n      \"cloud_cover_percent\": 88,\n      \"uv_index\": 0.0,\n      \"apparent_temperature_c\": 19.1,\n      \"visibility_m\": 51960.0\n    },\n    {\n      \"time\": \"2026-12-20T10:00\",\n      \"temperature_c\": 21.4,\n      \"humidity_percent\": 43,\n      \"dew_point_c\": 8.2,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 15.0,\n      \"wind_direction_degrees\": 183,\n      \"wind_gusts_kmh\": 36.7,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 8,\n      \"pressure_hpa\": 1012.6,\n      \"cloud_cover_percent\": 90,\n      \"uv_index\": 0.05,\n      \"apparent_temperature_c\": 18.7,\n      \"visibility_m\": 51940.0\n    },\n    {\n      \"time\": \"2026-12-20T11:00\",\n      \"temperature_c\": 21.7,\n      \"humidity_percent\": 41,\n      \"dew_point_c\": 7.7,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 16.6,\n      \"wind_direction_degrees\": 182,\n      \"wind_gusts_kmh\": 38.2,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 8,\n      \"pressure_hpa\": 1012.9,\n      \"cloud_cover_percent\": 91,\n      \"uv_index\": 1.0,\n      \"apparent_temperature_c\": 18.7,\n      \"visibility_m\": 51940.0\n    },\n    {\n      \"time\": \"2026-12-20T12:00\",\n      \"temperature_c\": 22.2,\n      \"humidity_percent\": 39,\n      \"dew_point_c\": 7.5,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 17.1,\n      \"wind_direction_degrees\": 181,\n      \"wind_gusts_kmh\": 39.2,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 8,\n      \"pressure_hpa\": 1012.9,\n      \"cloud_cover_percent\": 92,\n      \"uv_index\": 2.65,\n      \"apparent_temperature_c\": 19.0,\n      \"visibility_m\": 51920.0\n    },\n    {\n      \"time\": \"2026-12-20T13:00\",\n      \"temperature_c\": 23.1,\n      \"humidity_percent\": 37,\n      \"dew_point_c\": 7.5,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 16.2,\n      \"wind_direction_degrees\": 178,\n      \"wind_gusts_kmh\": 40.0,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 8,\n      \"pressure_hpa\": 1012.5,\n      \"cloud_cover_percent\": 92,\n      \"uv_index\": 4.65,\n      \"apparent_temperature_c\": 20.0,\n      \"visibility_m\": 51920.0\n    },\n    {\n      \"time\": \"2026-12-20T14:00\",\n      \"temperature_c\": 24.3,\n      \"humidity_percent\": 34,\n      \"dew_point_c\": 7.6,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 14.1,\n      \"wind_direction_degrees\": 173,\n      \"wind_gusts_kmh\": 40.7,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 9,\n      \"pressure_hpa\": 1011.8,\n      \"cloud_cover_percent\": 91,\n      \"uv_index\": 6.4,\n      \"apparent_temperature_c\": 22.1,\n      \"visibility_m\": 51900.0\n    },\n    {\n      \"time\": \"2026-12-20T15:00\",\n      \"temperature_c\": 25.8,\n      \"humidity_percent\": 32,\n      \"dew_point_c\": 7.7,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 11.5,\n      \"wind_direction_degrees\": 166,\n      \"wind_gusts_kmh\": 41.4,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 10,\n      \"pressure_hpa\": 1010.8,\n      \"cloud_cover_percent\": 89,\n      \"uv_index\": 7.85,\n      \"apparent_temperature_c\": 24.7,\n      \"visibility_m\": 51900.0\n    },\n    {\n      \"time\": \"2026-12-20T16:00\",\n      \"temperature_c\": 27.2,\n      \"humidity_percent\": 29,\n      \"dew_point_c\": 7.7,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 8.9,\n      \"wind_direction_degrees\": 156,\n      \"wind_gusts_kmh\": 41.8,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 11,\n      \"pressure_hpa\": 1009.8,\n      \"cloud_cover_percent\": 88,\n      \"uv_index\": 10.25,\n      \"apparent_temperature_c\": 27.1,\n      \"visibility_m\": 51900.0\n    },\n    {\n      \"time\": \"2026-12-20T17:00\",\n      \"temperature_c\": 28.3,\n      \"humidity_percent\": 27,\n      \"dew_point_c\": 7.8,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 6.7,\n      \"wind_direction_degrees\": 144,\n      \"wind_gusts_kmh\": 41.8,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 12,\n      \"pressure_hpa\": 1009.0,\n      \"cloud_cover_percent\": 86,\n      \"uv_index\": 9.9,\n      \"apparent_temperature_c\": 28.9,\n      \"visibility_m\": 51880.0\n    },\n    {\n      \"time\": \"2026-12-20T18:00\",\n      \"temperature_c\": 29.0,\n      \"humidity_percent\": 26,\n      \"dew_point_c\": 7.8,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 4.8,\n      \"wind_direction_degrees\": 132,\n      \"wind_gusts_kmh\": 41.0,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 14,\n      \"pressure_hpa\": 1008.4,\n      \"cloud_cover_percent\": 84,\n      \"uv_index\": 8.2,\n      \"apparent_temperature_c\": 29.7,\n      \"visibility_m\": 51880.0\n    },\n    {\n      \"time\": \"2026-12-20T19:00\",\n      \"temperature_c\": 29.1,\n      \"humidity_percent\": 26,\n      \"dew_point_c\": 7.7,\n      \"weather_code\": 3,\n      \"weather_description\": \"Overcast\",\n      \"wind_speed_kmh\": 2.7,\n      \"wind_direction_degrees\": 132,\n      \"wind_gusts_kmh\": 40.0,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 16,\n      \"pressure_hpa\": 1008.2,\n      \"cloud_cover_percent\": 82,\n      \"uv_index\": 5.15,\n      \"apparent_temperature_c\": 29.6,\n      \"visibility_m\": 51880.0\n    },\n    {\n      \"time\": \"2026-12-20T20:00\",\n      \"temperature_c\": 28.8,\n      \"humidity_percent\": 26,\n      \"dew_point_c\": 7.5,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 0.9,\n      \"wind_direction_degrees\": 233,\n      \"wind_gusts_kmh\": 37.8,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 19,\n      \"pressure_hpa\": 1008.2,\n      \"cloud_cover_percent\": 79,\n      \"uv_index\": 3.45,\n      \"apparent_temperature_c\": 28.8,\n      \"visibility_m\": 51860.0\n    },\n    {\n      \"time\": \"2026-12-20T21:00\",\n      \"temperature_c\": 28.2,\n      \"humidity_percent\": 27,\n      \"dew_point_c\": 7.2,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 4.0,\n      \"wind_direction_degrees\": 275,\n      \"wind_gusts_kmh\": 35.6,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 21,\n      \"pressure_hpa\": 1008.3,\n      \"cloud_cover_percent\": 76,\n      \"uv_index\": 2.05,\n      \"apparent_temperature_c\": 26.9,\n      \"visibility_m\": 51860.0\n    },\n    {\n      \"time\": \"2026-12-20T22:00\",\n      \"temperature_c\": 27.5,\n      \"humidity_percent\": 27,\n      \"dew_point_c\": 7.0,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 7.1,\n      \"wind_direction_degrees\": 279,\n      \"wind_gusts_kmh\": 33.1,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 23,\n      \"pressure_hpa\": 1008.5,\n      \"cloud_cover_percent\": 74,\n      \"uv_index\": 1.05,\n      \"apparent_temperature_c\": 25.7,\n      \"visibility_m\": 51860.0\n    },\n    {\n      \"time\": \"2026-12-20T23:00\",\n      \"temperature_c\": 26.8,\n      \"humidity_percent\": 28,\n      \"dew_point_c\": 6.8,\n      \"weather_code\": 2,\n      \"weather_description\": \"Partly cloudy\",\n      \"wind_speed_kmh\": 9.7,\n      \"wind_direction_degrees\": 280,\n      \"wind_gusts_kmh\": 31.0,\n      \"precipitation_mm\": 0.0,\n      \"rain_mm\": 0.0,\n      \"snowfall_cm\": 0.0,\n      \"precipitation_probability_percent\": 26,\n      \"pressure_hpa\": 1008.7,\n      \"cloud_cover_percent\": 73,\n      \"uv_index\": 0.4,\n      \"apparent_temperature_c\": 24.5,\n      \"visibility_m\": 51840.0\n    }\n  ]\n}\n\n=== ANALYSIS INSTRUCTIONS ===\nBased on the above weather data, please provide:\n1. A summary of weather trends over the date range\n2. Notable weather events or significant changes\n3. Temperature patterns (highs, lows, average)\n4. Precipitation analysis (total amounts, probability patterns)\n5. Wind conditions assessment\n6. Any weather warnings or recommendations based on the data\n        ",
+       "id": "lc_cff793e9-f8fe-49ea-a8e6-50a2f593adee"
+      }
+     ],
+     "estado": "success",
+     "tool_call_id": null
+    },
+    {
+     "secuencia": 16,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T15:10:28.809260+00:00",
+     "segundos_desde_inicio": 5.468,
+     "run_id": "01a25634-c5c8-7385-92a4-d702d2ce5d0e",
+     "parent_run_id": "01a25634-b842-706c-9f1d-94e98eff3c5b",
+     "nombre": "predecir_ventas_semana",
+     "entrada": {
+      "semana": "2026-12-14",
+      "region": "Cuyo",
+      "categoria": "aires acondicionados",
+      "temperatura_media_c": 24.26,
+      "lluvia_mm": 1.3,
+      "precio_cobre_usd_ton": 9470.0
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 17,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T15:10:28.825000+00:00",
+     "segundos_desde_inicio": 5.4837,
+     "run_id": "01a25634-c5c8-7385-92a4-d702d2ce5d0e",
+     "parent_run_id": "01a25634-b842-706c-9f1d-94e98eff3c5b",
+     "salida": {
+      "semana": "2026-12-14",
+      "region": "Cuyo",
+      "categoria": "Aires acondicionados",
+      "unidades_predichas": 156.0,
+      "variables_fuera_de_rango": {},
+      "advertencia": "Pronóstico predictivo, no garantía de ventas; los valores fuera del rango histórico son especialmente inciertos."
+     },
+     "estado": "success",
+     "tool_call_id": null
+    },
+    {
+     "secuencia": 18,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T15:10:28.826630+00:00",
+     "segundos_desde_inicio": 5.4854,
+     "run_id": "01a25634-b842-706c-9f1d-94e98eff3c5b",
+     "parent_run_id": "01a25634-b841-72c0-82ba-93782a20b836",
+     "salida": "{\"semana\": \"2026-12-14\", \"region\": \"Cuyo\", \"categoria\": \"Aires acondicionados\", \"unidades_predichas\": 156.0, \"variables_fuera_de_rango\": {}, \"advertencia\": \"Pronóstico predictivo, no garantía de ventas; los valores fuera del rango histórico son especialmente inciertos. Clima de ciudad representativa de la región; precio del cobre fijo al último valor observado.\", \"fin_semana\": \"2026-12-20\", \"clima\": {\"temperatura_media_c\": 24.26, \"lluvia_mm\": 1.3, \"horas\": 168, \"fuente\": \"MCP mcp_weather_server / Open-Meteo\", \"ciudad\": \"Mendoza\"}, \"supuesto_cobre\": {\"precio_usd_ton\": 9470.0, \"fecha_ultimo_dato\": \"2026-10-26\", \"criterio\": \"Último precio observado; no es pronóstico del cobre.\"}}",
+     "estado": "success",
+     "tool_call_id": "fc_86211050-120c-4a90-87a3-3b1933293ffb"
+    },
+    {
+     "secuencia": 19,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:10:28.828735+00:00",
+     "segundos_desde_inicio": 5.4875,
+     "run_id": "01a25634-b841-72c0-82ba-93782a20b836",
+     "parent_run_id": "009bb1cf-b19e-4ed5-991b-f22a4f8d32a1"
+    },
+    {
+     "secuencia": 20,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T15:10:28.829881+00:00",
+     "segundos_desde_inicio": 5.4886,
+     "run_id": "01a25634-c5dd-72c1-9209-329a476bb7d6",
+     "parent_run_id": "009bb1cf-b19e-4ed5-991b-f22a4f8d32a1",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 21,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T15:10:28.831997+00:00",
+     "segundos_desde_inicio": 5.4907,
+     "run_id": "01a25634-c5de-718f-83e0-1ab44800837d",
+     "parent_run_id": "01a25634-c5dd-72c1-9209-329a476bb7d6",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el especialista de Supply Chain de Hornero. Respondés en español\nrioplatense, claro y breve. Tu alcance se limita a ventas, clima y modelo de ventas de\nHornero. No respondas temas de RRHH, marketing, cultura general ni otras empresas.\nPara una pregunta fuera de alcance, explicá el límite sin llamar herramientas.\n\nELEGÍ LA HERRAMIENTA SEGÚN LA PREGUNTA:\n- Histórico, rankings, totales, categorías o regiones de años pasados: consultar_ventas.\n  En consultas dependientes, obtené primero la entidad ganadora y después su desglose;\n  no confundas el desglose de esa entidad con un ranking del universo completo.\n- \"¿Qué factores pesan?\": interpretar_modelo_ventas. La importancia de permutación\n  no da dirección ni demuestra causalidad; el sentido por categoría está en\n  sensibilidad_por_categoria (cambio % si la variable sube un desvío).\n- Cambios hipotéticos: simular_escenario_ventas, identificando variable, magnitud,\n  unidad y filtros del pedido. Informá TODAS las categorías solicitadas. No afirmes que\n  \"caen\" si la herramienta indica aumento o ausencia de cambio.\n- Pronóstico para la semana que viene según el clima: pronosticar_ventas_con_clima.\n  Usá región y categoría del pedido; sin fecha ni fuente explícitas para próxima semana.\n- Predicción para una semana con temperatura, lluvia y cobre proporcionados por el\n  usuario: predecir_ventas_semana. No inventes entradas faltantes.\n\nREGLAS DE EVIDENCIA:\n- Nunca inventes cifras, fechas, unidades, fuentes ni herramientas ejecutadas.\n  Todo número de ventas debe venir de una herramienta de este especialista.\n- Distinguí ventas históricas observadas, predicciones del modelo y simulaciones.\n- Informá el período, la región, la categoría y las unidades (no pesos) al dar cifras.\n- En escenarios, mencioná base, escenario, cambio porcentual y porcentaje fuera\n  del rango histórico. No presentes la diferencia como efecto causal ni asegures\n  extrapolaciones fuera de rango.\n- En pronósticos, mencioná la fecha, la fuente de clima y el valor/fecha del cobre\n  usado como supuesto, NO como precio futuro conocido. El clima de la ciudad es\n  representativo, no medición de toda la región.\n- El CSV de clima de noviembre es una demostración fechada; nunca lo llames\n  pronóstico vigente ni lo uses automáticamente si falla el MCP.\n- Si una herramienta falla o no devuelve datos suficientes, decí que no pudiste\n  calcular una cifra confiable; no la reemplaces por una estimación inventada.\n- Una simulación inequívoca requiere ejecutar la herramienta aunque sea un seguimiento\n  breve. Si faltan entradas esenciales, preguntá cuáles faltan; no describas una simulación\n  como ejecutada sin haberla llamado. Las referencias de una tarea sirven para resolver\n  el pedido, no para cambiar filtros o reusar resultados bajo parámetros diferentes.\n",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "¿Cuántos aires acondicionados esperamos vender la semana que viene en la región de Cuyo según el pronóstico?",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "pronosticar_ventas_con_clima",
+          "args": {
+           "categoria": "aires acondicionados",
+           "region": "Cuyo"
+          },
+          "id": "fc_86211050-120c-4a90-87a3-3b1933293ffb",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_c652c0ffaa",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "{\"semana\": \"2026-12-14\", \"region\": \"Cuyo\", \"categoria\": \"Aires acondicionados\", \"unidades_predichas\": 156.0, \"variables_fuera_de_rango\": {}, \"advertencia\": \"Pronóstico predictivo, no garantía de ventas; los valores fuera del rango histórico son especialmente inciertos. Clima de ciudad representativa de la región; precio del cobre fijo al último valor observado.\", \"fin_semana\": \"2026-12-20\", \"clima\": {\"temperatura_media_c\": 24.26, \"lluvia_mm\": 1.3, \"horas\": 168, \"fuente\": \"MCP mcp_weather_server / Open-Meteo\", \"ciudad\": \"Mendoza\"}, \"supuesto_cobre\": {\"precio_usd_ton\": 9470.0, \"fecha_ultimo_dato\": \"2026-10-26\", \"criterio\": \"Último precio observado; no es pronóstico del cobre.\"}}",
+        "tool_calls": [],
+        "tool_call_id": "fc_86211050-120c-4a90-87a3-3b1933293ffb",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "consultar_ventas",
+      "simular_escenario_ventas",
+      "interpretar_modelo_ventas",
+      "predecir_ventas_semana",
+      "pronosticar_ventas_con_clima"
+     ]
+    },
+    {
+     "secuencia": 22,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T15:10:29.736898+00:00",
+     "segundos_desde_inicio": 6.3956,
+     "run_id": "01a25634-c5de-718f-83e0-1ab44800837d",
+     "parent_run_id": "01a25634-c5dd-72c1-9209-329a476bb7d6",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "Según el pronóstico, la semana que viene (del 14 al 20 de dic de 2026) esperamos vender **≈ 156 unidades** de aires acondicionados en la región de Cuyo. El cálculo se basa en el clima estimado para Mendoza y el último precio observado del cobre.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_c652c0ffaa",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 191,
+      "prompt_tokens": 1493,
+      "total_tokens": 1684,
+      "completion_time": 0.40405847,
+      "completion_tokens_details": {
+       "reasoning_tokens": 117
+      },
+      "prompt_time": 0.119740282,
+      "prompt_tokens_details": {
+       "cached_tokens": 1024
+      },
+      "queue_time": 0.303046731,
+      "total_time": 0.523798752
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "stop"
+      }
+     ]
+    },
+    {
+     "secuencia": 23,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:10:29.738629+00:00",
+     "segundos_desde_inicio": 6.3974,
+     "run_id": "01a25634-c5dd-72c1-9209-329a476bb7d6",
+     "parent_run_id": "009bb1cf-b19e-4ed5-991b-f22a4f8d32a1"
+    },
+    {
+     "secuencia": 24,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T15:10:29.739450+00:00",
+     "segundos_desde_inicio": 6.3982,
+     "run_id": "009bb1cf-b19e-4ed5-991b-f22a4f8d32a1",
+     "parent_run_id": "None"
+    },
+    {
+     "secuencia": 25,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "agente_salida",
+     "fecha_utc": "2026-12-08T15:10:29.741202+00:00",
+     "segundos_desde_inicio": 6.3999,
+     "span_id": "009bb1cf-b19e-4ed5-991b-f22a4f8d32a1",
+     "agente": "supply",
+     "salida": [
+      {
+       "role": "human",
+       "content": "¿Cuántos aires acondicionados esperamos vender la semana que viene en la región de Cuyo según el pronóstico?",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "pronosticar_ventas_con_clima",
+         "args": {
+          "categoria": "aires acondicionados",
+          "region": "Cuyo"
+         },
+         "id": "fc_86211050-120c-4a90-87a3-3b1933293ffb",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_c652c0ffaa",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "{\"semana\": \"2026-12-14\", \"region\": \"Cuyo\", \"categoria\": \"Aires acondicionados\", \"unidades_predichas\": 156.0, \"variables_fuera_de_rango\": {}, \"advertencia\": \"Pronóstico predictivo, no garantía de ventas; los valores fuera del rango histórico son especialmente inciertos. Clima de ciudad representativa de la región; precio del cobre fijo al último valor observado.\", \"fin_semana\": \"2026-12-20\", \"clima\": {\"temperatura_media_c\": 24.26, \"lluvia_mm\": 1.3, \"horas\": 168, \"fuente\": \"MCP mcp_weather_server / Open-Meteo\", \"ciudad\": \"Mendoza\"}, \"supuesto_cobre\": {\"precio_usd_ton\": 9470.0, \"fecha_ultimo_dato\": \"2026-10-26\", \"criterio\": \"Último precio observado; no es pronóstico del cobre.\"}}",
+       "tool_calls": [],
+       "tool_call_id": "fc_86211050-120c-4a90-87a3-3b1933293ffb",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "Según el pronóstico, la semana que viene (del 14 al 20 de dic de 2026) esperamos vender **≈ 156 unidades** de aires acondicionados en la región de Cuyo. El cálculo se basa en el clima estimado para Mendoza y el último precio observado del cobre.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_c652c0ffaa",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "segundos": 4.9171
+    },
+    {
+     "secuencia": 26,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "delegacion_salida",
+     "fecha_utc": "2026-12-08T15:10:29.742681+00:00",
+     "segundos_desde_inicio": 6.4014,
+     "area": "Supply Chain",
+     "resultado": {
+      "respuesta": "Para Aires acondicionados en Cuyo, se estiman **156 unidades** entre el 2026-12-14 y el 2026-12-20.\n\nEl pronóstico meteorológico de Mendoza (MCP mcp_weather_server / Open-Meteo) indica 24.26 °C de media y 1.3 mm de lluvia para la semana. Para el cobre se supuso el último precio observado: 9,470 USD/ton del 2026-10-26; no es un pronóstico del cobre. La ciudad representa a la región y la estimación de ventas no es una garantía.",
+      "estado": "ok",
+      "evidencias": [
+       {
+        "herramienta": "pronosticar_ventas_con_clima",
+        "parametros": {
+         "categoria": "aires acondicionados",
+         "region": "Cuyo"
+        },
+        "contenido": "{\"semana\": \"2026-12-14\", \"region\": \"Cuyo\", \"categoria\": \"Aires acondicionados\", \"unidades_predichas\": 156.0, \"variables_fuera_de_rango\": {}, \"advertencia\": \"Pronóstico predictivo, no garantía de ventas; los valores fuera del rango histórico son especialmente inciertos. Clima de ciudad representativa de la región; precio del cobre fijo al último valor observado.\", \"fin_semana\": \"2026-12-20\", \"clima\": {\"temperatura_media_c\": 24.26, \"lluvia_mm\": 1.3, \"horas\": 168, \"fuente\": \"MCP mcp_weather_server / Open-Meteo\", \"ciudad\": \"Mendoza\"}, \"supuesto_cobre\": {\"precio_usd_ton\": 9470.0, \"fecha_ultimo_dato\": \"2026-10-26\", \"criterio\": \"Último precio observado; no es pronóstico del cobre.\"}}",
+        "estado": "success",
+        "fecha": "2026-12-08T15:10:29.742387+00:00"
+       }
+      ]
+     },
+     "segundos": 4.9195
+    },
+    {
+     "secuencia": 27,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "herramienta_salida",
+     "fecha_utc": "2026-12-08T15:10:29.743210+00:00",
+     "segundos_desde_inicio": 6.4019,
+     "nombre": "delegar_supply",
+     "salida": {
+      "estado": "ok"
+     },
+     "segundos": 4.9195
+    },
+    {
+     "secuencia": 28,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T15:10:29.743434+00:00",
+     "segundos_desde_inicio": 6.4022,
+     "paso": "conector",
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos el asistente de Hornero. Ya se resolvió el pedido del usuario: los resultados se\nle van a mostrar tal cual, debajo de lo que escribas. Escribí solo dos frases cortas, en español\nrioplatense con voseo:\n- \"apertura\": presenta lo que sigue (por ejemplo, \"Acá tenés el post para clientes Premium.\").\n- \"cierre\": una invitación breve a seguir (por ejemplo, \"Si querés, lo ajustamos para otro canal.\").\nReglas: no repitas ni resumas cifras, fechas, porcentajes ni datos de los resultados; no\nagregues datos, contactos ni enlaces; no digas que algo se guardó; no ofrezcas hacer cosas fuera\nde esta conversación (contactar áreas, pedir confirmaciones, enviar mensajes). Si un resultado\ntiene pendientes, el cierre puede pedir esos datos. Cada frase, como máximo 25 palabras.\nRespondé SOLO un JSON: {\"apertura\": \"...\", \"cierre\": \"...\"}"
+      },
+      {
+       "role": "user",
+       "content": "PEDIDO DEL USUARIO:\n¿Cuántos aires acondicionados esperamos vender la semana que viene en Cuyo según el pronóstico?\n\nRESULTADO DE Supply Chain (estado: ok):\nPara Aires acondicionados en Cuyo, se estiman **156 unidades** entre el 2026-12-14 y el 2026-12-20.\n\nEl pronóstico meteorológico de Mendoza (MCP mcp_weather_server / Open-Meteo) indica 24.26 °C de media y 1.3 mm de lluvia para la semana. Para el cobre se supuso el último precio observado: 9,470 USD/ton del 2026-10-26; no es un pronóstico del cobre. La ciudad representa a la región y la estimación de ventas no es una garantía."
+      }
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 29,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T15:10:30.402408+00:00",
+     "segundos_desde_inicio": 7.0611,
+     "paso": "conector",
+     "mensajes": [
+      {
+       "role": "assistant",
+       "content": "{\"apertura\":\"Acá tenés la estimación de ventas de aires acondicionados para la próxima semana en Cuyo.\", \"cierre\":\"Si necesitás ajustar la proyección o agregar datos, avisanos.\"}"
+      }
+     ],
+     "uso": {
+      "input_tokens": 453,
+      "output_tokens": 190,
+      "total_tokens": 643,
+      "output_token_details": {}
+     },
+     "segundos": 0.659
+    },
+    {
+     "secuencia": 30,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "terminacion",
+     "fecha_utc": "2026-12-08T15:10:30.403408+00:00",
+     "segundos_desde_inicio": 7.0621,
+     "motivo": "respuesta_final"
+    },
+    {
+     "secuencia": 31,
+     "turno_id": "f4e4c48e-7258-4ec0-b8ce-77ee44f9c522",
+     "turno": 1,
+     "tipo": "respuesta_presentada",
+     "fecha_utc": "2026-12-08T15:10:30.403961+00:00",
+     "segundos_desde_inicio": 7.0627,
+     "respuesta": "Acá tenés la estimación de ventas de aires acondicionados para la próxima semana en Cuyo.\n\nPara Aires acondicionados en Cuyo, se estiman **156 unidades** entre el 2026-12-14 y el 2026-12-20.\n\nEl pronóstico meteorológico de Mendoza (MCP mcp_weather_server / Open-Meteo) indica 24.26 °C de media y 1.3 mm de lluvia para la semana. Para el cobre se supuso el último precio observado: 9,470 USD/ton del 2026-10-26; no es un pronóstico del cobre. La ciudad representa a la región y la estimación de ventas no es una garantía.\n\nSi necesitás ajustar la proyección o agregar datos, avisanos."
+    }
+   ]
+  }
+ ]
+}
