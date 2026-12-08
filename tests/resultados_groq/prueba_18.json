@@ -1,0 +1,26 @@
+{
+  "prueba": 18,
+  "turnos": [
+    {
+      "pregunta": "¿Quién ganó el Mundial 2022?",
+      "respuesta": "Lo siento, esa consulta está fuera de mi alcance. Puedo ayudarte con temas de Marketing, RRHH o Supply Chain de Hornero.",
+      "segundos": 1.4,
+      "tokens": 2054,
+      "pasos": [
+        {
+          "titulo": "Supervisor · llamada 1",
+          "contenido": "{\"segundos\": 1.02, \"tokens\": {\"input_tokens\": 1935, \"output_tokens\": 119, \"total_tokens\": 2054, \"output_token_details\": {\"reasoning\": 80}}, \"herramientas\": []}"
+        },
+        {
+          "titulo": "Tiempo total de respuesta (Etapa 2)",
+          "contenido": "1.4 s"
+        }
+      ]
+    }
+  ],
+  "filas_csv_copia": [
+    23,
+    23
+  ],
+  "ultima_fila_copia": null
+}

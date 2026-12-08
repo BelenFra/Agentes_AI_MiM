@@ -135,6 +135,11 @@ Unificar el jueves 3 o el viernes 4 de diciembre, no el domingo: después hay qu
   `tests/test_contratos_locales.py` ahora copia también las constantes de `etapa1/agentes.py`
   (PROMOCION, TIPO_PROMO...) y las funciones nuevas de legales; el verificador LLM se apaga ahí.
   El test de la app de la etapa 1 simula `etapa1.resolvedor.resolver_turno`.
+- **Para Sofi, cambios de Belén en `etapa2/supply_chain/` (2026-12-07):** en la consulta 7 de la
+  consigna el LLM escribió la categoría distinto y el `ValueError` cortó al agente de Supply.
+  Se agregó `normalizar(valor, columna)` en `escenarios.py` (mayúsculas, tildes, singular) y
+  `pronosticar_ventas_con_clima` y `simular_escenario_ventas` devuelven `{"error": ...}` al LLM
+  en vez de lanzar. Ver `DECISIONES.md`, consultas de prueba de la etapa 2.
 - **Para Sofi, cambios de Belén en archivos compartidos (2026-12-06):**
   - `common/config.py`: `max_retries` vuelve de 1 a 5. Con 1, la librería no esperaba ante el
     429 por tokens por minuto, y las consultas de la etapa 1 (5 a 7 llamadas seguidas) cortaban
@@ -143,6 +148,19 @@ Unificar el jueves 3 o el viernes 4 de diciembre, no el domingo: después hay qu
     para el especialista, escrita como un pedido, y nunca la pieza. En una prueba, el resolvedor
     devolvió la pieza entera con un 15% inventado; tu control la rechazó, pero el seguimiento
     fallaba. Con la aclaración, la misma prueba devolvió un pedido.
+- **Unificación acordada, a hacer después (Belén, 2026-12-07):**
+  - Mover `etapa2/rrhh/sql_utils.py` y `ml_utils.py` a `common/` y cambiar los imports en el
+    mismo cambio: RRHH (`tools.py`, `entrenar_attrition.py`, `validar_attrition.py`), Supply
+    (`tools.py`, `escenarios.py`, `entrenar_ventas.py`; avisar a Sofi) y `tests/test_rrhh.py`.
+    Alternativa sin cortar a Sofi: dejar en `etapa2/rrhh/` un reexport de una línea
+    (`from common.sql_utils import *`) hasta que ella cambie sus imports.
+    No hace falta reentrenar: ningún `.joblib` referencia `ml_utils` (verificado el 2026-12-07).
+  - Unificar `invocar` en `common/agent_utils.py`: hoy hay tres versiones (`etapa1/agentes.py`,
+    `etapa2/rrhh/tools.py` con 2 intentos y `_invocar` en `etapa2/supply_chain/agentes.py`).
+  - Correr `pytest tests/` después del cambio.
+- **Zip de entrega:** la consigna nombra solo `etapa1/`, `etapa2/`, el CSV y el PDF, pero las dos
+  etapas importan `common/` y leen `datos/`. Decisión: incluir `common/` y `datos/` en el zip y
+  aclararlo en el informe (descartado: meter `common/` dentro de `etapa1/`, cambia todos los imports).
 - _(anotar acá cualquier otra función que aparezca repetida)_
 
 ## Cómo trabajamos con git

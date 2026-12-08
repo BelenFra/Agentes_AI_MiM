@@ -1,0 +1,54 @@
+{
+  "prueba": 14,
+  "turnos": [
+    {
+      "pregunta": "¿Qué factores explican más las renuncias? ¿Cuántos empleados en riesgo dejarían de estarlo si acercamos los sueldos 10 puntos al mercado?",
+      "respuesta": "Los factores que más explican las renuncias, según el modelo de RR HH, son:\n\n1. **Sueldo respecto al mercado** (importancia 0,065). Un sueldo más bajo aumenta la probabilidad de renuncia; subirlo 12,1 puntos porcentuales reduce la chance de renunciar a 0,57 veces su valor original.  \n2. **Satisfacción con el clima** (importancia 0,060). Cada aumento de 0,8 puntos en la escala de 1 a 5 disminuye la probabilidad a 0,55.  \n3. **Meses sin aumento** (importancia 0,038). Cada 10,7 meses sin incremento eleva la probabilidad de renuncia a 1,71.  \n4. **Horas extra mensuales** (importancia 0,023). Cada 8,4 horas extra eleva la probabilidad a 1,53.  \n5. **Antigüedad** (importancia 0,015). Cada 3 años de permanencia reducen la probabilidad a 0,77.\n\nAl simular un ajuste de **+10 puntos porcentuales** en el sueldo respecto al mercado para los 1 434 empleados activos (784 cambian de valor), el modelo estima:\n\n* Empleados en riesgo (probabilidad ≥ 60 %) pasan de **57 a 29**, es decir, **28 empleados dejan de estar en riesgo** y ninguno nuevo entra en riesgo.  \n* La probabilidad media de renuncia baja del **21,3 % al 18,4 %**.  \n* Las renuncias esperadas entre los activos disminuyen de **305 a 264**.\n\nEstos números son estimaciones basadas en la asociación observada en los datos históricos; no garantizan que el ajuste cause exactamente esos resultados, pero indican que acercar los sueldos al mercado tendría un impacto significativo en la reducción del riesgo de renuncia.",
+      "segundos": 78.4,
+      "tokens": 13593,
+      "pasos": [
+        {
+          "titulo": "Supervisor · llamada 1",
+          "contenido": "{\"segundos\": 10.9, \"tokens\": {\"input_tokens\": 1914, \"output_tokens\": 248, \"total_tokens\": 2162, \"output_token_details\": {\"reasoning\": 184}}, \"herramientas\": [\"delegar_rrhh\"]}"
+        },
+        {
+          "titulo": "Delegado a RRHH · t1",
+          "contenido": "¿Qué factores explican más las renuncias? ¿Cuántos empleados en riesgo dejarían de estarlo si acercamos los sueldos 10 puntos al mercado?"
+        },
+        {
+          "titulo": "Contexto de la tarea",
+          "contenido": "{\"condiciones\": {}, \"dependencias\": [], \"guardar_autorizado\": false, \"solo_guardar\": false}"
+        },
+        {
+          "titulo": "Tool llamada: factores_de_renuncia",
+          "contenido": "{\"call_id\": \"fc_1f544003-e14e-4348-bc35-f62df0fc990c\", \"argumentos\": {\"variable\": \"todas\"}, \"estado\": \"success\", \"resultado\": \"Modelo: regresión logística, AUC 0.814 en datos de prueba. Factores de mayor a menor peso, de 13 variables (importancia = cuánto empeora el AUC del modelo si esa variable se mezcla al azar; menos de 0.005 es un peso bajo: casi no suma una vez que el modelo tiene las demás variables, aunque por sí sola pueda mostrar diferencias):\\n1. sueldo contra el mercado (importancia 0.065): más alto -> MENOS renuncias; subirla 12.1 puntos porcentuales contra el mercado multiplica las chances de renunciar por 0.57.\\n2. satisfacción con el clima (importancia 0.060): más alto -> MENOS renuncias; subirla 0.8 puntos (escala 1 a 5) multiplica las chances de renunciar por 0.55.\\n3. meses sin aumento (importancia 0.038): más alto -> MÁS renuncias; subirla 10.7 meses multiplica las chances de renunciar por 1.71.\\n4. horas extra por mes (importancia 0.023): más alto -> MÁS renuncias; subirla 8.4 horas por mes multiplica las chances de renunciar por 1.53.\\n5. antigüedad (importancia 0.015): más alto -> MENOS renuncias; subirla 3.0 años multiplica las chances de renunciar por 0.77.\\n6. capacitaciones en el último año (importancia 0.014): más alto -> MENOS renuncias; subirla 1.2 capacitaciones por año multiplica las chances de renunciar por 0.74.\\n7. distancia al trabajo (importancia 0.006): más alto -> MÁS renuncias; subirla 8.6 km multiplica las chances de renunciar por 1.21.\\n8. área (importancia 0.004, peso bajo): más riesgo en Atención al cliente, menos en Logística.\\n9. última evaluación (importancia 0.003, peso bajo): más alto -> MENOS renuncias; subirla 0.7 puntos (escala 1 a 5) multiplica las chances de renunciar por 0.87.\\n10. nivel (importancia 0.001, peso bajo): más riesgo en Líder, menos en Junior.\\n11. modalidad (importancia 0.000, peso bajo): más riesgo en presencial, menos en remoto.\\n12. sueldo bruto (importancia 0.000, peso bajo): más alto -> MÁS renuncias; subirla 606525.7 pesos multiplica las chances de renunciar por 1.02.\\n13. centro (importancia -0.002, peso bajo): más riesgo en CD Tucumán, menos en Oficina Central CABA.\"}"
+        },
+        {
+          "titulo": "Tool llamada: simular_escenario",
+          "contenido": "{\"call_id\": \"fc_af7ada04-aefb-43ef-92e5-fa9b4246fe7a\", \"argumentos\": {\"cambio\": 10, \"tipo\": \"puntos\", \"variable\": \"sueldo_vs_mercado_pct\"}, \"estado\": \"success\", \"resultado\": \"Escenario: sueldo contra el mercado +10 puntos porcentuales contra el mercado, aplicado a 1434 empleados activos (784 cambian de valor).\\nSe acerca el sueldo al mercado sin superarlo: nadie pasa de 0 y quien ya cobraba por encima del mercado no cambia.\\nEmpleados en riesgo (probabilidad >= 60%): 57 antes -> 29 después.\\n- Dejan de estar en riesgo: 28\\n- Pasan a estar en riesgo: 0\\nProbabilidad media de renuncia de los activos: 21.3% -> 18.4%.\\nRenuncias esperadas entre los activos (suma de probabilidades): 305 -> 264.\\nEs una estimación del modelo: muestra asociación en los datos históricos, no garantiza que el cambio cause ese efecto.\"}"
+        },
+        {
+          "titulo": "Tiempo de respuesta (agente de RRHH)",
+          "contenido": "44.0 s"
+        },
+        {
+          "titulo": "Tiempo de delegación",
+          "contenido": "45.2 s"
+        },
+        {
+          "titulo": "Supervisor · llamada 2",
+          "contenido": "{\"segundos\": 21.54, \"tokens\": {\"input_tokens\": 2599, \"output_tokens\": 477, \"total_tokens\": 3076, \"input_token_details\": {\"cache_read\": 1792}, \"output_token_details\": {\"reasoning\": 47}}, \"herramientas\": []}"
+        },
+        {
+          "titulo": "Tiempo total de respuesta (Etapa 2)",
+          "contenido": "78.3 s"
+        }
+      ]
+    }
+  ],
+  "filas_csv_copia": [
+    23,
+    23
+  ],
+  "ultima_fila_copia": null
+}

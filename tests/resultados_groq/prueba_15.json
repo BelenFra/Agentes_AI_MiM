@@ -1,0 +1,50 @@
+{
+  "prueba": 15,
+  "turnos": [
+    {
+      "pregunta": "¿Qué categoría vendió más unidades en 2025 y en qué región?",
+      "respuesta": "En 2025 la categoría que más unidades vendió fue **Electro**, con 179 728 unidades a nivel nacional. La mayor concentración de esas ventas se dio en la región **AMBA**, donde se comercializaron 74 894 unidades.",
+      "segundos": 67.4,
+      "tokens": 11360,
+      "pasos": [
+        {
+          "titulo": "Supervisor · llamada 1",
+          "contenido": "{\"segundos\": 1.08, \"tokens\": {\"input_tokens\": 1894, \"output_tokens\": 148, \"total_tokens\": 2042, \"output_token_details\": {\"reasoning\": 105}}, \"herramientas\": [\"delegar_supply\"]}"
+        },
+        {
+          "titulo": "Delegado a Supply Chain · t1",
+          "contenido": "¿Qué categoría vendió más unidades en 2025 y en qué región?"
+        },
+        {
+          "titulo": "Contexto de la tarea",
+          "contenido": "{\"condiciones\": {}, \"dependencias\": [], \"guardar_autorizado\": false, \"solo_guardar\": false}"
+        },
+        {
+          "titulo": "Tool llamada: consultar_ventas",
+          "contenido": "{\"call_id\": \"fc_d6ddf6ce-609e-431f-9c6f-c847a26c7cd6\", \"argumentos\": {\"pregunta\": \"¿Cuál categoría tuvo la mayor cantidad de unidades vendidas en 2025 y en qué región?\"}, \"estado\": \"success\", \"resultado\": \"En 2025 la categoría con mayor cantidad de unidades vendidas fue **Electro**, con 179 728 unidades vendidas en todo el país.  \\nLa región donde esa categoría vendió más unidades fue **AMBA**, con 74 894 unidades.\\n\\n**SQL:**\\n```sql\\nSELECT categoria, SUM(unidades_vendidas) AS total_unidades\\nFROM ventas\\nWHERE semana >= '2025-01-01' AND semana < '2026-01-01'\\nGROUP BY categoria\\nORDER BY total_unidades DESC\\nLIMIT 1;\\n```\\n\\n```sql\\nSELECT region, SUM(unidades_vendidas) AS total_unidades\\nFROM ventas\\nWHERE semana >= '2025-01-01' AND semana < '2026-01-01'\\n  AND categoria = 'Electro'\\nGROUP BY region\\nORDER BY total_unidades DESC\\nLIMIT 1;\\n```\"}"
+        },
+        {
+          "titulo": "Tiempo de respuesta (agente de Supply)",
+          "contenido": "47.8 s"
+        },
+        {
+          "titulo": "Tiempo de delegación",
+          "contenido": "49.7 s"
+        },
+        {
+          "titulo": "Supervisor · llamada 2",
+          "contenido": "{\"segundos\": 16.06, \"tokens\": {\"input_tokens\": 2124, \"output_tokens\": 135, \"total_tokens\": 2259, \"output_token_details\": {\"reasoning\": 74}}, \"herramientas\": []}"
+        },
+        {
+          "titulo": "Tiempo total de respuesta (Etapa 2)",
+          "contenido": "67.4 s"
+        }
+      ]
+    }
+  ],
+  "filas_csv_copia": [
+    23,
+    23
+  ],
+  "ultima_fila_copia": null
+}

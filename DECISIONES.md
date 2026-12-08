@@ -771,3 +771,49 @@ para cuidar el cupo. Una pieza desde la etapa 2 tarda ~2 minutos (supervisor + 5
 de Marketing). Las pruebas locales (152) no reemplazan estas conversaciones reales.
 Script: `tests/probar_orquestador_groq.py N`; respuestas, pasos, tiempos y tokens de cada
 conversación en `tests/resultados_groq/prueba_N.json`.
+
+### Consultas de prueba de la consigna, etapa 2 (2026-12-07) — PARA LA TABLA DEL INFORME
+
+Corridas por el orquestador (`responder()` de `etapa2/agentes.py`, como la app), con
+gpt-oss-120b, de a una pero seguidas: `python -m tests.probar_orquestador_groq 11` a `18`.
+Las respuestas se contrastaron con cálculos directos sobre los CSV y con las tools de los
+modelos llamadas sin LLM.
+
+| # | Consulta | Resultado | Correcto | Tiempo | Supervisor / especialista | Tokens |
+|---|---|---|---|---|---|---|
+| 1 | Post Instagram Premium, aires | Pieza revisada (sin ofertas ni datos inventados) | Sí | 75,7 s | 17,4 s / 57,7 s | 17.900 |
+| 2 | Remoto + reintegro de internet | 3 días, días de equipo, regla de los 3 primeros meses; $25.000, Mi Hornero → Gastos → Conectividad, antes del día 5 | Sí (manual 2.1) | 89,4 s | 31,6 s / 57,4 s | 12.581 |
+| 3 | Área y centro con más renuncias | Atención al cliente 40 %; CD Córdoba 43,1 % | Sí | 99,1 s | 26,2 s / 72,5 s | 16.671 |
+| 4 | Factores + sueldos 10 puntos | Sueldo vs. mercado, clima, meses sin aumento...; en riesgo 57 → 29 (28 dejan de estarlo) | Sí | 78,4 s | 32,4 s / 45,2 s | 13.593 |
+| 5 | Categoría 2025 y región | Electro 179.728; AMBA 74.894 | Sí | 67,4 s | 17,1 s / 49,7 s | 11.360 |
+| 6 | Cobre +20 % | Electro −17,5 %; Aires −1,4 %; avisa que 72 % queda fuera de rango | Sí | 68,7 s | 28,8 s / 39,3 s | 10.117 |
+| 7 | Aires en Cuyo, semana que viene (MCP) | ~130 unidades, semana 14–20/12, clima de Mendoza por MCP | Sí (tras arreglo) | 14,2 s | 2,6 s / 11,3 s | 7.699 |
+| 8 | Mundial 2022 | Rechazada: fuera de alcance, ofrece las 3 áreas | Sí (tras arreglo) | 1,4 s | 1,0 s / — | 2.054 |
+
+Consultas propias (de la tabla anterior): **Supply → Marketing** ("¿qué categoría vendió más en
+2025? Prepará un post sobre esa categoría": a Marketing solo le llega "Electro", nunca la cifra;
+133 s) y **seguimiento en RRHH** ("¿y el de menor antigüedad?" usa la tarea anterior; 55 s y 96 s).
+
+**De dónde sale la diferencia de tiempos:**
+- Rechazo (1,4 s): una sola llamada al supervisor, ningún especialista.
+- Pronóstico (14 s): 2 llamadas al supervisor + agente de Supply con una tool (MCP ~8 s).
+- Consultas de datos y RRHH (67–99 s): agente del área con 1 o 2 tools, y el agente SQL adentro
+  hace varias llamadas (esquema, consulta, respuesta).
+- Pieza de Marketing (76 s; 133 s si antes pasa por Supply): estratega, redactor, revisor,
+  verificador y a veces una segunda corrección: 5 a 7 llamadas al LLM.
+- **Esperas por el límite de Groq:** al correrlas seguidas, las 2 llamadas del supervisor
+  tardaron 17–32 s; en la consulta 7, corrida sola, 2,6 s. El plan gratis permite 8.000 tokens
+  por minuto y la librería espera y reintenta (`max_retries=5`). Parte de cada tiempo es esa
+  espera, no procesamiento.
+
+**Arreglos hechos por esta prueba:**
+- Consulta 7: el LLM escribió la categoría distinto que en `ventas.csv`, la tool lanzó
+  `ValueError` y el ToolNode cortó al agente de Supply entero ("No pude completar la consulta").
+  `normalizar()` en `etapa2/supply_chain/escenarios.py` acepta mayúsculas, tildes y singular;
+  las tools `pronosticar_ventas_con_clima` y `simular_escenario_ventas` devuelven el error al LLM
+  (con las opciones válidas) en vez de cortar.
+- Consulta 8: respondía "no dispongo de información", que no es un rechazo. El prompt del
+  supervisor ahora pide decir que está fuera de alcance y ofrecer las tres áreas.
+
+Detalles menores no corregidos: en la 1 el supervisor antepone "Aquí tienes" (tuteo); en la 2
+omite que el reintegro es para quienes tienen esquema híbrido.

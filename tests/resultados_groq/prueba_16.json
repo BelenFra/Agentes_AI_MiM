@@ -1,0 +1,54 @@
+{
+  "prueba": 16,
+  "turnos": [
+    {
+      "pregunta": "Si el precio del cobre sube 20%, ¿cuánto caerían las ventas de Electro y de Aires acondicionados?",
+      "respuesta": "Con una subida del 20 % del precio del cobre, el modelo de Supply Chain estima que las ventas de la categoría **Electro** bajarían alrededor de 25 300 unidades, lo que representa una caída del ≈ 17,5 % respecto a la predicción base. En **Aires acondicionados** la caída sería mucho menor: unos 342 unidades menos, equivalente a ≈ 1,4 % de disminución.\n\nEstos valores provienen de una simulación que mantiene constantes el clima, la región y el resto de variables, por lo que deben tomarse como una referencia indicativa y no como un efecto causal definitivo. Tené en cuenta que la mayor parte de la extrapolación (más del 70 % de los datos) está fuera del rango histórico, lo que añade incertidumbre al pronóstico.",
+      "segundos": 68.7,
+      "tokens": 10117,
+      "pasos": [
+        {
+          "titulo": "Supervisor · llamada 1",
+          "contenido": "{\"segundos\": 8.46, \"tokens\": {\"input_tokens\": 1904, \"output_tokens\": 175, \"total_tokens\": 2079, \"output_token_details\": {\"reasoning\": 115}}, \"herramientas\": [\"delegar_supply\"]}"
+        },
+        {
+          "titulo": "Delegado a Supply Chain · t1",
+          "contenido": "Si el precio del cobre sube 20%, ¿cuánto caerían las ventas de Electro y de Aires acondicionados?"
+        },
+        {
+          "titulo": "Contexto de la tarea",
+          "contenido": "{\"condiciones\": {}, \"dependencias\": [], \"guardar_autorizado\": false, \"solo_guardar\": false}"
+        },
+        {
+          "titulo": "Tool llamada: simular_escenario_ventas",
+          "contenido": "{\"call_id\": \"fc_bbcc68a2-09ac-4649-9de6-4c8e015dcd2f\", \"argumentos\": {\"cambio\": 20, \"categoria\": \"Electro\", \"region\": null, \"tipo\": \"porcentaje\", \"variable\": \"precio_cobre_usd_ton\"}, \"estado\": \"success\", \"resultado\": \"{\\\"periodo\\\": \\\"2026-01-05 a 2026-10-26\\\", \\\"semanas\\\": 43, \\\"filas\\\": 258, \\\"variable\\\": \\\"precio_cobre_usd_ton\\\", \\\"cambio\\\": 20.0, \\\"tipo\\\": \\\"porcentaje\\\", \\\"rango_historico\\\": [7925.0, 11160.0], \\\"filas_fuera_de_rango\\\": 186, \\\"porcentaje_fuera_de_rango\\\": 72.1, \\\"categorias\\\": {\\\"Electro\\\": {\\\"unidades_base\\\": 144465.9, \\\"unidades_escenario\\\": 119172.0, \\\"diferencia_unidades\\\": -25293.9, \\\"cambio_pct\\\": -17.51}}, \\\"advertencia\\\": \\\"Comparación de predicciones, no efecto causal. Si hay valores fuera del rango histórico, la extrapolación es incierta.\\\"}\"}"
+        },
+        {
+          "titulo": "Tool llamada: simular_escenario_ventas",
+          "contenido": "{\"call_id\": \"fc_f597535d-0592-4df8-855f-92dbdc8ef4ca\", \"argumentos\": {\"cambio\": 20, \"categoria\": \"Aires acondicionados\", \"region\": null, \"tipo\": \"porcentaje\", \"variable\": \"precio_cobre_usd_ton\"}, \"estado\": \"success\", \"resultado\": \"{\\\"periodo\\\": \\\"2026-01-05 a 2026-10-26\\\", \\\"semanas\\\": 43, \\\"filas\\\": 258, \\\"variable\\\": \\\"precio_cobre_usd_ton\\\", \\\"cambio\\\": 20.0, \\\"tipo\\\": \\\"porcentaje\\\", \\\"rango_historico\\\": [7925.0, 11160.0], \\\"filas_fuera_de_rango\\\": 186, \\\"porcentaje_fuera_de_rango\\\": 72.1, \\\"categorias\\\": {\\\"Aires acondicionados\\\": {\\\"unidades_base\\\": 23725.8, \\\"unidades_escenario\\\": 23384.2, \\\"diferencia_unidades\\\": -341.6, \\\"cambio_pct\\\": -1.44}}, \\\"advertencia\\\": \\\"Comparación de predicciones, no efecto causal. Si hay valores fuera del rango histórico, la extrapolación es incierta.\\\"}\"}"
+        },
+        {
+          "titulo": "Tiempo de respuesta (agente de Supply)",
+          "contenido": "35.6 s"
+        },
+        {
+          "titulo": "Tiempo de delegación",
+          "contenido": "39.3 s"
+        },
+        {
+          "titulo": "Supervisor · llamada 2",
+          "contenido": "{\"segundos\": 20.36, \"tokens\": {\"input_tokens\": 2389, \"output_tokens\": 222, \"total_tokens\": 2611, \"output_token_details\": {\"reasoning\": 37}}, \"herramientas\": []}"
+        },
+        {
+          "titulo": "Tiempo total de respuesta (Etapa 2)",
+          "contenido": "68.7 s"
+        }
+      ]
+    }
+  ],
+  "filas_csv_copia": [
+    23,
+    23
+  ],
+  "ultima_fila_copia": null
+}

@@ -1,0 +1,54 @@
+{
+  "prueba": 13,
+  "turnos": [
+    {
+      "pregunta": "¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?",
+      "respuesta": "El área con la mayor tasa de renuncia es **Atención al cliente**, con un **40 %** de renuncias (310 empleados en ese grupo).\n\nEn cuanto a los centros, el que registra la mayor tasa es **CD Córdoba**, con un **43,1 %** de renuncias (290 empleados).",
+      "segundos": 99.1,
+      "tokens": 16671,
+      "pasos": [
+        {
+          "titulo": "Supervisor · llamada 1",
+          "contenido": "{\"segundos\": 9.36, \"tokens\": {\"input_tokens\": 1894, \"output_tokens\": 129, \"total_tokens\": 2023, \"input_token_details\": {\"cache_read\": 1792}, \"output_token_details\": {\"reasoning\": 85}}, \"herramientas\": [\"delegar_rrhh\"]}"
+        },
+        {
+          "titulo": "Delegado a RRHH · t1",
+          "contenido": "¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?"
+        },
+        {
+          "titulo": "Contexto de la tarea",
+          "contenido": "{\"condiciones\": {}, \"dependencias\": [], \"guardar_autorizado\": false, \"solo_guardar\": false}"
+        },
+        {
+          "titulo": "Tool llamada: consultar_empleados",
+          "contenido": "{\"call_id\": \"fc_fd529793-5ad9-4616-9339-159cf8805514\", \"argumentos\": {\"pregunta\": \"¿Qué área tiene la mayor tasa de renuncia?\"}, \"estado\": \"success\", \"resultado\": \"El área con la mayor tasa de renuncia es **Atención al cliente**, con una tasa del **40 %** y un total de **310 empleados** en ese grupo.\\n\\n**SQL:**\\n```sql\\nSELECT area,\\n       COUNT(*) AS total_empleados,\\n       ROUND(AVG(renuncio) * 100, 1) AS tasa_renuncia\\nFROM empleados\\nGROUP BY area\\nORDER BY tasa_renuncia DESC\\nLIMIT 1;\\n```\"}"
+        },
+        {
+          "titulo": "Tool llamada: consultar_empleados",
+          "contenido": "{\"call_id\": \"fc_f01f5e7d-849d-4b26-9cd5-708ddd6a7ae0\", \"argumentos\": {\"pregunta\": \"¿Qué centro tiene la mayor tasa de renuncia?\"}, \"estado\": \"success\", \"resultado\": \"El centro con la mayor tasa de renuncia es **CD Córdoba**, con una tasa del **43.1 %** y **290 empleados** en total.\\n\\nSQL:\\n```sql\\nSELECT centro,\\n       ROUND(AVG(renuncio) * 100, 1) AS tasa_renuncia,\\n       COUNT(*) AS total_empleados\\nFROM empleados\\nGROUP BY centro\\nORDER BY tasa_renuncia DESC\\nLIMIT 1;\\n```\"}"
+        },
+        {
+          "titulo": "Tiempo de respuesta (agente de RRHH)",
+          "contenido": "69.7 s"
+        },
+        {
+          "titulo": "Tiempo de delegación",
+          "contenido": "72.5 s"
+        },
+        {
+          "titulo": "Supervisor · llamada 2",
+          "contenido": "{\"segundos\": 16.85, \"tokens\": {\"input_tokens\": 2196, \"output_tokens\": 116, \"total_tokens\": 2312, \"output_token_details\": {\"reasoning\": 37}}, \"herramientas\": []}"
+        },
+        {
+          "titulo": "Tiempo total de respuesta (Etapa 2)",
+          "contenido": "99.1 s"
+        }
+      ]
+    }
+  ],
+  "filas_csv_copia": [
+    23,
+    23
+  ],
+  "ultima_fila_copia": null
+}

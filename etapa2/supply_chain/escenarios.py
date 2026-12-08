@@ -27,17 +27,36 @@ def _historico():
     return pd.read_csv(RUTA_VENTAS, parse_dates=["semana"])
 
 
+def _clave(texto) -> str:
+    """Minúsculas y sin tildes, para comparar nombres escritos por el LLM."""
+    import unicodedata
+    texto = unicodedata.normalize("NFKD", str(texto).strip().casefold())
+    return "".join(c for c in texto if not unicodedata.combining(c))
+
+
+def normalizar(valor: str, columna: str) -> str:
+    """Devuelve el nombre exacto de la categoría o región como figura en ventas.csv.
+
+    Prueba del 2026-12-07 (consulta 7 de la consigna): el LLM pasó la categoría con otra
+    escritura, predecir_ventas_semana la rechazó y la excepción cortó al agente entero.
+    Acepta mayúsculas, tildes y singular/plural ("aire acondicionado"); si no la reconoce,
+    el error lista las opciones válidas para que el LLM corrija."""
+    opciones = sorted(_historico()[columna].unique())
+    buscado = _clave(valor)
+    for opcion in opciones:
+        clave = _clave(opcion)
+        if buscado in (clave, clave.rstrip("s")) or buscado.replace("aire ", "aires ") + "s" == clave:
+            return opcion
+    raise ValueError(f"{columna} desconocida: {valor}. Opciones válidas: {opciones}")
+
+
 def _filtrar_2026(categoria=None, region=None):
     datos = _historico()
     datos = datos.loc[datos["semana"].dt.year == 2026]
     if categoria is not None:
-        if categoria not in _historico()["categoria"].unique():
-            raise ValueError(f"Categoría desconocida: {categoria}")
-        datos = datos.loc[datos["categoria"] == categoria]
+        datos = datos.loc[datos["categoria"] == normalizar(categoria, "categoria")]
     if region is not None:
-        if region not in _historico()["region"].unique():
-            raise ValueError(f"Región desconocida: {region}")
-        datos = datos.loc[datos["region"] == region]
+        datos = datos.loc[datos["region"] == normalizar(region, "region")]
     if datos.empty:
         raise ValueError("No hay semanas de 2026 para ese filtro")
     return datos.copy()
@@ -94,7 +113,11 @@ def simular_escenario_ventas(variable: str, cambio: float, tipo: str = "porcenta
     sobre semanas observadas de 2026. cambio=20, tipo='porcentaje' significa +20%.
     Devuelve unidades predichas base y escenario por categoría, diferencia y aviso
     de extrapolación. categoria y region son filtros opcionales."""
-    return simular(variable, cambio, tipo, categoria, region)
+    try:
+        return simular(variable, cambio, tipo, categoria, region)
+    except ValueError as error:
+        # Vuelve al LLM para que corrija, en vez de cortar al agente (ver normalizar()).
+        return {"error": str(error)}
 
 
 @tool
@@ -107,8 +130,7 @@ def predecir_ventas_semana(semana: str, region: str, categoria: str,
     if fecha.weekday() != 0:
         raise ValueError("semana debe ser lunes")
     historico = _historico()
-    if region not in historico["region"].unique() or categoria not in historico["categoria"].unique():
-        raise ValueError("Categoría o región desconocida")
+    region, categoria = normalizar(region, "region"), normalizar(categoria, "categoria")
     if lluvia_mm < 0 or precio_cobre_usd_ton < 0:
         raise ValueError("Lluvia y precio del cobre no pueden ser negativos")
     fila = pd.DataFrame([dict(semana=fecha, region=region, categoria=categoria,

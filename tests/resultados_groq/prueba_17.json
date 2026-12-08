@@ -1,0 +1,50 @@
+{
+  "prueba": 17,
+  "turnos": [
+    {
+      "pregunta": "¿Cuántos aires acondicionados esperamos vender la semana que viene en Cuyo según el pronóstico?",
+      "respuesta": "Según el pronóstico, la semana que viene (del 14 al 20 de dic de 2026) esperamos vender **aproximadamente 130 aires acondicionados** en la región de Cuyo. Es una estimación basada en el modelo de ventas y el clima previsto, por lo que puede variar según la demanda real.",
+      "segundos": 14.2,
+      "tokens": 7699,
+      "pasos": [
+        {
+          "titulo": "Supervisor · llamada 1",
+          "contenido": "{\"segundos\": 1.53, \"tokens\": {\"input_tokens\": 1947, \"output_tokens\": 158, \"total_tokens\": 2105, \"input_token_details\": {\"cache_read\": 256}, \"output_token_details\": {\"reasoning\": 109}}, \"herramientas\": [\"delegar_supply\"]}"
+        },
+        {
+          "titulo": "Delegado a Supply Chain · t1",
+          "contenido": "¿Cuántos aires acondicionados esperamos vender la semana que viene en Cuyo según el pronóstico?"
+        },
+        {
+          "titulo": "Contexto de la tarea",
+          "contenido": "{\"condiciones\": {}, \"dependencias\": [], \"guardar_autorizado\": false, \"solo_guardar\": false}"
+        },
+        {
+          "titulo": "Tool llamada: pronosticar_ventas_con_clima",
+          "contenido": "{\"call_id\": \"fc_dc57e973-a34d-4e6d-a0e3-c582b3899612\", \"argumentos\": {\"categoria\": \"aires acondicionados\", \"region\": \"Cuyo\"}, \"estado\": \"success\", \"resultado\": \"{\\\"semana\\\": \\\"2026-12-14\\\", \\\"region\\\": \\\"Cuyo\\\", \\\"categoria\\\": \\\"Aires acondicionados\\\", \\\"unidades_predichas\\\": 129.9, \\\"variables_fuera_de_rango\\\": {}, \\\"advertencia\\\": \\\"Pronóstico predictivo, no garantía de ventas; los valores fuera del rango histórico son especialmente inciertos. Clima de ciudad representativa de la región; precio del cobre fijo al último valor observado.\\\", \\\"fin_semana\\\": \\\"2026-12-20\\\", \\\"clima\\\": {\\\"temperatura_media_c\\\": 23.67, \\\"lluvia_mm\\\": 0.0, \\\"horas\\\": 168, \\\"fuente\\\": \\\"MCP mcp_weather_server / Open-Meteo\\\", \\\"ciudad\\\": \\\"Mendoza\\\"}, \\\"supuesto_cobre\\\": {\\\"precio_usd_ton\\\": 9470.0, \\\"fecha_ultimo_dato\\\": \\\"2026-10-26\\\", \\\"criterio\\\": \\\"Último precio observado; no es pronóstico del cobre.\\\"}}\"}"
+        },
+        {
+          "titulo": "Tiempo de respuesta (agente de Supply)",
+          "contenido": "6.8 s"
+        },
+        {
+          "titulo": "Tiempo de delegación",
+          "contenido": "11.3 s"
+        },
+        {
+          "titulo": "Supervisor · llamada 2",
+          "contenido": "{\"segundos\": 1.02, \"tokens\": {\"input_tokens\": 2242, \"output_tokens\": 119, \"total_tokens\": 2361, \"output_token_details\": {\"reasoning\": 38}}, \"herramientas\": []}"
+        },
+        {
+          "titulo": "Tiempo total de respuesta (Etapa 2)",
+          "contenido": "14.2 s"
+        }
+      ]
+    }
+  ],
+  "filas_csv_copia": [
+    23,
+    23
+  ],
+  "ultima_fila_copia": null
+}

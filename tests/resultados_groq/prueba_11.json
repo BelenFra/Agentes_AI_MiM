@@ -1,0 +1,94 @@
+{
+  "prueba": 11,
+  "turnos": [
+    {
+      "pregunta": "Armá un post de Instagram para clientes Premium sobre la nueva línea de aires acondicionados.",
+      "respuesta": "Aquí tienes el copy listo para publicar en Instagram dirigido a los clientes Premium:\n\nComo cliente Premium, tenés la primicia de conocer lo que Hornero está preparando para tu hogar. 🌿✨\n\nQueremos que vivas la experiencia de un clima pensado para vos, con la calidad que ya conocés.\n\nDescubrí más detalles – link en la bio.\n\n#HorneroEnCasa #HorneroPremium #ClimaPerfecto #DiseñoExclusivo #Confort",
+      "segundos": 75.7,
+      "tokens": 17900,
+      "pasos": [
+        {
+          "titulo": "Supervisor · llamada 1",
+          "contenido": "{\"segundos\": 1.4, \"tokens\": {\"input_tokens\": 1898, \"output_tokens\": 203, \"total_tokens\": 2101, \"output_token_details\": {\"reasoning\": 98}}, \"herramientas\": [\"delegar_marketing\"]}"
+        },
+        {
+          "titulo": "Delegado a Marketing · t1",
+          "contenido": "Armá un post de Instagram para clientes Premium sobre la nueva línea de aires acondicionados."
+        },
+        {
+          "titulo": "Contexto de la tarea",
+          "contenido": "{\"condiciones\": {}, \"dependencias\": [], \"guardar_autorizado\": false, \"solo_guardar\": false}"
+        },
+        {
+          "titulo": "Tool llamada: leer_historial",
+          "contenido": "{'cantidad': 5, 'segmento': 'Premium'}"
+        },
+        {
+          "titulo": "Tool llamada: buscar_en_guia",
+          "contenido": "{'consulta': 'cómo hablarle a clientes Premium en Instagram'}"
+        },
+        {
+          "titulo": "Estratega: brief",
+          "contenido": "**CANAL:** Instagram  \n**SEGMENTO:** Premium  \n**SITUACIÓN:** Lanzamiento  \n**OBJETIVO:** Dar a conocer la nueva línea de aires acondicionados y reforzar la percepción de exclusividad del segmento Premium.  \n**MENSAJE CLAVE:** Como cliente Premium, descubrís antes que nadie la última tecnología en climatización para tu hogar.  \n**DATOS DEL PEDIDO:** ninguno (solo la mención de la nueva línea de aires acondicionados)  \n**DATOS PENDIENTES:**  \n- Imagen o video del producto (visual de la línea de aires acondicionados).  \n- URL definitiva para colocar en la bio o enlace corto.  \n- Hashtags oficiales de la campaña (p.ej. #HorneroPremium, #ClimaPerfecto).  \n**QUÉ NO REPETIR:**  \n- Mensaje de “acceso anticipado” usado en el email del 09‑10‑2026 para la colección Nórdica.  \n- Enfoque en logística o distribución nacional.  \n**CÓMO HABLARLE:**  \n- Voz cercana pero sofisticada, resaltando la exclusividad del segmento.  \n- Evitar mayúsculas sostenidas, superlativos de precio y comparaciones con competidores.  \n- Uso moderado de emojis (máx. 2‑3) y de 3‑5 hashtags.  \n- CTA claro: “Descubrí la línea completa – link en la bio” o “Encontrá la colección en la app”.  \n- Legales al final del texto, si fuera necesario.  "
+        },
+        {
+          "titulo": "Control automático del brief",
+          "contenido": "CONTROL DEL CÓDIGO SOBRE EL BRIEF: el pedido no confirma lo siguiente. NO lo uses en la pieza; si hace falta, dejá un marcador entre corchetes.\n- anuncia un lanzamiento no confirmado (\"Lanzamiento\")\n- atribuye características de producto no confirmadas (\"tecnología\")"
+        },
+        {
+          "titulo": "Redactor: borrador",
+          "contenido": "Descubrí la nueva línea de aires acondicionados que pensó Hornero para los hogares Premium. Un diseño elegante que se integra con tu estilo y brinda el confort que merecés. 🌿✨  \n\nSentí la diferencia de una climatización pensada para vos, sin complicaciones y con la calidad que esperás de Hornero.  \n\n🔹 Elegí la versión que mejor se adapta a tu espacio.  \n🔹 Disfrutá de un ambiente perfecto en cada rincón.  \n\nDescubrí la línea completa – link en la bio.  \n\n#HorneroEnCasa #HorneroPremium #ClimaPerfecto #DiseñoExclusivo #Confort  \n\nImagen sugerida: foto de alta calidad que muestre varios modelos de aires acondicionados de la nueva línea en un ambiente interior sofisticado, con luz natural y detalles de diseño que reflejen elegancia."
+        },
+        {
+          "titulo": "Control automático del borrador",
+          "contenido": "CONTROL AUTOMÁTICO (lo midió el código y es exacto: no lo vuelvas a contar vos):\n- La pieza: 519 caracteres (máximo 2200)\n- Emojis: 4 🌿 ✨ 🔹 🔹 (máximo 3)\n- Hashtags: 5 #HorneroEnCasa #HorneroPremium #ClimaPerfecto #DiseñoExclusivo #Confort (entre 3 y 5)\n- Links o mails escritos: 0; no confirmados: 0 \n- Teléfonos no confirmados: 0 \nPROBLEMAS QUE TENÉS QUE CORREGIR:\n- Hay 4 emojis (🌿 ✨ 🔹 🔹) y el máximo es 3: sacá los que sobran."
+        },
+        {
+          "titulo": "Revisor: pieza final",
+          "contenido": "VEREDICTO: Aprobada con cambios  \nCORRECCIONES: Se eliminaron un emoji (uno de los 🔹) para cumplir con el máximo de 3 emojis permitidos.  \nNOMBRE INTERNO: Lanzamiento Aire Premium  \nPIEZA FINAL:\nDescubrí la nueva línea de aires acondicionados que pensó Hornero para los hogares Premium. Un diseño elegante que se integra con tu estilo y brinda el confort que merecés. 🌿✨  \n\nSentí la diferencia de una climatización pensada para vos, sin complicaciones y con la calidad que esperás de Hornero.  \n\n🔹 Elegí la versión que mejor se adapta a tu espacio.  \nDisfrutá de un ambiente perfecto en cada rincón.  \n\nDescubrí la línea completa – link en la bio.  \n\n#HorneroEnCasa #HorneroPremium #ClimaPerfecto #DiseñoExclusivo #Confort  \n\nImagen sugerida: foto de alta calidad que muestre varios modelos de aires acondicionados de la nueva línea en un ambiente interior sofisticado, con luz natural y detalles de diseño que reflejen elegancia."
+        },
+        {
+          "titulo": "Control automático de la pieza final",
+          "contenido": "CONTROL AUTOMÁTICO (lo midió el código y es exacto: no lo vuelvas a contar vos):\n- La pieza: 517 caracteres (máximo 2200)\n- Emojis: 3 🌿 ✨ 🔹 (máximo 3)\n- Hashtags: 5 #HorneroEnCasa #HorneroPremium #ClimaPerfecto #DiseñoExclusivo #Confort (entre 3 y 5)\n- Links o mails escritos: 0; no confirmados: 0 \n- Teléfonos no confirmados: 0 \nLargos, emojis y hashtags: cumplen."
+        },
+        {
+          "titulo": "Verificador de datos (LLM)",
+          "contenido": "- Descubrí la nueva línea de aires acondicionados que pensó Hornero para los hogares Premium. (afirma la existencia de una nueva línea de aires acondicionados para clientes Premium)\n- Un diseño elegante que se integra con tu estilo y brinda el confort que merecés. (afirma que el diseño es elegante y se integra con el estilo del cliente, y que brinda confort)\n- Sentí la diferencia de una climatización pensada para vos, sin complicaciones y con la calidad que esperás de Hornero. (afirma que la climatización está pensada para el cliente, es sin complicaciones y tiene la calidad esperada)\n- 🔹 Elegí la versión que mejor se adapta a tu espacio. (afirma que existen versiones que se adaptan al espacio del cliente)\n- Disfrutá de un ambiente perfecto en cada rincón. (afirma que el producto brinda un ambiente perfecto en todo el espacio)\n- Descubrí la línea completa – link en la bio. (afirma que hay una línea completa disponible mediante un enlace)"
+        },
+        {
+          "titulo": "Revisor: segunda corrección",
+          "contenido": "VEREDICTO: Aprobada con cambios  \nCORRECCIONES:  \n- Eliminé todas las afirmaciones no confirmadas sobre la existencia, diseño, versiones y beneficios específicos del producto.  \n- Reescribí el texto para mantener un tono cercano y sofisticado, sin mencionar características no confirmadas.  \n- Mantuve los emojis (🌿 ✨) y los hashtags (5, dentro del rango).  \n- Conservé el llamado a la acción “Link en la bio”.  \n- Ajusté la longitud y la estructura para cumplir con las reglas de Instagram.  \n\nNOMBRE INTERNO: Lanzamiento Premium Aire  \n\nPIEZA FINAL:  \nComo cliente Premium, tenés la primicia de conocer lo que Hornero está preparando para tu hogar. 🌿✨  \n\nQueremos que vivas la experiencia de un clima pensado para vos, con la calidad que ya conocés.  \n\nDescubrí más detalles – link en la bio.  \n\n#HorneroEnCasa #HorneroPremium #ClimaPerfecto #DiseñoExclusivo #Confort  \n\nImagen sugerida: foto de alta calidad que muestre varios modelos de aires acondicionados de la nueva línea en un ambiente interior sofisticado, con luz natural y detalles de diseño que reflejen elegancia."
+        },
+        {
+          "titulo": "Control automático después de la segunda corrección",
+          "contenido": "CONTROL AUTOMÁTICO (lo midió el código y es exacto: no lo vuelvas a contar vos):\n- La pieza: 309 caracteres (máximo 2200)\n- Emojis: 2 🌿 ✨ (máximo 3)\n- Hashtags: 5 #HorneroEnCasa #HorneroPremium #ClimaPerfecto #DiseñoExclusivo #Confort (entre 3 y 5)\n- Links o mails escritos: 0; no confirmados: 0 \n- Teléfonos no confirmados: 0 \nLargos, emojis y hashtags: cumplen."
+        },
+        {
+          "titulo": "Control automático del texto publicable",
+          "contenido": "CONTROL AUTOMÁTICO (lo midió el código y es exacto: no lo vuelvas a contar vos):\n- La pieza: 309 caracteres (máximo 2200)\n- Emojis: 2 🌿 ✨ (máximo 3)\n- Hashtags: 5 #HorneroEnCasa #HorneroPremium #ClimaPerfecto #DiseñoExclusivo #Confort (entre 3 y 5)\n- Links o mails escritos: 0; no confirmados: 0 \n- Teléfonos no confirmados: 0 \nLargos, emojis y hashtags: cumplen."
+        },
+        {
+          "titulo": "Tiempo de respuesta",
+          "contenido": "55.2 s"
+        },
+        {
+          "titulo": "Tiempo de delegación",
+          "contenido": "57.7 s"
+        },
+        {
+          "titulo": "Supervisor · llamada 2",
+          "contenido": "{\"segundos\": 16.0, \"tokens\": {\"input_tokens\": 2148, \"output_tokens\": 196, \"total_tokens\": 2344, \"output_token_details\": {\"reasoning\": 163}}, \"herramientas\": []}"
+        },
+        {
+          "titulo": "Tiempo total de respuesta (Etapa 2)",
+          "contenido": "75.7 s"
+        }
+      ]
+    }
+  ],
+  "filas_csv_copia": [
+    23,
+    23
+  ],
+  "ultima_fila_copia": null
+}

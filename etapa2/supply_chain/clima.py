@@ -11,7 +11,7 @@ from langchain_core.tools import tool
 from langchain_mcp_adapters.client import MultiServerMCPClient
 
 from common.config import RUTA_DATOS
-from etapa2.supply_chain.escenarios import _historico, predecir_ventas_semana
+from etapa2.supply_chain.escenarios import _historico, normalizar, predecir_ventas_semana
 
 
 RUTA_CLIMA_CSV = RUTA_DATOS / "etapa2" / "pronostico_clima.csv"
@@ -60,6 +60,7 @@ async def _consultar_mcp(ciudad, inicio, fin):
 
 
 def clima_semanal_mcp(region, inicio, fin):
+    region = normalizar(region, "region")
     if region not in CIUDADES:
         raise ValueError(f"Región desconocida: {region}")
     datos = asyncio.run(_consultar_mcp(CIUDADES[region], inicio, fin))
@@ -107,6 +108,7 @@ def pronosticar_ventas(region: str, categoria: str, inicio=None,
         clima = clima_semanal_csv(region, lunes, domingo)
     else:
         raise ValueError("fuente debe ser 'mcp' o 'csv'")
+    region = normalizar(region, "region")
     ventas = _historico()
     ultima = ventas.loc[ventas["semana"] == ventas["semana"].max()]
     precios = ultima["precio_cobre_usd_ton"].unique()
@@ -132,4 +134,9 @@ def pronosticar_ventas_con_clima(region: str, categoria: str, inicio: str | None
     """Pronostica unidades semanales con clima MCP y último precio observado del cobre.
     Sin inicio usa la semana que viene (lunes-domingo, horario argentino).
     fuente='csv' solo para demostración de una semana EXACTAMENTE cubierta por el CSV."""
-    return pronosticar_ventas(region, categoria, inicio, fuente)
+    # Un dato mal escrito vuelve al LLM como error para que corrija; si la excepción sube,
+    # el ToolNode corta al agente entero y la consulta termina sin respuesta.
+    try:
+        return pronosticar_ventas(region, categoria, inicio, fuente)
+    except ValueError as error:
+        return {"error": str(error)}

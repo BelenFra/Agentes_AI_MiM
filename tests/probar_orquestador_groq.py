@@ -29,6 +29,17 @@ PRUEBAS = {
         "¿Y el de menor antigüedad?"],
     4: ["¿Cuántos días por semana puedo trabajar remoto y cómo solicito el reintegro de internet?"],
     5: ["¿Cuál es la capital de Japón?"],
+    # 11 a 18: las 8 consultas de prueba de la etapa 2, textuales de la consigna (tabla del informe)
+    11: ["Armá un post de Instagram para clientes Premium sobre la nueva línea de aires acondicionados."],
+    12: ["¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?"],
+    13: ["¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?"],
+    14: ["¿Qué factores explican más las renuncias? ¿Cuántos empleados en riesgo dejarían de "
+         "estarlo si acercamos los sueldos 10 puntos al mercado?"],
+    15: ["¿Qué categoría vendió más unidades en 2025 y en qué región?"],
+    16: ["Si el precio del cobre sube 20%, ¿cuánto caerían las ventas de Electro y de "
+          "Aires acondicionados?"],
+    17: ["¿Cuántos aires acondicionados esperamos vender la semana que viene en Cuyo según el pronóstico?"],
+    18: ["¿Quién ganó el Mundial 2022?"],
 }
 
 
