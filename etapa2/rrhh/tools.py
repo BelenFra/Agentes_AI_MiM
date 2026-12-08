@@ -32,7 +32,8 @@ from common.config import RUTA_DATOS, crear_llm
 from common.trazabilidad import invocar_observado, registrar
 from common.rag import buscar, cargar_o_crear_indice
 from etapa2.rrhh.ml_utils import aplicar_escenario, cargar_modelo
-from etapa2.rrhh.sql_utils import abrir_solo_lectura, crear_agente_sql, crear_base_sqlite
+from etapa2.rrhh.sql_utils import (abrir_solo_lectura, crear_agente_sql, crear_base_sqlite,
+                                   respuesta_con_sql)
 
 CARPETA = Path(__file__).parent
 
@@ -142,8 +143,8 @@ def consultar_empleados(pregunta: str) -> str:
     ejemplo, '¿qué área tiene la mayor tasa de renuncia?').
     NO sirve para políticas de la empresa (para eso, buscar_en_manual).
     pregunta: la pregunta completa, en lenguaje natural."""
-    respuesta, _ = invocar(agente_sql, pregunta)
-    return respuesta
+    _, resultado = invocar(agente_sql, pregunta)
+    return respuesta_con_sql(resultado)
 
 
 # --------------------------------------------------------------------------

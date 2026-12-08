@@ -125,3 +125,89 @@ def test_un_link_con_puntos_no_se_corta_y_las_fechas_no_se_repiten():
 def test_con_dos_links_va_el_de_las_bases():
     confirmados = "link de la promo hornero.com.ar/cocina y bases en hornero.com.ar/bases"
     assert linea_legal_whatsapp(confirmados).endswith("Bases y condiciones: hornero.com.ar/bases")
+
+
+# --- Legales leídos por el LLM y verificados por el código (auditoría del 2026-12-08) ---------
+# Mensajes reales de M3, M3.a y M3.b: la fecha escrita con palabras y un link sin ruta.
+MENSAJES_M3 = ('Proponé un mensaje de WhatsApp para clientes Nuevos con un 15% de descuento en Cocina y guardalo.\n'
+               'el nomre es "Sofia", el primer link es "link1.com" y el segundo es "bases.com"\n'
+               'La vigencia es del 1 al 31 de diciembre de 2026. Guardalo.')
+
+
+class LLMQueResponde:
+    def __init__(self, texto):
+        self.texto = texto
+
+    def invoke(self, _):
+        return type("Respuesta", (), {"content": self.texto})()
+
+
+def test_sin_lectura_del_llm_los_legales_de_m3_quedaban_con_marcadores():
+    # Lo que pasaba en la auditoría: los patrones no reconocen esa fecha ni ese link.
+    assert linea_legal_whatsapp(MENSAJES_M3) == ("Válido hasta [DD/MM]. No acumulable. "
+                                                 "Bases y condiciones: [link]")
+
+
+def test_con_lo_que_lee_el_llm_los_legales_de_m3_quedan_completos(monkeypatch):
+    monkeypatch.setattr(agentes, "llm_sin_tools", LLMQueResponde(
+        '{"vigencia": "del 1 al 31 de diciembre de 2026", "link_bases": "bases.com"}'))
+    datos, texto = agentes.extraer_datos_legales(MENSAJES_M3)
+    assert datos == {"vigencia": "del 1 al 31 de diciembre de 2026", "link_bases": "bases.com"}
+    assert linea_legal_whatsapp(MENSAJES_M3, datos) == (
+        "Válido del 1 al 31 de diciembre de 2026. No acumulable. Bases y condiciones: bases.com")
+    assert "descartado" not in texto
+
+
+def test_un_dato_que_no_esta_literal_se_descarta(monkeypatch):
+    # El LLM cambió el formato ("1/12 al 31/12") o inventó un link: el código no lo usa.
+    monkeypatch.setattr(agentes, "llm_sin_tools", LLMQueResponde(
+        '{"vigencia": "1/12 al 31/12", "link_bases": "hornero.com.ar/bases"}'))
+    datos, texto = agentes.extraer_datos_legales(MENSAJES_M3)
+    assert datos == {"vigencia": "", "link_bases": ""}
+    assert texto.count("descartado") == 2
+    assert "[DD/MM]" in linea_legal_whatsapp(MENSAJES_M3, datos)
+
+
+def test_el_link_de_bases_no_puede_ser_un_correo(monkeypatch):
+    mensajes = MENSAJES_M3 + "\nconsultas a promos@hornero.com.ar"
+    monkeypatch.setattr(agentes, "llm_sin_tools", LLMQueResponde(
+        '{"vigencia": "", "link_bases": "promos@hornero.com.ar"}'))
+    datos, _ = agentes.extraer_datos_legales(mensajes)
+    assert datos["link_bases"] == ""
+
+
+def test_si_el_llm_falla_quedan_los_patrones_del_codigo(monkeypatch):
+    class LLMQueFalla:
+        def invoke(self, _):
+            raise RuntimeError("Groq caído")
+    monkeypatch.setattr(agentes, "llm_sin_tools", LLMQueFalla())
+    datos, texto = agentes.extraer_datos_legales("WhatsApp 15% hasta el 31/12, bases en hornero.com.ar/bases")
+    assert datos == {} and "patrones" in texto
+    assert linea_legal_whatsapp("WhatsApp 15% hasta el 31/12, bases en hornero.com.ar/bases", datos) == (
+        "Válido hasta 31/12. No acumulable. Bases y condiciones: hornero.com.ar/bases")
+
+
+def test_la_frase_entera_del_usuario_se_recorta_a_la_vigencia():
+    datos = {"vigencia": "La vigencia es del 1 al 31 de diciembre de 2026", "link_bases": ""}
+    assert linea_legal_whatsapp(MENSAJES_M3, datos).startswith(
+        "Válido del 1 al 31 de diciembre de 2026. No acumulable.")
+
+
+def test_valido_suelto_no_queda_antes_de_los_legales():
+    # M3c: el LLM escribió "Válido [hasta DD/MM]." y quedaba "Válido ." más la línea de legales.
+    for final in ("Válido [hasta DD/MM].", "Válido [DD/MM]."):
+        nueva = con_legales_whatsapp("Hola {nombre}. 20 % de descuento en Cocina. 👉 link1.com\n" + final,
+                                     "con un 20% de descuento")
+        assert "Válido ." not in nueva and nueva.count("Válido") == 1
+
+
+def test_con_vigencia_escrita_con_palabras_la_pieza_se_puede_guardar():
+    datos = {"vigencia": "del 1 al 31 de diciembre de 2026", "link_bases": "bases.com"}
+    pieza = con_legales_whatsapp("Hola, {nombre}. 15 % de descuento en Cocina 👉 link1.com", MENSAJES_M3, datos)
+    assert pendientes_publicacion(pieza, MENSAJES_M3, "WhatsApp") == [
+        "falta confirmar la vigencia de la promoción"]          # sin la vigencia leída, como antes
+    assert pendientes_publicacion(pieza, MENSAJES_M3, "WhatsApp",
+                                  vigencia_confirmada=datos["vigencia"]) == []
+    # Una vigencia que el usuario no escribió no habilita el guardado.
+    assert "falta confirmar la vigencia de la promoción" in pendientes_publicacion(
+        pieza, MENSAJES_M3, "WhatsApp", vigencia_confirmada="del 1 al 15 de diciembre")

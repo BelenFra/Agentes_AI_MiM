@@ -1,0 +1,96 @@
+﻿== I0 (Auditoría UI 2 · puesta en marcha)
+  I0: 3/3 chequeos · 1.7 s · 4080 tokens · 2 rondas · respuesta_final
+== M1 (Consulta 1 de la etapa 1)
+.\venv\Scripts\python.exe : 
+At line:1 char:408
++ ... NG="utf-8"; .\venv\Scripts\python.exe -m tests.correr_auditoria base- ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2574.93it/s]
+  M1: 5/5 chequeos · 11.5 s · 14847 tokens · 2 rondas · respuesta_final
+== M2 (Consulta 2 de la etapa 1 + seguimiento M2.a)
+  M2: 4/4 chequeos · 13.2 s · 17490 tokens · 2 rondas · respuesta_final
+  M2.a: 3/3 chequeos · 6.1 s · 7232 tokens · 2 rondas · respuesta_final
+== M3 (Consulta 3 de la etapa 1 + seguimientos M3.a (G1) y M3.b (pendiente de la auditoría))
+  M3: 4/5 chequeos · 17.4 s · 24910 tokens · 4 rondas · respuesta_final
+  M3.a: 5/5 chequeos · 14.5 s · 24544 tokens · 3 rondas · respuesta_final
+  M3.b: 3/4 chequeos · 20.0 s · 30954 tokens · 4 rondas · respuesta_final
+== M3c (Variante del 20% pedida por la auditoría)
+  M3c: 5/5 chequeos · 15.8 s · 24757 tokens · 4 rondas · respuesta_final
+== M4 (Consulta 4 de la etapa 1)
+  M4: 3/3 chequeos · 10.3 s · 18553 tokens · 2 rondas · respuesta_final
+== E2.1 (Consulta 1 de la etapa 2)
+  E2.1: 3/3 chequeos · 13.4 s · 17734 tokens · 2 rondas · respuesta_final
+== E2.2 (Consulta 2 de la etapa 2 (G2))
+  E2.2: 5/7 chequeos · 5.8 s · 12576 tokens · 2 rondas · respuesta_final
+== E2.3 (Consulta 3 de la etapa 2)
+  E2.3: 5/5 chequeos · 7.6 s · 13664 tokens · 2 rondas · respuesta_final
+== E2.4 (Consulta 4 de la etapa 2)
+  E2.4: 3/5 chequeos · 8.6 s · 13848 tokens · 2 rondas · respuesta_final
+== E2.5 (Consulta 5 de la etapa 2 (pendiente en la auditoría))
+  E2.5: 1/4 chequeos · 11.3 s · 17133 tokens · 4 rondas · respuesta_final
+== E2.6 (Consulta 6 de la etapa 2 (G3))
+  E2.6: 6/6 chequeos · 8.4 s · 10336 tokens · 2 rondas · respuesta_final
+== E2.7 (Consulta 7 de la etapa 2)
+INFO:mcp-weather:Registered tool handler: get_current_weather
+INFO:mcp-weather:Registered tool handler: get_weather_byDateTimeRange
+INFO:mcp-weather:Registered tool handler: get_weather_details
+INFO:mcp-weather:Registered tool handler: get_current_datetime
+INFO:mcp-weather:Registered tool handler: get_timezone_info
+INFO:mcp-weather:Registered tool handler: convert_time
+INFO:mcp-weather:Registered tool handler: get_air_quality
+INFO:mcp-weather:Registered tool handler: get_air_quality_details
+INFO:mcp-weather:Registered 8 tool handlers
+INFO:mcp-weather:Starting MCP Weather Server in stdio mode...
+INFO:mcp-weather:Python version: 3.13.12 (tags/v3.13.12:1cbe481, Feb  3 2026, 18:22:25) [MSC v.1944 64 bit (AMD64)]
+INFO:mcp-weather:Registered tools: ['get_current_weather', 'get_weather_byDateTimeRange', 'get_weather_details', 
+'get_current_datetime', 'get_timezone_info', 'convert_time', 'get_air_quality', 'get_air_quality_details']
+INFO:mcp-weather:Starting stdio server...
+INFO:mcp.server.lowlevel.server:Processing request of type ListToolsRequest
+INFO:mcp-weather:Listed 8 available tools
+INFO:mcp-weather:Registered tool handler: get_current_weather
+INFO:mcp-weather:Registered tool handler: get_weather_byDateTimeRange
+INFO:mcp-weather:Registered tool handler: get_weather_details
+INFO:mcp-weather:Registered tool handler: get_current_datetime
+INFO:mcp-weather:Registered tool handler: get_timezone_info
+INFO:mcp-weather:Registered tool handler: convert_time
+INFO:mcp-weather:Registered tool handler: get_air_quality
+INFO:mcp-weather:Registered tool handler: get_air_quality_details
+INFO:mcp-weather:Registered 8 tool handlers
+INFO:mcp-weather:Starting MCP Weather Server in stdio mode...
+INFO:mcp-weather:Python version: 3.13.12 (tags/v3.13.12:1cbe481, Feb  3 2026, 18:22:25) [MSC v.1944 64 bit (AMD64)]
+INFO:mcp-weather:Registered tools: ['get_current_weather', 'get_weather_byDateTimeRange', 'get_weather_details', 
+'get_current_datetime', 'get_timezone_info', 'convert_time', 'get_air_quality', 'get_air_quality_details']
+INFO:mcp-weather:Starting stdio server...
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp-weather:Listed 8 available tools
+INFO:mcp-weather:Executing tool: get_weather_byDateTimeRange with arguments: ['city', 'start_date', 'end_date']
+INFO:mcp-weather:Getting weather for Mendoza from 2026-12-14 to 2026-12-20
+INFO:httpx:HTTP Request: GET https://geocoding-api.open-meteo.com/v1/search?name=Mendoza "HTTP/1.1 200 OK"
+INFO:mcp-weather:Fetching weather history from: https://api.open-meteo.com/v1/forecast?latitude=-32.88946&longitude=-68
+.84582&hourly=temperature_2m,relative_humidity_2m,dew_point_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gust
+s_10m,precipitation,rain,snowfall,precipitation_probability,pressure_msl,cloud_cover,uv_index,apparent_temperature,visi
+bility&timezone=GMT&start_date=2026-12-14&end_date=2026-12-20
+INFO:httpx:HTTP Request: GET https://api.open-meteo.com/v1/forecast?latitude=-32.88946&longitude=-68.84582&hourly=tempe
+rature_2m,relative_humidity_2m,dew_point_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation
+,rain,snowfall,precipitation_probability,pressure_msl,cloud_cover,uv_index,apparent_temperature,visibility&timezone=GMT
+&start_date=2026-12-14&end_date=2026-12-20 "HTTP/1.1 200 OK"
+INFO:mcp-weather:Tool get_weather_byDateTimeRange executed successfully
+INFO:mcp.server.lowlevel.server:Processing request of type ListToolsRequest
+INFO:mcp-weather:Listed 8 available tools
+  E2.7: 1/4 chequeos · 8.4 s · 7875 tokens · 2 rondas · respuesta_final
+== E2.8 (Consulta 8 de la etapa 2)
+  E2.8: 3/3 chequeos · 1.1 s · 2110 tokens · 1 rondas · respuesta_final
+== S (Simulaciones abiertas S1 y S2 (G4), en la misma conversación)
+  S1: 2/4 chequeos · 4.0 s · 9682 tokens · 2 rondas · respuesta_final
+  S2: 2/4 chequeos · 1.7 s · 2666 tokens · 1 rondas · respuesta_final
+== P1 (Consulta propia: riesgo individual)
+  P1: 3/3 chequeos · 5.1 s · 9546 tokens · 2 rondas · respuesta_final
+== P2 (Consulta propia: Supply → Marketing (G5) + seguimiento P2.b)
+  P2.a: 5/5 chequeos · 19.9 s · 29526 tokens · 4 rondas · respuesta_final
+  P2.b: 2/4 chequeos · 12.2 s · 16025 tokens · 3 rondas · respuesta_final
+
+Turnos OK: 13/22 · resumen en C:\Users\belen\Documents\Projects\Agentes_AI_MiM\tests\resultados_auditoria\base-supervisor-libre\resumen.md

@@ -274,30 +274,111 @@ _MARCADOR_LEGAL = re.compile(r"\[[^\]\n]*(?:bases|condiciones|legal|vigencia|DD/
 # Una oración termina en ".", "!" o "?" seguido de espacio o del final: así un link como
 # "hornero.com.ar/bases" no se corta en el primer punto.
 _LETRA = r"(?:[^.!?\n]|[.!?](?=[^\s.!?]))"
+# "Válido" suelto al final de una oración: queda cuando el LLM escribió "Válido [hasta DD/MM]." y
+# se borró el marcador (auditoría del 2026-12-08, M3c: "Válido ." antes de la línea de legales).
 _ORACION_LEGAL = re.compile(_LETRA + r"*\b(?:v[aá]lid[oa]s?\s+(?:del?|hasta)|vigencia|no\s+acumulable|"
-                            r"bases\s+y\s+condiciones|agotar\s+stock|t[eé]rminos\s+y\s+condiciones)"
+                            r"bases\s+y\s+condiciones|agotar\s+stock|t[eé]rminos\s+y\s+condiciones|"
+                            r"v[aá]lid[oa]s?(?=[ \t]*(?:[.!?\n]|$)))"
                             + _LETRA + r"*[.!?]?", re.IGNORECASE)
 _FECHA = r"\b\d{1,2}/\d{1,2}(?:/\d{2,4})?\b"
 _LINK = re.compile(r"(?:https?://)?(?<![@\w])[\w-]+(?:\.[\w-]+)+/\S*|https?://\S+", re.IGNORECASE)
 
+# La vigencia y el link de las bases los encuentra el LLM y los verifica el código.
+# Antes los buscaba solo el código, con patrones: "del 1 al 31 de diciembre de 2026" y "bases.com"
+# no los reconocía y la pieza quedaba con [DD/MM] y [link] (auditoría del 2026-12-08: M3, M3.a,
+# M3.b y M3c). Agregar patrones siempre deja afuera otra forma de escribirlo; entender qué parte del
+# mensaje es la vigencia es trabajo de lenguaje. El código solo acepta lo que está literal en los
+# mensajes del usuario: el LLM puede no encontrar un dato, pero no puede inventar uno.
+EXTRACTOR_LEGALES = """Leés los mensajes de un usuario que pide una pieza de marketing con una promoción.
+Buscá dos datos, solo si el usuario los escribió:
+- "vigencia": desde y/o hasta cuándo vale la promoción (por ejemplo "del 1 al 31 de diciembre",
+  "hasta el 15/12", "todo diciembre"). "Hasta agotar stock" no es una fecha: no lo incluyas.
+- "link_bases": el enlace a las bases y condiciones. No uses el enlace del llamado a la acción
+  (el de la tienda o la categoría) ni un correo.
+Copiá cada valor LETRA POR LETRA como aparece en los mensajes: no cambies el formato de las fechas
+ni completes nada. Si un dato no está, dejalo vacío. Si el usuario lo cambió, usá el último.
+Respondé SOLO un objeto JSON: {"vigencia": "...", "link_bases": "..."}"""
 
-def linea_legal_whatsapp(confirmados: str) -> str:
-    """Arma los legales cortos de un WhatsApp con promoción, solo con datos confirmados."""
+
+def _comparable(texto: str) -> str:
+    # Para comparar con los mensajes: sin mayúsculas, comillas ni diferencias de espacios.
+    return " ".join(re.sub(r"[\"“”'‘’]", "", texto).casefold().split())
+
+
+def dato_literal(valor, confirmados: str) -> str:
+    """El valor si aparece tal cual en los mensajes del usuario; si no, vacío."""
+    valor = re.sub(r"^[\s\"“”'‘’]+|[\s\"“”'‘’.,;]+$", "", str(valor or ""))
+    return valor if valor and _comparable(valor) in _comparable(confirmados) else ""
+
+
+def extraer_datos_legales(confirmados: str) -> tuple[dict, str]:
+    """Pide al LLM la vigencia y el link de las bases; devuelve solo lo que el código verificó.
+
+    Devuelve (datos, texto para el detalle). Si el LLM falla, datos queda vacío y los legales se
+    arman como antes, con los patrones del código."""
+    mensajes = [{"role": "system", "content": EXTRACTOR_LEGALES},
+                {"role": "user", "content": f"MENSAJES DEL USUARIO:\n{confirmados}"}]
+    try:
+        respuesta = llm_sin_tools.invoke(mensajes).content
+        leido = json.loads(re.search(r"\{.*\}", respuesta, re.DOTALL).group(0))
+    except Exception as error:  # noqa: BLE001 - es una ayuda: sin ella quedan los patrones
+        return {}, f"No se pudieron leer ({type(error).__name__}); se usan los patrones del código."
+    datos = {"vigencia": dato_literal(leido.get("vigencia"), confirmados),
+             "link_bases": dato_literal(leido.get("link_bases"), confirmados)}
+    if "@" in datos["link_bases"] or " " in datos["link_bases"] or "." not in datos["link_bases"]:
+        datos["link_bases"] = ""
+    lineas = []
+    for campo in ("vigencia", "link_bases"):
+        propuesto = str(leido.get(campo) or "").strip()
+        if datos[campo]:
+            lineas.append(f"{campo}: {datos[campo]}")
+        elif propuesto:
+            lineas.append(f"{campo}: descartado ({propuesto!r} no está tal cual en los mensajes)")
+        else:
+            lineas.append(f"{campo}: no figura")
+    return datos, "\n".join(lineas)
+
+
+_INICIO_VIGENCIA = re.compile(r"\b(?:del?|desde|hasta|durante|tod[oa]s?|a\s+partir)\b", re.IGNORECASE)
+
+
+def _nucleo_vigencia(fragmento: str) -> str:
+    # "La vigencia es del 1 al 31 de diciembre" -> "del 1 al 31 de diciembre".
+    inicio = _INICIO_VIGENCIA.search(fragmento)
+    return fragmento[inicio.start():] if inicio else fragmento
+
+
+def _vigencia_legible(fragmento: str) -> str:
+    nucleo = _nucleo_vigencia(fragmento)
+    return "Válido " + nucleo if _INICIO_VIGENCIA.match(nucleo) else "Válido hasta " + nucleo
+
+
+def linea_legal_whatsapp(confirmados: str, datos: dict | None = None) -> str:
+    """Arma los legales cortos de un WhatsApp con promoción, solo con datos confirmados.
+
+    `datos` son la vigencia y el link que leyó el LLM (extraer_datos_legales). Se vuelven a
+    verificar acá; si faltan, se buscan con los patrones del código, como antes."""
+    datos = datos or {}
+    vigencia_leida = dato_literal(datos.get("vigencia"), confirmados)
     fechas = list(dict.fromkeys(re.findall(_FECHA, confirmados)))  # sin repetidas, en orden
-    if len(fechas) >= 2:
+    if vigencia_leida:
+        vigencia = _vigencia_legible(vigencia_leida)
+    elif len(fechas) >= 2:
         vigencia = f"Válido del {fechas[0]} al {fechas[1]}"
     else:
         vigencia = f"Válido hasta {fechas[0] if fechas else '[DD/MM]'}"
-    if re.search(r"agotar\s+stock", confirmados, re.IGNORECASE):
+    if (re.search(r"agotar\s+stock", confirmados, re.IGNORECASE)
+            and not re.search(r"agotar\s+stock", vigencia, re.IGNORECASE)):
         vigencia += " o hasta agotar stock"
     links = [l.rstrip(".,;") for l in _LINK.findall(confirmados)]
     # Si el usuario dio varios links, va el de las bases (el otro es el del llamado a la acción).
-    link = next((l for l in links if re.search(r"bases|condiciones|legales", l, re.IGNORECASE)),
-                links[0] if len(links) == 1 else "[link]")
+    link = dato_literal(datos.get("link_bases"), confirmados) or next(
+        (l for l in links if re.search(r"bases|condiciones|legales", l, re.IGNORECASE)),
+        links[0] if len(links) == 1 else "[link]")
     return f"{vigencia}. No acumulable. Bases y condiciones: {link}"
 
 
-def con_legales_whatsapp(pieza: str, confirmados: str) -> str:
+def con_legales_whatsapp(pieza: str, confirmados: str, datos: dict | None = None) -> str:
     """Reemplaza los legales que haya escrito el LLM por la línea fija que arma el código.
 
     Antes, el revisor agregaba los legales completos de la guía y la pieza pasaba de 300
@@ -312,7 +393,7 @@ def con_legales_whatsapp(pieza: str, confirmados: str) -> str:
     texto = _ORACION_LEGAL.sub("", _MARCADOR_LEGAL.sub("", texto))
     texto = "\n".join(re.sub(r"[ \t]+", " ", l).strip().rstrip(" 👉→").strip() for l in texto.splitlines())
     texto = re.sub(r"\n{3,}", "\n\n", texto).strip()
-    return "\n\n".join([texto, linea_legal_whatsapp(confirmados)] + imagen)
+    return "\n\n".join([texto, linea_legal_whatsapp(confirmados, datos)] + imagen)
 
 
 def _legales_en_respuesta(respuesta: str, estado: "EstadoMarketing") -> str:
@@ -320,10 +401,11 @@ def _legales_en_respuesta(respuesta: str, estado: "EstadoMarketing") -> str:
     if estado.get("canal") != "WhatsApp":
         return respuesta
     confirmados = estado["pedido"] + "\n" + (estado.get("datos_confirmados") or "")
+    datos = estado.get("datos_legales")
     partes = re.split(r"(PIEZA FINAL\W*:\**)", respuesta, maxsplit=1, flags=re.IGNORECASE)
     if len(partes) == 3:
-        return partes[0] + partes[1] + "\n" + con_legales_whatsapp(partes[2], confirmados)
-    return con_legales_whatsapp(respuesta, confirmados)
+        return partes[0] + partes[1] + "\n" + con_legales_whatsapp(partes[2], confirmados, datos)
+    return con_legales_whatsapp(respuesta, confirmados, datos)
 
 
 class EstadoMarketing(TypedDict):
@@ -344,6 +426,7 @@ class EstadoMarketing(TypedDict):
     pendientes: list[str]
     metadatos: dict
     promocion_solicitada: bool | None
+    datos_legales: dict  # vigencia y link de bases verificados (solo WhatsApp con promoción)
     # Annotated + operator.add: cada nodo SUMA sus pasos a la lista en vez de reemplazarla
     detalle: Annotated[list[dict], operator.add]
 
@@ -413,8 +496,19 @@ def nodo_estratega(estado: EstadoMarketing) -> dict:
         contenido = buscar_en_guia.invoke({"consulta": f"{canal} {segmento} {estado['pedido']}"})
         fuentes.append(f"buscar_en_guia: {contenido}")
         pasos.append({"titulo": "Tool llamada por el código: buscar_en_guia", "contenido": contenido})
+    # Legales de WhatsApp: el LLM lee la vigencia y el link de las bases, el código los verifica.
+    datos_legales = {}
+    confirmados = estado["pedido"] + "\n" + (estado.get("datos_confirmados") or "")
+    promocion = estado.get("promocion_solicitada")
+    if promocion is None:
+        promocion = bool(re.search(TIPO_PROMO, confirmados, re.IGNORECASE))
+    if canal == "WhatsApp" and promocion:
+        datos_legales, texto_legales = extraer_datos_legales(confirmados)
+        pasos.append({"titulo": "Legales: vigencia y link de bases (leídos por el LLM, "
+                                "verificados por el código)", "contenido": texto_legales})
     return {"brief": brief, "canal": canal, "reglas": reglas_de_marca(canal),
-            "fuentes": "\n\n".join(fuentes)[:7000], "detalle": pasos}
+            "fuentes": "\n\n".join(fuentes)[:7000], "datos_legales": datos_legales,
+            "detalle": pasos}
 
 
 def despues_del_estratega(estado: EstadoMarketing) -> str:
@@ -460,12 +554,17 @@ def normalizar_direcciones_confirmadas(pieza: str, pedido: str) -> str:
 
 def pendientes_publicacion(pieza: str, pedido: str, canal: str = "",
                            datos_confirmados: str | None = None,
-                           promocion_solicitada: bool | None = None) -> list[str]:
-    """Condiciones comprobables que impiden guardar una pieza como aprobada."""
+                           promocion_solicitada: bool | None = None,
+                           vigencia_confirmada: str = "") -> list[str]:
+    """Condiciones comprobables que impiden guardar una pieza como aprobada.
+
+    `vigencia_confirmada` es la vigencia que leyó el LLM (extraer_datos_legales), por ejemplo
+    "del 1 al 31 de diciembre". Solo cuenta si está tal cual en los mensajes del usuario."""
     pieza = sin_imagen_sugerida(pieza)
     # El pedido consolidado puede ser redactado por un resolvedor. Una condición
     # comercial solo es autorizada si figura también en mensajes del usuario.
     confirmados = pedido if datos_confirmados is None else datos_confirmados
+    vigencia_leida = dato_literal(vigencia_confirmada, confirmados)
     pendientes = []
     if re.search(r"\[[^\]\n]+\]|\bDD/MM\b|\$X\b", pieza, re.IGNORECASE):
         pendientes.append("contiene marcadores o fechas/importes sin completar")
@@ -515,13 +614,15 @@ def pendientes_publicacion(pieza: str, pedido: str, canal: str = "",
         pendientes.append("faltan las bases y condiciones en un enlace confirmado")
     vigencia = (r"\b(?:\d{1,2}/\d{1,2}|20\d{2}-\d{2}-\d{2}|"
                 r"vigencia\s+confirmada|hasta\s+agotar\s+stock)\b")
-    if promocion and (not re.search(vigencia, pedido, re.IGNORECASE) or
-                      not re.search(vigencia, confirmados, re.IGNORECASE)):
+    if promocion and not vigencia_leida and (not re.search(vigencia, pedido, re.IGNORECASE) or
+                                             not re.search(vigencia, confirmados, re.IGNORECASE)):
         pendientes.append("falta confirmar la vigencia de la promoción")
     if promocion and canal == "WhatsApp":
         vigencias = re.findall(r"\b(?:\d{1,2}/\d{1,2}(?:/\d{2,4})?|"
                                r"20\d{2}-\d{2}-\d{2})\b", pedido)
-        if any(fecha not in pieza for fecha in vigencias):
+        if (any(fecha not in pieza for fecha in vigencias) or
+                (vigencia_leida and
+                 _comparable(_nucleo_vigencia(vigencia_leida)) not in _comparable(pieza))):
             pendientes.append("la pieza omite la vigencia confirmada")
         if (re.search(r"\bhasta\s+agotar\s+stock\b", confirmados, re.IGNORECASE) and
                 not re.search(r"\bhasta\s+agotar\s+stock\b", pieza, re.IGNORECASE)):
@@ -579,9 +680,10 @@ def nodo_revisor(estado: EstadoMarketing) -> dict:
     control, problemas = control_automatico(solo_la_pieza(pieza_final), estado["canal"],
                                            pedido_validacion)
     detalle.append({"titulo": "Control automático de la pieza final", "contenido": control})
+    vigencia_leida = (estado.get("datos_legales") or {}).get("vigencia", "")
     alertas = [a for a in pendientes_publicacion(solo_la_pieza(pieza_final), pedido_validacion,
                                                  estado["canal"], estado.get("datos_confirmados"),
-                                                 estado.get("promocion_solicitada"))
+                                                 estado.get("promocion_solicitada"), vigencia_leida)
                if a != "contiene marcadores o fechas/importes sin completar"]
     # Verificador (LLM): encuentra afirmaciones sin confirmar que el código no ve por palabras
     # exactas (sinónimos de "sin cargo", medidas de la empresa dichas de otra forma). Es un
@@ -630,7 +732,8 @@ def nodo_revisor(estado: EstadoMarketing) -> dict:
         pieza_visible = "No pude obtener una pieza final confiable. Revisá el detalle e intentá de nuevo."
     pieza_publicable = pieza_visible
     pendientes = pendientes_publicacion(pieza_visible, pedido_validacion, estado["canal"],
-                                       estado.get("datos_confirmados"), estado.get("promocion_solicitada"))
+                                       estado.get("datos_confirmados"), estado.get("promocion_solicitada"),
+                                       vigencia_leida)
     nombre = re.search(r"NOMBRE INTERNO\W*:\**\s*(.+)", pieza_final, re.IGNORECASE)
     titulo = nombre.group(1).strip(" *") if nombre else estado["canal"]
     segmento = re.search(r"SEGMENTO:\s*\**\s*(\w+)", estado["brief"])
@@ -665,7 +768,8 @@ def guardar_si_corresponde(estado: EstadoMarketing, pieza: str, titulo: str,
         return ("⚠️ No la guardé en el historial porque todavía no cumple las reglas del canal "
                 "(ver el control automático en el detalle). Corregila y pedime que la guarde."), []
     pendientes = pendientes_publicacion(pieza, estado.get("pedido_validacion", estado["pedido"]), estado["canal"],
-                                       estado.get("datos_confirmados"), estado.get("promocion_solicitada"))
+                                       estado.get("datos_confirmados"), estado.get("promocion_solicitada"),
+                                       (estado.get("datos_legales") or {}).get("vigencia", ""))
     if pendientes:
         return ("⚠️ No la guardé como aprobada: " + "; ".join(pendientes) +
                 ". Completá o confirmá esos datos y volvé a pedir el guardado."), []
@@ -723,14 +827,19 @@ def responder(pregunta: str, *, modo: str | None = None,
             meta = metadatos_pieza or {}
             canal = meta.get("canal", "")
             _, problemas = control_automatico(pieza_existente, canal, pedido_validacion)
+            # Guardar sin regenerar no llama al LLM: la vigencia es la que registró el
+            # orquestador, y pendientes_publicacion solo la acepta si está literal en los mensajes.
+            vigencia_registrada = str((condiciones_vigentes or {}).get("vigencia") or "")
             estado_guardado = {"pedido": pregunta, "pedido_validacion": pedido_validacion,
                                "promocion_solicitada": promocion_solicitada,
                                "datos_confirmados": datos_confirmados if datos_confirmados is not None else pregunta,
+                               "datos_legales": {"vigencia": vigencia_registrada},
                                "canal": canal, "brief": f"SEGMENTO: {meta.get('segmento', 'Todos')}"}
             aviso, pasos = guardar_si_corresponde(estado_guardado, pieza_existente,
                                                  meta.get("titulo", canal), problemas)
             pendientes = pendientes_publicacion(pieza_existente, pedido_validacion, canal,
-                                                datos_confirmados, promocion_solicitada) + problemas
+                                                datos_confirmados, promocion_solicitada,
+                                                vigencia_registrada) + problemas
             return {"respuesta": pieza_existente + "\n\n" + aviso, "pieza": pieza_existente,
                     "detalle": pasos + [{"titulo": "Tiempo de respuesta", "contenido":
                                          f"{time.perf_counter() - inicio:.1f} s"}],

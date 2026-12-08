@@ -146,12 +146,25 @@ class TrazabilidadTests(unittest.TestCase):
                                     default_timeout=20).run()
             app.chat_input[0].set_value("Hola").run()
             self.assertFalse(app.exception)
-            self.assertEqual(len(app.get("download_button")), 1)
             self.assertEqual(app.expander[0].label, "Ver pasos y tiempo de respuesta")
+            # Cerrado: la traza no se dibuja hasta abrir el desplegable
+            self.assertEqual(len(app.get("download_button")), 0)
+            app.session_state["pasos-1"] = True
+            app.run()
+            self.assertFalse(app.exception)
+            self.assertEqual(len(app.get("download_button")), 1)
+            self.assertEqual(len(app.get("iframe")), 1)   # botón "Copiar traza"
+            # "Ocultar pasos" lo vuelve a cerrar
+            next(b for b in app.button if b.label == "Ocultar pasos").click().run()
+            self.assertFalse(app.session_state["pasos-1"])
+            self.assertEqual(len(app.get("download_button")), 0)
             app.chat_input[0].set_value("Otra consulta").run()
+            app.session_state["pasos-1"] = True
+            app.session_state["pasos-3"] = True
+            app.run()
             self.assertFalse(app.exception)
             self.assertEqual(len(app.get("download_button")), 2)
-            app.button[0].click().run()
+            next(b for b in app.button if b.label == "Nuevo chat").click().run()
             self.assertFalse(app.exception)
             self.assertEqual(len(app.get("download_button")), 0)
 

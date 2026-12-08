@@ -1,0 +1,14 @@
+== M3 (Consulta 3 de la etapa 1 + seguimientos M3.a (G1) y M3.b (pendiente de la auditoría))
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 2934.06it/s]
+  M3: 5/5 chequeos · 16.4 s · 24281 tokens · 4 rondas · respuesta_final
+  M3.a: 1/5 chequeos · 9.2 s · 21680 tokens · 6 rondas · limite_rondas
+  M3.b: 2/5 chequeos · 27.1 s · 39917 tokens · 6 rondas · limite_rondas
+== M3c (Variante del 20% pedida por la auditoría)
+  M3c: 5/5 chequeos · 13.0 s · 23628 tokens · 4 rondas · respuesta_final
+== E2.5 (Consulta 5 de la etapa 2 (pendiente en la auditoría))
+  E2.5: 4/4 chequeos · 8.9 s · 14650 tokens · 2 rondas · respuesta_final
+== P2 (Consulta propia: Supply → Marketing (G5) + seguimiento P2.b)
+  P2.a: 5/5 chequeos · 19.3 s · 32469 tokens · 5 rondas · respuesta_final
+  P2.b: 2/4 chequeos · 7.3 s · 15002 tokens · 5 rondas · respuesta_final
+
+Turnos OK: 4/7 · resumen en C:\Users\belen\Documents\Projects\Agentes_AI_MiM\tests\resultados_auditoria\especialistas-v1\resumen.md

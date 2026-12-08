@@ -105,6 +105,9 @@ Unificar el jueves 3 o el viernes 4 de diciembre, no el domingo: después hay qu
   - `crear_agente_sql(llm, db, descripcion_datos) -> agente`: `create_agent` con las tools de
     `SQLDatabaseToolkit` **sin `sql_db_query_checker`** (hace una llamada extra al LLM), con el
     esquema y la descripción de columnas ya en el prompt.
+  - `respuesta_con_sql(resultado) -> str` (2026-12-08): respuesta del agente SQL + `SQL:` con las
+    consultas que se ejecutaron sin error, armado por código. La usan `consultar_empleados` y
+    `consultar_ventas` (Supply). Ver `DECISIONES.md`.
 - Supply (Sofi): _pendiente_
 
 ### ML (guardar y cargar modelo, armar escenarios para simular) → `common/ml_utils.py`

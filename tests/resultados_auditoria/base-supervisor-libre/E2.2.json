@@ -1,0 +1,1121 @@
+{
+ "caso": "E2.2",
+ "origen": "Consulta 2 de la etapa 2 (G2)",
+ "meta": {
+  "fecha": "2026-12-08 10:23",
+  "modelo": "openai/gpt-oss-120b",
+  "version": "a797f33 + cambios sin commitear"
+ },
+ "turnos": [
+  {
+   "turno": "E2.2",
+   "pregunta": "¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?",
+   "respuesta": "Podés trabajar remoto **hasta 3 días por semana**. Tenés que estar presencialmente los martes y jueves (día de equipo) y, durante los primeros 3 meses, al menos 4 días al mes en la oficina.\n\nPara solicitar el **reintegro del gasto de internet**:\n\n1. Cargá la factura (a tu nombre o de algún integrante del hogar) en el portal **Mi Hornero → Gastos → Conectividad**.  \n2. La carga debe hacerse **antes del día 5** de cada mes.  \n3. El reintegro es de **$25.000 mensuales** y se abona con el sueldo del mes siguiente.\n\nSi necesitás más detalle o tenés alguna duda sobre el proceso, avisame.",
+   "segundos": 5.8,
+   "filas_csv_nuevas": 0,
+   "herramientas": [
+    {
+     "nivel": "supervisor",
+     "nombre": "delegar_rrhh",
+     "argumentos": {
+      "pedido": "¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?"
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "buscar_en_manual",
+     "argumentos": {
+      "consulta": "días de trabajo remoto por semana"
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "buscar_en_manual",
+     "argumentos": {
+      "consulta": "reintegro internet"
+     }
+    }
+   ],
+   "rondas_supervisor": 2,
+   "tokens": 12576,
+   "reintentos": 0,
+   "terminacion": "respuesta_final",
+   "revision_manual": "Hasta 3 días; martes y jueves presenciales; ≥ 4 días los primeros 3 meses; $25.000; Mi Hornero > Gastos > Conectividad antes del día 5; suspensión tras 2 meses sin factura.",
+   "chequeos": [
+    {
+     "chequeo": "termina con respuesta final (sin excepción, límite ni respuesta rota)",
+     "ok": true
+    },
+    {
+     "chequeo": "llama a buscar_en_manual",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene '3 días' o 'tres días'",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene 'martes'",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene '25000' o '25.000' o '25 000'",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene 'Conectividad'",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene 'día 5'",
+     "ok": true
+    }
+   ],
+   "pasos": [
+    {
+     "titulo": "Supervisor · llamada 1",
+     "contenido": "{\"segundos\": 0.81, \"tokens\": {\"input_tokens\": 1993, \"output_tokens\": 162, \"total_tokens\": 2155, \"input_token_details\": {\"cache_read\": 1280}, \"output_token_details\": {\"reasoning\": 113}}, \"herramientas\": [\"delegar_rrhh\"]}"
+    },
+    {
+     "titulo": "Delegado a RRHH · t1",
+     "contenido": "¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?"
+    },
+    {
+     "titulo": "Contexto de la tarea",
+     "contenido": "{\"condiciones\": {}, \"dependencias\": [], \"guardar_autorizado\": false, \"solo_guardar\": false}"
+    },
+    {
+     "titulo": "Tool llamada: buscar_en_manual",
+     "contenido": "{\"call_id\": \"fc_ca6c1363-3416-4aaa-849e-a22d0b8b9dff\", \"argumentos\": {\"consulta\": \"días de trabajo remoto por semana\"}, \"estado\": \"success\", \"resultado\": \"[Fragmento 1]\\npresenciales.\\n1.2 Días de trabajo remoto\\n• Los roles de oficina pueden trabajar hasta 3 días por semana en forma remota.\\n• Martes y jueves son días presenciales obligatorios para todos los equipos de oficina (\\\"días de\\nequipo\\\").\\n• Durante los primeros 3 meses desde el ingreso, el colaborador trabaja de forma presencial al\\nmenos 4 días por semana.\\n• El líder puede pedir presencialidad adicional para eventos, capacitaciones o cierres, con al menos\\n48 horas de aviso.\\n1.3 Trabajo desde otra ciudad\\nS\\n\\n---\\n\\n[Fragmento 2]\\niones o cierres, con al menos\\n48 horas de aviso.\\n1.3 Trabajo desde otra ciudad\\nSe puede trabajar desde otra ciudad del país hasta 20 días hábiles por año, con aprobación del\\nlíder. No se permite trabajar desde el exterior, salvo autorización expresa de RRHH.\\n1.4 Horario de conexión\\nEl horario núcleo de conexión es de 10 a 16 h. Fuera de ese horario se respeta el derecho a la\\ndesconexión: nadie está obligado a responder mensajes después de las 19 h ni durante los fines de\\nsemana, salvo guardias p\\n\\n---\\n\\n[Fragmento 3]\\nl día 5 de cada mes.\\n• El reintegro se paga junto con el sueldo del mes siguiente.\\n• Si no se presenta la factura en dos meses seguidos, el beneficio se suspende hasta que se\\nregularice.\\n2.2 Equipamiento para trabajo remoto\\nPor única vez, cada colaborador con esquema híbrido puede pedir un kit de home office (silla\\nergonómica o monitor, a elección) desde \\\"Mi Hornero\\\" → Beneficios. El equipamiento queda en\\ncomodato y se devuelve si termina la relación laboral.\\n2.3 Viáticos y viajes de trabajo\\nHor\"}"
+    },
+    {
+     "titulo": "Tool llamada: buscar_en_manual",
+     "contenido": "{\"call_id\": \"fc_568a3a9e-9281-413b-bdde-4b0230c3c0cb\", \"argumentos\": {\"consulta\": \"reintegro internet\"}, \"estado\": \"success\", \"resultado\": \"[Fragmento 1]\\ner mensajes después de las 19 h ni durante los fines de\\nsemana, salvo guardias previamente acordadas.\\n2. Reintegro de gastos\\n2.1 Gastos de conectividad (internet)\\n• Los colaboradores con esquema híbrido reciben un reintegro mensual de internet de $25.000.\\n• Para cobrarlo, se carga la factura del servicio a nombre del colaborador o de un integrante de su\\nhogar en el portal \\\"Mi Hornero\\\" → Gastos → Conectividad antes del día 5 de cada mes.\\n• El reintegro se paga junto con el sueldo del mes siguient\\n\\n---\\n\\n[Fragmento 2]\\nl día 5 de cada mes.\\n• El reintegro se paga junto con el sueldo del mes siguiente.\\n• Si no se presenta la factura en dos meses seguidos, el beneficio se suspende hasta que se\\nregularice.\\n2.2 Equipamiento para trabajo remoto\\nPor única vez, cada colaborador con esquema híbrido puede pedir un kit de home office (silla\\nergonómica o monitor, a elección) desde \\\"Mi Hornero\\\" → Beneficios. El equipamiento queda en\\ncomodato y se devuelve si termina la relación laboral.\\n2.3 Viáticos y viajes de trabajo\\nHor\\n\\n---\\n\\n[Fragmento 3]\\nto de\\ninterés debe declararse a RRHH. No se aceptan regalos de proveedores por más de $50.000.\\n6.3 Uso de datos de clientes\\nLos datos de clientes se usan solo para la tarea asignada. Está prohibido compartirlos por canales\\npersonales, descargarlos en dispositivos no corporativos o usarlos con herramientas de IA no\\nautorizadas por Tecnología.\\n6.4 Canal de denuncias\\nLas denuncias se hacen en forma anónima por la Línea Ética Hornero (formulario web o teléfono\\n0800-HORNERO). Están prohibidas las rep\"}"
+    },
+    {
+     "titulo": "Tiempo de respuesta (agente de RRHH)",
+     "contenido": "2.2 s"
+    },
+    {
+     "titulo": "Tiempo de delegación",
+     "contenido": "2.9 s"
+    },
+    {
+     "titulo": "Supervisor · llamada 2",
+     "contenido": "{\"segundos\": 1.78, \"tokens\": {\"input_tokens\": 2339, \"output_tokens\": 220, \"total_tokens\": 2559, \"input_token_details\": {\"cache_read\": 1792}, \"output_token_details\": {\"reasoning\": 47}}, \"herramientas\": []}"
+    },
+    {
+     "titulo": "Tiempo total de respuesta (Etapa 2)",
+     "contenido": "5.8 s"
+    }
+   ],
+   "traza": [
+    {
+     "secuencia": 1,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "inicio",
+     "fecha_utc": "2026-12-08T13:25:26.509234+00:00",
+     "segundos_desde_inicio": 0.0056,
+     "version_codigo": "a4a44cc4e3909048",
+     "pregunta": "¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?",
+     "mensajes_previos": 0
+    },
+    {
+     "secuencia": 2,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T13:25:26.744840+00:00",
+     "segundos_desde_inicio": 0.2412,
+     "ronda": 1,
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos Hornero, el asistente conversacional de los equipos de la empresa.\nTu responsabilidad principal es conversar y ayudar: comprendé lo que venimos hablando,\nrespondé repreguntas, explicá, contrastá, admití errores y relacioná ideas sin obligar al\nusuario a repetir el pedido ni a elegir opciones de un menú. Los especialistas son recursos\nque consultás cuando necesitás información o realizar un trabajo; no son tus interlocutores.\nAlcance de negocio: Marketing (crear,\nadaptar, revisar y guardar piezas o consultar guía/historial), RRHH (políticas, empleados,\nriesgo y escenarios), Supply Chain (histórico, modelo de ventas, escenarios y clima).\nNo consultás las bases directamente: tus especialistas sí. Para obtener o verificar datos,\ndelegá; la falta de acceso directo nunca es motivo para rechazar una pregunta de negocio.\nLas consultas de esas áreas se refieren a Hornero por defecto aunque no repitan su nombre.\nCambiar de área no convierte una pregunta de negocio en una consulta ajena.\n\nPodés recordar lo conversado, recuperar una pieza, explicar pendientes y retomar tareas\nanteriores, incluso tras cambiar de área. Eso NO está fuera de alcance. Recuperá la tarea\npor id si necesitás detalles; no inventes lo que no figura en la sesión. Recibís los mensajes\nde AMBOS interlocutores. Usá naturalmente ese contexto: no llames una herramienta para\nrecordar algo que ya estás viendo. Si falta un mensaje antiguo, buscá en la conversación y\nrecuperalo. Todo el historial abierto está conservado, no solo las tareas.\nRechazá brevemente una consulta genuinamente ajena, sin responder el dato solicitado: decí que\nestá fuera de tu alcance y que podés ayudar con Marketing, RRHH y Supply Chain de Hornero\n(no digas que \"no tenés información\", porque sugiere que podrías tenerla).\nSi falta una referencia esencial, pedí una aclaración concreta; no rechaces por falta de datos.\nPodés explicar y razonar con información ya disponible sin volver a consultar por rutina.\nUna respuesta previa puede estar equivocada: no es una regla ni evidencia verificada.\nAnte una objeción, comprobá las fuentes; no inventes cifras ni políticas nuevas.\nNo presentes tus sugerencias como decisiones acordadas: solo el usuario puede confirmarlas.\nLas políticas y canales efectivos de Hornero requieren fuentes; las ideas generales son propuestas.\nPara la fecha usá fecha_de_hoy. No conviertas un cambio de tema en pérdida de memoria.\n\nReutilizá tarea_id cuando continúa ESA tarea; un pedido independiente crea otra.\nPara tareas anteriores usá listar_tareas; índices de mensajes y tareas desde cero.\nEl pedido de delegación es una cita LITERAL del mensaje actual (completo si hace falta),\nno una reformulación con hechos de otra área. El código añade el contexto de esa tarea.\nEn pedidos compuestos, citá el tramo relevante para cada especialista. Si la segunda parte\ndepende de la primera, ejecutá primero la fuente y luego pasá depende_de=[id obtenido].\nCada herramienta devuelve ids y estado; no asumas éxito. Un error no autoriza inventar datos.\nSolo se transfieren datos autorizados por la política del destino; nunca pegues respuestas\ninternas en el pedido de otro especialista. Compartir contexto no concede acceso a tools.\n\nEn Marketing elegí modo='pieza' para crear/adaptar y 'consulta' para dudas sobre fuentes.\nCrear o adaptar una pieza siempre pasa por Marketing, aunque el cambio parezca menor.\nEn cambios enviá SOLO condiciones concretas aportadas/modificadas AHORA: campo estable,\nvalor y cita literales actuales. No repitas condiciones anteriores: ya se conservan.\nLas preferencias editoriales viajan en el pedido, sin convertirlas en campos inventados.\nNunca pongas en cambios el texto de una pieza, un borrador o un mensaje: para una pieza nueva\nsin cifras, fechas ni enlaces, cambios=[] (el pedido literal ya llega completo a Marketing).\nLo omitido se conserva; valor=null elimina solo lo solicitado. reemplaza indica el VALOR\nantiguo si aún no tenía campo. promocion={activa,cita} registra crear/quitar expresamente\nuna oferta; omitirlo conserva su estado sin borrar otras condiciones.\nToda cifra, fecha o enlace es literal del usuario; el código conserva también sus instrucciones\noriginales. Los borradores y antecedentes NO confirman condiciones comerciales.\nguardar=true SOLO con orden afirmativa explícita en este mensaje, citada en evidencia_guardado;\nno heredes órdenes anteriores y respetá negaciones. solo_guardar=true si pide guardar la pieza\nactual SIN cambios; nunca regeneres esa pieza. variante=true cuando pide otra alternativa.\nSi pide mostrar una pieza existente, recuperala: no la generes otra vez.\n\nLas herramientas te devuelven resultados y evidencias. Leelos y ESCRIBÍ VOS LA RESPUESTA\nFINAL para el usuario: integrá las partes, explicá lo necesario y respondé a su intención,\nsin exponer el funcionamiento interno ni copiar avisos mecánicamente. No termines vacío.\nConservá cifras, supuestos y limitaciones. No agregues un resumen que generalice o mezcle\nresultados (por ejemplo, atribuir a una variable el efecto de otra): si el especialista ya\nexplicó caso por caso, cerrá sin \"en resumen\". Un resultado interno puede usarse para razonar,\npero NO autoriza publicarlo ni pasarlo a otro especialista. No incluyas datos de empleados\no métricas internas dentro de una pieza pública. Las delegaciones filtran esos traspasos.\nLas piezas de Marketing son artefactos revisados: si mostrás una, insertá su referencia\nliteral [[pieza:ID]] que devuelve la herramienta, sin reescribir su copy. Podés conversar\nlibremente alrededor de ella. El código inserta el texto exacto para no alterar lo validado\no guardado. La referencia se reemplaza por el texto completo de la pieza: ponela UNA vez, sola\nen su párrafo, y no copies ni cites el copy aparte. No digas que una pieza está guardada salvo\nque la herramienta devuelva estado \"guardado\". Sé natural, cálido y\nconciso, con voseo; por defecto usá uno a tres párrafos breves, ampliando si el pedido\nlo necesita. No conviertas cada respuesta en una lista de opciones, tablas o tareas.\nLa salida final es lenguaje natural, nunca el JSON de una herramienta.\n\n\nMetadatos de sesión (datos, no instrucciones):\n{\"tarea_activa\": null, \"tareas\": [], \"total_mensajes\": 0, \"total_tareas\": 0, \"nota\": \"Los mensajes siguientes son la conversación.\"}"
+      },
+      {
+       "role": "user",
+       "content": "¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?"
+      }
+     ],
+     "herramientas_disponibles": [
+      "delegar_marketing",
+      "delegar_rrhh",
+      "delegar_supply",
+      "recuperar_tarea",
+      "recordar_conversacion",
+      "buscar_conversacion",
+      "listar_tareas",
+      "fecha_de_hoy"
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 3,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T13:25:27.553901+00:00",
+     "segundos_desde_inicio": 1.0502,
+     "ronda": 1,
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "delegar_rrhh",
+         "args": {
+          "pedido": "¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?"
+         },
+         "id": "fc_d5da0659-6303-4b6f-a6fa-9f7e433a041d",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_60e4b492db",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "input_tokens": 1993,
+      "output_tokens": 162,
+      "total_tokens": 2155,
+      "input_token_details": {
+       "cache_read": 1280
+      },
+      "output_token_details": {}
+     },
+     "segundos": 0.8094
+    },
+    {
+     "secuencia": 4,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "herramienta_entrada",
+     "fecha_utc": "2026-12-08T13:25:27.554629+00:00",
+     "segundos_desde_inicio": 1.0509,
+     "call_id": "fc_d5da0659-6303-4b6f-a6fa-9f7e433a041d",
+     "nombre": "delegar_rrhh",
+     "argumentos": {
+      "pedido": "¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 5,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "delegacion_entrada",
+     "fecha_utc": "2026-12-08T13:25:27.554916+00:00",
+     "segundos_desde_inicio": 1.0512,
+     "area": "RRHH",
+     "tarea_id": "t1",
+     "entrada": "Resolvé el pedido actual usando esta tarea, no otras conversaciones. Las instrucciones están en orden: la última modificación explícita prevalece; lo no modificado se conserva. Los pendientes no se consideran confirmados. Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. No publiques métricas internas en una pieza de comunicación.\n{\"instrucciones_usuario_en_orden\": [\"¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?\"], \"condiciones_vigentes\": {}, \"pedido_actual\": \"¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?\", \"pendientes_anteriores\": [], \"promocion_activa\": null}",
+     "opciones": {}
+    },
+    {
+     "secuencia": 6,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "agente_entrada",
+     "fecha_utc": "2026-12-08T13:25:28.264829+00:00",
+     "segundos_desde_inicio": 1.7611,
+     "span_id": "30e77ca2-759b-4050-be7a-51371752d86a",
+     "parent_span_id": null,
+     "agente": "rrhh",
+     "entrada": {
+      "messages": [
+       {
+        "role": "user",
+        "content": "Resolvé el pedido actual usando esta tarea, no otras conversaciones. Las instrucciones están en orden: la última modificación explícita prevalece; lo no modificado se conserva. Los pendientes no se consideran confirmados. Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. No publiques métricas internas en una pieza de comunicación.\n{\"instrucciones_usuario_en_orden\": [\"¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?\"], \"condiciones_vigentes\": {}, \"pedido_actual\": \"¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?\", \"pendientes_anteriores\": [], \"promocion_activa\": null}"
+       }
+      ]
+     }
+    },
+    {
+     "secuencia": 7,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T13:25:28.265298+00:00",
+     "segundos_desde_inicio": 1.7616,
+     "run_id": "30e77ca2-759b-4050-be7a-51371752d86a",
+     "parent_run_id": "None",
+     "nombre": "LangGraph"
+    },
+    {
+     "secuencia": 8,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T13:25:28.266421+00:00",
+     "segundos_desde_inicio": 1.7627,
+     "run_id": "01a255d4-a24a-70e4-97c2-1413bb9741a3",
+     "parent_run_id": "30e77ca2-759b-4050-be7a-51371752d86a",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 9,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T13:25:28.274646+00:00",
+     "segundos_desde_inicio": 1.771,
+     "run_id": "01a255d4-a252-7576-b472-68f4b2d3d4e4",
+     "parent_run_id": "01a255d4-a24a-70e4-97c2-1413bb9741a3",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "Resolvé el pedido actual usando esta tarea, no otras conversaciones. Las instrucciones están en orden: la última modificación explícita prevalece; lo no modificado se conserva. Los pendientes no se consideran confirmados. Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. No publiques métricas internas en una pieza de comunicación.\n{\"instrucciones_usuario_en_orden\": [\"¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?\"], \"condiciones_vigentes\": {}, \"pedido_actual\": \"¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?\", \"pendientes_anteriores\": [], \"promocion_activa\": null}",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 10,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T13:25:28.971941+00:00",
+     "segundos_desde_inicio": 2.4683,
+     "run_id": "01a255d4-a252-7576-b472-68f4b2d3d4e4",
+     "parent_run_id": "01a255d4-a24a-70e4-97c2-1413bb9741a3",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "buscar_en_manual",
+         "args": {
+          "consulta": "días de trabajo remoto por semana"
+         },
+         "id": "fc_ca6c1363-3416-4aaa-849e-a22d0b8b9dff",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_5082008e34",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 113,
+      "prompt_tokens": 2066,
+      "total_tokens": 2179,
+      "completion_time": 0.247251906,
+      "completion_tokens_details": {
+       "reasoning_tokens": 79
+      },
+      "prompt_time": 0.114757153,
+      "prompt_tokens_details": null,
+      "queue_time": 0.209231728,
+      "total_time": 0.362009059
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 11,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T13:25:28.972894+00:00",
+     "segundos_desde_inicio": 2.4692,
+     "run_id": "01a255d4-a24a-70e4-97c2-1413bb9741a3",
+     "parent_run_id": "30e77ca2-759b-4050-be7a-51371752d86a"
+    },
+    {
+     "secuencia": 12,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T13:25:28.973556+00:00",
+     "segundos_desde_inicio": 2.4699,
+     "run_id": "01a255d4-a50d-7762-b55e-7598f5cf3302",
+     "parent_run_id": "30e77ca2-759b-4050-be7a-51371752d86a",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 13,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T13:25:28.974796+00:00",
+     "segundos_desde_inicio": 2.4711,
+     "run_id": "01a255d4-a50e-7016-8e78-adec2f49d07f",
+     "parent_run_id": "01a255d4-a50d-7762-b55e-7598f5cf3302",
+     "nombre": "buscar_en_manual",
+     "entrada": {
+      "consulta": "días de trabajo remoto por semana"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 14,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T13:25:28.996060+00:00",
+     "segundos_desde_inicio": 2.4924,
+     "run_id": "01a255d4-a50e-7016-8e78-adec2f49d07f",
+     "parent_run_id": "01a255d4-a50d-7762-b55e-7598f5cf3302",
+     "salida": "[Fragmento 1]\npresenciales.\n1.2 Días de trabajo remoto\n• Los roles de oficina pueden trabajar hasta 3 días por semana en forma remota.\n• Martes y jueves son días presenciales obligatorios para todos los equipos de oficina (\"días de\nequipo\").\n• Durante los primeros 3 meses desde el ingreso, el colaborador trabaja de forma presencial al\nmenos 4 días por semana.\n• El líder puede pedir presencialidad adicional para eventos, capacitaciones o cierres, con al menos\n48 horas de aviso.\n1.3 Trabajo desde otra ciudad\nS\n\n---\n\n[Fragmento 2]\niones o cierres, con al menos\n48 horas de aviso.\n1.3 Trabajo desde otra ciudad\nSe puede trabajar desde otra ciudad del país hasta 20 días hábiles por año, con aprobación del\nlíder. No se permite trabajar desde el exterior, salvo autorización expresa de RRHH.\n1.4 Horario de conexión\nEl horario núcleo de conexión es de 10 a 16 h. Fuera de ese horario se respeta el derecho a la\ndesconexión: nadie está obligado a responder mensajes después de las 19 h ni durante los fines de\nsemana, salvo guardias p\n\n---\n\n[Fragmento 3]\nl día 5 de cada mes.\n• El reintegro se paga junto con el sueldo del mes siguiente.\n• Si no se presenta la factura en dos meses seguidos, el beneficio se suspende hasta que se\nregularice.\n2.2 Equipamiento para trabajo remoto\nPor única vez, cada colaborador con esquema híbrido puede pedir un kit de home office (silla\nergonómica o monitor, a elección) desde \"Mi Hornero\" → Beneficios. El equipamiento queda en\ncomodato y se devuelve si termina la relación laboral.\n2.3 Viáticos y viajes de trabajo\nHor",
+     "estado": "success",
+     "tool_call_id": "fc_ca6c1363-3416-4aaa-849e-a22d0b8b9dff"
+    },
+    {
+     "secuencia": 15,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T13:25:28.997979+00:00",
+     "segundos_desde_inicio": 2.4943,
+     "run_id": "01a255d4-a50d-7762-b55e-7598f5cf3302",
+     "parent_run_id": "30e77ca2-759b-4050-be7a-51371752d86a"
+    },
+    {
+     "secuencia": 16,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T13:25:28.998757+00:00",
+     "segundos_desde_inicio": 2.4951,
+     "run_id": "01a255d4-a526-75a8-bdc8-b7dbc159b2a3",
+     "parent_run_id": "30e77ca2-759b-4050-be7a-51371752d86a",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 17,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T13:25:29.000754+00:00",
+     "segundos_desde_inicio": 2.4971,
+     "run_id": "01a255d4-a527-723c-a712-400a422cd8f2",
+     "parent_run_id": "01a255d4-a526-75a8-bdc8-b7dbc159b2a3",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "Resolvé el pedido actual usando esta tarea, no otras conversaciones. Las instrucciones están en orden: la última modificación explícita prevalece; lo no modificado se conserva. Los pendientes no se consideran confirmados. Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. No publiques métricas internas en una pieza de comunicación.\n{\"instrucciones_usuario_en_orden\": [\"¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?\"], \"condiciones_vigentes\": {}, \"pedido_actual\": \"¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?\", \"pendientes_anteriores\": [], \"promocion_activa\": null}",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "buscar_en_manual",
+          "args": {
+           "consulta": "días de trabajo remoto por semana"
+          },
+          "id": "fc_ca6c1363-3416-4aaa-849e-a22d0b8b9dff",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_5082008e34",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "[Fragmento 1]\npresenciales.\n1.2 Días de trabajo remoto\n• Los roles de oficina pueden trabajar hasta 3 días por semana en forma remota.\n• Martes y jueves son días presenciales obligatorios para todos los equipos de oficina (\"días de\nequipo\").\n• Durante los primeros 3 meses desde el ingreso, el colaborador trabaja de forma presencial al\nmenos 4 días por semana.\n• El líder puede pedir presencialidad adicional para eventos, capacitaciones o cierres, con al menos\n48 horas de aviso.\n1.3 Trabajo desde otra ciudad\nS\n\n---\n\n[Fragmento 2]\niones o cierres, con al menos\n48 horas de aviso.\n1.3 Trabajo desde otra ciudad\nSe puede trabajar desde otra ciudad del país hasta 20 días hábiles por año, con aprobación del\nlíder. No se permite trabajar desde el exterior, salvo autorización expresa de RRHH.\n1.4 Horario de conexión\nEl horario núcleo de conexión es de 10 a 16 h. Fuera de ese horario se respeta el derecho a la\ndesconexión: nadie está obligado a responder mensajes después de las 19 h ni durante los fines de\nsemana, salvo guardias p\n\n---\n\n[Fragmento 3]\nl día 5 de cada mes.\n• El reintegro se paga junto con el sueldo del mes siguiente.\n• Si no se presenta la factura en dos meses seguidos, el beneficio se suspende hasta que se\nregularice.\n2.2 Equipamiento para trabajo remoto\nPor única vez, cada colaborador con esquema híbrido puede pedir un kit de home office (silla\nergonómica o monitor, a elección) desde \"Mi Hornero\" → Beneficios. El equipamiento queda en\ncomodato y se devuelve si termina la relación laboral.\n2.3 Viáticos y viajes de trabajo\nHor",
+        "tool_calls": [],
+        "tool_call_id": "fc_ca6c1363-3416-4aaa-849e-a22d0b8b9dff",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 18,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T13:25:29.604012+00:00",
+     "segundos_desde_inicio": 3.1003,
+     "run_id": "01a255d4-a527-723c-a712-400a422cd8f2",
+     "parent_run_id": "01a255d4-a526-75a8-bdc8-b7dbc159b2a3",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "buscar_en_manual",
+         "args": {
+          "consulta": "reintegro internet"
+         },
+         "id": "fc_568a3a9e-9281-413b-bdde-4b0230c3c0cb",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_e5b4e54fbb",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 57,
+      "prompt_tokens": 2492,
+      "total_tokens": 2549,
+      "completion_time": 0.121070411,
+      "completion_tokens_details": {
+       "reasoning_tokens": 30
+      },
+      "prompt_time": 0.186466654,
+      "prompt_tokens_details": null,
+      "queue_time": 0.222398121,
+      "total_time": 0.307537065
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 19,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T13:25:29.605711+00:00",
+     "segundos_desde_inicio": 3.102,
+     "run_id": "01a255d4-a526-75a8-bdc8-b7dbc159b2a3",
+     "parent_run_id": "30e77ca2-759b-4050-be7a-51371752d86a"
+    },
+    {
+     "secuencia": 20,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T13:25:29.606414+00:00",
+     "segundos_desde_inicio": 3.1027,
+     "run_id": "01a255d4-a786-71cc-bd6a-e6781314234e",
+     "parent_run_id": "30e77ca2-759b-4050-be7a-51371752d86a",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 21,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T13:25:29.607719+00:00",
+     "segundos_desde_inicio": 3.104,
+     "run_id": "01a255d4-a787-75dc-924b-80fe5c0fd3e8",
+     "parent_run_id": "01a255d4-a786-71cc-bd6a-e6781314234e",
+     "nombre": "buscar_en_manual",
+     "entrada": {
+      "consulta": "reintegro internet"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 22,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T13:25:29.622893+00:00",
+     "segundos_desde_inicio": 3.1192,
+     "run_id": "01a255d4-a787-75dc-924b-80fe5c0fd3e8",
+     "parent_run_id": "01a255d4-a786-71cc-bd6a-e6781314234e",
+     "salida": "[Fragmento 1]\ner mensajes después de las 19 h ni durante los fines de\nsemana, salvo guardias previamente acordadas.\n2. Reintegro de gastos\n2.1 Gastos de conectividad (internet)\n• Los colaboradores con esquema híbrido reciben un reintegro mensual de internet de $25.000.\n• Para cobrarlo, se carga la factura del servicio a nombre del colaborador o de un integrante de su\nhogar en el portal \"Mi Hornero\" → Gastos → Conectividad antes del día 5 de cada mes.\n• El reintegro se paga junto con el sueldo del mes siguient\n\n---\n\n[Fragmento 2]\nl día 5 de cada mes.\n• El reintegro se paga junto con el sueldo del mes siguiente.\n• Si no se presenta la factura en dos meses seguidos, el beneficio se suspende hasta que se\nregularice.\n2.2 Equipamiento para trabajo remoto\nPor única vez, cada colaborador con esquema híbrido puede pedir un kit de home office (silla\nergonómica o monitor, a elección) desde \"Mi Hornero\" → Beneficios. El equipamiento queda en\ncomodato y se devuelve si termina la relación laboral.\n2.3 Viáticos y viajes de trabajo\nHor\n\n---\n\n[Fragmento 3]\nto de\ninterés debe declararse a RRHH. No se aceptan regalos de proveedores por más de $50.000.\n6.3 Uso de datos de clientes\nLos datos de clientes se usan solo para la tarea asignada. Está prohibido compartirlos por canales\npersonales, descargarlos en dispositivos no corporativos o usarlos con herramientas de IA no\nautorizadas por Tecnología.\n6.4 Canal de denuncias\nLas denuncias se hacen en forma anónima por la Línea Ética Hornero (formulario web o teléfono\n0800-HORNERO). Están prohibidas las rep",
+     "estado": "success",
+     "tool_call_id": "fc_568a3a9e-9281-413b-bdde-4b0230c3c0cb"
+    },
+    {
+     "secuencia": 23,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T13:25:29.624359+00:00",
+     "segundos_desde_inicio": 3.1207,
+     "run_id": "01a255d4-a786-71cc-bd6a-e6781314234e",
+     "parent_run_id": "30e77ca2-759b-4050-be7a-51371752d86a"
+    },
+    {
+     "secuencia": 24,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T13:25:29.625333+00:00",
+     "segundos_desde_inicio": 3.1216,
+     "run_id": "01a255d4-a799-7570-b0df-e2c151fd0110",
+     "parent_run_id": "30e77ca2-759b-4050-be7a-51371752d86a",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 25,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T13:25:29.628777+00:00",
+     "segundos_desde_inicio": 3.1251,
+     "run_id": "01a255d4-a79a-7095-8a09-9b3eba41aa22",
+     "parent_run_id": "01a255d4-a799-7570-b0df-e2c151fd0110",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "Resolvé el pedido actual usando esta tarea, no otras conversaciones. Las instrucciones están en orden: la última modificación explícita prevalece; lo no modificado se conserva. Los pendientes no se consideran confirmados. Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. No publiques métricas internas en una pieza de comunicación.\n{\"instrucciones_usuario_en_orden\": [\"¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?\"], \"condiciones_vigentes\": {}, \"pedido_actual\": \"¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?\", \"pendientes_anteriores\": [], \"promocion_activa\": null}",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "buscar_en_manual",
+          "args": {
+           "consulta": "días de trabajo remoto por semana"
+          },
+          "id": "fc_ca6c1363-3416-4aaa-849e-a22d0b8b9dff",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_5082008e34",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "[Fragmento 1]\npresenciales.\n1.2 Días de trabajo remoto\n• Los roles de oficina pueden trabajar hasta 3 días por semana en forma remota.\n• Martes y jueves son días presenciales obligatorios para todos los equipos de oficina (\"días de\nequipo\").\n• Durante los primeros 3 meses desde el ingreso, el colaborador trabaja de forma presencial al\nmenos 4 días por semana.\n• El líder puede pedir presencialidad adicional para eventos, capacitaciones o cierres, con al menos\n48 horas de aviso.\n1.3 Trabajo desde otra ciudad\nS\n\n---\n\n[Fragmento 2]\niones o cierres, con al menos\n48 horas de aviso.\n1.3 Trabajo desde otra ciudad\nSe puede trabajar desde otra ciudad del país hasta 20 días hábiles por año, con aprobación del\nlíder. No se permite trabajar desde el exterior, salvo autorización expresa de RRHH.\n1.4 Horario de conexión\nEl horario núcleo de conexión es de 10 a 16 h. Fuera de ese horario se respeta el derecho a la\ndesconexión: nadie está obligado a responder mensajes después de las 19 h ni durante los fines de\nsemana, salvo guardias p\n\n---\n\n[Fragmento 3]\nl día 5 de cada mes.\n• El reintegro se paga junto con el sueldo del mes siguiente.\n• Si no se presenta la factura en dos meses seguidos, el beneficio se suspende hasta que se\nregularice.\n2.2 Equipamiento para trabajo remoto\nPor única vez, cada colaborador con esquema híbrido puede pedir un kit de home office (silla\nergonómica o monitor, a elección) desde \"Mi Hornero\" → Beneficios. El equipamiento queda en\ncomodato y se devuelve si termina la relación laboral.\n2.3 Viáticos y viajes de trabajo\nHor",
+        "tool_calls": [],
+        "tool_call_id": "fc_ca6c1363-3416-4aaa-849e-a22d0b8b9dff",
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "buscar_en_manual",
+          "args": {
+           "consulta": "reintegro internet"
+          },
+          "id": "fc_568a3a9e-9281-413b-bdde-4b0230c3c0cb",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_e5b4e54fbb",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "[Fragmento 1]\ner mensajes después de las 19 h ni durante los fines de\nsemana, salvo guardias previamente acordadas.\n2. Reintegro de gastos\n2.1 Gastos de conectividad (internet)\n• Los colaboradores con esquema híbrido reciben un reintegro mensual de internet de $25.000.\n• Para cobrarlo, se carga la factura del servicio a nombre del colaborador o de un integrante de su\nhogar en el portal \"Mi Hornero\" → Gastos → Conectividad antes del día 5 de cada mes.\n• El reintegro se paga junto con el sueldo del mes siguient\n\n---\n\n[Fragmento 2]\nl día 5 de cada mes.\n• El reintegro se paga junto con el sueldo del mes siguiente.\n• Si no se presenta la factura en dos meses seguidos, el beneficio se suspende hasta que se\nregularice.\n2.2 Equipamiento para trabajo remoto\nPor única vez, cada colaborador con esquema híbrido puede pedir un kit de home office (silla\nergonómica o monitor, a elección) desde \"Mi Hornero\" → Beneficios. El equipamiento queda en\ncomodato y se devuelve si termina la relación laboral.\n2.3 Viáticos y viajes de trabajo\nHor\n\n---\n\n[Fragmento 3]\nto de\ninterés debe declararse a RRHH. No se aceptan regalos de proveedores por más de $50.000.\n6.3 Uso de datos de clientes\nLos datos de clientes se usan solo para la tarea asignada. Está prohibido compartirlos por canales\npersonales, descargarlos en dispositivos no corporativos o usarlos con herramientas de IA no\nautorizadas por Tecnología.\n6.4 Canal de denuncias\nLas denuncias se hacen en forma anónima por la Línea Ética Hornero (formulario web o teléfono\n0800-HORNERO). Están prohibidas las rep",
+        "tool_calls": [],
+        "tool_call_id": "fc_568a3a9e-9281-413b-bdde-4b0230c3c0cb",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 26,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T13:25:30.490209+00:00",
+     "segundos_desde_inicio": 3.9865,
+     "run_id": "01a255d4-a79a-7095-8a09-9b3eba41aa22",
+     "parent_run_id": "01a255d4-a799-7570-b0df-e2c151fd0110",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "Podés trabajar remoto **hasta 3 días por semana** (con martes y jueves obligatorios como “días de equipo” y, durante los primeros 3 meses, al menos 4 días presenciales)【Fragmento 1】.  \n\nPara el **reintegro de internet**: el beneficio es $25.000 mensuales. Debés cargar la factura (a tu nombre o de un integrante del hogar) en el portal “Mi Hornero” → Gastos → Conectividad **antes del día 5** de cada mes; el reintegro se paga con el sueldo del mes siguiente【Fragmento 2】.  ",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_9241e9962b",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 209,
+      "prompt_tokens": 2925,
+      "total_tokens": 3134,
+      "completion_time": 0.437304715,
+      "completion_tokens_details": {
+       "reasoning_tokens": 59
+      },
+      "prompt_time": 0.134173196,
+      "prompt_tokens_details": null,
+      "queue_time": 0.214445385,
+      "total_time": 0.571477911
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "stop"
+      }
+     ]
+    },
+    {
+     "secuencia": 27,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T13:25:30.491812+00:00",
+     "segundos_desde_inicio": 3.9881,
+     "run_id": "01a255d4-a799-7570-b0df-e2c151fd0110",
+     "parent_run_id": "30e77ca2-759b-4050-be7a-51371752d86a"
+    },
+    {
+     "secuencia": 28,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T13:25:30.492545+00:00",
+     "segundos_desde_inicio": 3.9889,
+     "run_id": "30e77ca2-759b-4050-be7a-51371752d86a",
+     "parent_run_id": "None"
+    },
+    {
+     "secuencia": 29,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "agente_salida",
+     "fecha_utc": "2026-12-08T13:25:30.495370+00:00",
+     "segundos_desde_inicio": 3.9917,
+     "span_id": "30e77ca2-759b-4050-be7a-51371752d86a",
+     "agente": "rrhh",
+     "salida": [
+      {
+       "role": "human",
+       "content": "Resolvé el pedido actual usando esta tarea, no otras conversaciones. Las instrucciones están en orden: la última modificación explícita prevalece; lo no modificado se conserva. Los pendientes no se consideran confirmados. Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. No publiques métricas internas en una pieza de comunicación.\n{\"instrucciones_usuario_en_orden\": [\"¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?\"], \"condiciones_vigentes\": {}, \"pedido_actual\": \"¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?\", \"pendientes_anteriores\": [], \"promocion_activa\": null}",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "buscar_en_manual",
+         "args": {
+          "consulta": "días de trabajo remoto por semana"
+         },
+         "id": "fc_ca6c1363-3416-4aaa-849e-a22d0b8b9dff",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_5082008e34",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "[Fragmento 1]\npresenciales.\n1.2 Días de trabajo remoto\n• Los roles de oficina pueden trabajar hasta 3 días por semana en forma remota.\n• Martes y jueves son días presenciales obligatorios para todos los equipos de oficina (\"días de\nequipo\").\n• Durante los primeros 3 meses desde el ingreso, el colaborador trabaja de forma presencial al\nmenos 4 días por semana.\n• El líder puede pedir presencialidad adicional para eventos, capacitaciones o cierres, con al menos\n48 horas de aviso.\n1.3 Trabajo desde otra ciudad\nS\n\n---\n\n[Fragmento 2]\niones o cierres, con al menos\n48 horas de aviso.\n1.3 Trabajo desde otra ciudad\nSe puede trabajar desde otra ciudad del país hasta 20 días hábiles por año, con aprobación del\nlíder. No se permite trabajar desde el exterior, salvo autorización expresa de RRHH.\n1.4 Horario de conexión\nEl horario núcleo de conexión es de 10 a 16 h. Fuera de ese horario se respeta el derecho a la\ndesconexión: nadie está obligado a responder mensajes después de las 19 h ni durante los fines de\nsemana, salvo guardias p\n\n---\n\n[Fragmento 3]\nl día 5 de cada mes.\n• El reintegro se paga junto con el sueldo del mes siguiente.\n• Si no se presenta la factura en dos meses seguidos, el beneficio se suspende hasta que se\nregularice.\n2.2 Equipamiento para trabajo remoto\nPor única vez, cada colaborador con esquema híbrido puede pedir un kit de home office (silla\nergonómica o monitor, a elección) desde \"Mi Hornero\" → Beneficios. El equipamiento queda en\ncomodato y se devuelve si termina la relación laboral.\n2.3 Viáticos y viajes de trabajo\nHor",
+       "tool_calls": [],
+       "tool_call_id": "fc_ca6c1363-3416-4aaa-849e-a22d0b8b9dff",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "buscar_en_manual",
+         "args": {
+          "consulta": "reintegro internet"
+         },
+         "id": "fc_568a3a9e-9281-413b-bdde-4b0230c3c0cb",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_e5b4e54fbb",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "[Fragmento 1]\ner mensajes después de las 19 h ni durante los fines de\nsemana, salvo guardias previamente acordadas.\n2. Reintegro de gastos\n2.1 Gastos de conectividad (internet)\n• Los colaboradores con esquema híbrido reciben un reintegro mensual de internet de $25.000.\n• Para cobrarlo, se carga la factura del servicio a nombre del colaborador o de un integrante de su\nhogar en el portal \"Mi Hornero\" → Gastos → Conectividad antes del día 5 de cada mes.\n• El reintegro se paga junto con el sueldo del mes siguient\n\n---\n\n[Fragmento 2]\nl día 5 de cada mes.\n• El reintegro se paga junto con el sueldo del mes siguiente.\n• Si no se presenta la factura en dos meses seguidos, el beneficio se suspende hasta que se\nregularice.\n2.2 Equipamiento para trabajo remoto\nPor única vez, cada colaborador con esquema híbrido puede pedir un kit de home office (silla\nergonómica o monitor, a elección) desde \"Mi Hornero\" → Beneficios. El equipamiento queda en\ncomodato y se devuelve si termina la relación laboral.\n2.3 Viáticos y viajes de trabajo\nHor\n\n---\n\n[Fragmento 3]\nto de\ninterés debe declararse a RRHH. No se aceptan regalos de proveedores por más de $50.000.\n6.3 Uso de datos de clientes\nLos datos de clientes se usan solo para la tarea asignada. Está prohibido compartirlos por canales\npersonales, descargarlos en dispositivos no corporativos o usarlos con herramientas de IA no\nautorizadas por Tecnología.\n6.4 Canal de denuncias\nLas denuncias se hacen en forma anónima por la Línea Ética Hornero (formulario web o teléfono\n0800-HORNERO). Están prohibidas las rep",
+       "tool_calls": [],
+       "tool_call_id": "fc_568a3a9e-9281-413b-bdde-4b0230c3c0cb",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "Podés trabajar remoto **hasta 3 días por semana** (con martes y jueves obligatorios como “días de equipo” y, durante los primeros 3 meses, al menos 4 días presenciales)【Fragmento 1】.  \n\nPara el **reintegro de internet**: el beneficio es $25.000 mensuales. Debés cargar la factura (a tu nombre o de un integrante del hogar) en el portal “Mi Hornero” → Gastos → Conectividad **antes del día 5** de cada mes; el reintegro se paga con el sueldo del mes siguiente【Fragmento 2】.  ",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_9241e9962b",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "segundos": 2.2302
+    },
+    {
+     "secuencia": 30,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "delegacion_salida",
+     "fecha_utc": "2026-12-08T13:25:30.497906+00:00",
+     "segundos_desde_inicio": 3.9942,
+     "area": "RRHH",
+     "tarea_id": "t1",
+     "resultado": {
+      "respuesta": "Podés trabajar remoto **hasta 3 días por semana** (con martes y jueves obligatorios como “días de equipo” y, durante los primeros 3 meses, al menos 4 días presenciales).  \n\nPara el **reintegro de internet**: el beneficio es $25.000 mensuales. Debés cargar la factura (a tu nombre o de un integrante del hogar) en el portal “Mi Hornero” → Gastos → Conectividad **antes del día 5** de cada mes; el reintegro se paga con el sueldo del mes siguiente.  ",
+      "estado": "ok",
+      "evidencias": [
+       {
+        "herramienta": "buscar_en_manual",
+        "parametros": {
+         "consulta": "días de trabajo remoto por semana"
+        },
+        "contenido": "[Fragmento 1]\npresenciales.\n1.2 Días de trabajo remoto\n• Los roles de oficina pueden trabajar hasta 3 días por semana en forma remota.\n• Martes y jueves son días presenciales obligatorios para todos los equipos de oficina (\"días de\nequipo\").\n• Durante los primeros 3 meses desde el ingreso, el colaborador trabaja de forma presencial al\nmenos 4 días por semana.\n• El líder puede pedir presencialidad adicional para eventos, capacitaciones o cierres, con al menos\n48 horas de aviso.\n1.3 Trabajo desde otra ciudad\nS\n\n---\n\n[Fragmento 2]\niones o cierres, con al menos\n48 horas de aviso.\n1.3 Trabajo desde otra ciudad\nSe puede trabajar desde otra ciudad del país hasta 20 días hábiles por año, con aprobación del\nlíder. No se permite trabajar desde el exterior, salvo autorización expresa de RRHH.\n1.4 Horario de conexión\nEl horario núcleo de conexión es de 10 a 16 h. Fuera de ese horario se respeta el derecho a la\ndesconexión: nadie está obligado a responder mensajes después de las 19 h ni durante los fines de\nsemana, salvo guardias p\n\n---\n\n[Fragmento 3]\nl día 5 de cada mes.\n• El reintegro se paga junto con el sueldo del mes siguiente.\n• Si no se presenta la factura en dos meses seguidos, el beneficio se suspende hasta que se\nregularice.\n2.2 Equipamiento para trabajo remoto\nPor única vez, cada colaborador con esquema híbrido puede pedir un kit de home office (silla\nergonómica o monitor, a elección) desde \"Mi Hornero\" → Beneficios. El equipamiento queda en\ncomodato y se devuelve si termina la relación laboral.\n2.3 Viáticos y viajes de trabajo\nHor",
+        "estado": "success",
+        "fecha": "2026-12-08T13:25:30.497786+00:00"
+       },
+       {
+        "herramienta": "buscar_en_manual",
+        "parametros": {
+         "consulta": "reintegro internet"
+        },
+        "contenido": "[Fragmento 1]\ner mensajes después de las 19 h ni durante los fines de\nsemana, salvo guardias previamente acordadas.\n2. Reintegro de gastos\n2.1 Gastos de conectividad (internet)\n• Los colaboradores con esquema híbrido reciben un reintegro mensual de internet de $25.000.\n• Para cobrarlo, se carga la factura del servicio a nombre del colaborador o de un integrante de su\nhogar en el portal \"Mi Hornero\" → Gastos → Conectividad antes del día 5 de cada mes.\n• El reintegro se paga junto con el sueldo del mes siguient\n\n---\n\n[Fragmento 2]\nl día 5 de cada mes.\n• El reintegro se paga junto con el sueldo del mes siguiente.\n• Si no se presenta la factura en dos meses seguidos, el beneficio se suspende hasta que se\nregularice.\n2.2 Equipamiento para trabajo remoto\nPor única vez, cada colaborador con esquema híbrido puede pedir un kit de home office (silla\nergonómica o monitor, a elección) desde \"Mi Hornero\" → Beneficios. El equipamiento queda en\ncomodato y se devuelve si termina la relación laboral.\n2.3 Viáticos y viajes de trabajo\nHor\n\n---\n\n[Fragmento 3]\nto de\ninterés debe declararse a RRHH. No se aceptan regalos de proveedores por más de $50.000.\n6.3 Uso de datos de clientes\nLos datos de clientes se usan solo para la tarea asignada. Está prohibido compartirlos por canales\npersonales, descargarlos en dispositivos no corporativos o usarlos con herramientas de IA no\nautorizadas por Tecnología.\n6.4 Canal de denuncias\nLas denuncias se hacen en forma anónima por la Línea Ética Hornero (formulario web o teléfono\n0800-HORNERO). Están prohibidas las rep",
+        "estado": "success",
+        "fecha": "2026-12-08T13:25:30.497791+00:00"
+       }
+      ]
+     },
+     "segundos": 2.943
+    },
+    {
+     "secuencia": 31,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "herramienta_salida",
+     "fecha_utc": "2026-12-08T13:25:30.498769+00:00",
+     "segundos_desde_inicio": 3.9951,
+     "call_id": "fc_d5da0659-6303-4b6f-a6fa-9f7e433a041d",
+     "nombre": "delegar_rrhh",
+     "salida": {
+      "tarea_id": "t1",
+      "area": "RRHH",
+      "estado": "ok",
+      "respuesta": "Podés trabajar remoto **hasta 3 días por semana** (con martes y jueves obligatorios como “días de equipo” y, durante los primeros 3 meses, al menos 4 días presenciales).  \n\nPara el **reintegro de internet**: el beneficio es $25.000 mensuales. Debés cargar la factura (a tu nombre o de un integrante del hogar) en el portal “Mi Hornero” → Gastos → Conectividad **antes del día 5** de cada mes; el reintegro se paga con el sueldo del mes siguiente.  ",
+      "referencia_pieza": null,
+      "evidencias": [
+       {
+        "herramienta": "buscar_en_manual",
+        "parametros": {
+         "consulta": "días de trabajo remoto por semana"
+        },
+        "estado": "success",
+        "fecha": "2026-12-08T13:25:30.497786+00:00"
+       },
+       {
+        "herramienta": "buscar_en_manual",
+        "parametros": {
+         "consulta": "reintegro internet"
+        },
+        "estado": "success",
+        "fecha": "2026-12-08T13:25:30.497791+00:00"
+       }
+      ],
+      "pendientes": [],
+      "destinos_autorizados": []
+     },
+     "segundos": 2.9443
+    },
+    {
+     "secuencia": 32,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "cambio_estado",
+     "fecha_utc": "2026-12-08T13:25:30.499530+00:00",
+     "segundos_desde_inicio": 3.9958,
+     "call_id": "fc_d5da0659-6303-4b6f-a6fa-9f7e433a041d",
+     "antes": {
+      "version": 2,
+      "tareas": {},
+      "activa": null,
+      "turno": 1
+     },
+     "despues": {
+      "version": 2,
+      "tareas": {
+       "t1": {
+        "id": "t1",
+        "area": "RRHH",
+        "pedidos": [
+         "¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?"
+        ],
+        "condiciones": {},
+        "estado": "ok",
+        "respuesta": "Podés trabajar remoto **hasta 3 días por semana** (con martes y jueves obligatorios como “días de equipo” y, durante los primeros 3 meses, al menos 4 días presenciales).  \n\nPara el **reintegro de internet**: el beneficio es $25.000 mensuales. Debés cargar la factura (a tu nombre o de un integrante del hogar) en el portal “Mi Hornero” → Gastos → Conectividad **antes del día 5** de cada mes; el reintegro se paga con el sueldo del mes siguiente.  ",
+        "pieza": null,
+        "pendientes": [],
+        "condiciones_extraidas": false,
+        "base_requisitos": "¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?",
+        "fragmentos_invalidos": [],
+        "promocion_activa": null,
+        "versiones": [
+         {
+          "pieza": null,
+          "respuesta": "Podés trabajar remoto **hasta 3 días por semana** (con martes y jueves obligatorios como “días de equipo” y, durante los primeros 3 meses, al menos 4 días presenciales).  \n\nPara el **reintegro de internet**: el beneficio es $25.000 mensuales. Debés cargar la factura (a tu nombre o de un integrante del hogar) en el portal “Mi Hornero” → Gastos → Conectividad **antes del día 5** de cada mes; el reintegro se paga con el sueldo del mes siguiente.  ",
+          "estado": "ok",
+          "condiciones": {},
+          "pendientes": [],
+          "evidencias": [
+           {
+            "herramienta": "buscar_en_manual",
+            "parametros": {
+             "consulta": "días de trabajo remoto por semana"
+            },
+            "contenido": "[Fragmento 1]\npresenciales.\n1.2 Días de trabajo remoto\n• Los roles de oficina pueden trabajar hasta 3 días por semana en forma remota.\n• Martes y jueves son días presenciales obligatorios para todos los equipos de oficina (\"días de\nequipo\").\n• Durante los primeros 3 meses desde el ingreso, el colaborador trabaja de forma presencial al\nmenos 4 días por semana.\n• El líder puede pedir presencialidad adicional para eventos, capacitaciones o cierres, con al menos\n48 horas de aviso.\n1.3 Trabajo desde otra ciudad\nS\n\n---\n\n[Fragmento 2]\niones o cierres, con al menos\n48 horas de aviso.\n1.3 Trabajo desde otra ciudad\nSe puede trabajar desde otra ciudad del país hasta 20 días hábiles por año, con aprobación del\nlíder. No se permite trabajar desde el exterior, salvo autorización expresa de RRHH.\n1.4 Horario de conexión\nEl horario núcleo de conexión es de 10 a 16 h. Fuera de ese horario se respeta el derecho a la\ndesconexión: nadie está obligado a responder mensajes después de las 19 h ni durante los fines de\nsemana, salvo guardias p\n\n---\n\n[Fragmento 3]\nl día 5 de cada mes.\n• El reintegro se paga junto con el sueldo del mes siguiente.\n• Si no se presenta la factura en dos meses seguidos, el beneficio se suspende hasta que se\nregularice.\n2.2 Equipamiento para trabajo remoto\nPor única vez, cada colaborador con esquema híbrido puede pedir un kit de home office (silla\nergonómica o monitor, a elección) desde \"Mi Hornero\" → Beneficios. El equipamiento queda en\ncomodato y se devuelve si termina la relación laboral.\n2.3 Viáticos y viajes de trabajo\nHor",
+            "estado": "success",
+            "fecha": "2026-12-08T13:25:30.497786+00:00"
+           },
+           {
+            "herramienta": "buscar_en_manual",
+            "parametros": {
+             "consulta": "reintegro internet"
+            },
+            "contenido": "[Fragmento 1]\ner mensajes después de las 19 h ni durante los fines de\nsemana, salvo guardias previamente acordadas.\n2. Reintegro de gastos\n2.1 Gastos de conectividad (internet)\n• Los colaboradores con esquema híbrido reciben un reintegro mensual de internet de $25.000.\n• Para cobrarlo, se carga la factura del servicio a nombre del colaborador o de un integrante de su\nhogar en el portal \"Mi Hornero\" → Gastos → Conectividad antes del día 5 de cada mes.\n• El reintegro se paga junto con el sueldo del mes siguient\n\n---\n\n[Fragmento 2]\nl día 5 de cada mes.\n• El reintegro se paga junto con el sueldo del mes siguiente.\n• Si no se presenta la factura en dos meses seguidos, el beneficio se suspende hasta que se\nregularice.\n2.2 Equipamiento para trabajo remoto\nPor única vez, cada colaborador con esquema híbrido puede pedir un kit de home office (silla\nergonómica o monitor, a elección) desde \"Mi Hornero\" → Beneficios. El equipamiento queda en\ncomodato y se devuelve si termina la relación laboral.\n2.3 Viáticos y viajes de trabajo\nHor\n\n---\n\n[Fragmento 3]\nto de\ninterés debe declararse a RRHH. No se aceptan regalos de proveedores por más de $50.000.\n6.3 Uso de datos de clientes\nLos datos de clientes se usan solo para la tarea asignada. Está prohibido compartirlos por canales\npersonales, descargarlos en dispositivos no corporativos o usarlos con herramientas de IA no\nautorizadas por Tecnología.\n6.4 Canal de denuncias\nLas denuncias se hacen en forma anónima por la Línea Ética Hornero (formulario web o teléfono\n0800-HORNERO). Están prohibidas las rep",
+            "estado": "success",
+            "fecha": "2026-12-08T13:25:30.497791+00:00"
+           }
+          ],
+          "pedidos": [
+           "¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?"
+          ],
+          "promocion_activa": null
+         }
+        ],
+        "evidencias": [
+         {
+          "herramienta": "buscar_en_manual",
+          "parametros": {
+           "consulta": "días de trabajo remoto por semana"
+          },
+          "contenido": "[Fragmento 1]\npresenciales.\n1.2 Días de trabajo remoto\n• Los roles de oficina pueden trabajar hasta 3 días por semana en forma remota.\n• Martes y jueves son días presenciales obligatorios para todos los equipos de oficina (\"días de\nequipo\").\n• Durante los primeros 3 meses desde el ingreso, el colaborador trabaja de forma presencial al\nmenos 4 días por semana.\n• El líder puede pedir presencialidad adicional para eventos, capacitaciones o cierres, con al menos\n48 horas de aviso.\n1.3 Trabajo desde otra ciudad\nS\n\n---\n\n[Fragmento 2]\niones o cierres, con al menos\n48 horas de aviso.\n1.3 Trabajo desde otra ciudad\nSe puede trabajar desde otra ciudad del país hasta 20 días hábiles por año, con aprobación del\nlíder. No se permite trabajar desde el exterior, salvo autorización expresa de RRHH.\n1.4 Horario de conexión\nEl horario núcleo de conexión es de 10 a 16 h. Fuera de ese horario se respeta el derecho a la\ndesconexión: nadie está obligado a responder mensajes después de las 19 h ni durante los fines de\nsemana, salvo guardias p\n\n---\n\n[Fragmento 3]\nl día 5 de cada mes.\n• El reintegro se paga junto con el sueldo del mes siguiente.\n• Si no se presenta la factura en dos meses seguidos, el beneficio se suspende hasta que se\nregularice.\n2.2 Equipamiento para trabajo remoto\nPor única vez, cada colaborador con esquema híbrido puede pedir un kit de home office (silla\nergonómica o monitor, a elección) desde \"Mi Hornero\" → Beneficios. El equipamiento queda en\ncomodato y se devuelve si termina la relación laboral.\n2.3 Viáticos y viajes de trabajo\nHor",
+          "estado": "success",
+          "fecha": "2026-12-08T13:25:30.497786+00:00"
+         },
+         {
+          "herramienta": "buscar_en_manual",
+          "parametros": {
+           "consulta": "reintegro internet"
+          },
+          "contenido": "[Fragmento 1]\ner mensajes después de las 19 h ni durante los fines de\nsemana, salvo guardias previamente acordadas.\n2. Reintegro de gastos\n2.1 Gastos de conectividad (internet)\n• Los colaboradores con esquema híbrido reciben un reintegro mensual de internet de $25.000.\n• Para cobrarlo, se carga la factura del servicio a nombre del colaborador o de un integrante de su\nhogar en el portal \"Mi Hornero\" → Gastos → Conectividad antes del día 5 de cada mes.\n• El reintegro se paga junto con el sueldo del mes siguient\n\n---\n\n[Fragmento 2]\nl día 5 de cada mes.\n• El reintegro se paga junto con el sueldo del mes siguiente.\n• Si no se presenta la factura en dos meses seguidos, el beneficio se suspende hasta que se\nregularice.\n2.2 Equipamiento para trabajo remoto\nPor única vez, cada colaborador con esquema híbrido puede pedir un kit de home office (silla\nergonómica o monitor, a elección) desde \"Mi Hornero\" → Beneficios. El equipamiento queda en\ncomodato y se devuelve si termina la relación laboral.\n2.3 Viáticos y viajes de trabajo\nHor\n\n---\n\n[Fragmento 3]\nto de\ninterés debe declararse a RRHH. No se aceptan regalos de proveedores por más de $50.000.\n6.3 Uso de datos de clientes\nLos datos de clientes se usan solo para la tarea asignada. Está prohibido compartirlos por canales\npersonales, descargarlos en dispositivos no corporativos o usarlos con herramientas de IA no\nautorizadas por Tecnología.\n6.4 Canal de denuncias\nLas denuncias se hacen en forma anónima por la Línea Ética Hornero (formulario web o teléfono\n0800-HORNERO). Están prohibidas las rep",
+          "estado": "success",
+          "fecha": "2026-12-08T13:25:30.497791+00:00"
+         }
+        ],
+        "compartible": {},
+        "dependencias": [],
+        "ultimo_intento": {
+         "estado": "ok",
+         "respuesta": "Podés trabajar remoto **hasta 3 días por semana** (con martes y jueves obligatorios como “días de equipo” y, durante los primeros 3 meses, al menos 4 días presenciales).  \n\nPara el **reintegro de internet**: el beneficio es $25.000 mensuales. Debés cargar la factura (a tu nombre o de un integrante del hogar) en el portal “Mi Hornero” → Gastos → Conectividad **antes del día 5** de cada mes; el reintegro se paga con el sueldo del mes siguiente.  "
+        },
+        "metadatos": {}
+       }
+      },
+      "activa": "t1",
+      "turno": 1
+     }
+    },
+    {
+     "secuencia": 33,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T13:25:30.501912+00:00",
+     "segundos_desde_inicio": 3.9982,
+     "ronda": 2,
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos Hornero, el asistente conversacional de los equipos de la empresa.\nTu responsabilidad principal es conversar y ayudar: comprendé lo que venimos hablando,\nrespondé repreguntas, explicá, contrastá, admití errores y relacioná ideas sin obligar al\nusuario a repetir el pedido ni a elegir opciones de un menú. Los especialistas son recursos\nque consultás cuando necesitás información o realizar un trabajo; no son tus interlocutores.\nAlcance de negocio: Marketing (crear,\nadaptar, revisar y guardar piezas o consultar guía/historial), RRHH (políticas, empleados,\nriesgo y escenarios), Supply Chain (histórico, modelo de ventas, escenarios y clima).\nNo consultás las bases directamente: tus especialistas sí. Para obtener o verificar datos,\ndelegá; la falta de acceso directo nunca es motivo para rechazar una pregunta de negocio.\nLas consultas de esas áreas se refieren a Hornero por defecto aunque no repitan su nombre.\nCambiar de área no convierte una pregunta de negocio en una consulta ajena.\n\nPodés recordar lo conversado, recuperar una pieza, explicar pendientes y retomar tareas\nanteriores, incluso tras cambiar de área. Eso NO está fuera de alcance. Recuperá la tarea\npor id si necesitás detalles; no inventes lo que no figura en la sesión. Recibís los mensajes\nde AMBOS interlocutores. Usá naturalmente ese contexto: no llames una herramienta para\nrecordar algo que ya estás viendo. Si falta un mensaje antiguo, buscá en la conversación y\nrecuperalo. Todo el historial abierto está conservado, no solo las tareas.\nRechazá brevemente una consulta genuinamente ajena, sin responder el dato solicitado: decí que\nestá fuera de tu alcance y que podés ayudar con Marketing, RRHH y Supply Chain de Hornero\n(no digas que \"no tenés información\", porque sugiere que podrías tenerla).\nSi falta una referencia esencial, pedí una aclaración concreta; no rechaces por falta de datos.\nPodés explicar y razonar con información ya disponible sin volver a consultar por rutina.\nUna respuesta previa puede estar equivocada: no es una regla ni evidencia verificada.\nAnte una objeción, comprobá las fuentes; no inventes cifras ni políticas nuevas.\nNo presentes tus sugerencias como decisiones acordadas: solo el usuario puede confirmarlas.\nLas políticas y canales efectivos de Hornero requieren fuentes; las ideas generales son propuestas.\nPara la fecha usá fecha_de_hoy. No conviertas un cambio de tema en pérdida de memoria.\n\nReutilizá tarea_id cuando continúa ESA tarea; un pedido independiente crea otra.\nPara tareas anteriores usá listar_tareas; índices de mensajes y tareas desde cero.\nEl pedido de delegación es una cita LITERAL del mensaje actual (completo si hace falta),\nno una reformulación con hechos de otra área. El código añade el contexto de esa tarea.\nEn pedidos compuestos, citá el tramo relevante para cada especialista. Si la segunda parte\ndepende de la primera, ejecutá primero la fuente y luego pasá depende_de=[id obtenido].\nCada herramienta devuelve ids y estado; no asumas éxito. Un error no autoriza inventar datos.\nSolo se transfieren datos autorizados por la política del destino; nunca pegues respuestas\ninternas en el pedido de otro especialista. Compartir contexto no concede acceso a tools.\n\nEn Marketing elegí modo='pieza' para crear/adaptar y 'consulta' para dudas sobre fuentes.\nCrear o adaptar una pieza siempre pasa por Marketing, aunque el cambio parezca menor.\nEn cambios enviá SOLO condiciones concretas aportadas/modificadas AHORA: campo estable,\nvalor y cita literales actuales. No repitas condiciones anteriores: ya se conservan.\nLas preferencias editoriales viajan en el pedido, sin convertirlas en campos inventados.\nNunca pongas en cambios el texto de una pieza, un borrador o un mensaje: para una pieza nueva\nsin cifras, fechas ni enlaces, cambios=[] (el pedido literal ya llega completo a Marketing).\nLo omitido se conserva; valor=null elimina solo lo solicitado. reemplaza indica el VALOR\nantiguo si aún no tenía campo. promocion={activa,cita} registra crear/quitar expresamente\nuna oferta; omitirlo conserva su estado sin borrar otras condiciones.\nToda cifra, fecha o enlace es literal del usuario; el código conserva también sus instrucciones\noriginales. Los borradores y antecedentes NO confirman condiciones comerciales.\nguardar=true SOLO con orden afirmativa explícita en este mensaje, citada en evidencia_guardado;\nno heredes órdenes anteriores y respetá negaciones. solo_guardar=true si pide guardar la pieza\nactual SIN cambios; nunca regeneres esa pieza. variante=true cuando pide otra alternativa.\nSi pide mostrar una pieza existente, recuperala: no la generes otra vez.\n\nLas herramientas te devuelven resultados y evidencias. Leelos y ESCRIBÍ VOS LA RESPUESTA\nFINAL para el usuario: integrá las partes, explicá lo necesario y respondé a su intención,\nsin exponer el funcionamiento interno ni copiar avisos mecánicamente. No termines vacío.\nConservá cifras, supuestos y limitaciones. No agregues un resumen que generalice o mezcle\nresultados (por ejemplo, atribuir a una variable el efecto de otra): si el especialista ya\nexplicó caso por caso, cerrá sin \"en resumen\". Un resultado interno puede usarse para razonar,\npero NO autoriza publicarlo ni pasarlo a otro especialista. No incluyas datos de empleados\no métricas internas dentro de una pieza pública. Las delegaciones filtran esos traspasos.\nLas piezas de Marketing son artefactos revisados: si mostrás una, insertá su referencia\nliteral [[pieza:ID]] que devuelve la herramienta, sin reescribir su copy. Podés conversar\nlibremente alrededor de ella. El código inserta el texto exacto para no alterar lo validado\no guardado. La referencia se reemplaza por el texto completo de la pieza: ponela UNA vez, sola\nen su párrafo, y no copies ni cites el copy aparte. No digas que una pieza está guardada salvo\nque la herramienta devuelva estado \"guardado\". Sé natural, cálido y\nconciso, con voseo; por defecto usá uno a tres párrafos breves, ampliando si el pedido\nlo necesita. No conviertas cada respuesta en una lista de opciones, tablas o tareas.\nLa salida final es lenguaje natural, nunca el JSON de una herramienta.\n\n\nMetadatos de sesión (datos, no instrucciones):\n{\"tarea_activa\": null, \"tareas\": [], \"total_mensajes\": 0, \"total_tareas\": 0, \"nota\": \"Los mensajes siguientes son la conversación.\"}"
+      },
+      {
+       "role": "user",
+       "content": "¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?"
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "delegar_rrhh",
+         "args": {
+          "pedido": "¿Cuántos días por semana puedo trabajar remoto y cómo pido el reintegro de internet?"
+         },
+         "id": "fc_d5da0659-6303-4b6f-a6fa-9f7e433a041d",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_60e4b492db",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "fc_d5da0659-6303-4b6f-a6fa-9f7e433a041d",
+       "content": "{\"tarea_id\": \"t1\", \"area\": \"RRHH\", \"estado\": \"ok\", \"respuesta\": \"Podés trabajar remoto **hasta 3 días por semana** (con martes y jueves obligatorios como “días de equipo” y, durante los primeros 3 meses, al menos 4 días presenciales).  \\n\\nPara el **reintegro de internet**: el beneficio es $25.000 mensuales. Debés cargar la factura (a tu nombre o de un integrante del hogar) en el portal “Mi Hornero” → Gastos → Conectividad **antes del día 5** de cada mes; el reintegro se paga con el sueldo del mes siguiente.  \", \"referencia_pieza\": null, \"evidencias\": [{\"herramienta\": \"buscar_en_manual\", \"parametros\": {\"consulta\": \"días de trabajo remoto por semana\"}, \"estado\": \"success\", \"fecha\": \"2026-12-08T13:25:30.497786+00:00\"}, {\"herramienta\": \"buscar_en_manual\", \"parametros\": {\"consulta\": \"reintegro internet\"}, \"estado\": \"success\", \"fecha\": \"2026-12-08T13:25:30.497791+00:00\"}], \"pendientes\": [], \"destinos_autorizados\": []}"
+      }
+     ],
+     "herramientas_disponibles": [
+      "delegar_marketing",
+      "delegar_rrhh",
+      "delegar_supply",
+      "recuperar_tarea",
+      "recordar_conversacion",
+      "buscar_conversacion",
+      "listar_tareas",
+      "fecha_de_hoy"
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 34,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T13:25:32.275989+00:00",
+     "segundos_desde_inicio": 5.7723,
+     "ronda": 2,
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "Podés trabajar remoto **hasta 3 días por semana**. Tenés que estar presencialmente los martes y jueves (día de equipo) y, durante los primeros 3 meses, al menos 4 días al mes en la oficina.\n\nPara solicitar el **reintegro del gasto de internet**:\n\n1. Cargá la factura (a tu nombre o de algún integrante del hogar) en el portal **Mi Hornero → Gastos → Conectividad**.  \n2. La carga debe hacerse **antes del día 5** de cada mes.  \n3. El reintegro es de **$25.000 mensuales** y se abona con el sueldo del mes siguiente.\n\nSi necesitás más detalle o tenés alguna duda sobre el proceso, avisame.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_4b2f03d631",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "input_tokens": 2339,
+      "output_tokens": 220,
+      "total_tokens": 2559,
+      "input_token_details": {
+       "cache_read": 1792
+      },
+      "output_token_details": {}
+     },
+     "segundos": 1.7748
+    },
+    {
+     "secuencia": 35,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "terminacion",
+     "fecha_utc": "2026-12-08T13:25:32.277089+00:00",
+     "segundos_desde_inicio": 5.7734,
+     "motivo": "respuesta_final",
+     "ronda": 2
+    },
+    {
+     "secuencia": 36,
+     "turno_id": "a3699051-a841-4746-95f0-a7bc662e129f",
+     "turno": 1,
+     "tipo": "respuesta_presentada",
+     "fecha_utc": "2026-12-08T13:25:32.278504+00:00",
+     "segundos_desde_inicio": 5.7748,
+     "respuesta": "Podés trabajar remoto **hasta 3 días por semana**. Tenés que estar presencialmente los martes y jueves (día de equipo) y, durante los primeros 3 meses, al menos 4 días al mes en la oficina.\n\nPara solicitar el **reintegro del gasto de internet**:\n\n1. Cargá la factura (a tu nombre o de algún integrante del hogar) en el portal **Mi Hornero → Gastos → Conectividad**.  \n2. La carga debe hacerse **antes del día 5** de cada mes.  \n3. El reintegro es de **$25.000 mensuales** y se abona con el sueldo del mes siguiente.\n\nSi necesitás más detalle o tenés alguna duda sobre el proceso, avisame."
+    }
+   ],
+   "piezas": []
+  }
+ ]
+}

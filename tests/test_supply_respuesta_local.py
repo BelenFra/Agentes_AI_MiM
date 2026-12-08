@@ -126,3 +126,40 @@ def test_prediccion_puntual_usa_salida_de_modelo(monkeypatch):
     assert "64 unidades" in salida["respuesta"]
     assert "999" not in salida["respuesta"]
     assert "fuera del rango" in salida["respuesta"]
+
+
+def _resultado_sql(texto_final, consultas):
+    """Mensajes como los de un agente SQL: llamadas a sql_db_query, sus salidas y el texto final."""
+    from langchain_core.messages import AIMessage, ToolMessage
+    mensajes = []
+    for i, (consulta, salida) in enumerate(consultas):
+        mensajes.append(AIMessage(content="", tool_calls=[
+            {"name": "sql_db_query", "args": {"query": consulta}, "id": f"q{i}"}]))
+        mensajes.append(ToolMessage(content=salida, tool_call_id=f"q{i}"))
+    mensajes.append(AIMessage(content=texto_final))
+    return {"messages": mensajes}
+
+
+def test_seccion_sql_la_arma_el_codigo_aunque_el_modelo_escriba_otro_formato():
+    # Corrida de la auditoría del 2026-12-08 (E2.5): el modelo escribió "**SQL**" sin ":" y Supply
+    # marcó como error una respuesta correcta.
+    from etapa2.rrhh.sql_utils import respuesta_con_sql
+    texto = ("- La categoría con más unidades en 2025 fue **Electro**, con **179 728** unidades.\n\n"
+             "**SQL**\n\n```sql\nSELECT categoria ... LIMIT 1;\n```")
+    salida = respuesta_con_sql(_resultado_sql(texto, [
+        ("SELECT categoria, SUM(unidades_vendidas) FROM ventas GROUP BY categoria LIMIT 1", "[('Electro', 179728)]"),
+        ("SELEC mal escrita", "Error: (sqlite3.OperationalError) near \"SELEC\""),
+    ]))
+    assert salida.startswith("- La categoría con más unidades en 2025 fue **Electro**")
+    assert salida.count("SQL") == 1                     # solo el "SQL:" del código: nada del modelo
+    assert "SQL:\n```sql\nSELECT categoria, SUM(unidades_vendidas)" in salida
+    assert "SELEC mal" not in salida                    # la consulta con error no cuenta como evidencia
+    assert agentes._respuesta_sql({"messages": [SimpleNamespace(
+        type="tool", name="consultar_ventas", content=salida)]}).endswith("179 728** unidades.")
+
+
+def test_sin_consulta_ejecutada_no_hay_seccion_sql():
+    from etapa2.rrhh.sql_utils import respuesta_con_sql
+    salida = respuesta_con_sql(_resultado_sql("Electro vendió 999 unidades.\nSQL: SELECT 1", []))
+    assert "SQL:" not in salida                         # sigue contando como no verificada
+    assert salida == "Electro vendió 999 unidades."

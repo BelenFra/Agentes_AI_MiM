@@ -9,6 +9,7 @@ Uso:
     from etapa2.rrhh.sql_utils import crear_base_sqlite, abrir_solo_lectura, crear_agente_sql
 """
 
+import re
 import sqlite3
 from pathlib import Path
 
@@ -73,6 +74,47 @@ CÓMO TRABAJAR:
 - Si la consulta da error, corregila y volvé a ejecutarla.
 - Si la pregunta tiene varias partes, resolvé cada una (podés hacer varias consultas).
 - Respondé en español, breve, con los números que devolvió la base. Nunca inventes datos.
-- Al final de la respuesta, copiá las consultas SQL que usaste, después de la línea "SQL:"."""
+- No copies las consultas SQL en la respuesta: el sistema agrega las que ejecutaste."""
 
     return create_agent(model=llm, tools=tools, system_prompt=prompt)
+
+
+# Dónde empieza la sección de SQL que a veces escribe el modelo igual: una línea que empieza con
+# "SQL:" o "**SQL:**" (con la consulta en la misma línea o no), "**SQL**" o "### SQL" solos en
+# su línea, o un bloque ```sql.
+_INICIO_SQL = r"^[ \t]*(?:\*\*|#+[ \t]*)?SQL(?:[ \t]+usad[oa]s?)?[ \t]*(?:\*\*)?"
+_SECCION_SQL = re.compile(_INICIO_SQL + r"[ \t]*:|" + _INICIO_SQL + r"[ \t]*$|```sql",
+                          re.IGNORECASE | re.MULTILINE)
+
+
+def respuesta_con_sql(resultado) -> str:
+    """Respuesta del agente SQL + las consultas que REALMENTE ejecutó, después de "SQL:".
+
+    Antes el prompt le pedía al modelo copiar sus consultas después de una línea "SQL:", y RRHH y
+    Supply daban la respuesta por verificada solo si encontraban ese texto. En la corrida de la
+    auditoría del 2026-12-08 (E2.5 y P2.b) el modelo escribió "**SQL**" sin los dos puntos y una
+    respuesta correcta (Electro, 179.728 unidades) se marcó como error. Ahora la sección la arma el
+    código con las llamadas a sql_db_query que no dieron error: es también mejor evidencia, porque
+    muestra la consulta ejecutada y no la que el modelo dice que usó. Si no se ejecutó ninguna
+    consulta, no se agrega "SQL:" y la respuesta sigue contando como no verificada.
+
+    resultado: el dict que devuelve el agente SQL (con "messages")."""
+    mensajes = resultado["messages"]
+    texto = mensajes[-1].content if isinstance(mensajes[-1].content, str) else ""
+    corte = _SECCION_SQL.search(texto)
+    if corte:
+        texto = texto[:corte.start()]
+    respuestas = {getattr(m, "tool_call_id", None): str(m.content) for m in mensajes
+                  if getattr(m, "type", None) == "tool"}
+    consultas = []
+    for mensaje in mensajes:
+        for llamada in getattr(mensaje, "tool_calls", None) or []:
+            consulta = (llamada.get("args") or {}).get("query")
+            salida = respuestas.get(llamada.get("id"), "")
+            if (llamada.get("name") == "sql_db_query" and consulta and salida
+                    and not salida.lstrip().startswith("Error")):
+                consultas.append(consulta.strip().rstrip(";") + ";")
+    texto = texto.strip()
+    if not consultas:
+        return texto
+    return texto + "\n\nSQL:\n```sql\n" + "\n\n".join(dict.fromkeys(consultas)) + "\n```"

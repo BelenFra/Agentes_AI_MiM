@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -96,20 +97,67 @@ with nuevo:
         st.rerun()
 
 
-def mostrar_detalle(detalle):
+def boton_copiar(texto):
+    # st.download_button no copia al portapapeles: un botón chico en un iframe con JS. El iframe
+    # de Streamlit tiene permiso clipboard-write; si el navegador lo niega, se usa execCommand.
+    components.html(f"""
+        <button id="b" style="font: 14px 'Source Sans Pro', sans-serif; padding: 6px 14px;
+            border-radius: 14px; border: 1px solid #414052; background: #1c1d2b; color: #f1f0f7;
+            cursor: pointer;">Copiar traza</button>
+        <script>
+        const texto = {json.dumps(texto).replace("</", "<\\/")};
+        const boton = document.getElementById("b");
+        // El aviso va en el mismo botón: el iframe es angosto y un texto al costado no se ve
+        const aviso = (t) => {{ boton.textContent = t;
+                               setTimeout(() => boton.textContent = "Copiar traza", 2500); }};
+        boton.onclick = async () => {{
+            try {{ await navigator.clipboard.writeText(texto); }}
+            catch (e) {{
+                const area = document.createElement("textarea");
+                area.value = texto; document.body.appendChild(area); area.select();
+                const ok = document.execCommand("copy"); area.remove();
+                if (!ok) {{ aviso("No se pudo: descargala"); return; }}
+            }}
+            aviso("¡Copiada!");
+        }};
+        </script>""", height=42)
+
+
+def cerrar_pasos(clave):
+    st.session_state[clave] = False
+
+
+def mostrar_detalle(detalle, clave):
+    """Pasos del turno en un desplegable con estado.
+
+    Antes la traza (JSON de ~160.000 caracteres) se mostraba entera con st.text: al abrir el
+    desplegable la página se hacía muy larga y no había forma práctica de volver a cerrarlo. Ahora
+    el desplegable tiene un botón "Ocultar pasos" al final, la traza va en un cuadro de alto fijo
+    con scroll, y solo se dibuja con el desplegable abierto.
+    """
     if not detalle:
         return
-    with st.expander("Ver pasos y tiempo de respuesta"):
+    pasos = st.expander("Ver pasos y tiempo de respuesta", key=clave, on_change="rerun")
+    if not pasos.open:
+        return
+    with pasos:
         for paso in detalle:
             st.markdown(f"**{paso['titulo']}**")
-            st.text(paso["contenido"])
             if paso["titulo"].startswith("Traza del turno · "):
                 eventos = json.loads(paso["contenido"])
                 turno_id = eventos[0]["turno_id"]
                 st.caption("La traza contiene datos de negocio de este turno; compartila solo para debugging autorizado.")
-                st.download_button("Descargar traza (JSON)", paso["contenido"],
-                    file_name=f"hornero-traza-{turno_id}.json", mime="application/json",
-                    key=f"traza-{turno_id}")
+                st.code(paso["contenido"], language="json", height=320)
+                copiar, descargar = st.columns([1, 2], vertical_alignment="center")
+                with copiar:
+                    boton_copiar(paso["contenido"])
+                with descargar:
+                    st.download_button("Descargar traza (JSON)", paso["contenido"],
+                        file_name=f"hornero-traza-{turno_id}.json", mime="application/json",
+                        key=f"traza-{turno_id}")
+            else:
+                st.text(paso["contenido"])
+        st.button("Ocultar pasos", key=f"{clave}-cerrar", on_click=cerrar_pasos, args=(clave,))
 
 
 pregunta_ejemplo = None
@@ -126,11 +174,13 @@ if not st.session_state.historial_etapa2:
         if st.button(ejemplo, key=f"ejemplo_{indice}", use_container_width=True):
             pregunta_ejemplo = ejemplo
 
-for mensaje in st.session_state.historial_etapa2:
+# La clave del desplegable es la posición del mensaje en el historial: es la misma en el turno en
+# que se responde y en las recargas siguientes, así que abierto o cerrado se conserva.
+for indice, mensaje in enumerate(st.session_state.historial_etapa2):
     with st.chat_message(mensaje["rol"]):
         st.markdown(mensaje["contenido"])
         if mensaje["rol"] == "assistant":
-            mostrar_detalle(mensaje["detalle"])
+            mostrar_detalle(mensaje["detalle"], f"pasos-{indice}")
 
 entrada = st.chat_input("Preguntale algo a Hornero...")
 pregunta = pregunta_ejemplo or entrada
@@ -144,7 +194,7 @@ if pregunta:
             resultado = responder(pregunta, historial=historial_previo,
                                   memoria=st.session_state.memoria_etapa2)
         st.markdown(resultado["respuesta"])
-        mostrar_detalle(resultado["detalle"])
+        mostrar_detalle(resultado["detalle"], f"pasos-{len(st.session_state.historial_etapa2)}")
     st.session_state.historial_etapa2.append({
         "rol": "assistant", "contenido": resultado["respuesta"], "detalle": resultado["detalle"],
     })

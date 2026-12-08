@@ -10,9 +10,10 @@ from pathlib import Path
 
 from langchain_core.tools import tool
 
-from common.agent_utils import preguntar
 from common.config import RUTA_DATOS, crear_llm
-from etapa2.rrhh.sql_utils import abrir_solo_lectura, crear_agente_sql, crear_base_sqlite
+from common.trazabilidad import invocar_observado
+from etapa2.rrhh.sql_utils import (abrir_solo_lectura, crear_agente_sql, crear_base_sqlite,
+                                   respuesta_con_sql)
 
 
 CARPETA = Path(__file__).parent
@@ -54,4 +55,7 @@ def consultar_ventas(pregunta: str) -> str:
     comparaciones y promedios de ventas, temperatura, lluvia o precio del cobre.
     No predice ventas futuras ni simula cambios: esas tareas usan el modelo.
     pregunta: consulta completa en lenguaje natural sobre ventas históricas."""
-    return preguntar(agente_sql_ventas, pregunta)
+    # La sección "SQL:" la arma el código con las consultas ejecutadas (ver respuesta_con_sql)
+    resultado = invocar_observado(agente_sql_ventas,
+                                  {"messages": [{"role": "user", "content": pregunta}]}, "agente_sql")
+    return respuesta_con_sql(resultado)

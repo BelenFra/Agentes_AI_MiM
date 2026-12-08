@@ -881,3 +881,57 @@ pasaba, y obliga a reescribir el pedido por una falla del proveedor); aflojar el
 herramientas (el rechazo es la validación de Groq y el esquema ya acepta `null` donde hacía falta);
 reintentar cualquier error (un 429 o un timeout reintentados solo gastan cupo, y la librería ya
 espera ante el 429 con `max_retries=5`).
+
+### La sección "SQL:" la arma el código, no el modelo (2026-12-08) — PARA EL INFORME
+
+**Problema:** en la corrida de la auditoría (`tests/resultados_auditoria/base-supervisor-libre`,
+casos E2.5 y P2.b), Supply resolvió bien con SQL ("Electro, 179.728 unidades") pero devolvió "No pude
+verificar la consulta histórica con SQL". El prompt del agente SQL le pedía al modelo copiar sus
+consultas después de una línea `SQL:`, y Supply y RRHH daban la respuesta por verificada solo si
+encontraban ese texto exacto. El modelo escribió `**SQL**`, sin los dos puntos.
+
+**Decisión:** `respuesta_con_sql(resultado)` en `etapa2/rrhh/sql_utils.py` (la usan
+`consultar_empleados` y `consultar_ventas`). Saca la sección de SQL que haya escrito el modelo, en
+cualquier formato, y agrega `SQL:` con las consultas que **se ejecutaron sin error** (las llamadas a
+`sql_db_query`). Si no se ejecutó ninguna, no agrega nada y la respuesta sigue contando como no
+verificada. Se sacó del prompt la instrucción de copiar el SQL.
+
+**Por qué es mejor que aflojar el control:** la evidencia ahora es la consulta ejecutada y no la que
+el modelo dice que usó, y el control sigue sin dar por buena una cifra sin consulta. Es el mismo
+principio que los largos de las piezas: lo que se puede medir en código no se le pide al LLM.
+**Alternativas descartadas:** aceptar más formatos en el control (`**SQL**`, `SQL usado`…): el modelo
+puede inventar otro; reintentar el agente SQL: gasta cupo por un problema de formato.
+Tests: `tests/test_supply_respuesta_local.py` (con la salida real que falló).
+### Los legales de WhatsApp: el LLM lee la vigencia y el link, el código los verifica (2026-12-08) — PARA EL INFORME
+
+**Problema:** en la auditoría (`base-supervisor-libre`, casos M3, M3.a, M3.b y M3c) las piezas de
+WhatsApp salieron con `Válido hasta [DD/MM]` y `Bases y condiciones: [link]` aunque el usuario había
+escrito "del 1 al 31 de diciembre de 2026" y "bases.com". La línea de legales la arma el código, pero
+los dos huecos se llenaban con patrones: solo reconocían fechas `31/12` y links con ruta
+(`hornero.com.ar/bases`). En M3c además quedó un "Válido ." suelto: el LLM escribió
+"Válido [hasta DD/MM]." y, al borrar el marcador, la palabra quedaba sola.
+
+**Decisión:** separar encontrar el dato de verificarlo.
+- `extraer_datos_legales` (en `etapa1/agentes.py`): una llamada chica a `llm_sin_tools`, solo en
+  WhatsApp con promoción, devuelve `{"vigencia", "link_bases"}` copiados letra por letra de los
+  mensajes del usuario.
+- El código (`dato_literal`) acepta cada valor solo si aparece tal cual en esos mensajes (sin
+  distinguir mayúsculas, comillas ni espacios); el link además no puede ser un correo. Lo que no
+  pasa se descarta y queda anotado en el paso "Legales" del detalle.
+- La línea usa la vigencia como la escribió el usuario ("Válido del 1 al 31 de diciembre de 2026").
+  Si el LLM no encontró nada o falló, se usan los patrones de antes.
+- `pendientes_publicacion` acepta esa vigencia verificada (`vigencia_confirmada`): antes, aun con la
+  línea bien armada, el guardado se negaba por "falta confirmar la vigencia".
+- `_ORACION_LEGAL` también borra un "Válido" suelto al final de una oración.
+
+**Por qué no más patrones:** cada patrón nuevo deja afuera otra forma de escribirlo ("todo
+diciembre", "hasta fin de mes", "31-12"). Entender qué parte del mensaje es la vigencia es trabajo de
+lenguaje; comprobar que el dato existe es trabajo de código. El LLM puede no encontrar un dato (queda
+el marcador, como antes) pero no puede inventar uno.
+**Alternativas descartadas:** agregar patrones de fechas en castellano y dominios sin ruta (siempre
+incompleto); dejar que el LLM escriba los legales (puede inventar una fecha o un link, que es lo que la
+línea fija evita); aceptar valores reformateados por el LLM ("1/12 al 31/12"): para saber que son
+equivalentes el código tendría que entender fechas otra vez.
+**Costo:** una llamada de ~400 tokens por pieza de WhatsApp con promoción.
+**Límite conocido:** Email, Instagram y LinkedIn siguen exigiendo "Válido del DD/MM al DD/MM".
+Tests: `tests/test_controles_etapa1.py` (con los mensajes reales de M3).
