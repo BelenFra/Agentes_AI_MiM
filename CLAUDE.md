@@ -157,6 +157,38 @@ Unificar el jueves 3 o el viernes 4 de diciembre, no el domingo: después hay qu
   texto claro. Solo cambió el diseño: no guarda historial y `responder()` no cambió.
   Además, el test de la app de la etapa 1 escribía en el `etapa1/conversaciones.json` real: ahora
   `tests/conftest.py` pone `HORNERO_DIR_CONVERSACIONES` en una carpeta temporal y la etapa 1 la lee.
+- **Para Sofi, `etapa2/agentes.py` (Belén, 2026-12-07):** con gpt-oss-20b el supervisor copió la
+  marca `[Mensaje 4]` del historial (`contexto.py` la agrega) al principio de su respuesta. Se
+  borra con `MARCA_MENSAJE` solo a comienzo de línea; test en `tests/test_marketing_local.py`.
+  Además, el control de cita literal de `delegar` comparaba letra por letra: una consulta pegada
+  del PDF (con salto de línea) llegaba del modelo con un espacio y se rechazaba hasta agotar las
+  6 rondas ("Llegué al límite de pasos"). Ahora compara con `unir_espacios` (espacios y saltos
+  cuentan igual; las palabras tienen que coincidir) y la pista de fragmentos va sin saltos.
+  También hay un control de contactos en la respuesta final del supervisor
+  (`contactos_no_confirmados`): con gpt-oss-20b contestó solo e inventó "atencion@hornero.com".
+  Mails, links y teléfonos que no estén en la pregunta, los mensajes del usuario, las salidas de
+  las tools o la memoria de tareas se reemplazan por "[contacto no confirmado]", con un aviso al
+  final y el paso "Control de contactos" en el detalle. Se aplica antes de insertar las piezas
+  (ya controladas por Marketing). `DIRECCION` propia: la de `etapa1/reglas_marca.py` corta
+  `hornero.com.ar` en `hornero.com`. Teléfonos: `telefonos_no_confirmados` de la etapa 1.
+  Referencias de piezas: `delegar_marketing` y `recuperar_tarea` le daban nombres distintos a la
+  misma pieza (`[[pieza:t1:r5:d1]]` y `[[pieza:t1]]`); el control exigía las dos y el turno se
+  agotaba alternando. Ahora `Sesion.referencia_de_pieza` reutiliza el nombre si la misma tarea y
+  el mismo texto ya se entregaron en el turno (versiones y variantes distintas siguen con nombres
+  distintos). Si tras un recordatorio el modelo sigue sin poner la referencia, el código agrega la
+  pieza (evento `piezas_agregadas_por_codigo`). Al cortar por límite, las salidas no se repiten.
+  `MAX_RONDAS` se puede cambiar con `HORNERO_MAX_RONDAS` en el `.env` (por defecto 6) y hay un
+  tope opcional de tokens del supervisor por turno, `HORNERO_MAX_TOKENS_TURNO` (sin definir: sin
+  tope; corta lo que llegue primero). Para pruebas Belén los tiene en 50 rondas y 1.000.000 tokens.
+  Control de respuesta rota: dos veces el 120b escribió ~1.300 tokens de puntos, saltos de línea
+  y espacios invisibles al recibir la pieza de Marketing. `respuesta_rota()` lo detecta (umbrales
+  calibrados con `tests/resultados_groq`: ninguna respuesta buena se marca), también una respuesta
+  cortada por `finish_reason == "length"`. Se reintenta una vez sin la respuesta rota y con un
+  aviso; si vuelve a fallar, se muestran las salidas de los especialistas.
+  Control de guardado: `afirma_guardado_falso()` agrega una aclaración si la respuesta dice
+  "quedó guardado/registrado" y ninguna tarea tiene estado "guardado". Ojo: en la prueba P1 del
+  informe (`tests/resultados_groq/prueba_2.json`) el supervisor dijo "La pieza generada está
+  guardada" y el CSV no cambió; con este control ahora se aclara.
 - **Unificación acordada, a hacer después (Belén, 2026-12-07):**
   - Mover `etapa2/rrhh/sql_utils.py` y `ml_utils.py` a `common/` y cambiar los imports en el
     mismo cambio: RRHH (`tools.py`, `entrenar_attrition.py`, `validar_attrition.py`), Supply

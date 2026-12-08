@@ -3,6 +3,7 @@
 from copy import deepcopy
 import json
 import logging
+import os
 import re
 import time
 
@@ -10,12 +11,95 @@ from etapa2.contexto import (actualizar_tarea, cargar_memoria, contexto_especial
                             indice_tareas, nueva_tarea, requisitos_vigentes)
 from etapa2.contexto import mensajes_conversacion
 from etapa2.tools import delegar, fecha_actual, proyeccion_para
+import common.config  # noqa: F401  (carga el .env antes de leer HORNERO_MAX_RONDAS)
 from common.agent_utils import pide_guardado
+from etapa1.reglas_marca import telefonos_no_confirmados
 from common.trazabilidad import ACTUAL, Traza, mensajes_publicos, registrar, version_codigo, error_publico
 
 LOGGER = logging.getLogger(__name__)
-MAX_RONDAS = 6
+# Rondas del supervisor por turno (cada una es una llamada al LLM). Para pruebas se puede subir
+# con HORNERO_MAX_RONDAS en el .env (lo carga common.config, importado arriba).
+MAX_RONDAS = int(os.getenv("HORNERO_MAX_RONDAS") or 6)
+# Tope opcional de tokens del supervisor por turno (lo que corta primero, rondas o tokens).
+# Cuenta las llamadas del supervisor, no las de los especialistas. Sin definir: sin tope.
+MAX_TOKENS_TURNO = int(os.getenv("HORNERO_MAX_TOKENS_TURNO") or 0) or None
 MAX_DELEGACIONES = 4
+MARCA_MENSAJE = re.compile(r"^[ \t]*\[Mensaje \d+\][ \t]*\n?", re.MULTILINE)
+# Mails, links y dominios. Como DIRECCION de etapa1/reglas_marca.py, pero con el dominio completo:
+# aquella toma "personas@hornero.com" de "personas@hornero.com.ar" (en las piezas solo importa
+# detectar que hay una dirección; acá hay que compararla entera con las fuentes).
+DIRECCION = re.compile(r"https?://\S+|www\.\S+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
+                       r"|\b[\w-]+(?:\.[\w-]+)*\.(?:com|ar|ly|net|org|io)\b(?:/\S*)?", re.IGNORECASE)
+CONTACTO_QUITADO = "[contacto no confirmado]"
+AVISO_CONTACTO = ("Saqué de esta respuesta un contacto que no figura en las fuentes de Hornero: "
+                  "confirmalo con el área responsable antes de usarlo.")
+
+
+# Respuestas rotas del supervisor (2026-12-07, gpt-oss-120b): tras recibir la pieza de Marketing
+# escribió ~1.300 tokens de puntos, saltos de línea y espacios invisibles, y recién al final la
+# respuesta con la referencia. Estos patrones no aparecen en un texto normal.
+INVISIBLES = re.compile(r"[​‌‍⁠﻿]")
+PUNTOS_REPETIDOS = re.compile(r"(?:\.{3}|…)(?:[\s *¡?]*(?:\.{3}|…)){5,}")
+LINEAS_VACIAS = re.compile(r"\n(?:[ \t ​]*\n){3,}")
+
+
+def respuesta_rota(texto: str) -> str | None:
+    """Motivo si el texto parece basura mecánica del modelo; None si parece un texto normal.
+
+    Umbrales conservadores: calibrados para no marcar ninguna de las respuestas de las pruebas
+    con Groq (tests/resultados_groq), incluidas las de Supply con números y tablas."""
+    if len(INVISIBLES.findall(texto)) >= 3:
+        return "caracteres invisibles"
+    if PUNTOS_REPETIDOS.search(texto):
+        return "puntos suspensivos repetidos"
+    if len(LINEAS_VACIAS.findall(texto)) >= 3:
+        return "bloques de líneas vacías"
+    visibles = [c for c in texto if not c.isspace()]
+    if len(visibles) >= 200 and sum(c.isalnum() for c in visibles) / len(visibles) < 0.5:
+        return "muy pocas letras y números"
+    return None
+
+
+# "Quedó guardado / registrado", "lo guardé", "se guardó"... (2026-12-07: el supervisor dijo
+# "El post quedó registrado" sin que nada se guardara).
+AFIRMA_GUARDADO = re.compile(r"\b(?:qued[óo]|queda|est[áa]|fue|ya\s+(?:est[áa]|qued[óo]))\s+"
+                             r"(?:guardad|registrad)[oa]s?\b|\b(?:la|lo|las|los)\s+guard[ée]\b"
+                             r"|\bse\s+guard[óo]\b", re.IGNORECASE)
+AVISO_GUARDADO = ("Aclaración: en este momento no hay ninguna pieza guardada en el historial. "
+                  "Si querés guardarla, pedímelo (por ejemplo, «guardala»).")
+
+
+def afirma_guardado_falso(texto: str, memoria: dict) -> bool:
+    """True si el texto dice que algo se guardó y ninguna tarea (ni versión) quedó "guardado"."""
+    tareas = memoria.get("tareas", {}).values()
+    if any(t.get("estado") == "guardado" or any(v.get("estado") == "guardado"
+                                               for v in t.get("versiones", [])) for t in tareas):
+        return False
+    # Las negaciones ("no quedó guardada", "todavía no se guardó") no son afirmaciones
+    return any("no " not in texto[max(0, m.start() - 12):m.start()].lower()
+               for m in AFIRMA_GUARDADO.finditer(texto))
+
+
+def unir_espacios(texto: str) -> str:
+    """Deja un solo espacio entre palabras (los saltos de línea y tabulaciones cuentan como espacio)."""
+    return " ".join(texto.split())
+
+
+def contactos_no_confirmados(texto: str, evidencia: str) -> tuple[str, list[str]]:
+    """Reemplaza mails, links y teléfonos que no figuran en la evidencia. Devuelve (texto, quitados).
+
+    Mismos patrones que la etapa 1 (etapa1/reglas_marca.py). La evidencia es lo que dijo el
+    usuario y lo que devolvieron las herramientas: lo que escribió el supervisor por su cuenta
+    no cuenta. Un dominio solo vale entero: "hornero.com" no se confirma con "hornero.com.ar"."""
+    quitados = []
+    for direccion in {d.rstrip(".,;:)!?") for d in DIRECCION.findall(texto)}:
+        if not re.search(re.escape(direccion) + r"(?![\w-]|\.\w)", evidencia, re.IGNORECASE):
+            quitados.append(direccion)
+    quitados += telefonos_no_confirmados(texto, evidencia)
+    # Los más largos primero, para no cortar uno que contiene a otro
+    for contacto in sorted(set(quitados), key=len, reverse=True):
+        texto = texto.replace(contacto, CONTACTO_QUITADO)
+    return texto, sorted(set(quitados))
 
 PROMPT = """Sos Hornero, el asistente conversacional de los equipos de la empresa.
 Tu responsabilidad principal es conversar y ayudar: comprendé lo que venimos hablando,
@@ -164,6 +248,10 @@ class Sesion:
         self.ejecutadas = set()
         self.piezas = {}
         self.piezas_requeridas = set()
+        # Una pieza, un nombre: (tarea, texto de la pieza) -> referencia ya entregada en este turno.
+        # Antes delegar_marketing la llamaba [[pieza:t1:r5:d1]] y recuperar_tarea [[pieza:t1]]: el
+        # control exigía las dos, el prompt pide ponerla una vez y el turno agotaba las rondas.
+        self.referencia_de_pieza = {}
 
     def ejecutar(self, nombre, args):
         if nombre.startswith("delegar_"):
@@ -180,7 +268,9 @@ class Sesion:
                 self.salidas.append(visible)
             referencia = None
             if fuente.get("pieza"):
-                referencia = f"[[pieza:{tarea['id']}" + (f":v{version}" if version else "") + "]]"
+                referencia = self.referencia_de_pieza.setdefault(
+                    (tarea["id"], fuente["pieza"]),
+                    f"[[pieza:{tarea['id']}" + (f":v{version}" if version else "") + "]]")
                 # Los avisos de estado acompañan obligatoriamente al artefacto recuperado.
                 self.piezas[referencia] = visible
                 if args.get("mostrar"):
@@ -221,7 +311,11 @@ class Sesion:
         areas = {"delegar_marketing": "Marketing", "delegar_rrhh": "RRHH", "delegar_supply": "Supply Chain"}
         area = areas[nombre]
         pedido = args["pedido"]
-        if not isinstance(pedido, str) or not pedido.strip() or pedido not in self.pregunta:
+        # Cita literal, pero sin distinguir espacios de saltos de línea: un pedido pegado de un PDF
+        # trae saltos que el modelo copia como espacios, y el control lo rechazaba hasta agotar
+        # las rondas. Las palabras tienen que ser las mismas.
+        if (not isinstance(pedido, str) or not pedido.strip()
+                or unir_espacios(pedido) not in unir_espacios(self.pregunta)):
             raise ValueError("La delegación requiere una cita del usuario actual, no hechos agregados")
         if self.delegaciones >= MAX_DELEGACIONES:
             raise ValueError("Se alcanzó el límite de delegaciones de este turno")
@@ -322,6 +416,7 @@ class Sesion:
         referencia = None
         if resultado.get("pieza"):
             referencia = f"[[pieza:{tarea['id']}:r{self.memoria['turno']}:d{self.delegaciones}]]"
+            self.referencia_de_pieza[(tarea["id"], resultado["pieza"])] = referencia
             self.piezas[referencia] = pieza_visible(resultado)
             self.piezas_requeridas.add(referencia)
         tarea["estado"] = resultado["estado"]
@@ -352,6 +447,7 @@ def _responder(pregunta, historial=None, memoria=None):
     estado = cargar_memoria(historial, memoria)
     estado["turno"] += 1
     sesion = Sesion(pregunta, historial, estado)
+    mensajes = []
     respuesta = ""
     interrumpido = False
     if not isinstance(pregunta, str) or not pregunta.strip():
@@ -366,13 +462,23 @@ def _responder(pregunta, historial=None, memoria=None):
                             "total_tareas": len(estado["tareas"]),
                             "nota": "Los mensajes siguientes son la conversación."}, ensure_ascii=False)},
                 *mensajes_conversacion(historial), {"role": "user", "content": pregunta}]
+            recordo_referencias = False
+            reintento_hecho = False
+            tokens_turno = 0
             for ronda in range(MAX_RONDAS):
+                if MAX_TOKENS_TURNO and tokens_turno >= MAX_TOKENS_TURNO:
+                    registrar("terminacion", motivo="limite_tokens", limite=MAX_TOKENS_TURNO,
+                              tokens=tokens_turno)
+                    interrumpido = True
+                    respuesta = "Llegué al límite de tokens de este turno. Conservé las tareas para continuar."
+                    break
                 comienzo = time.perf_counter()
                 registrar("supervisor_entrada", ronda=ronda + 1, mensajes=mensajes_publicos(mensajes),
                           herramientas_disponibles=[h["function"]["name"] for h in _herramientas()],
                           modelo=getattr(getattr(supervisor, "bound", supervisor), "model_name", None))
                 mensaje = supervisor.invoke(mensajes)
                 uso = getattr(mensaje, "usage_metadata", None) or {}
+                tokens_turno += uso.get("total_tokens", 0) if isinstance(uso, dict) else 0
                 llamadas = getattr(mensaje, "tool_calls", None) or []
                 registrar("supervisor_salida", ronda=ronda + 1, mensajes=mensajes_publicos([mensaje]),
                           uso=uso, segundos=round(time.perf_counter() - comienzo, 4))
@@ -383,8 +489,43 @@ def _responder(pregunta, historial=None, memoria=None):
                 mensajes.append(mensaje)
                 if not llamadas:
                     respuesta = mensaje.content if isinstance(mensaje.content, str) else ""
+                    fin = (getattr(mensaje, "response_metadata", None) or {}).get("finish_reason")
+                    rota = respuesta.strip() and (respuesta_rota(respuesta) or (
+                        "cortada por llegar al máximo de tokens" if fin == "length" else None))
+                    if rota:
+                        registrar("control_respuesta", motivo=rota, reintento=not reintento_hecho)
+                        sesion.detalle.append({"titulo": "Control de respuesta", "contenido":
+                            f"La respuesta del supervisor salió rota ({rota}) y no se mostró." +
+                            (" Se pidió de nuevo." if not reintento_hecho else
+                             " Volvió a fallar: se muestran las salidas de los especialistas.")})
+                        if not reintento_hecho:
+                            # Se saca la respuesta rota (para que no la imite) y se agrega un aviso:
+                            # con temperatura 0, la misma entrada tiende a dar la misma salida.
+                            reintento_hecho = True
+                            mensajes.pop()
+                            mensajes.append({"role": "user", "content":
+                                f"Control de calidad: tu respuesta anterior salió con texto roto ({rota}) "
+                                "y no se mostró. Escribí de nuevo la respuesta final, breve y en lenguaje "
+                                "natural" + (", con estas referencias literales: " +
+                                             ", ".join(sorted(sesion.piezas_requeridas))
+                                             if sesion.piezas_requeridas else "") + "."})
+                            continue
+                        registrar("terminacion", motivo="respuesta_rota", ronda=ronda + 1)
+                        interrumpido = True
+                        # Las salidas de los especialistas van arriba (ver más abajo, "interrumpido")
+                        respuesta = ("No pude redactar una respuesta propia para este turno: arriba está "
+                                     "lo que resolvieron los especialistas." if sesion.salidas else
+                                     "No pude redactar bien la respuesta de este turno. ¿Podés repetir la consulta?")
+                        break
                     faltantes = [r for r in sesion.piezas_requeridas if r not in respuesta]
+                    if faltantes and recordo_referencias:
+                        # Ya se le recordó una vez: la pieza revisada la agrega el código, en vez de
+                        # depender de que el modelo obedezca y gastar las rondas que quedan.
+                        registrar("piezas_agregadas_por_codigo", referencias=sorted(faltantes))
+                        respuesta = (respuesta.rstrip() + "\n\n" + "\n\n".join(sorted(faltantes))).strip()
+                        faltantes = []
                     if faltantes:
+                        recordo_referencias = True
                         registrar("continuacion", motivo="referencias_faltantes", referencias=sorted(faltantes))
                         mensajes.append({"role": "user", "content":
                             "Control de integridad del artefacto: usá estas referencias literales para mostrar "
@@ -414,8 +555,8 @@ def _responder(pregunta, historial=None, memoria=None):
                         # inventada en cambios) hasta agotar las rondas. La pista dice qué copiar;
                         # el control no se relaja: el pedido sigue teniendo que ser literal.
                         if "cita del usuario" in str(error):
-                            fragmentos = [f.strip() for f in re.split(r"(?<=[.?!])\s+", sesion.pregunta)
-                                          if f.strip()]
+                            fragmentos = [unir_espacios(f) for f in
+                                          re.split(r"(?<=[.?!])\s+", sesion.pregunta) if f.strip()]
                             observacion["como_corregir"] = (
                                 "pedido tiene que ser un fragmento COPIADO TEXTUAL del mensaje actual, "
                                 "sin reescribirlo ni agregar datos de otras tareas (para eso está "
@@ -455,9 +596,32 @@ def _responder(pregunta, historial=None, memoria=None):
             LOGGER.exception("Falló el supervisor")
             respuesta = "No pude consultar al supervisor en este momento. La conversación y las tareas se conservaron."
     # La respuesta del interlocutor principal tiene prioridad; las herramientas son evidencia.
-    texto = respuesta.strip()
+    # El historial llega al supervisor con la marca "[Mensaje N]" (contexto.py); gpt-oss-20b a veces
+    # la imita al principio de su respuesta. Se borra solo a comienzo de línea.
+    texto = MARCA_MENSAJE.sub("", respuesta).strip()
     if interrumpido and sesion.salidas:
-        texto = "\n\n".join(sesion.salidas) + "\n\n" + texto
+        # Cada salida una sola vez: delegar y recuperar la misma pieza la dejaban repetida
+        texto = "\n\n".join(dict.fromkeys(s.strip() for s in sesion.salidas if s.strip())) + "\n\n" + texto
+    # Control de contactos: el supervisor no puede dar un mail, link o teléfono que no venga del
+    # usuario o de una herramienta (con gpt-oss-20b inventó "atencion@hornero.com"). Se aplica
+    # antes de insertar las piezas, que ya pasaron por el control de Marketing.
+    evidencia = "\n".join([
+        pregunta if isinstance(pregunta, str) else "",
+        *(m.get("contenido", "") for m in historial or [] if m.get("rol") == "user"),
+        *(m["content"] for m in mensajes if isinstance(m, dict) and m.get("role") == "tool"),
+        *sesion.salidas, *sesion.piezas.values(),
+        json.dumps(estado["tareas"], ensure_ascii=False, default=str)])
+    if afirma_guardado_falso(texto, estado):
+        texto += "\n\n" + AVISO_GUARDADO
+        registrar("control_guardado", motivo="afirma_guardado_sin_guardar")
+        sesion.detalle.append({"titulo": "Control de guardado", "contenido":
+            "La respuesta decía que algo quedó guardado, pero ninguna tarea tiene estado guardado."})
+    texto, quitados = contactos_no_confirmados(texto, evidencia)
+    if quitados:
+        texto += "\n\n" + AVISO_CONTACTO
+        registrar("control_contactos", quitados=quitados)
+        sesion.detalle.append({"titulo": "Control de contactos", "contenido":
+            "Se quitaron porque no figuran en el pedido ni en las fuentes: " + ", ".join(quitados)})
     for referencia, pieza in sesion.piezas.items():
         texto = texto.replace(referencia, pieza)
     if not texto:
