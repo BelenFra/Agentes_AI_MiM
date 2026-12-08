@@ -6,6 +6,8 @@ la integración del clima corresponde al paso siguiente.
 """
 
 import ast
+from contextvars import ContextVar
+import json
 from pathlib import Path
 
 from langchain_core.tools import tool
@@ -57,5 +59,42 @@ def consultar_ventas(pregunta: str) -> str:
     pregunta: consulta completa en lenguaje natural sobre ventas históricas."""
     # La sección "SQL:" la arma el código con las consultas ejecutadas (ver respuesta_con_sql)
     resultado = invocar_observado(agente_sql_ventas,
-                                  {"messages": [{"role": "user", "content": pregunta}]}, "agente_sql")
+                                  {"messages": [{"role": "user", "content": con_pregunta_original(pregunta)}]},
+                                  "agente_sql")
     return respuesta_con_sql(resultado)
+
+
+# La pregunta del usuario viaja junto con la consulta que arma el agente de Supply.
+# Auditoría del 2026-12-08 (E2.5): el usuario preguntó qué categoría vendió más en 2025 y en qué
+# región; el agente de Supply la reescribió como "unidades por categoría y por región" y el agente
+# SQL respondió bien ESA pregunta (una tabla de 36 filas). Nadie respondió la del usuario y el
+# supervisor tomó la celda más alta (74.894) como total (179.728). La reescritura orienta la
+# consulta; la pregunta original evita que la reemplace. No se fuerza la pregunta textual: el
+# agente de Supply necesita poder dividir una pregunta compuesta (ventas + clima o modelo).
+PREGUNTA_ORIGINAL: ContextVar[str] = ContextVar("pregunta_original_supply", default="")
+
+
+def pregunta_del_usuario(texto: str) -> str:
+    """Del contexto que arma el supervisor, solo los mensajes del usuario, en orden.
+
+    Si el texto no tiene ese formato (la app de Supply sola, los tests), devuelve el texto."""
+    inicio = texto.find("{")
+    if inicio >= 0:
+        try:
+            pedidos = json.loads(texto[inicio:]).get("instrucciones_usuario_en_orden")
+        except (ValueError, AttributeError):
+            pedidos = None
+        if pedidos and all(isinstance(p, str) for p in pedidos):
+            return "\n".join(pedidos)
+    return texto.strip()
+
+
+def con_pregunta_original(consulta: str) -> str:
+    original = PREGUNTA_ORIGINAL.get()
+    if not original or " ".join(original.split()) == " ".join(consulta.split()):
+        return consulta
+    return ("PREGUNTA DEL USUARIO (puede incluir partes que no son de ventas históricas: "
+            f"ignoralas):\n{original}\n\nCONSULTA PEDIDA POR EL AGENTE DE SUPPLY:\n{consulta}\n\n"
+            "Resolvé la consulta pedida. Si no alcanza para responder lo que el usuario preguntó "
+            "sobre ventas históricas (por ejemplo, pide un total y la consulta pide un desglose), "
+            "hacé también las consultas que falten y respondé la pregunta del usuario.")

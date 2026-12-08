@@ -935,3 +935,40 @@ equivalentes el código tendría que entender fechas otra vez.
 **Costo:** una llamada de ~400 tokens por pieza de WhatsApp con promoción.
 **Límite conocido:** Email, Instagram y LinkedIn siguen exigiendo "Válido del DD/MM al DD/MM".
 Tests: `tests/test_controles_etapa1.py` (con los mensajes reales de M3).
+
+### Supply: la pregunta del usuario llega al agente SQL junto con la consulta reescrita (2026-12-08) — PARA EL INFORME
+
+**Problema:** en la auditoría (`libre-v2-sin-defectos`, E2.5, "¿Qué categoría vendió más unidades en
+2025 y en qué región?") el agente de Supply le pidió al agente SQL "unidades por categoría y por
+región". El agente SQL respondió bien esa pregunta: una tabla de 36 filas. Pero la tabla no responde
+la del usuario (hay que sumar por categoría), y como Supply muestra solo la salida de SQL (para no
+inventar cifras), nadie la respondió: el supervisor tomó la celda más alta (AMBA-Electro, 74.894)
+como total de Electro (179.728). La descripción de la tabla ya explicaba cómo resolver esta pregunta,
+pero el agente SQL nunca la vio: la reescritura la reemplazó.
+
+**Decisión:** `consultar_ventas` le manda al agente SQL la pregunta del usuario (los mensajes de la
+tarea, tomados del contexto del supervisor con `pregunta_del_usuario`) además de la consulta que armó
+el agente de Supply, con la instrucción de resolver la consulta y, si no alcanza, también la
+pregunta del usuario. Viaja en un `ContextVar` (`PREGUNTA_ORIGINAL`), así la firma de la tool no
+cambia y el modelo no puede omitirla. Las cifras siguen saliendo solo de consultas ejecutadas.
+
+**Alternativas descartadas:** forzar que Supply pase siempre la pregunta textual (no podría dividir
+una pregunta compuesta: ventas + clima o modelo); dejar que el agente de Supply escriba la
+conclusión y verificar sus números contra la tabla (un total es una suma y no aparece en la tabla).
+Es el mismo problema que el del supervisor: un modelo que reescribe un pedido puede cambiarle el
+sentido; la pregunta original tiene que viajar junto a la reescritura, no ser reemplazada por ella.
+Tests: `tests/test_supply_respuesta_local.py` (incluye que el contexto llega aunque la tool corra
+dentro de un grafo de LangGraph).
+
+### Pistas de corrección del supervisor y orden de guardar (2026-12-08) — PARA EL INFORME
+
+Defectos encontrados al medir el supervisor libre (`especialistas-v1` → `libre-v4-pista`):
+- La orden de guardar se exigía **dentro del pedido**: con "La vigencia es … 2026. Guardalo." el
+  supervisor mandó la primera oración como pedido y no se guardó. Ahora la orden tiene que estar en el
+  mensaje y pegada al pedido (dentro de él o conteniéndolo), así "guardá el mail" no autoriza el post.
+- Tres rechazos no decían cómo corregir (traspaso de datos, guardado) y el modelo repetía la misma
+  llamada; y la pista del rechazo de cita literal decía "para eso está depende_de", que lleva a usar
+  `depende_de` para seguir una consulta de la misma área, algo que el control rechaza. Ahora la pista
+  dice que para seguir una tarea se pasa su `tarea_id`.
+Se corrigieron antes de comparar con el diseño nuevo, para que la comparación no castigue al diseño
+actual por defectos que no son de su arquitectura. Tests: `tests/test_etapa2.py`.

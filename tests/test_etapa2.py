@@ -165,6 +165,39 @@ class SupervisorTests(unittest.TestCase):
                 patch.object(agentes, "delegar", side_effect=especialista or (lambda *a, **kw: resultado())):
             return agentes.responder(pregunta, historial=historial, memoria=memoria)
 
+    def test_orden_de_guardar_fuera_del_pedido_pero_pegada_a_el_autoriza(self):
+        # Auditoría del 2026-12-08, M3.b: pedido = primera oración, evidencia = mensaje entero.
+        memoria = cargar_memoria()
+        tarea = nueva_tarea(memoria, "Marketing", "WhatsApp con 15% de descuento")
+        tarea.update(pieza="Hola", estado="pendiente")
+        pregunta = "La vigencia es del 1 al 31 de diciembre de 2026. Guardalo."
+        llamadas = []
+        self.ejecutar(pregunta, SupervisorFalso(mensaje("delegar_marketing", {
+            "pedido": "La vigencia es del 1 al 31 de diciembre de 2026.", "tarea_id": "t1",
+            "guardar": True, "evidencia_guardado": pregunta}), mensaje()),
+            lambda area, pedido, **kw: llamadas.append(kw) or resultado(), memoria=memoria)
+        self.assertEqual(len(llamadas), 1)
+        self.assertTrue(llamadas[0]["quiere_guardar"])
+
+    def test_orden_de_guardar_de_otro_pedido_no_autoriza(self):
+        salida = self.ejecutar("Armá un post para Nuevos. Armá un mail para Premium y guardá el mail.",
+            SupervisorFalso(mensaje("delegar_marketing", {
+                "pedido": "Armá un post para Nuevos.", "guardar": True,
+                "evidencia_guardado": "guardá el mail"}), mensaje()),
+            lambda *a, **kw: self.fail("La orden era para el mail, no para el post"))
+        self.assertTrue(any(p["titulo"] == "Control de delegación" for p in salida["detalle"]))
+
+    def test_rechazo_por_depende_de_de_la_misma_area_dice_como_corregir(self):
+        # Auditoría del 2026-12-08, P2.b: sin pista, el modelo repitió la llamada 3 veces.
+        memoria = cargar_memoria()
+        nueva_tarea(memoria, "Supply Chain", "¿Qué categoría vendió más unidades en 2025?")["estado"] = "ok"
+        supervisor = SupervisorFalso(mensaje("delegar_supply", {
+            "pedido": "y lso del 2026?", "depende_de": ["t1"]}), mensaje())
+        self.ejecutar("y lso del 2026?", supervisor,
+                      lambda *a, **kw: self.fail("No debía delegar"), memoria=memoria)
+        observacion = json.loads(supervisor.entradas[1][-1]["content"])
+        self.assertIn('tarea_id="t1"', observacion["como_corregir"])
+
     def test_cambio_de_area_y_regreso_conserva_tarea(self):
         primero = self.ejecutar("Armá un WhatsApp con 15% de descuento", SupervisorFalso(
             mensaje("delegar_marketing", {"pedido": "Armá un WhatsApp con 15% de descuento",

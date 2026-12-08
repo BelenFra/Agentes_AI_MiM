@@ -17,7 +17,8 @@ from etapa2.supply_chain.clima import pronosticar_ventas_con_clima
 from etapa2.supply_chain.escenarios import (
     interpretar_modelo_ventas, predecir_ventas_semana, simular_escenario_ventas,
 )
-from etapa2.supply_chain.tools import CATEGORIAS_VENTAS, consultar_ventas
+from etapa2.supply_chain.tools import (CATEGORIAS_VENTAS, PREGUNTA_ORIGINAL, consultar_ventas,
+                                       pregunta_del_usuario)
 
 
 LOGGER = logging.getLogger(__name__)
@@ -276,6 +277,9 @@ def responder(pregunta: str) -> dict:
         return {"respuesta": "Escribí una pregunta sobre ventas o clima de Hornero.",
                 "detalle": [], "estado": "pendiente"}
     inicio = time.perf_counter()
+    # La pregunta del usuario llega al agente SQL junto con la consulta que arme el agente
+    # (ver PREGUNTA_ORIGINAL en tools.py).
+    marca = PREGUNTA_ORIGINAL.set(pregunta_del_usuario(pregunta))
     try:
         respuesta, resultado = _invocar(pregunta)
     except (RateLimitError, APIStatusError) as error:
@@ -290,6 +294,8 @@ def responder(pregunta: str) -> dict:
                             "No voy a dar una cifra sin verificarla.",
                 "detalle": [{"titulo": "Error de herramienta", "contenido":
                              "Falló una consulta o predicción; revisar el registro local."}], "estado": "error"}
+    finally:
+        PREGUNTA_ORIGINAL.reset(marca)
     texto = re.sub(r"\s*【[^】]*】", "", respuesta).strip()
     herramientas_usadas = {nombre for nombre, _ in resultados_de_tools(resultado)}
     bloques = []

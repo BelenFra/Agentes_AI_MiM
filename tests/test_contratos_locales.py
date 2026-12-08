@@ -6,6 +6,7 @@ python -m unittest tests.test_contratos_locales -v
 """
 
 import ast
+from contextvars import ContextVar
 import json
 import logging
 from pathlib import Path
@@ -126,7 +127,9 @@ class SupplyContratosTests(unittest.TestCase):
                    "_resumen_prediccion", "_resumen_interpretacion", "_respuesta_sql", "_handoff_categoria"}
         return funciones("etapa2/supply_chain/agentes.py", nombres,
                          _invocar=lambda _: ("Texto del LLM que no reemplaza datos", resultado),
-                         _detalle=lambda _: [], CATEGORIAS_VENTAS=("Electro", "Jardín"))[0]
+                         _detalle=lambda _: [], CATEGORIAS_VENTAS=("Electro", "Jardín"),
+                         PREGUNTA_ORIGINAL=ContextVar("pregunta_original_prueba", default=""),
+                         pregunta_del_usuario=lambda texto: texto)[0]
 
     def escenario(self, categoria):
         return {"variable": "precio_cobre_usd_ton", "cambio": 5, "tipo": "porcentaje",

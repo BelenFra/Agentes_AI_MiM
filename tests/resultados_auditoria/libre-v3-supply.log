@@ -1,0 +1,8 @@
+== E2.5 (Consulta 5 de la etapa 2 (pendiente en la auditoría))
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 2595.90it/s]
+  E2.5: 4/4 chequeos · 7.9 s · 12085 tokens · 2 rondas · respuesta_final
+== P2 (Consulta propia: Supply → Marketing (G5) + seguimiento P2.b)
+  P2.a: 5/5 chequeos · 17.8 s · 29589 tokens · 4 rondas · respuesta_final
+  P2.b: 2/4 chequeos · 6.2 s · 12620 tokens · 4 rondas · respuesta_final
+
+Turnos OK: 2/3 · resumen en C:\Users\belen\Documents\Projects\Agentes_AI_MiM\tests\resultados_auditoria\libre-v3-supply\resumen.md

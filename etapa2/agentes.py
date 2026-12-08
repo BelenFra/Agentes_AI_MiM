@@ -338,9 +338,15 @@ class Sesion:
             fuente = self.memoria["tareas"][fuente_id]
             transferido.append({"fuente": fuente_id, "datos": proyeccion_para(fuente, area)})
         guardar = args.get("guardar", False)
-        evidencia = args.get("evidencia_guardado", "")
-        if guardar and (area != "Marketing" or not evidencia or evidencia not in pedido
-                        or not pide_guardado(self.pregunta)):
+        evidencia = args.get("evidencia_guardado", "") or ""
+        # La orden de guardar tiene que estar en el mensaje actual y pegada a este pedido: o dentro
+        # del pedido, o el pedido dentro de ella (así un "guardá el mail" no autoriza el post del
+        # mismo mensaje). Antes se exigía solo lo primero: en la auditoría (M3.b) el usuario
+        # escribió "La vigencia es del 1 al 31 de diciembre de 2026. Guardalo.", el supervisor mandó
+        # la primera oración como pedido y el mensaje entero como evidencia, y se rechazó.
+        evidencia_ok = bool(evidencia.strip()) and unir_espacios(evidencia) in unir_espacios(self.pregunta) and (
+            unir_espacios(evidencia) in unir_espacios(pedido) or unir_espacios(pedido) in unir_espacios(evidencia))
+        if guardar and (area != "Marketing" or not evidencia_ok or not pide_guardado(self.pregunta)):
             raise ValueError("Falta autorización de guardado en el turno actual")
         if args.get("solo_guardar") and (not guardar or not tarea or not tarea.get("pieza")):
             raise ValueError("Guardar sin regenerar requiere una pieza existente y autorización")
@@ -579,9 +585,13 @@ def _responder(pregunta, historial=None, memoria=None):
                             fragmentos = [unir_espacios(f) for f in
                                           re.split(r"(?<=[.?!])\s+", sesion.pregunta) if f.strip()]
                             observacion["como_corregir"] = (
+                                # Antes decía "(para eso está depende_de)": en la auditoría (P2.b)
+                                # el modelo usó depende_de para seguir una consulta de Supply, que
+                                # se rechaza. El contexto de una tarea anterior viaja con tarea_id.
                                 "pedido tiene que ser un fragmento COPIADO TEXTUAL del mensaje actual, "
-                                "sin reescribirlo ni agregar datos de otras tareas (para eso está "
-                                "depende_de). Fragmentos válidos: " +
+                                "sin reescribirlo ni agregar datos de otras tareas. Si el mensaje sigue "
+                                "una tarea anterior, pasá su tarea_id: el especialista recibe los "
+                                "pedidos anteriores de esa tarea. Fragmentos válidos: " +
                                 json.dumps(fragmentos, ensure_ascii=False))
                         elif llamada["args"].get("cambios") and any(
                                 clave in str(error) for clave in ("literal", "evidencia")):
@@ -589,6 +599,26 @@ def _responder(pregunta, historial=None, memoria=None):
                                 "Volvé a llamar con cambios=[] salvo datos que el usuario escribió "
                                 "en este mensaje (cifra, fecha, enlace, segmento), con valor copiado "
                                 "textual de la cita. Nunca pongas el texto de una pieza en cambios.")
+                        # Auditoría del 2026-12-08: sin pista, el modelo repitió la misma llamada
+                        # rechazada (P2.b: depende_de de una tarea de Supply para seguir en Supply,
+                        # 3 veces; M3.a: guardar=true sin orden en el mensaje).
+                        elif ("datos autorizados" in str(error) or
+                              "no autoriza ese traspaso" in str(error)):
+                            area_destino = {"delegar_marketing": "Marketing", "delegar_rrhh": "RRHH",
+                                            "delegar_supply": "Supply Chain"}.get(llamada["name"])
+                            misma_area = [t for t in llamada["args"].get("depende_de") or []
+                                          if sesion.memoria["tareas"].get(t, {}).get("area") == area_destino]
+                            observacion["como_corregir"] = (
+                                "depende_de solo pasa la categoría de una consulta de Supply Chain a "
+                                "Marketing. Para seguir una consulta anterior de la misma área, usá "
+                                "tarea_id con esa tarea y depende_de=[]" +
+                                (f" (tarea_id=\"{misma_area[0]}\")." if misma_area else "."))
+                        elif "autorización de guardado" in str(error):
+                            observacion["como_corregir"] = (
+                                "Usá guardar=true solo si ESTE mensaje pide guardar, con "
+                                "evidencia_guardado copiada textual de la orden (por ejemplo "
+                                "\"Guardalo.\") y el pedido que se guarda. Si este mensaje no pide "
+                                "guardar, llamá de nuevo con guardar=false.")
                         sesion.detalle.append({"titulo": "Control de delegación", "contenido":
                             json.dumps({"motivo": str(error), "herramienta": llamada["name"],
                                         "argumentos": llamada["args"]}, ensure_ascii=False)})

@@ -163,3 +163,49 @@ def test_sin_consulta_ejecutada_no_hay_seccion_sql():
     salida = respuesta_con_sql(_resultado_sql("Electro vendió 999 unidades.\nSQL: SELECT 1", []))
     assert "SQL:" not in salida                         # sigue contando como no verificada
     assert salida == "Electro vendió 999 unidades."
+
+# --- La pregunta del usuario llega al agente SQL (auditoría del 2026-12-08, E2.5) -----------
+CONTEXTO_E25 = ('Resolvé el pedido actual usando esta tarea, no otras conversaciones.\n'
+                '{"instrucciones_usuario_en_orden": ["¿Qué categoría vendió más unidades en 2025 y en qué región?"], '
+                '"condiciones_vigentes": {}, "pedido_actual": "¿Qué categoría vendió más unidades en 2025 y en qué región?"}')
+
+
+def test_del_contexto_del_supervisor_sale_solo_la_pregunta_del_usuario():
+    from etapa2.supply_chain.tools import pregunta_del_usuario
+    assert pregunta_del_usuario(CONTEXTO_E25) == "¿Qué categoría vendió más unidades en 2025 y en qué región?"
+    assert pregunta_del_usuario("  ¿Ventas de 2024?  ") == "¿Ventas de 2024?"
+
+
+def test_el_agente_sql_recibe_la_pregunta_original_aunque_la_tool_corra_en_otro_hilo(monkeypatch):
+    # create_agent ejecuta las tools con ToolNode, que puede usar otro hilo: el ContextVar tiene que llegar.
+    from langchain_core.messages import AIMessage
+    from langgraph.prebuilt import ToolNode
+    from etapa2.supply_chain import tools as supply_tools
+    recibido = []
+    monkeypatch.setattr(supply_tools, "invocar_observado", lambda agente, entrada, nombre: (
+        recibido.append(entrada["messages"][0]["content"]) or
+        {"messages": [AIMessage(content="Tabla por región")]}))
+    marca = supply_tools.PREGUNTA_ORIGINAL.set(supply_tools.pregunta_del_usuario(CONTEXTO_E25))
+    try:
+        from langgraph.graph import END, START, MessagesState, StateGraph
+        grafo = StateGraph(MessagesState)
+        grafo.add_node("tools", ToolNode([supply_tools.consultar_ventas]))
+        grafo.add_edge(START, "tools")
+        grafo.add_edge("tools", END)
+        grafo.compile().invoke({"messages": [AIMessage(content="", tool_calls=[{
+            "name": "consultar_ventas", "id": "c1",
+            "args": {"pregunta": "Unidades por categoría y por región en 2025"}}])]})
+    finally:
+        supply_tools.PREGUNTA_ORIGINAL.reset(marca)
+    assert "¿Qué categoría vendió más unidades en 2025 y en qué región?" in recibido[0]
+    assert "Unidades por categoría y por región en 2025" in recibido[0]
+
+
+def test_si_la_consulta_es_la_pregunta_no_se_repite(monkeypatch):
+    from etapa2.supply_chain import tools as supply_tools
+    marca = supply_tools.PREGUNTA_ORIGINAL.set("¿Ventas de 2024?")
+    try:
+        assert supply_tools.con_pregunta_original("¿Ventas de 2024?") == "¿Ventas de 2024?"
+    finally:
+        supply_tools.PREGUNTA_ORIGINAL.reset(marca)
+    assert supply_tools.con_pregunta_original("Otra consulta") == "Otra consulta"   # sin pregunta original

@@ -1,0 +1,6 @@
+== P2 (Consulta propia: Supply → Marketing (G5) + seguimiento P2.b)
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 3633.93it/s]
+  P2.a: 5/5 chequeos · 21.3 s · 29606 tokens · 4 rondas · respuesta_final
+  P2.b: 4/4 chequeos · 14.8 s · 24376 tokens · 5 rondas · respuesta_final
+
+Turnos OK: 2/2 · resumen en C:\Users\belen\Documents\Projects\Agentes_AI_MiM\tests\resultados_auditoria\libre-v4-pista\resumen.md

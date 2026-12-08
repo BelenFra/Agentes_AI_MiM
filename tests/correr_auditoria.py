@@ -36,6 +36,13 @@ os.environ["HORNERO_MAX_TOKENS_TURNO"] = ""
 CARPETA = Path(__file__).parent / "resultados_auditoria"
 
 
+
+def contar_filas(ruta):
+    """Filas del CSV (no líneas: una pieza con saltos de línea ocupa varias líneas)."""
+    import csv
+    with open(ruta, encoding="utf-8", newline="") as archivo:
+        return sum(1 for _ in csv.reader(archivo))
+
 def resumir_traza(eventos):
     """Métricas de un turno sacadas de la traza."""
     herramientas, rondas, tokens, reintentos, terminacion, piezas = [], 0, 0, 0, None, []
@@ -102,11 +109,11 @@ def correr_caso(caso_id, caso):
         shutil.copy2(marketing_tools.RUTA_HISTORIAL, copia)
         with patch.object(marketing_tools, "RUTA_HISTORIAL", copia):
             for turno_id, pregunta, chequeos, revision in caso["turnos"]:
-                filas_antes = sum(1 for _ in open(copia, encoding="utf-8"))
+                filas_antes = contar_filas(copia)
                 inicio = time.perf_counter()
                 resultado = responder(pregunta, historial=list(historial), memoria=memoria)
                 segundos = time.perf_counter() - inicio
-                filas_despues = sum(1 for _ in open(copia, encoding="utf-8"))
+                filas_despues = contar_filas(copia)
                 historial += [{"rol": "user", "contenido": pregunta},
                               {"rol": "assistant", "contenido": resultado["respuesta"]}]
                 memoria = resultado.get("memoria")
