@@ -190,6 +190,11 @@ Anotar acá apenas se toma una decisión, con la fecha. Formato: **Decisión**, 
   rechaza y no se llama al pipeline.
 - **Por qué:** sin memoria, cada mensaje se procesaba como el primero y "hacela más corta" generaba
   una pieza nueva desde cero.
+- **Actualización (2026-12-08): se sacó el historial guardado.** La barra lateral con conversaciones
+  anteriores y `etapa1/conversaciones.json` no funcionaban bien, así que se quitaron: la conversación
+  vive en la sesión y "Nuevo chat" (en el encabezado, como en la etapa 2) o recargar la página la
+  borran. Se conserva la memoria de seguimiento dentro de la conversación abierta. Las piezas
+  guardadas siguen en `datos/etapa1/contenidos_aprobados.csv`, que es otra cosa.
 - **Alternativas:** pasarle al estratega toda la conversación (descartada: más tokens en cada
   llamada y se mezclaría texto del asistente con datos confirmados); checkpointer de LangGraph
   (descartada: guarda el estado del grafo, pero igual hace falta decidir si el mensaje continúa el

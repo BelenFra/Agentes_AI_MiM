@@ -159,8 +159,8 @@ Unificar el jueves 3 o el viernes 4 de diciembre, no el domingo: después hay qu
   diseño que la etapa 1: faltaban los estilos de la barra superior, la caja de texto, el botón
   "Nuevo chat" (queda dentro de un tooltip, por eso el selector es `div.stButton button`) y el
   texto claro. Solo cambió el diseño: no guarda historial y `responder()` no cambió.
-  Además, el test de la app de la etapa 1 escribía en el `etapa1/conversaciones.json` real: ahora
-  `tests/conftest.py` pone `HORNERO_DIR_CONVERSACIONES` en una carpeta temporal y la etapa 1 la lee.
+  (2026-12-08: la etapa 1 tampoco guarda historial; se sacaron la barra lateral,
+  `etapa1/conversaciones.json` y `HORNERO_DIR_CONVERSACIONES`.)
 - **Para Sofi, `etapa2/agentes.py` (Belén, 2026-12-07):** con gpt-oss-20b el supervisor copió la
   marca `[Mensaje 4]` del historial (`contexto.py` la agrega) al principio de su respuesta. Se
   borra con `MARCA_MENSAJE` solo a comienzo de línea; test en `tests/test_marketing_local.py`.

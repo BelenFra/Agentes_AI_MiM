@@ -5,19 +5,17 @@ Cómo correrla (desde esta carpeta, con el venv activado):
     streamlit run main.py
 
 Usa el mismo diseño que la app de la etapa 2 (fondo oscuro, botones de ejemplo) y suma:
-- una barra lateral con las conversaciones anteriores;
 - etiquetas de canal, segmento y estado sobre cada pieza;
 - memoria de la conversación: "hacela más corta" modifica la pieza anterior (ver memoria.py).
-Las conversaciones se guardan en etapa1/conversaciones.json (fuera de git), así sobreviven a
-recargar la página o reiniciar la app. No hay usuarios: quien abra la app ve el mismo historial.
+La conversación vive en la sesión: "Nuevo chat" o recargar la página la borran. Antes había una
+barra lateral con las conversaciones anteriores, guardadas en etapa1/conversaciones.json; se sacó
+el 2026-12-08 porque no funcionaba bien (igual que en la etapa 2). Las piezas guardadas siguen en
+datos/etapa1/contenidos_aprobados.csv.
 """
 
 import html
-import json
-import os
 import re
 import sys
-from datetime import datetime
 from pathlib import Path
 
 import streamlit as st
@@ -30,13 +28,12 @@ from etapa1.memoria import responder_con_memoria
 
 st.set_page_config(page_title="Hornero · Marketing", page_icon="🏠", layout="centered")
 
-# Mismos colores que etapa2/main.py, más la barra lateral y las etiquetas
+# Mismos colores que etapa2/main.py, más las etiquetas
 st.markdown("""<style>
     .stApp {background: radial-gradient(ellipse at 50% 12%, #25213b 0%, #151620 42%, #101119 82%);
             color: #f1f0f7;}
     .block-container {max-width: 790px; padding-top: 2.5rem; padding-bottom: 6rem;}
     h1 {letter-spacing: -.045em; font-weight: 570;}
-    section[data-testid="stSidebar"] {background: #14151f; border-right: 1px solid #262636;}
     div[data-testid="stChatMessage"] {background: #1a1c28; border: 1px solid #323142;
                                        border-radius: 18px; margin-bottom: .8rem;}
     div[data-testid="stChatInput"] {background: #1a1c28; border-radius: 18px;}
@@ -49,12 +46,11 @@ st.markdown("""<style>
     div[data-testid="stChatInput"] textarea::placeholder {color: #a9a7bd;}
     div.stButton > button > div {width: 100%; justify-content: flex-start;}
     div.stButton > button p {text-align: left;}
-    [data-testid="stExpandSidebarButton"] span, [data-testid="stSidebarCollapseButton"] span
-        {color: #f1f0f7 !important;}
-    div.stButton > button {border-radius: 14px; border: 1px solid #414052;
-                           background: #1c1d2b; color: #f1f0f7; text-align: left;
-                           justify-content: flex-start;}
-    div.stButton > button:hover {border-color: #b7a9ff; color: #b7a9ff;}
+    /* "button" sin ">": el botón con ayuda (Nuevo chat) queda dentro de un tooltip */
+    div.stButton button {border-radius: 14px; border: 1px solid #414052;
+                         background: #1c1d2b; color: #f1f0f7; text-align: left;
+                         justify-content: flex-start;}
+    div.stButton button:hover {border-color: #b7a9ff; color: #b7a9ff;}
     div[data-testid="stExpander"] {border: 1px solid #414052; border-radius: 12px;}
     .marca {display: flex; align-items: center; gap: 12px;}
     .marca-icono {width: 44px; height: 44px; border-radius: 12px; background: #b7a9ff;
@@ -107,88 +103,13 @@ def arrancar_precarga():
 arrancar_precarga()
 
 # --------------------------------------------------------------------------
-# Estado de la sesión: la conversación abierta y las anteriores
+# Estado de la sesión: solo la conversación abierta
 # --------------------------------------------------------------------------
 
-# Los tests cambian la carpeta con HORNERO_DIR_CONVERSACIONES (tests/conftest.py), para no
-# escribir en el historial real.
-RUTA_CONVERSACIONES = (Path(os.environ.get("HORNERO_DIR_CONVERSACIONES")
-                            or Path(__file__).resolve().parent) / "conversaciones.json")
-
-
-def leer_conversaciones() -> list[dict]:
-    # Si el archivo no existe o está roto, se arranca con la lista vacía (no se pierde la app)
-    try:
-        return json.loads(RUTA_CONVERSACIONES.read_text(encoding="utf-8"))
-    except (FileNotFoundError, ValueError):
-        return []
-
-
-def escribir_conversaciones():
-    # Se escribe primero un archivo temporal y después se reemplaza el original: si la app se corta
-    # a mitad de la escritura, el archivo anterior queda entero.
-    temporal = RUTA_CONVERSACIONES.with_suffix(".tmp")
-    temporal.write_text(json.dumps(st.session_state.conversaciones, ensure_ascii=False, indent=1),
-                        encoding="utf-8")
-    temporal.replace(RUTA_CONVERSACIONES)
-
-
-if "conversaciones" not in st.session_state:
-    # [{"id", "hora", "mensajes"}], la más nueva primero. Se lee del archivo una vez por sesión.
-    st.session_state.conversaciones = leer_conversaciones()
 if "historial" not in st.session_state:
     st.session_state.historial = []        # mensajes de la conversación abierta
 if "contexto" not in st.session_state:
     st.session_state.contexto = None       # pedido activo de la conversación abierta (memoria.py)
-if "conversacion_actual" not in st.session_state:
-    st.session_state.conversacion_actual = None   # id de la conversación abierta, si ya se guardó
-if "siguiente_id" not in st.session_state:
-    st.session_state.siguiente_id = 1 + max((c["id"] for c in st.session_state.conversaciones),
-                                            default=0)
-
-
-def guardar_conversacion_actual():
-    # Pasa la conversación abierta a la lista de anteriores (o la actualiza si ya estaba)
-    if not st.session_state.historial:
-        return
-    actual = st.session_state.conversacion_actual
-    for conversacion in st.session_state.conversaciones:
-        if conversacion["id"] == actual:
-            conversacion["mensajes"] = list(st.session_state.historial)
-            conversacion["contexto"] = st.session_state.contexto
-            break
-    else:
-        st.session_state.conversaciones.insert(0, {
-            "id": st.session_state.siguiente_id,
-            "hora": datetime.now().strftime("%d/%m %H:%M"),
-            "mensajes": list(st.session_state.historial),
-            "contexto": st.session_state.contexto,
-        })
-        st.session_state.siguiente_id += 1
-    escribir_conversaciones()
-
-
-def nuevo_chat():
-    guardar_conversacion_actual()
-    st.session_state.historial = []
-    st.session_state.contexto = None
-    st.session_state.conversacion_actual = None
-
-
-def abrir_conversacion(conversacion: dict):
-    guardar_conversacion_actual()
-    st.session_state.historial = list(conversacion["mensajes"])
-    st.session_state.contexto = conversacion.get("contexto")
-    st.session_state.conversacion_actual = conversacion["id"]
-
-
-def resumen(conversacion: dict) -> tuple[str, str]:
-    # Título (el primer pedido, recortado) y subtítulo (hora, canal y segmento) para la barra lateral
-    pedido = next((m["contenido"] for m in conversacion["mensajes"] if m["rol"] == "user"), "")
-    titulo = pedido if len(pedido) <= 42 else pedido[:40].rstrip() + "…"
-    pieza = next((m for m in conversacion["mensajes"] if m.get("canal")), None)
-    subtitulo = conversacion["hora"] + (f" · {pieza['canal']} · {pieza['segmento']}" if pieza else "")
-    return titulo, subtitulo
 
 
 # --------------------------------------------------------------------------
@@ -237,35 +158,26 @@ def mostrar_detalle(detalle: list[dict]):
 
 
 # --------------------------------------------------------------------------
-# Barra lateral: nuevo chat y conversaciones anteriores
-# --------------------------------------------------------------------------
-
-with st.sidebar:
-    st.button("＋ Nuevo chat", on_click=nuevo_chat, use_container_width=True)
-    st.markdown('<p class="seccion">Conversaciones anteriores</p>', unsafe_allow_html=True)
-    if not st.session_state.conversaciones:
-        st.markdown('<p class="suave">Todavía no hay conversaciones.</p>', unsafe_allow_html=True)
-    for conversacion in st.session_state.conversaciones:
-        titulo, subtitulo = resumen(conversacion)
-        abierta = conversacion["id"] == st.session_state.conversacion_actual
-        st.button(f"{'▸ ' if abierta else ''}{titulo}  \n{subtitulo}",
-                  key=f"conversacion_{conversacion['id']}", on_click=abrir_conversacion,
-                  args=(conversacion,), use_container_width=True)
-
-# --------------------------------------------------------------------------
 # Encabezado, ejemplos y conversación
 # --------------------------------------------------------------------------
 
-st.markdown(f'<div class="marca"><div class="marca-icono">{ICONO_CASA}</div>'
-            '<h1>hornero.</h1></div>', unsafe_allow_html=True)
-st.markdown('<p class="suave">Asistente de Marketing · Etapa 1</p>', unsafe_allow_html=True)
+encabezado, nuevo = st.columns([5, 1], vertical_alignment="center")
+with encabezado:
+    st.markdown(f'<div class="marca"><div class="marca-icono">{ICONO_CASA}</div>'
+                '<h1>hornero.</h1></div>', unsafe_allow_html=True)
+    st.markdown('<p class="suave">Asistente de Marketing · Etapa 1</p>', unsafe_allow_html=True)
+with nuevo:
+    if st.button("Nuevo chat", help="Borrar esta conversación", use_container_width=True):
+        st.session_state.historial = []
+        st.session_state.contexto = None
+        st.rerun()
 
 pregunta_ejemplo = None
 if not st.session_state.historial:
     st.subheader("¿Qué pieza armamos hoy?")
     st.write("Pedí un post, email, WhatsApp, push o LinkedIn. El estratega define qué comunicar, "
              "el redactor escribe y el revisor controla la guía de marca. Si decís \"guardala\", "
-             "queda en el historial.")
+             "queda en el historial de piezas aprobadas.")
     st.markdown('<p class="seccion">Probá con un ejemplo</p>', unsafe_allow_html=True)
     for indice, ejemplo in enumerate(EJEMPLOS):
         if st.button(ejemplo, key=f"ejemplo_{indice}", use_container_width=True):
@@ -297,8 +209,4 @@ if pregunta:
         mostrar_detalle(mensaje["detalle"])
 
     st.session_state.historial.append(mensaje)
-    guardar_conversacion_actual()
-    if st.session_state.conversacion_actual is None:
-        # Recién guardada: queda marcada como la abierta en la barra lateral
-        st.session_state.conversacion_actual = st.session_state.conversaciones[0]["id"]
-    st.rerun()   # para que la barra lateral muestre la conversación al instante
+    st.rerun()   # para que desaparezcan los ejemplos del primer mensaje

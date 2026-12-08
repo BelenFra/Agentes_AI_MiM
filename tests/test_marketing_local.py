@@ -261,6 +261,28 @@ def test_app_etapa1_sigue_aceptando_mensajes(monkeypatch):
     assert len(app.chat_message) == 4
 
 
+def test_app_etapa1_sin_historial_guardado_y_nuevo_chat_limpia(monkeypatch, tmp_path):
+    """2026-12-08: se sacó el historial de chats (barra lateral y conversaciones.json)."""
+    from streamlit.testing.v1 import AppTest
+    from common import rag
+
+    monkeypatch.setattr(rag, "precargar_modelo", lambda: None)
+    monkeypatch.setattr(agentes, "responder", lambda *_, **__: {
+        "respuesta": "Pieza simulada", "detalle": []})
+    monkeypatch.chdir(tmp_path)
+    archivos_antes = set((Path(__file__).resolve().parent.parent / "etapa1").iterdir())
+    app = AppTest.from_file(Path(__file__).resolve().parent.parent / "etapa1" / "main.py",
+                            default_timeout=20).run()
+    assert not app.sidebar.button
+    app.chat_input[0].set_value("Armá un post").run()
+    assert len(app.chat_message) == 2
+    assert set((Path(__file__).resolve().parent.parent / "etapa1").iterdir()) == archivos_antes
+    next(b for b in app.button if b.label == "Nuevo chat").click().run()
+    assert not app.exception
+    assert app.session_state["historial"] == [] and app.session_state["contexto"] is None
+    assert len(app.chat_message) == 0
+
+
 def test_app_etapa2_pasa_memoria_y_nuevo_chat_la_limpia(monkeypatch):
     from streamlit.testing.v1 import AppTest
     from common import rag

@@ -76,6 +76,10 @@ Commit `75faadc`. Ver `DECISIONES.md`, "Supply: la pregunta del usuario llega al
   - La Figura 2 (`informe/diagrama_etapa2.svg`) se actualizó.
   - La tabla de resultados de la etapa 2 tiene las cifras y latencias del flujo, del 8/12.
   - En limitaciones se sumaron las del supervisor.
+- **App de la etapa 1 sin historial de chats** (`etapa1/main.py`). Se sacaron la barra lateral de
+  conversaciones anteriores y `etapa1/conversaciones.json` porque no funcionaban bien. Queda como
+  la etapa 2: "Nuevo chat" en el encabezado, y la memoria de seguimiento ("hacela más corta")
+  dentro de la conversación abierta. Las piezas guardadas siguen en el CSV.
 - **Groq:** pasamos al plan pago. No hay tope diario, pero los tokens cuestan: nos pusimos un tope
   de 5M por día. Las latencias bajaron mucho (piezas en 10 a 20 s), sobre todo porque ya no hay
   espera por tokens por minuto.
