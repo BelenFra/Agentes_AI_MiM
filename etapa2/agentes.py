@@ -442,6 +442,27 @@ class Sesion:
                 "destinos_autorizados": list(tarea["compartible"])}
 
 
+INTENTOS_SUPERVISOR = 3
+
+
+def _invocar_supervisor(supervisor, mensajes, ronda, intentos=INTENTOS_SUPERVISOR):
+    """Llama al supervisor y reintenta si Groq rechaza una llamada a herramienta mal armada.
+
+    Prueba del 2026-12-08 (traza 88d65f62): con gpt-oss-120b, el primer pedido de un post terminó en
+    400 "tool_use_failed" antes de delegar, y el usuario recibió "No pude consultar al supervisor".
+    El mismo pedido funcionó al repetirlo: el error es intermitente. Los especialistas ya reintentaban;
+    el supervisor, que es el que llama primero, no. Cualquier otro error se propaga como antes.
+    """
+    for intento in range(1, intentos + 1):
+        try:
+            return supervisor.invoke(mensajes)
+        except Exception as error:
+            if "tool_use_failed" not in str(error) or intento == intentos:
+                raise
+            registrar("reintento", agente="supervisor", ronda=ronda, intento=intento,
+                      motivo="tool_use_failed", error=error_publico(error))
+
+
 def _responder(pregunta, historial=None, memoria=None):
     inicio = time.perf_counter()
     estado = cargar_memoria(historial, memoria)
@@ -476,8 +497,8 @@ def _responder(pregunta, historial=None, memoria=None):
                 registrar("supervisor_entrada", ronda=ronda + 1, mensajes=mensajes_publicos(mensajes),
                           herramientas_disponibles=[h["function"]["name"] for h in _herramientas()],
                           modelo=getattr(getattr(supervisor, "bound", supervisor), "model_name", None))
-                mensaje = supervisor.invoke(mensajes)
-                uso = getattr(mensaje, "usage_metadata", None) or {}
+                mensaje = _invocar_supervisor(supervisor, mensajes, ronda + 1)
+                uso =getattr(mensaje, "usage_metadata", None) or {}
                 tokens_turno += uso.get("total_tokens", 0) if isinstance(uso, dict) else 0
                 llamadas = getattr(mensaje, "tool_calls", None) or []
                 registrar("supervisor_salida", ronda=ronda + 1, mensajes=mensajes_publicos([mensaje]),

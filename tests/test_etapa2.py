@@ -32,6 +32,20 @@ class SupervisorFalso:
         return next(self.mensajes)
 
 
+class SupervisorConErrores:
+    """Lanza primero los errores dados y después devuelve los mensajes, como SupervisorFalso."""
+    def __init__(self, errores, *mensajes):
+        self.errores = list(errores)
+        self.mensajes = iter(mensajes)
+        self.llamadas = 0
+
+    def invoke(self, mensajes):
+        self.llamadas += 1
+        if self.errores:
+            raise self.errores.pop(0)
+        return next(self.mensajes)
+
+
 def resultado(texto="Respuesta contrastada", **extras):
     return {"respuesta": texto, "detalle": [{"titulo": "Tool", "contenido": "Evidencia"}],
             "estado": "ok", **extras}
@@ -258,6 +272,28 @@ class SupervisorTests(unittest.TestCase):
             salida = agentes.responder("Continuemos", memoria=memoria)
         self.assertEqual(salida["memoria"]["tareas"], memoria["tareas"])
         self.assertIn("conservaron", salida["respuesta"])
+
+    def test_tool_use_failed_del_supervisor_se_reintenta(self):
+        # Traza 88d65f62 (2026-12-08): un 400 tool_use_failed cortaba el turno sin delegar
+        supervisor = SupervisorConErrores(
+            [RuntimeError("Error code: 400 - {'error': {'code': 'tool_use_failed'}}")],
+            mensaje("delegar_marketing", {"pedido": "Armá un post", "modo": "pieza"}),
+            mensaje(contenido="Acá tenés la propuesta."))
+        salida = self.ejecutar("Armá un post", supervisor,
+                               lambda *a, **kw: resultado("Brief y pieza"))
+        self.assertEqual(supervisor.llamadas, 3)
+        self.assertEqual(salida["respuesta"], "Acá tenés la propuesta.")
+
+    def test_tool_use_failed_persistente_y_otros_errores_no_se_reintentan_de_mas(self):
+        error = RuntimeError("Error code: 400 - tool_use_failed")
+        supervisor = SupervisorConErrores([error] * 5, mensaje(contenido="No llega"))
+        salida = self.ejecutar("Armá un post", supervisor)
+        self.assertEqual(supervisor.llamadas, agentes.INTENTOS_SUPERVISOR)
+        self.assertIn("No pude consultar al supervisor", salida["respuesta"])
+        otro = SupervisorConErrores([RuntimeError("Error code: 429")], mensaje(contenido="No llega"))
+        salida = self.ejecutar("Armá un post", otro)
+        self.assertEqual(otro.llamadas, 1)
+        self.assertIn("No pude consultar al supervisor", salida["respuesta"])
 
     def test_fallo_del_especialista_conserva_cambios_y_ultima_pieza(self):
         memoria = cargar_memoria()

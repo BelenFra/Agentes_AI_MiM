@@ -567,7 +567,7 @@ Probados sin LLM; quedaron como tests en `tests/test_rrhh.py` (21 pruebas sin LL
 
 ## Limitaciones conocidas
 - Las reglas fijas de la guía están copiadas a mano: si la guía cambia, hay que actualizarlas.
-- gpt-oss-20b falla de forma aleatoria al llamar tools; lo mitigamos con `medium` y reintentos.
+- gpt-oss (20b y también 120b) falla de forma aleatoria al llamar tools (400 `tool_use_failed`); lo mitigamos con `medium` y reintentos en cada agente, incluido el supervisor de la etapa 2.
 - El LLM no cuenta caracteres: lo mitigamos midiendo en código y dándole una corrección extra al
   revisor, pero si la segunda corrección tampoco cumple, la pieza sale igual (con la falla visible
   en el detalle de la app).
@@ -855,3 +855,29 @@ Se cambió: el renderizador de Supply empieza por "el sentido depende de la cate
 explica en palabras por categoría, y el prompt del supervisor le pide no agregar resúmenes que
 generalicen. La tercera corrida salió correcta.
 Respuestas en `tests/resultados_groq/prueba_21` a `23`.
+
+### El supervisor reintenta ante `tool_use_failed` (2026-12-08) — PARA EL INFORME
+
+**Problema:** en una prueba a mano con gpt-oss-120b (traza `88d65f62`), el primer pedido de un post
+de Instagram para Premium no se armó. El supervisor intentó llamar a una herramienta, armó mal la
+llamada y Groq la rechazó con un 400 `tool_use_failed` antes de delegar. El error llegó al `except`
+general y el usuario recibió "No pude consultar al supervisor en este momento", a los 2,1 s.
+Al repetir el mismo pedido, funcionó: el error es intermitente. Antes lo habíamos visto con el 20b.
+Este caso muestra que el 120b también lo tiene.
+
+**Causa:** los tres especialistas ya reintentaban ante este error: Marketing (`invocar` en
+`etapa1/agentes.py`), RRHH (`etapa2/rrhh/tools.py`) y Supply (`_invocar`). El supervisor, que es el
+que llama primero en cada turno, no reintentaba.
+
+**Decisión:** `_invocar_supervisor` en `etapa2/agentes.py` repite la llamada hasta 3 veces en total
+(`INTENTOS_SUPERVISOR`), solo si el error es `tool_use_failed`. Cada reintento queda en la traza como
+evento `reintento` (agente `supervisor`, ronda, intento y error). Si falla las 3 veces, o si el error
+es otro (por ejemplo un 429 de cupo), se corta como antes y la memoria de tareas se conserva.
+El reintento no consume rondas de `MAX_RONDAS`. Tests: `tests/test_etapa2.py`
+(`test_tool_use_failed_del_supervisor_se_reintenta` y `..._no_se_reintentan_de_mas`).
+
+**Alternativas descartadas:** mostrarle el error al usuario para que repita la consulta (es lo que
+pasaba, y obliga a reescribir el pedido por una falla del proveedor); aflojar el esquema de las
+herramientas (el rechazo es la validación de Groq y el esquema ya acepta `null` donde hacía falta);
+reintentar cualquier error (un 429 o un timeout reintentados solo gastan cupo, y la librería ya
+espera ante el 429 con `max_retries=5`).
