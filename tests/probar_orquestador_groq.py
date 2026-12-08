@@ -40,6 +40,10 @@ PRUEBAS = {
           "Aires acondicionados?"],
     17: ["¿Cuántos aires acondicionados esperamos vender la semana que viene en Cuyo según el pronóstico?"],
     18: ["¿Quién ganó el Mundial 2022?"],
+    # Pedidos de las áreas que no están entre las 8 consultas de la consigna
+    21: ["¿Qué factores explican las ventas y en qué sentido?"],
+    22: ["¿Qué empleados están en riesgo de renunciar?"],
+    23: ["¿Qué probabilidad de renunciar tiene el empleado 2871?"],
 }
 
 

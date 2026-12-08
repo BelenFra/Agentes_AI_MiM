@@ -1,0 +1,50 @@
+{
+  "prueba": 23,
+  "turnos": [
+    {
+      "pregunta": "¿Qué probabilidad de renunciar tiene el empleado 2871?",
+      "respuesta": "El empleado 2871 tiene una probabilidad estimada de renuncia del **9,5 %**, lo que está muy por debajo del umbral de alerta del 60 %.  \n\nEntre los indicadores que influyen en esa estimación se encuentran: su sueldo está un 14,3 % por debajo del promedio del mercado, la satisfacción con el clima organizacional es de 3,6 sobre 5, lleva 16 meses sin recibir aumento, realiza 19 horas extra al mes y tiene 22,7 años de antigüedad.  \n\nSe trata de una estimación del modelo general; no se dispone de una descomposición que indique cuánto aporta cada factor de forma individual. Si necesitás más detalle o querés explorar acciones para reducir esa probabilidad, avísame.",
+      "segundos": 50.0,
+      "tokens": 9139,
+      "pasos": [
+        {
+          "titulo": "Supervisor · llamada 1",
+          "contenido": "{\"segundos\": 1.11, \"tokens\": {\"input_tokens\": 1939, \"output_tokens\": 152, \"total_tokens\": 2091, \"output_token_details\": {\"reasoning\": 110}}, \"herramientas\": [\"delegar_rrhh\"]}"
+        },
+        {
+          "titulo": "Delegado a RRHH · t1",
+          "contenido": "¿Qué probabilidad de renunciar tiene el empleado 2871?"
+        },
+        {
+          "titulo": "Contexto de la tarea",
+          "contenido": "{\"condiciones\": {}, \"dependencias\": [], \"guardar_autorizado\": false, \"solo_guardar\": false}"
+        },
+        {
+          "titulo": "Tool llamada: probabilidad_empleado",
+          "contenido": "{\"call_id\": \"fc_c0beb878-46d3-4aac-8be9-96c99a88d57b\", \"argumentos\": {\"id_empleado\": 2871, \"umbral\": 0.6}, \"estado\": \"success\", \"resultado\": \"{\\\"id_empleado\\\": 2871, \\\"probabilidad_pct\\\": 9.5, \\\"umbral_pct\\\": 60.0, \\\"datos_observados\\\": {\\\"area\\\": \\\"Operaciones\\\", \\\"centro\\\": \\\"CD AMBA\\\", \\\"sueldo_vs_mercado_pct\\\": -14.3, \\\"satisfaccion_clima\\\": 3.6, \\\"meses_sin_aumento\\\": 16, \\\"horas_extra_mes\\\": 19.0, \\\"antiguedad_anios\\\": 22.7}, \\\"factores_globales\\\": [\\\"sueldo contra el mercado\\\", \\\"satisfacción con el clima\\\", \\\"meses sin aumento\\\", \\\"horas extra por mes\\\", \\\"antigüedad\\\"], \\\"limite\\\": \\\"No hay atribuciones individuales calculadas; estos factores son importantes para el modelo en general, no aportes medidos a la predicción de esta persona.\\\"}\"}"
+        },
+        {
+          "titulo": "Tiempo de respuesta (agente de RRHH)",
+          "contenido": "26.2 s"
+        },
+        {
+          "titulo": "Tiempo de delegación",
+          "contenido": "30.2 s"
+        },
+        {
+          "titulo": "Supervisor · llamada 2",
+          "contenido": "{\"segundos\": 18.08, \"tokens\": {\"input_tokens\": 2239, \"output_tokens\": 220, \"total_tokens\": 2459, \"output_token_details\": {\"reasoning\": 43}}, \"herramientas\": []}"
+        },
+        {
+          "titulo": "Tiempo total de respuesta (Etapa 2)",
+          "contenido": "50.0 s"
+        }
+      ]
+    }
+  ],
+  "filas_csv_copia": [
+    23,
+    23
+  ],
+  "ultima_fila_copia": null
+}

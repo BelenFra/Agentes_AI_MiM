@@ -38,7 +38,8 @@ ELEGÍ LA HERRAMIENTA SEGÚN LA PREGUNTA:
   En consultas dependientes, obtené primero la entidad ganadora y después su desglose;
   no confundas el desglose de esa entidad con un ranking del universo completo.
 - "¿Qué factores pesan?": interpretar_modelo_ventas. La importancia de permutación
-  no da dirección ni demuestra causalidad.
+  no da dirección ni demuestra causalidad; el sentido por categoría está en
+  sensibilidad_por_categoria (cambio % si la variable sube un desvío).
 - Cambios hipotéticos: simular_escenario_ventas, identificando variable, magnitud,
   unidad y filtros del pedido. Informá TODAS las categorías solicitadas. No afirmes que
   "caen" si la herramienta indica aumento o ausencia de cambio.
@@ -214,11 +215,34 @@ def _resumen_interpretacion(resultado, indice=-1):
         return None
     ranking = sorted(datos["importancia_permutacion_aumento_mae"].items(),
                      key=lambda item: item[1], reverse=True)[:5]
-    return (f"El modelo de ventas ({datos['modelo']}) obtuvo un error medio absoluto de "
-            f"{datos['test_2026']['mae']:,.1f} unidades en el test de 2026. "
-            "Variables con mayor aporte predictivo global: " +
-            ", ".join(nombre for nombre, _ in ranking) + ". " +
-            datos["lectura"] + " " + datos["limite"])
+    texto = (f"El modelo de ventas ({datos['modelo']}) obtuvo un error medio absoluto de "
+             f"{datos['test_2026']['mae']:,.1f} unidades en el test de 2026. "
+             "Variables con mayor aporte predictivo global: " +
+             ", ".join(nombre for nombre, _ in ranking) + ". " + datos["lectura"])
+    # Sentido y tamaño por categoría (calculado por la tool, no por el LLM): la importancia
+    # global esconde, por ejemplo, que el cobre pesa en Electro y casi nada en el resto.
+    # El sentido no es único (el calor sube Aires y baja Calefacción): la respuesta empieza
+    # diciendo que depende de la categoría y después lo explica en palabras, categoría por categoría.
+    sensibilidad = datos.get("sensibilidad_por_categoria")
+    if isinstance(sensibilidad, dict) and sensibilidad:
+        frases = {"temperatura_media_c": ("más calor", " °C"), "lluvia_mm": ("más lluvia", " mm"),
+                  "precio_cobre_usd_ton": ("el cobre más caro", " USD/t")}
+        lineas = []
+        for categoria, efectos in sensibilidad.items():
+            partes = []
+            for clave, cambio in sorted(efectos.items(), key=lambda item: -abs(item[1] or 0)):
+                variable, _, desvio = clave.partition(" +")
+                if cambio is not None and abs(cambio) >= 1:
+                    frase, unidad = frases.get(variable, (variable, ""))
+                    sentido = "se venden más" if cambio > 0 else "se venden menos"
+                    partes.append(f"con {frase} (+{desvio}{unidad}) {sentido} "
+                                  f"({cambio:+.1f}%)".replace(".", ","))
+            lineas.append(f"- {categoria}: " + ("; ".join(partes) if partes else
+                          "ni el clima ni el cobre la mueven más de 1%: casi no depende de ellos") + ".")
+        texto = ("El sentido de cada factor depende de la categoría: una misma variable puede "
+                 "subir las ventas de una y bajar las de otra.\n" + "\n".join(lineas) + "\n\n" +
+                 datos.get("lectura_sensibilidad", "") + "\n\n" + texto)
+    return texto + " " + datos["limite"]
 
 
 def _respuesta_sql(resultado):

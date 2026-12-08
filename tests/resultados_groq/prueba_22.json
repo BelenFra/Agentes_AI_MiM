@@ -1,0 +1,50 @@
+{
+  "prueba": 22,
+  "turnos": [
+    {
+      "pregunta": "¿Qué empleados están en riesgo de renunciar?",
+      "respuesta": "Los 57 empleados activos que el modelo de attrition indica con una probabilidad ≥ 60 % de renunciar representan alrededor del 4 % del total de la plantilla.\n\n**Distribución por área**  \n- Operaciones : 23  \n- Logística : 16  \n- Atención al cliente : 13  \n- Tecnología : 3  \n- Comercial y Marketing : 1  \n- Administración y Finanzas : 1  \n\n**Distribución por centro**  \n- CD Córdoba : 18  \n- CD AMBA : 14  \n- CD Tucumán : 11  \n- Oficina Central (CABA) : 5  \n- CD Rosario : 5  \n- CD Mendoza : 4  \n\n**Comparativa de indicadores clave** (grupo en riesgo vs. resto)  \n\n| Indicador | En riesgo | Resto |\n|-----------|-----------|-------|\n| Diferencia salarial vs. mercado | ‑11,3 % | ‑0,9 % |\n| Satisfacción del clima | 2,4 | 3,5 |\n| Meses sin aumento | 22,5 | 16,4 |\n| Horas extra/mes | 21,7 | 11,9 |\n\n**Algunos ejemplos de los empleados con mayor probabilidad**  \n\n| Id | Área | Centro | Nivel | Probabilidad |\n|----|------|--------|-------|--------------|\n| 1330 | Operaciones | CD Córdoba | Semi Senior | 87 % |\n| 2174 | Tecnología | Oficina Central CABA | Líder | 83 % |\n| 2161 | Operaciones | CD AMBA | Líder | 81 % |\n| 1903 | Operaciones | CD Córdoba | Junior | 81 % |\n| 2030 | Logística | CD Córdoba | Junior | 80 % |\n| … | … | … | … | … (hasta el id 1203 con 60 %) |\n\nEstos datos son estimaciones del modelo y no garantizan que los empleados efectivamente renuncien. Para diseñar acciones de retención (por ejemplo, planes de desarrollo, ajustes salariales o mejoras en el clima) conviene combinar esta información con entrevistas y análisis más profundos. ¿Te gustaría que preparemos alguna propuesta concreta de intervención para alguno de los grupos o centros?",
+      "segundos": 76.8,
+      "tokens": 11099,
+      "pasos": [
+        {
+          "titulo": "Supervisor · llamada 1",
+          "contenido": "{\"segundos\": 10.41, \"tokens\": {\"input_tokens\": 1935, \"output_tokens\": 143, \"total_tokens\": 2078, \"output_token_details\": {\"reasoning\": 105}}, \"herramientas\": [\"delegar_rrhh\"]}"
+        },
+        {
+          "titulo": "Delegado a RRHH · t1",
+          "contenido": "¿Qué empleados están en riesgo de renunciar?"
+        },
+        {
+          "titulo": "Contexto de la tarea",
+          "contenido": "{\"condiciones\": {}, \"dependencias\": [], \"guardar_autorizado\": false, \"solo_guardar\": false}"
+        },
+        {
+          "titulo": "Tool llamada: empleados_en_riesgo",
+          "contenido": "{\"call_id\": \"fc_ade4ee33-e253-4121-97fc-e0a39ac78080\", \"argumentos\": {\"umbral\": 0.6}, \"estado\": \"success\", \"resultado\": \"Empleados activos: 1434. En riesgo (probabilidad >= 60%): 57 (4.0%).\\nPor área: Operaciones 23, Logística 16, Atención al cliente 13, Tecnología 3, Comercial y Marketing 1, Administración y Finanzas 1\\nPor centro: CD Córdoba 18, CD AMBA 14, CD Tucumán 11, Oficina Central CABA 5, CD Rosario 5, CD Mendoza 4\\nPromedios del grupo en riesgo vs. resto de los activos:\\n- sueldo contra el mercado: -11.3 vs. -0.9\\n- satisfacción con el clima: 2.4 vs. 3.5\\n- meses sin aumento: 22.5 vs. 16.4\\n- horas extra por mes: 21.7 vs. 11.9\\nLista completa (57 empleados), de mayor a menor probabilidad (id | área | centro | nivel | probabilidad):\\n- 1330 | Operaciones | CD Córdoba | Semi Senior | 87%\\n- 2174 | Tecnología | Oficina Central CABA | Líder | 83%\\n- 2161 | Operaciones | CD AMBA | Líder | 81%\\n- 1903 | Operaciones | CD Córdoba | Junior | 81%\\n- 2030 | Logística | CD Córdoba | Junior | 80%\\n- 1920 | Atención al cliente | CD Tucumán | Semi Senior | 79%\\n- 1069 | Operaciones | CD Tucumán | Junior | 78%\\n- 2004 | Operaciones | CD AMBA | Senior | 77%\\n- 2533 | Atención al cliente | CD AMBA | Semi Senior | 77%\\n- 1309 | Operaciones | CD Córdoba | Semi Senior | 76%\\n- 1001 | Tecnología | Oficina Central CABA | Senior | 76%\\n- 2752 | Operaciones | CD AMBA | Semi Senior | 74%\\n- 2904 | Operaciones | CD Rosario | Semi Senior | 74%\\n- 1312 | Logística | CD AMBA | Junior | 74%\\n- 1593 | Operaciones | CD Tucumán | Semi Senior | 73%\\n- 2297 | Operaciones | CD Rosario | Senior | 71%\\n- 1733 | Operaciones | CD Córdoba | Semi Senior | 71%\\n- 1127 | Operaciones | CD Córdoba | Junior | 70%\\n- 2985 | Atención al cliente | CD Mendoza | Junior | 70%\\n- 1074 | Operaciones | CD AMBA | Senior | 70%\\n- 2631 | Logística | CD Tucumán | Junior | 69%\\n- 1242 | Comercial y Marketing | Oficina Central CABA | Junior | 69%\\n- 2708 | Logística | CD Córdoba | Semi Senior | 69%\\n- 1535 | Operaciones | CD Tucumán | Líder | 69%\\n- 2422 | Logística | CD AMBA | Junior | 68%\\n- 2325 | Operaciones | CD Córdoba | Semi Senior | 68%\\n- 1833 | Logística | CD Córdoba | Semi Senior | 68%\\n- 2028 | Logística | CD Córdoba | Senior | 68%\\n- 2575 | Operaciones | CD Córdoba | Junior | 68%\\n- 1173 | Operaciones | CD Tucumán | Semi Senior | 68%\\n- 1587 | Operaciones | CD Mendoza | Junior | 67%\\n- 2808 | Logística | CD Córdoba | Semi Senior | 67%\\n- 1581 | Logística | CD AMBA | Junior | 67%\\n- 1978 | Logística | CD Córdoba | Semi Senior | 67%\\n- 1972 | Operaciones | CD AMBA | Semi Senior | 67%\\n- 2242 | Operaciones | CD AMBA | Semi Senior | 67%\\n- 2360 | Operaciones | CD Rosario | Semi Senior | 66%\\n- 1329 | Atención al cliente | CD AMBA | Semi Senior | 66%\\n- 2293 | Atención al cliente | CD AMBA | Semi Senior | 65%\\n- 1969 | Atención al cliente | CD Tucumán | Semi Senior | 65%\\n- 1017 | Atención al cliente | CD AMBA | Junior | 65%\\n- 2224 | Atención al cliente | CD Rosario | Semi Senior | 64%\\n- 1670 | Logística | CD Mendoza | Semi Senior | 64%\\n- 2640 | Tecnología | Oficina Central CABA | Semi Senior | 63%\\n- 2191 | Logística | CD Córdoba | Junior | 63%\\n- 1784 | Atención al cliente | CD Córdoba | Junior | 63%\\n- 1144 | Atención al cliente | CD Tucumán | Senior | 63%\\n- 2812 | Logística | CD Córdoba | Junior | 63%\\n- 1783 | Logística | CD Córdoba | Semi Senior | 62%\\n- 2338 | Atención al cliente | CD Tucumán | Senior | 62%\\n- 1315 | Logística | CD Tucumán | Junior | 61%\\n- 2946 | Administración y Finanzas | Oficina Central CABA | Senior | 61%\\n- 1052 | Operaciones | CD Córdoba | Junior | 61%\\n- 1460 | Atención al cliente | CD AMBA | Semi Senior | 61%\\n- 2513 | Atención al cliente | CD Rosario | Líder | 61%\\n- 2116 | Operaciones | CD Tucumán | Semi Senior | 60%\\n- 1203 | Logística | CD Mendoza | Senior | 60%\"}"
+        },
+        {
+          "titulo": "Tiempo de respuesta (agente de RRHH)",
+          "contenido": "34.7 s"
+        },
+        {
+          "titulo": "Tiempo de delegación",
+          "contenido": "38.5 s"
+        },
+        {
+          "titulo": "Supervisor · llamada 2",
+          "contenido": "{\"segundos\": 27.07, \"tokens\": {\"input_tokens\": 2566, \"output_tokens\": 587, \"total_tokens\": 3153, \"input_token_details\": {\"cache_read\": 1792}, \"output_token_details\": {\"reasoning\": 63}}, \"herramientas\": []}"
+        },
+        {
+          "titulo": "Tiempo total de respuesta (Etapa 2)",
+          "contenido": "76.8 s"
+        }
+      ]
+    }
+  ],
+  "filas_csv_copia": [
+    23,
+    23
+  ],
+  "ultima_fila_copia": null
+}

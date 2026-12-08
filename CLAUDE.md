@@ -140,6 +140,9 @@ Unificar el jueves 3 o el viernes 4 de diciembre, no el domingo: después hay qu
   Se agregó `normalizar(valor, columna)` en `escenarios.py` (mayúsculas, tildes, singular) y
   `pronosticar_ventas_con_clima` y `simular_escenario_ventas` devuelven `{"error": ...}` al LLM
   en vez de lanzar. Ver `DECISIONES.md`, consultas de prueba de la etapa 2.
+  También: `interpretar_modelo_ventas` devuelve `sensibilidad_por_categoria` (sentido de cada
+  variable por categoría) y `_resumen_interpretacion` en `agentes.py` lo muestra.
+  `matplotlib` se agregó a `requirements.txt` (lo usa `etapa2/rrhh/validar_attrition.py`).
 - **Para Sofi, cambios de Belén en archivos compartidos (2026-12-06):**
   - `common/config.py`: `max_retries` vuelve de 1 a 5. Con 1, la librería no esperaba ante el
     429 por tokens por minuto, y las consultas de la etapa 1 (5 a 7 llamadas seguidas) cortaban

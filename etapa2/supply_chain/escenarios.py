@@ -156,6 +156,29 @@ def interpretar_modelo_ventas() -> dict:
     return {"modelo": metricas["modelo_elegido"],
             "test_2026": {k: metricas["test_2026"][k] for k in ("mae", "wape_pct")},
             "importancia_permutacion_aumento_mae": metricas["importancia_permutacion_test_aumento_mae"],
-            "lectura": "Mayor aumento del MAE al permutar = mayor aporte predictivo en test. "
-                       "No indica dirección ni efecto causal. La semana incluye estacionalidad.",
+            "lectura": "Mayor aumento del MAE al permutar = mayor aporte predictivo en test, "
+                       "sumando todas las categorías. No indica dirección ni efecto causal. "
+                       "La semana incluye estacionalidad.",
+            "sensibilidad_por_categoria": sensibilidad_por_categoria(),
+            "lectura_sensibilidad": "Cambio % de las unidades predichas de 2026 si la variable sube "
+                                    "un desvío estándar histórico, con lo demás igual. El signo da "
+                                    "el sentido; compara predicciones, no prueba causalidad.",
             "limite": metricas["limitacion"]}
+
+
+@lru_cache(maxsize=1)
+def sensibilidad_por_categoria() -> dict:
+    """Sentido y tamaño del efecto de cada variable de clima/cobre, por categoría.
+
+    La importancia global suma todas las categorías y esconde que el cobre pesa mucho en
+    Electro y casi nada en el resto (2026-12-07: cobre 0,79 de importancia global, pero +20%
+    de cobre baja Electro 17,5%). La consigna pide qué variables pesan "y en qué sentido":
+    se calcula con la misma simulación que usa simular_escenario_ventas (+1 desvío)."""
+    historico = _historico()
+    resultado = {}
+    for variable in VARIABLES_ESCENARIO:
+        desvio = round(float(historico[variable].std()), 2)
+        simulacion = simular(variable, desvio, "puntos")
+        for categoria, datos in simulacion["categorias"].items():
+            resultado.setdefault(categoria, {})[f"{variable} +{desvio}"] = datos["cambio_pct"]
+    return resultado

@@ -28,6 +28,7 @@ faiss-cpu
 scikit-learn
 lightgbm
 joblib
+matplotlib   # solo para etapa2/rrhh/validar_attrition.py (gráficos de validación), no para las apps
 
 # App
 streamlit

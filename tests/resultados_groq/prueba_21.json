@@ -1,0 +1,50 @@
+{
+  "prueba": 21,
+  "turnos": [
+    {
+      "pregunta": "¿Qué factores explican las ventas y en qué sentido?",
+      "respuesta": "Los factores que más influyen en las ventas varían según la categoría de producto y, en cada caso, el signo del efecto indica si la variable tiende a **aumentar** o **disminuir** la demanda.\n\n**Aires acondicionados**  \n- Temperatura media (+ 6,37 °C) → ventas ↑ 111 %  \n\n**Calefacción**  \n- Temperatura media (+ 6,37 °C) → ventas ↓ 46,6 %  \n- Lluvia (+ 17,93 mm) → ventas ↑ 2,3 %  \n\n**Cocina**  \n- Temperatura media (+ 6,37 °C) → ventas ↑ 1,4 %  \n\n**Electrodomésticos**  \n- Precio del cobre (+ 653,49 USD/t) → ventas ↓ 9,5 %  \n\n**Jardín**  \n- Temperatura media (+ 6,37 °C) → ventas ↑ 23,2 %  \n- Lluvia (+ 17,93 mm) → ventas ↓ 15,8 %  \n\n**Muebles**  \n- Temperatura media (+ 6,37 °C) → ventas ↑ 1,4 %  \n\nEn términos generales, las variables con mayor aporte predictivo al modelo (LightGBM) son: **categoría**, **región**, **temperatura media**, **semana del año** y **lluvia**. El modelo tiene un error medio absoluto de 27 unidades en la prueba de 2026, lo que indica que las predicciones son razonablemente precisas, pero no prueban causalidad; solo describen la dirección y magnitud esperada de los cambios cuando cada variable se desplaza un desvío estándar histórico, manteniendo todo lo demás constante.",
+      "segundos": 28.1,
+      "tokens": 9127,
+      "pasos": [
+        {
+          "titulo": "Supervisor · llamada 1",
+          "contenido": "{\"segundos\": 0.98, \"tokens\": {\"input_tokens\": 1984, \"output_tokens\": 140, \"total_tokens\": 2124, \"input_token_details\": {\"cache_read\": 1024}, \"output_token_details\": {\"reasoning\": 102}}, \"herramientas\": [\"delegar_supply\"]}"
+        },
+        {
+          "titulo": "Delegado a Supply Chain · t1",
+          "contenido": "Qué factores explican las ventas y en qué sentido?"
+        },
+        {
+          "titulo": "Contexto de la tarea",
+          "contenido": "{\"condiciones\": {}, \"dependencias\": [], \"guardar_autorizado\": false, \"solo_guardar\": false}"
+        },
+        {
+          "titulo": "Tool llamada: interpretar_modelo_ventas",
+          "contenido": "{\"call_id\": \"fc_df0141b7-7741-4ae6-bb91-10faf0f75482\", \"argumentos\": {\"\": {}}, \"estado\": \"success\", \"resultado\": \"{\\\"modelo\\\": \\\"lightgbm\\\", \\\"test_2026\\\": {\\\"mae\\\": 27.03, \\\"wape_pct\\\": 10.84}, \\\"importancia_permutacion_aumento_mae\\\": {\\\"categoria\\\": 185.51, \\\"region\\\": 139.16, \\\"temperatura_media_c\\\": 22.94, \\\"semana\\\": 6.97, \\\"lluvia_mm\\\": 2.57, \\\"precio_cobre_usd_ton\\\": 0.79}, \\\"lectura\\\": \\\"Mayor aumento del MAE al permutar = mayor aporte predictivo en test, sumando todas las categorías. No indica dirección ni efecto causal. La semana incluye estacionalidad.\\\", \\\"sensibilidad_por_categoria\\\": {\\\"Aires acondicionados\\\": {\\\"temperatura_media_c +6.37\\\": 111.2, \\\"lluvia_mm +17.93\\\": -0.05, \\\"precio_cobre_usd_ton +653.49\\\": -0.36}, \\\"Calefacción\\\": {\\\"temperatura_media_c +6.37\\\": -46.56, \\\"lluvia_mm +17.93\\\": 2.29, \\\"precio_cobre_usd_ton +653.49\\\": -0.28}, \\\"Cocina\\\": {\\\"temperatura_media_c +6.37\\\": 1.35, \\\"lluvia_mm +17.93\\\": 0.4, \\\"precio_cobre_usd_ton +653.49\\\": 0.11}, \\\"Electro\\\": {\\\"temperatura_media_c +6.37\\\": 0.52, \\\"lluvia_mm +17.93\\\": -0.45, \\\"precio_cobre_usd_ton +653.49\\\": -9.5}, \\\"Jardín\\\": {\\\"temperatura_media_c +6.37\\\": 23.16, \\\"lluvia_mm +17.93\\\": -15.77, \\\"precio_cobre_usd_ton +653.49\\\": 0.04}, \\\"Muebles\\\": {\\\"temperatura_media_c +6.37\\\": 1.38, \\\"lluvia_mm +17.93\\\": -0.94, \\\"precio_cobre_usd_ton +653.49\\\": 0.08}}, \\\"lectura_sensibilidad\\\": \\\"Cambio % de las unidades predichas de 2026 si la variable sube un desvío estándar histórico, con lo demás igual. El signo da el sentido; compara predicciones, no prueba causalidad.\\\", \\\"limite\\\": \\\"La validación temporal mide pronóstico histórico, no valida causalidad ni precisión para cobre por encima del rango observado.\\\"}\"}"
+        },
+        {
+          "titulo": "Tiempo de respuesta (agente de Supply)",
+          "contenido": "3.1 s"
+        },
+        {
+          "titulo": "Tiempo de delegación",
+          "contenido": "5.1 s"
+        },
+        {
+          "titulo": "Supervisor · llamada 2",
+          "contenido": "{\"segundos\": 21.52, \"tokens\": {\"input_tokens\": 2491, \"output_tokens\": 439, \"total_tokens\": 2930, \"input_token_details\": {\"cache_read\": 1024}, \"output_token_details\": {\"reasoning\": 43}}, \"herramientas\": []}"
+        },
+        {
+          "titulo": "Tiempo total de respuesta (Etapa 2)",
+          "contenido": "28.1 s"
+        }
+      ]
+    }
+  ],
+  "filas_csv_copia": [
+    23,
+    23
+  ],
+  "ultima_fila_copia": null
+}

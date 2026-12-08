@@ -817,3 +817,41 @@ Consultas propias (de la tabla anterior): **Supply → Marketing** ("¿qué cate
 
 Detalles menores no corregidos: en la 1 el supervisor antepone "Aquí tienes" (tuteo); en la 2
 omite que el reintegro es para quienes tienen esquema híbrido.
+
+### Interpretación del modelo de ventas con sentido por categoría (2026-12-07)
+
+**Problema:** la consigna pide que las tools permitan interpretar "qué variables pesan y en qué
+sentido", y Supply quiere "entender cuánto pesa cada factor". `interpretar_modelo_ventas` solo
+devolvía la importancia de permutación global, que no da dirección y suma todas las categorías:
+el cobre quedaba último (0,79) aunque +20 % de cobre baja Electro 17,5 %.
+
+**Decisión:** la tool suma `sensibilidad_por_categoria`: el cambio % de las unidades predichas de
+2026 si cada variable sube un desvío estándar histórico, con lo demás igual. Se calcula con la
+misma simulación de `simular_escenario_ventas` (por código, no lo estima el LLM) y se guarda en
+caché. El renderizador de Supply lo muestra por categoría con unidades.
+**Alternativas descartadas:** coeficientes de una regresión lineal (el modelo elegido es
+LightGBM, no tiene coeficientes); SHAP (otra dependencia y más tiempo, para el mismo dato de
+sentido); dejar solo la importancia global (engaña sobre el cobre).
+
+| Categoría | Temperatura +6,4 °C | Lluvia +17,9 mm | Cobre +653 USD/t |
+|---|---|---|---|
+| Aires acondicionados | +111,2 % | −0,1 % | −0,4 % |
+| Calefacción | −46,6 % | +2,3 % | −0,3 % |
+| Jardín | +23,2 % | −15,8 % | 0,0 % |
+| Electro | +0,5 % | −0,5 % | −9,5 % |
+| Cocina / Muebles | +1,4 % | ±0,9 % | 0,1 % |
+
+### Pedidos de las áreas fuera de las 8 consultas (2026-12-07, por el orquestador)
+
+| # | Consulta | Resultado | Tiempo | Tokens |
+|---|---|---|---|---|
+| 21 | ¿Qué factores explican las ventas y en qué sentido? | "Depende de la categoría" y el sentido de cada una, igual a la tabla de arriba; aclara que no es causalidad | 28,1 s | 9.127 |
+| 22 | ¿Qué empleados están en riesgo de renunciar? | 57 (4 %), por área y centro, promedios en riesgo vs. resto y los de mayor probabilidad (1330, 87 %...): todo igual a la tool | 76,8 s | 11.099 |
+| 23 | ¿Qué probabilidad de renunciar tiene el empleado 2871? | 9,5 % (umbral 60 %), con sus datos observados; aclara que no hay aporte individual por factor | 50,0 s | 9.139 |
+
+En la 21, las dos primeras corridas cerraban con un "en resumen" del supervisor que mezclaba
+efectos ("el calor frena calefacción y electrodomésticos", cuando a Electro lo mueve el cobre).
+Se cambió: el renderizador de Supply empieza por "el sentido depende de la categoría" y lo
+explica en palabras por categoría, y el prompt del supervisor le pide no agregar resúmenes que
+generalicen. La tercera corrida salió correcta.
+Respuestas en `tests/resultados_groq/prueba_21` a `23`.
