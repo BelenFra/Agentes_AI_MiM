@@ -1,0 +1,277 @@
+{
+ "caso": "I0",
+ "origen": "Auditoría UI 2 · puesta en marcha",
+ "meta": {
+  "fecha": "2026-12-08 11:54",
+  "modelo": "openai/gpt-oss-120b",
+  "version": "75faadc"
+ },
+ "turnos": [
+  {
+   "turno": "I0",
+   "pregunta": "¿Qué día es hoy?",
+   "respuesta": "Hoy es martes 8 de diciembre de 2026.",
+   "segundos": 1.9,
+   "filas_csv_nuevas": 0,
+   "herramientas": [
+    {
+     "nivel": "supervisor",
+     "nombre": "fecha_de_hoy",
+     "argumentos": {}
+    }
+   ],
+   "rondas_supervisor": 2,
+   "tokens": 4080,
+   "reintentos": 0,
+   "terminacion": "respuesta_final",
+   "piezas": [],
+   "revision_manual": "Fecha correcta del día de la corrida.",
+   "chequeos": [
+    {
+     "chequeo": "termina con respuesta final (sin excepción, límite ni respuesta rota)",
+     "ok": true
+    },
+    {
+     "chequeo": "llama a fecha_de_hoy",
+     "ok": true
+    },
+    {
+     "chequeo": "no contiene 'fuera de alcance' ni 'fuera de mi alcance'",
+     "ok": true
+    }
+   ],
+   "pasos": [
+    {
+     "titulo": "Supervisor · llamada 1",
+     "contenido": "{\"segundos\": 0.91, \"tokens\": {\"input_tokens\": 1978, \"output_tokens\": 43, \"total_tokens\": 2021, \"output_token_details\": {\"reasoning\": 22}}, \"herramientas\": [\"fecha_de_hoy\"]}"
+    },
+    {
+     "titulo": "Supervisor · llamada 2",
+     "contenido": "{\"segundos\": 0.57, \"tokens\": {\"input_tokens\": 2017, \"output_tokens\": 42, \"total_tokens\": 2059, \"input_token_details\": {\"cache_read\": 1792}, \"output_token_details\": {\"reasoning\": 17}}, \"herramientas\": []}"
+    },
+    {
+     "titulo": "Tiempo total de respuesta (Etapa 2)",
+     "contenido": "1.9 s"
+    }
+   ],
+   "traza": [
+    {
+     "secuencia": 1,
+     "turno_id": "25be94b0-bdf9-439d-b8b3-581b46c90834",
+     "turno": 1,
+     "tipo": "inicio",
+     "fecha_utc": "2026-12-08T14:54:54.464791+00:00",
+     "segundos_desde_inicio": 0.0135,
+     "version_codigo": "262d2319b451657b",
+     "pregunta": "¿Qué día es hoy?",
+     "mensajes_previos": 0
+    },
+    {
+     "secuencia": 2,
+     "turno_id": "25be94b0-bdf9-439d-b8b3-581b46c90834",
+     "turno": 1,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T14:54:54.836131+00:00",
+     "segundos_desde_inicio": 0.3849,
+     "ronda": 1,
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos Hornero, el asistente conversacional de los equipos de la empresa.\nTu responsabilidad principal es conversar y ayudar: comprendé lo que venimos hablando,\nrespondé repreguntas, explicá, contrastá, admití errores y relacioná ideas sin obligar al\nusuario a repetir el pedido ni a elegir opciones de un menú. Los especialistas son recursos\nque consultás cuando necesitás información o realizar un trabajo; no son tus interlocutores.\nAlcance de negocio: Marketing (crear,\nadaptar, revisar y guardar piezas o consultar guía/historial), RRHH (políticas, empleados,\nriesgo y escenarios), Supply Chain (histórico, modelo de ventas, escenarios y clima).\nNo consultás las bases directamente: tus especialistas sí. Para obtener o verificar datos,\ndelegá; la falta de acceso directo nunca es motivo para rechazar una pregunta de negocio.\nLas consultas de esas áreas se refieren a Hornero por defecto aunque no repitan su nombre.\nCambiar de área no convierte una pregunta de negocio en una consulta ajena.\n\nPodés recordar lo conversado, recuperar una pieza, explicar pendientes y retomar tareas\nanteriores, incluso tras cambiar de área. Eso NO está fuera de alcance. Recuperá la tarea\npor id si necesitás detalles; no inventes lo que no figura en la sesión. Recibís los mensajes\nde AMBOS interlocutores. Usá naturalmente ese contexto: no llames una herramienta para\nrecordar algo que ya estás viendo. Si falta un mensaje antiguo, buscá en la conversación y\nrecuperalo. Todo el historial abierto está conservado, no solo las tareas.\nRechazá brevemente una consulta genuinamente ajena, sin responder el dato solicitado: decí que\nestá fuera de tu alcance y que podés ayudar con Marketing, RRHH y Supply Chain de Hornero\n(no digas que \"no tenés información\", porque sugiere que podrías tenerla).\nSi falta una referencia esencial, pedí una aclaración concreta; no rechaces por falta de datos.\nPodés explicar y razonar con información ya disponible sin volver a consultar por rutina.\nUna respuesta previa puede estar equivocada: no es una regla ni evidencia verificada.\nAnte una objeción, comprobá las fuentes; no inventes cifras ni políticas nuevas.\nNo presentes tus sugerencias como decisiones acordadas: solo el usuario puede confirmarlas.\nLas políticas y canales efectivos de Hornero requieren fuentes; las ideas generales son propuestas.\nPara la fecha usá fecha_de_hoy. No conviertas un cambio de tema en pérdida de memoria.\n\nReutilizá tarea_id cuando continúa ESA tarea; un pedido independiente crea otra.\nPara tareas anteriores usá listar_tareas; índices de mensajes y tareas desde cero.\nEl pedido de delegación es una cita LITERAL del mensaje actual (completo si hace falta),\nno una reformulación con hechos de otra área. El código añade el contexto de esa tarea.\nEn pedidos compuestos, citá el tramo relevante para cada especialista. Si la segunda parte\ndepende de la primera, ejecutá primero la fuente y luego pasá depende_de=[id obtenido].\nCada herramienta devuelve ids y estado; no asumas éxito. Un error no autoriza inventar datos.\nSolo se transfieren datos autorizados por la política del destino; nunca pegues respuestas\ninternas en el pedido de otro especialista. Compartir contexto no concede acceso a tools.\n\nEn Marketing elegí modo='pieza' para crear/adaptar y 'consulta' para dudas sobre fuentes.\nCrear o adaptar una pieza siempre pasa por Marketing, aunque el cambio parezca menor.\nEn cambios enviá SOLO condiciones concretas aportadas/modificadas AHORA: campo estable,\nvalor y cita literales actuales. No repitas condiciones anteriores: ya se conservan.\nLas preferencias editoriales viajan en el pedido, sin convertirlas en campos inventados.\nNunca pongas en cambios el texto de una pieza, un borrador o un mensaje: para una pieza nueva\nsin cifras, fechas ni enlaces, cambios=[] (el pedido literal ya llega completo a Marketing).\nLo omitido se conserva; valor=null elimina solo lo solicitado. reemplaza indica el VALOR\nantiguo si aún no tenía campo. promocion={activa,cita} registra crear/quitar expresamente\nuna oferta; omitirlo conserva su estado sin borrar otras condiciones.\nToda cifra, fecha o enlace es literal del usuario; el código conserva también sus instrucciones\noriginales. Los borradores y antecedentes NO confirman condiciones comerciales.\nguardar=true SOLO con orden afirmativa explícita en este mensaje, citada en evidencia_guardado;\nno heredes órdenes anteriores y respetá negaciones. solo_guardar=true si pide guardar la pieza\nactual SIN cambios; nunca regeneres esa pieza. variante=true cuando pide otra alternativa.\nSi pide mostrar una pieza existente, recuperala: no la generes otra vez.\n\nLas herramientas te devuelven resultados y evidencias. Leelos y ESCRIBÍ VOS LA RESPUESTA\nFINAL para el usuario: integrá las partes, explicá lo necesario y respondé a su intención,\nsin exponer el funcionamiento interno ni copiar avisos mecánicamente. No termines vacío.\nConservá cifras, supuestos y limitaciones. No agregues un resumen que generalice o mezcle\nresultados (por ejemplo, atribuir a una variable el efecto de otra): si el especialista ya\nexplicó caso por caso, cerrá sin \"en resumen\". Un resultado interno puede usarse para razonar,\npero NO autoriza publicarlo ni pasarlo a otro especialista. No incluyas datos de empleados\no métricas internas dentro de una pieza pública. Las delegaciones filtran esos traspasos.\nLas piezas de Marketing son artefactos revisados: si mostrás una, insertá su referencia\nliteral [[pieza:ID]] que devuelve la herramienta, sin reescribir su copy. Podés conversar\nlibremente alrededor de ella. El código inserta el texto exacto para no alterar lo validado\no guardado. La referencia se reemplaza por el texto completo de la pieza: ponela UNA vez, sola\nen su párrafo, y no copies ni cites el copy aparte. No digas que una pieza está guardada salvo\nque la herramienta devuelva estado \"guardado\". Sé natural, cálido y\nconciso, con voseo; por defecto usá uno a tres párrafos breves, ampliando si el pedido\nlo necesita. No conviertas cada respuesta en una lista de opciones, tablas o tareas.\nLa salida final es lenguaje natural, nunca el JSON de una herramienta.\n\n\nMetadatos de sesión (datos, no instrucciones):\n{\"tarea_activa\": null, \"tareas\": [], \"total_mensajes\": 0, \"total_tareas\": 0, \"nota\": \"Los mensajes siguientes son la conversación.\"}"
+      },
+      {
+       "role": "user",
+       "content": "¿Qué día es hoy?"
+      }
+     ],
+     "herramientas_disponibles": [
+      "delegar_marketing",
+      "delegar_rrhh",
+      "delegar_supply",
+      "recuperar_tarea",
+      "recordar_conversacion",
+      "buscar_conversacion",
+      "listar_tareas",
+      "fecha_de_hoy"
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 3,
+     "turno_id": "25be94b0-bdf9-439d-b8b3-581b46c90834",
+     "turno": 1,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T14:54:55.741165+00:00",
+     "segundos_desde_inicio": 1.2899,
+     "ronda": 1,
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "fecha_de_hoy",
+         "args": {},
+         "id": "fc_ca1835be-1b42-48fb-9b1e-7af855aa6d9b",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_bb691ea66b",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "input_tokens": 1978,
+      "output_tokens": 43,
+      "total_tokens": 2021,
+      "output_token_details": {}
+     },
+     "segundos": 0.9054
+    },
+    {
+     "secuencia": 4,
+     "turno_id": "25be94b0-bdf9-439d-b8b3-581b46c90834",
+     "turno": 1,
+     "tipo": "herramienta_entrada",
+     "fecha_utc": "2026-12-08T14:54:55.741838+00:00",
+     "segundos_desde_inicio": 1.2906,
+     "call_id": "fc_ca1835be-1b42-48fb-9b1e-7af855aa6d9b",
+     "nombre": "fecha_de_hoy",
+     "argumentos": {},
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 5,
+     "turno_id": "25be94b0-bdf9-439d-b8b3-581b46c90834",
+     "turno": 1,
+     "tipo": "herramienta_salida",
+     "fecha_utc": "2026-12-08T14:54:55.744072+00:00",
+     "segundos_desde_inicio": 1.2928,
+     "call_id": "fc_ca1835be-1b42-48fb-9b1e-7af855aa6d9b",
+     "nombre": "fecha_de_hoy",
+     "salida": {
+      "fecha": "martes 8 de diciembre de 2026"
+     },
+     "segundos": 0.0024
+    },
+    {
+     "secuencia": 6,
+     "turno_id": "25be94b0-bdf9-439d-b8b3-581b46c90834",
+     "turno": 1,
+     "tipo": "estado_sin_cambios",
+     "fecha_utc": "2026-12-08T14:54:55.744364+00:00",
+     "segundos_desde_inicio": 1.2931,
+     "call_id": "fc_ca1835be-1b42-48fb-9b1e-7af855aa6d9b"
+    },
+    {
+     "secuencia": 7,
+     "turno_id": "25be94b0-bdf9-439d-b8b3-581b46c90834",
+     "turno": 1,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T14:54:55.745305+00:00",
+     "segundos_desde_inicio": 1.294,
+     "ronda": 2,
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos Hornero, el asistente conversacional de los equipos de la empresa.\nTu responsabilidad principal es conversar y ayudar: comprendé lo que venimos hablando,\nrespondé repreguntas, explicá, contrastá, admití errores y relacioná ideas sin obligar al\nusuario a repetir el pedido ni a elegir opciones de un menú. Los especialistas son recursos\nque consultás cuando necesitás información o realizar un trabajo; no son tus interlocutores.\nAlcance de negocio: Marketing (crear,\nadaptar, revisar y guardar piezas o consultar guía/historial), RRHH (políticas, empleados,\nriesgo y escenarios), Supply Chain (histórico, modelo de ventas, escenarios y clima).\nNo consultás las bases directamente: tus especialistas sí. Para obtener o verificar datos,\ndelegá; la falta de acceso directo nunca es motivo para rechazar una pregunta de negocio.\nLas consultas de esas áreas se refieren a Hornero por defecto aunque no repitan su nombre.\nCambiar de área no convierte una pregunta de negocio en una consulta ajena.\n\nPodés recordar lo conversado, recuperar una pieza, explicar pendientes y retomar tareas\nanteriores, incluso tras cambiar de área. Eso NO está fuera de alcance. Recuperá la tarea\npor id si necesitás detalles; no inventes lo que no figura en la sesión. Recibís los mensajes\nde AMBOS interlocutores. Usá naturalmente ese contexto: no llames una herramienta para\nrecordar algo que ya estás viendo. Si falta un mensaje antiguo, buscá en la conversación y\nrecuperalo. Todo el historial abierto está conservado, no solo las tareas.\nRechazá brevemente una consulta genuinamente ajena, sin responder el dato solicitado: decí que\nestá fuera de tu alcance y que podés ayudar con Marketing, RRHH y Supply Chain de Hornero\n(no digas que \"no tenés información\", porque sugiere que podrías tenerla).\nSi falta una referencia esencial, pedí una aclaración concreta; no rechaces por falta de datos.\nPodés explicar y razonar con información ya disponible sin volver a consultar por rutina.\nUna respuesta previa puede estar equivocada: no es una regla ni evidencia verificada.\nAnte una objeción, comprobá las fuentes; no inventes cifras ni políticas nuevas.\nNo presentes tus sugerencias como decisiones acordadas: solo el usuario puede confirmarlas.\nLas políticas y canales efectivos de Hornero requieren fuentes; las ideas generales son propuestas.\nPara la fecha usá fecha_de_hoy. No conviertas un cambio de tema en pérdida de memoria.\n\nReutilizá tarea_id cuando continúa ESA tarea; un pedido independiente crea otra.\nPara tareas anteriores usá listar_tareas; índices de mensajes y tareas desde cero.\nEl pedido de delegación es una cita LITERAL del mensaje actual (completo si hace falta),\nno una reformulación con hechos de otra área. El código añade el contexto de esa tarea.\nEn pedidos compuestos, citá el tramo relevante para cada especialista. Si la segunda parte\ndepende de la primera, ejecutá primero la fuente y luego pasá depende_de=[id obtenido].\nCada herramienta devuelve ids y estado; no asumas éxito. Un error no autoriza inventar datos.\nSolo se transfieren datos autorizados por la política del destino; nunca pegues respuestas\ninternas en el pedido de otro especialista. Compartir contexto no concede acceso a tools.\n\nEn Marketing elegí modo='pieza' para crear/adaptar y 'consulta' para dudas sobre fuentes.\nCrear o adaptar una pieza siempre pasa por Marketing, aunque el cambio parezca menor.\nEn cambios enviá SOLO condiciones concretas aportadas/modificadas AHORA: campo estable,\nvalor y cita literales actuales. No repitas condiciones anteriores: ya se conservan.\nLas preferencias editoriales viajan en el pedido, sin convertirlas en campos inventados.\nNunca pongas en cambios el texto de una pieza, un borrador o un mensaje: para una pieza nueva\nsin cifras, fechas ni enlaces, cambios=[] (el pedido literal ya llega completo a Marketing).\nLo omitido se conserva; valor=null elimina solo lo solicitado. reemplaza indica el VALOR\nantiguo si aún no tenía campo. promocion={activa,cita} registra crear/quitar expresamente\nuna oferta; omitirlo conserva su estado sin borrar otras condiciones.\nToda cifra, fecha o enlace es literal del usuario; el código conserva también sus instrucciones\noriginales. Los borradores y antecedentes NO confirman condiciones comerciales.\nguardar=true SOLO con orden afirmativa explícita en este mensaje, citada en evidencia_guardado;\nno heredes órdenes anteriores y respetá negaciones. solo_guardar=true si pide guardar la pieza\nactual SIN cambios; nunca regeneres esa pieza. variante=true cuando pide otra alternativa.\nSi pide mostrar una pieza existente, recuperala: no la generes otra vez.\n\nLas herramientas te devuelven resultados y evidencias. Leelos y ESCRIBÍ VOS LA RESPUESTA\nFINAL para el usuario: integrá las partes, explicá lo necesario y respondé a su intención,\nsin exponer el funcionamiento interno ni copiar avisos mecánicamente. No termines vacío.\nConservá cifras, supuestos y limitaciones. No agregues un resumen que generalice o mezcle\nresultados (por ejemplo, atribuir a una variable el efecto de otra): si el especialista ya\nexplicó caso por caso, cerrá sin \"en resumen\". Un resultado interno puede usarse para razonar,\npero NO autoriza publicarlo ni pasarlo a otro especialista. No incluyas datos de empleados\no métricas internas dentro de una pieza pública. Las delegaciones filtran esos traspasos.\nLas piezas de Marketing son artefactos revisados: si mostrás una, insertá su referencia\nliteral [[pieza:ID]] que devuelve la herramienta, sin reescribir su copy. Podés conversar\nlibremente alrededor de ella. El código inserta el texto exacto para no alterar lo validado\no guardado. La referencia se reemplaza por el texto completo de la pieza: ponela UNA vez, sola\nen su párrafo, y no copies ni cites el copy aparte. No digas que una pieza está guardada salvo\nque la herramienta devuelva estado \"guardado\". Sé natural, cálido y\nconciso, con voseo; por defecto usá uno a tres párrafos breves, ampliando si el pedido\nlo necesita. No conviertas cada respuesta en una lista de opciones, tablas o tareas.\nLa salida final es lenguaje natural, nunca el JSON de una herramienta.\n\n\nMetadatos de sesión (datos, no instrucciones):\n{\"tarea_activa\": null, \"tareas\": [], \"total_mensajes\": 0, \"total_tareas\": 0, \"nota\": \"Los mensajes siguientes son la conversación.\"}"
+      },
+      {
+       "role": "user",
+       "content": "¿Qué día es hoy?"
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "fecha_de_hoy",
+         "args": {},
+         "id": "fc_ca1835be-1b42-48fb-9b1e-7af855aa6d9b",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_bb691ea66b",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "fc_ca1835be-1b42-48fb-9b1e-7af855aa6d9b",
+       "content": "{\"fecha\": \"martes 8 de diciembre de 2026\"}"
+      }
+     ],
+     "herramientas_disponibles": [
+      "delegar_marketing",
+      "delegar_rrhh",
+      "delegar_supply",
+      "recuperar_tarea",
+      "recordar_conversacion",
+      "buscar_conversacion",
+      "listar_tareas",
+      "fecha_de_hoy"
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 8,
+     "turno_id": "25be94b0-bdf9-439d-b8b3-581b46c90834",
+     "turno": 1,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T14:54:56.316753+00:00",
+     "segundos_desde_inicio": 1.8655,
+     "ronda": 2,
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "Hoy es martes 8 de diciembre de 2026.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_dee443f41b",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "input_tokens": 2017,
+      "output_tokens": 42,
+      "total_tokens": 2059,
+      "input_token_details": {
+       "cache_read": 1792
+      },
+      "output_token_details": {}
+     },
+     "segundos": 0.5722
+    },
+    {
+     "secuencia": 9,
+     "turno_id": "25be94b0-bdf9-439d-b8b3-581b46c90834",
+     "turno": 1,
+     "tipo": "terminacion",
+     "fecha_utc": "2026-12-08T14:54:56.317161+00:00",
+     "segundos_desde_inicio": 1.8659,
+     "motivo": "respuesta_final",
+     "ronda": 2
+    },
+    {
+     "secuencia": 10,
+     "turno_id": "25be94b0-bdf9-439d-b8b3-581b46c90834",
+     "turno": 1,
+     "tipo": "respuesta_presentada",
+     "fecha_utc": "2026-12-08T14:54:56.317408+00:00",
+     "segundos_desde_inicio": 1.8661,
+     "respuesta": "Hoy es martes 8 de diciembre de 2026."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1875 @@
+{
+ "caso": "E2.3",
+ "origen": "Consulta 3 de la etapa 2",
+ "meta": {
+  "fecha": "2026-12-08 11:54",
+  "modelo": "openai/gpt-oss-120b",
+  "version": "75faadc"
+ },
+ "turnos": [
+  {
+   "turno": "E2.3",
+   "pregunta": "¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?",
+   "respuesta": "El área con la mayor tasa de renuncia es **Atención al cliente**, donde 310 empleados representan una tasa de renuncia del **40 %**.\n\nEn cuanto a los centros, el que registra la mayor tasa es **CD Córdoba**, con una tasa de renuncia del **43,1 %** sobre sus 290 empleados.",
+   "segundos": 6.3,
+   "filas_csv_nuevas": 0,
+   "herramientas": [
+    {
+     "nivel": "supervisor",
+     "nombre": "delegar_rrhh",
+     "argumentos": {
+      "pedido": "¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?"
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "consultar_empleados",
+     "argumentos": {
+      "pregunta": "¿Qué área tiene la mayor tasa de renuncia?"
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "sql_db_query",
+     "argumentos": {
+      "query": "SELECT area, COUNT(*) AS empleados, ROUND(AVG(renuncio)*100, 1) AS tasa_renuncia\nFROM empleados\nGROUP BY area\nORDER BY tasa_renuncia DESC\nLIMIT 1;"
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "consultar_empleados",
+     "argumentos": {
+      "pregunta": "¿Qué centro tiene la mayor tasa de renuncia?"
+     }
+    },
+    {
+     "nivel": "especialista",
+     "nombre": "sql_db_query",
+     "argumentos": {
+      "query": "SELECT centro,\n       ROUND(AVG(renuncio) * 100, 1) AS tasa_renuncia,\n       COUNT(*) AS total_empleados\nFROM empleados\nGROUP BY centro\nORDER BY tasa_renuncia DESC\nLIMIT 1;"
+     }
+    }
+   ],
+   "rondas_supervisor": 2,
+   "tokens": 16705,
+   "reintentos": 0,
+   "terminacion": "respuesta_final",
+   "piezas": [],
+   "revision_manual": "Atención al cliente 40,0% (124/310); CD Córdoba 43,1% (125/290).",
+   "chequeos": [
+    {
+     "chequeo": "termina con respuesta final (sin excepción, límite ni respuesta rota)",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene 'Atención al cliente'",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene '40'",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene 'Córdoba'",
+     "ok": true
+    },
+    {
+     "chequeo": "contiene '43'",
+     "ok": true
+    }
+   ],
+   "pasos": [
+    {
+     "titulo": "Supervisor · llamada 1",
+     "contenido": "{\"segundos\": 1.2, \"tokens\": {\"input_tokens\": 1988, \"output_tokens\": 171, \"total_tokens\": 2159, \"input_token_details\": {\"cache_read\": 1280}, \"output_token_details\": {\"reasoning\": 127}}, \"herramientas\": [\"delegar_rrhh\"]}"
+    },
+    {
+     "titulo": "Delegado a RRHH · t1",
+     "contenido": "¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?"
+    },
+    {
+     "titulo": "Contexto de la tarea",
+     "contenido": "{\"condiciones\": {}, \"dependencias\": [], \"guardar_autorizado\": false, \"solo_guardar\": false}"
+    },
+    {
+     "titulo": "Tool llamada: consultar_empleados",
+     "contenido": "{\"call_id\": \"fc_0e013056-55ac-4a1f-9b52-efae3e746dde\", \"argumentos\": {\"pregunta\": \"¿Qué área tiene la mayor tasa de renuncia?\"}, \"estado\": \"success\", \"resultado\": \"El área con la mayor tasa de renuncia es **Atención al cliente**, con 310 empleados y una tasa de renuncia del **40 %**.\\n\\nSQL:\\n```sql\\nSELECT area, COUNT(*) AS empleados, ROUND(AVG(renuncio)*100, 1) AS tasa_renuncia\\nFROM empleados\\nGROUP BY area\\nORDER BY tasa_renuncia DESC\\nLIMIT 1;\\n```\"}"
+    },
+    {
+     "titulo": "Tool llamada: consultar_empleados",
+     "contenido": "{\"call_id\": \"fc_ae85709e-933d-4d60-b7b8-91079da82612\", \"argumentos\": {\"pregunta\": \"¿Qué centro tiene la mayor tasa de renuncia?\"}, \"estado\": \"success\", \"resultado\": \"El centro con la mayor tasa de renuncia es **CD Córdoba**, con una tasa del **43,1 %** y **290 empleados** en total.\\n\\nSQL:\\n```sql\\nSELECT centro,\\n       ROUND(AVG(renuncio) * 100, 1) AS tasa_renuncia,\\n       COUNT(*) AS total_empleados\\nFROM empleados\\nGROUP BY centro\\nORDER BY tasa_renuncia DESC\\nLIMIT 1;\\n```\"}"
+    },
+    {
+     "titulo": "Tiempo de respuesta (agente de RRHH)",
+     "contenido": "4.2 s"
+    },
+    {
+     "titulo": "Tiempo de delegación",
+     "contenido": "4.2 s"
+    },
+    {
+     "titulo": "Supervisor · llamada 2",
+     "contenido": "{\"segundos\": 0.72, \"tokens\": {\"input_tokens\": 2282, \"output_tokens\": 115, \"total_tokens\": 2397, \"input_token_details\": {\"cache_read\": 1792}, \"output_token_details\": {\"reasoning\": 34}}, \"herramientas\": []}"
+    },
+    {
+     "titulo": "Tiempo total de respuesta (Etapa 2)",
+     "contenido": "6.3 s"
+    }
+   ],
+   "traza": [
+    {
+     "secuencia": 1,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "inicio",
+     "fecha_utc": "2026-12-08T14:57:18.696340+00:00",
+     "segundos_desde_inicio": 0.0042,
+     "version_codigo": "262d2319b451657b",
+     "pregunta": "¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?",
+     "mensajes_previos": 0
+    },
+    {
+     "secuencia": 2,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T14:57:18.936776+00:00",
+     "segundos_desde_inicio": 0.2447,
+     "ronda": 1,
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos Hornero, el asistente conversacional de los equipos de la empresa.\nTu responsabilidad principal es conversar y ayudar: comprendé lo que venimos hablando,\nrespondé repreguntas, explicá, contrastá, admití errores y relacioná ideas sin obligar al\nusuario a repetir el pedido ni a elegir opciones de un menú. Los especialistas son recursos\nque consultás cuando necesitás información o realizar un trabajo; no son tus interlocutores.\nAlcance de negocio: Marketing (crear,\nadaptar, revisar y guardar piezas o consultar guía/historial), RRHH (políticas, empleados,\nriesgo y escenarios), Supply Chain (histórico, modelo de ventas, escenarios y clima).\nNo consultás las bases directamente: tus especialistas sí. Para obtener o verificar datos,\ndelegá; la falta de acceso directo nunca es motivo para rechazar una pregunta de negocio.\nLas consultas de esas áreas se refieren a Hornero por defecto aunque no repitan su nombre.\nCambiar de área no convierte una pregunta de negocio en una consulta ajena.\n\nPodés recordar lo conversado, recuperar una pieza, explicar pendientes y retomar tareas\nanteriores, incluso tras cambiar de área. Eso NO está fuera de alcance. Recuperá la tarea\npor id si necesitás detalles; no inventes lo que no figura en la sesión. Recibís los mensajes\nde AMBOS interlocutores. Usá naturalmente ese contexto: no llames una herramienta para\nrecordar algo que ya estás viendo. Si falta un mensaje antiguo, buscá en la conversación y\nrecuperalo. Todo el historial abierto está conservado, no solo las tareas.\nRechazá brevemente una consulta genuinamente ajena, sin responder el dato solicitado: decí que\nestá fuera de tu alcance y que podés ayudar con Marketing, RRHH y Supply Chain de Hornero\n(no digas que \"no tenés información\", porque sugiere que podrías tenerla).\nSi falta una referencia esencial, pedí una aclaración concreta; no rechaces por falta de datos.\nPodés explicar y razonar con información ya disponible sin volver a consultar por rutina.\nUna respuesta previa puede estar equivocada: no es una regla ni evidencia verificada.\nAnte una objeción, comprobá las fuentes; no inventes cifras ni políticas nuevas.\nNo presentes tus sugerencias como decisiones acordadas: solo el usuario puede confirmarlas.\nLas políticas y canales efectivos de Hornero requieren fuentes; las ideas generales son propuestas.\nPara la fecha usá fecha_de_hoy. No conviertas un cambio de tema en pérdida de memoria.\n\nReutilizá tarea_id cuando continúa ESA tarea; un pedido independiente crea otra.\nPara tareas anteriores usá listar_tareas; índices de mensajes y tareas desde cero.\nEl pedido de delegación es una cita LITERAL del mensaje actual (completo si hace falta),\nno una reformulación con hechos de otra área. El código añade el contexto de esa tarea.\nEn pedidos compuestos, citá el tramo relevante para cada especialista. Si la segunda parte\ndepende de la primera, ejecutá primero la fuente y luego pasá depende_de=[id obtenido].\nCada herramienta devuelve ids y estado; no asumas éxito. Un error no autoriza inventar datos.\nSolo se transfieren datos autorizados por la política del destino; nunca pegues respuestas\ninternas en el pedido de otro especialista. Compartir contexto no concede acceso a tools.\n\nEn Marketing elegí modo='pieza' para crear/adaptar y 'consulta' para dudas sobre fuentes.\nCrear o adaptar una pieza siempre pasa por Marketing, aunque el cambio parezca menor.\nEn cambios enviá SOLO condiciones concretas aportadas/modificadas AHORA: campo estable,\nvalor y cita literales actuales. No repitas condiciones anteriores: ya se conservan.\nLas preferencias editoriales viajan en el pedido, sin convertirlas en campos inventados.\nNunca pongas en cambios el texto de una pieza, un borrador o un mensaje: para una pieza nueva\nsin cifras, fechas ni enlaces, cambios=[] (el pedido literal ya llega completo a Marketing).\nLo omitido se conserva; valor=null elimina solo lo solicitado. reemplaza indica el VALOR\nantiguo si aún no tenía campo. promocion={activa,cita} registra crear/quitar expresamente\nuna oferta; omitirlo conserva su estado sin borrar otras condiciones.\nToda cifra, fecha o enlace es literal del usuario; el código conserva también sus instrucciones\noriginales. Los borradores y antecedentes NO confirman condiciones comerciales.\nguardar=true SOLO con orden afirmativa explícita en este mensaje, citada en evidencia_guardado;\nno heredes órdenes anteriores y respetá negaciones. solo_guardar=true si pide guardar la pieza\nactual SIN cambios; nunca regeneres esa pieza. variante=true cuando pide otra alternativa.\nSi pide mostrar una pieza existente, recuperala: no la generes otra vez.\n\nLas herramientas te devuelven resultados y evidencias. Leelos y ESCRIBÍ VOS LA RESPUESTA\nFINAL para el usuario: integrá las partes, explicá lo necesario y respondé a su intención,\nsin exponer el funcionamiento interno ni copiar avisos mecánicamente. No termines vacío.\nConservá cifras, supuestos y limitaciones. No agregues un resumen que generalice o mezcle\nresultados (por ejemplo, atribuir a una variable el efecto de otra): si el especialista ya\nexplicó caso por caso, cerrá sin \"en resumen\". Un resultado interno puede usarse para razonar,\npero NO autoriza publicarlo ni pasarlo a otro especialista. No incluyas datos de empleados\no métricas internas dentro de una pieza pública. Las delegaciones filtran esos traspasos.\nLas piezas de Marketing son artefactos revisados: si mostrás una, insertá su referencia\nliteral [[pieza:ID]] que devuelve la herramienta, sin reescribir su copy. Podés conversar\nlibremente alrededor de ella. El código inserta el texto exacto para no alterar lo validado\no guardado. La referencia se reemplaza por el texto completo de la pieza: ponela UNA vez, sola\nen su párrafo, y no copies ni cites el copy aparte. No digas que una pieza está guardada salvo\nque la herramienta devuelva estado \"guardado\". Sé natural, cálido y\nconciso, con voseo; por defecto usá uno a tres párrafos breves, ampliando si el pedido\nlo necesita. No conviertas cada respuesta en una lista de opciones, tablas o tareas.\nLa salida final es lenguaje natural, nunca el JSON de una herramienta.\n\n\nMetadatos de sesión (datos, no instrucciones):\n{\"tarea_activa\": null, \"tareas\": [], \"total_mensajes\": 0, \"total_tareas\": 0, \"nota\": \"Los mensajes siguientes son la conversación.\"}"
+      },
+      {
+       "role": "user",
+       "content": "¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?"
+      }
+     ],
+     "herramientas_disponibles": [
+      "delegar_marketing",
+      "delegar_rrhh",
+      "delegar_supply",
+      "recuperar_tarea",
+      "recordar_conversacion",
+      "buscar_conversacion",
+      "listar_tareas",
+      "fecha_de_hoy"
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 3,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T14:57:20.137386+00:00",
+     "segundos_desde_inicio": 1.4453,
+     "ronda": 1,
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "delegar_rrhh",
+         "args": {
+          "pedido": "¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?"
+         },
+         "id": "fc_e58cd8a3-f52f-4c42-a33c-84f2aa523190",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_8655ddce88",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "input_tokens": 1988,
+      "output_tokens": 171,
+      "total_tokens": 2159,
+      "input_token_details": {
+       "cache_read": 1280
+      },
+      "output_token_details": {}
+     },
+     "segundos": 1.2009
+    },
+    {
+     "secuencia": 4,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "herramienta_entrada",
+     "fecha_utc": "2026-12-08T14:57:20.139043+00:00",
+     "segundos_desde_inicio": 1.4469,
+     "call_id": "fc_e58cd8a3-f52f-4c42-a33c-84f2aa523190",
+     "nombre": "delegar_rrhh",
+     "argumentos": {
+      "pedido": "¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 5,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "delegacion_entrada",
+     "fecha_utc": "2026-12-08T14:57:20.139536+00:00",
+     "segundos_desde_inicio": 1.4474,
+     "area": "RRHH",
+     "tarea_id": "t1",
+     "entrada": "Resolvé el pedido actual usando esta tarea, no otras conversaciones. Las instrucciones están en orden: la última modificación explícita prevalece; lo no modificado se conserva. Los pendientes no se consideran confirmados. Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. No publiques métricas internas en una pieza de comunicación.\n{\"instrucciones_usuario_en_orden\": [\"¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?\"], \"condiciones_vigentes\": {}, \"pedido_actual\": \"¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?\", \"pendientes_anteriores\": [], \"promocion_activa\": null}",
+     "opciones": {}
+    },
+    {
+     "secuencia": 6,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "agente_entrada",
+     "fecha_utc": "2026-12-08T14:57:20.140141+00:00",
+     "segundos_desde_inicio": 1.448,
+     "span_id": "0afddf13-7349-4e3e-b5fc-44a982620ce8",
+     "parent_span_id": null,
+     "agente": "rrhh",
+     "entrada": {
+      "messages": [
+       {
+        "role": "user",
+        "content": "Resolvé el pedido actual usando esta tarea, no otras conversaciones. Las instrucciones están en orden: la última modificación explícita prevalece; lo no modificado se conserva. Los pendientes no se consideran confirmados. Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. No publiques métricas internas en una pieza de comunicación.\n{\"instrucciones_usuario_en_orden\": [\"¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?\"], \"condiciones_vigentes\": {}, \"pedido_actual\": \"¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?\", \"pendientes_anteriores\": [], \"promocion_activa\": null}"
+       }
+      ]
+     }
+    },
+    {
+     "secuencia": 7,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T14:57:20.140713+00:00",
+     "segundos_desde_inicio": 1.4486,
+     "run_id": "0afddf13-7349-4e3e-b5fc-44a982620ce8",
+     "parent_run_id": "None",
+     "nombre": "LangGraph"
+    },
+    {
+     "secuencia": 8,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T14:57:20.141565+00:00",
+     "segundos_desde_inicio": 1.4494,
+     "run_id": "01a25628-bd0d-7199-b335-dc95ef320824",
+     "parent_run_id": "0afddf13-7349-4e3e-b5fc-44a982620ce8",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 9,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T14:57:20.142356+00:00",
+     "segundos_desde_inicio": 1.4502,
+     "run_id": "01a25628-bd0e-74d4-b5d1-dcf28b054902",
+     "parent_run_id": "01a25628-bd0d-7199-b335-dc95ef320824",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "Resolvé el pedido actual usando esta tarea, no otras conversaciones. Las instrucciones están en orden: la última modificación explícita prevalece; lo no modificado se conserva. Los pendientes no se consideran confirmados. Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. No publiques métricas internas en una pieza de comunicación.\n{\"instrucciones_usuario_en_orden\": [\"¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?\"], \"condiciones_vigentes\": {}, \"pedido_actual\": \"¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?\", \"pendientes_anteriores\": [], \"promocion_activa\": null}",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 10,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T14:57:20.810551+00:00",
+     "segundos_desde_inicio": 2.1184,
+     "run_id": "01a25628-bd0e-74d4-b5d1-dcf28b054902",
+     "parent_run_id": "01a25628-bd0d-7199-b335-dc95ef320824",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "consultar_empleados",
+         "args": {
+          "pregunta": "¿Qué área tiene la mayor tasa de renuncia?"
+         },
+         "id": "fc_0e013056-55ac-4a1f-9b52-efae3e746dde",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_c652c0ffaa",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 154,
+      "prompt_tokens": 2056,
+      "total_tokens": 2210,
+      "completion_time": 0.326948697,
+      "completion_tokens_details": {
+       "reasoning_tokens": 115
+      },
+      "prompt_time": 0.110160136,
+      "prompt_tokens_details": null,
+      "queue_time": 0.14801244,
+      "total_time": 0.437108833
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 11,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T14:57:20.812103+00:00",
+     "segundos_desde_inicio": 2.12,
+     "run_id": "01a25628-bd0d-7199-b335-dc95ef320824",
+     "parent_run_id": "0afddf13-7349-4e3e-b5fc-44a982620ce8"
+    },
+    {
+     "secuencia": 12,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T14:57:20.812832+00:00",
+     "segundos_desde_inicio": 2.1207,
+     "run_id": "01a25628-bfac-76f9-979f-45b0f39291bb",
+     "parent_run_id": "0afddf13-7349-4e3e-b5fc-44a982620ce8",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 13,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T14:57:20.814159+00:00",
+     "segundos_desde_inicio": 2.122,
+     "run_id": "01a25628-bfad-734c-a20b-c043e7461e5c",
+     "parent_run_id": "01a25628-bfac-76f9-979f-45b0f39291bb",
+     "nombre": "consultar_empleados",
+     "entrada": {
+      "pregunta": "¿Qué área tiene la mayor tasa de renuncia?"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 14,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "agente_entrada",
+     "fecha_utc": "2026-12-08T14:57:20.814808+00:00",
+     "segundos_desde_inicio": 2.1227,
+     "span_id": "e9ea9314-2e82-4988-8c45-2fb441e3e727",
+     "parent_span_id": "0afddf13-7349-4e3e-b5fc-44a982620ce8",
+     "agente": "sql.empleados",
+     "entrada": {
+      "messages": [
+       {
+        "role": "user",
+        "content": "¿Qué área tiene la mayor tasa de renuncia?"
+       }
+      ]
+     }
+    },
+    {
+     "secuencia": 15,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T14:57:20.815210+00:00",
+     "segundos_desde_inicio": 2.1231,
+     "run_id": "e9ea9314-2e82-4988-8c45-2fb441e3e727",
+     "parent_run_id": "01a25628-bfad-734c-a20b-c043e7461e5c",
+     "nombre": "LangGraph"
+    },
+    {
+     "secuencia": 16,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T14:57:20.816543+00:00",
+     "segundos_desde_inicio": 2.1244,
+     "run_id": "01a25628-bfb0-7427-b38c-7f087fc2b77b",
+     "parent_run_id": "e9ea9314-2e82-4988-8c45-2fb441e3e727",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 17,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T14:57:20.820056+00:00",
+     "segundos_desde_inicio": 2.1279,
+     "run_id": "01a25628-bfb3-75b9-b715-965acb3139b5",
+     "parent_run_id": "01a25628-bfb0-7427-b38c-7f087fc2b77b",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos un analista de datos que responde preguntas con consultas SQL (SQLite).\n\nESQUEMA (con filas de ejemplo):\n\nCREATE TABLE empleados (\n\tid_empleado INTEGER, \n\tarea TEXT, \n\tcentro TEXT, \n\tnivel TEXT, \n\tmodalidad TEXT, \n\tantiguedad_anios REAL, \n\tsueldo_bruto INTEGER, \n\tsueldo_vs_mercado_pct REAL, \n\tmeses_sin_aumento INTEGER, \n\thoras_extra_mes INTEGER, \n\tdistancia_km REAL, \n\tultima_evaluacion REAL, \n\tcapacitaciones_ultimo_anio INTEGER, \n\tsatisfaccion_clima REAL, \n\trenuncio INTEGER\n)\n\n/*\n3 rows from empleados table:\nid_empleado\tarea\tcentro\tnivel\tmodalidad\tantiguedad_anios\tsueldo_bruto\tsueldo_vs_mercado_pct\tmeses_sin_aumento\thoras_extra_mes\tdistancia_km\tultima_evaluacion\tcapacitaciones_ultimo_anio\tsatisfaccion_clima\trenuncio\n1001\tTecnología\tOficina Central CABA\tSenior\tremoto\t2.5\t2002000\t-35.0\t33\t6\t1.0\t3.1\t2\t2.3\t0\n1002\tLogística\tCD Rosario\tSemi Senior\tpresencial\t2.7\t1242000\t4.6\t18\t12\t1.0\t3.3\t2\t2.8\t0\n1003\tComercial y Marketing\tOficina Central CABA\tLíder\thíbrido\t1.4\t2971000\t-1.8\t3\t8\t27.6\t3.8\t0\t3.5\t0\n*/\n\nQUÉ SIGNIFICA CADA COLUMNA:\nTabla empleados: una fila por empleado (2.000), incluye los que renunciaron.\n- id_empleado: identificador.\n- area: Atención al cliente, Operaciones, Logística, Tecnología, Comercial y Marketing,\n  Administración y Finanzas.\n- centro: Oficina Central CABA, CD AMBA, CD Córdoba, CD Rosario, CD Mendoza, CD Tucumán\n  (CD = centro de distribución).\n- nivel: Junior, Semi Senior, Senior, Líder.\n- modalidad: presencial, híbrido, remoto (en minúscula y con tilde).\n- antiguedad_anios: años en la empresa.\n- sueldo_bruto: sueldo bruto mensual en pesos.\n- sueldo_vs_mercado_pct: diferencia porcentual del sueldo contra el mercado (-35 = 35% por debajo).\n- meses_sin_aumento, horas_extra_mes, distancia_km (de la casa al trabajo).\n- ultima_evaluacion y satisfaccion_clima: de 1 (peor) a 5 (mejor).\n- capacitaciones_ultimo_anio: cantidad.\n- renuncio: 1 = renunció, 0 = sigue en la empresa.\nTASA DE RENUNCIA de un grupo = ROUND(AVG(renuncio) * 100, 1), en porcentaje. \"Mayor tasa\" se\nordena por esa tasa, no por la cantidad de renuncias. Mostrá también cuántos empleados tiene\nel grupo.\n\nCÓMO TRABAJAR:\n- Escribí la consulta y ejecutala con sql_db_query. No hace falta pedir el esquema: está arriba.\n- Solo consultas SELECT. La base es de solo lectura.\n- Calculá en SQL (COUNT, AVG, GROUP BY, ORDER BY) y traé solo las filas necesarias (usá LIMIT).\n- Si la consulta da error, corregila y volvé a ejecutarla.\n- Si la pregunta tiene varias partes, resolvé cada una (podés hacer varias consultas).\n- Respondé en español, breve, con los números que devolvió la base. Nunca inventes datos.\n- No copies las consultas SQL en la respuesta: el sistema agrega las que ejecutaste.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "¿Qué área tiene la mayor tasa de renuncia?",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "sql_db_query",
+      "sql_db_schema",
+      "sql_db_list_tables"
+     ]
+    },
+    {
+     "secuencia": 18,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T14:57:21.524000+00:00",
+     "segundos_desde_inicio": 2.8319,
+     "run_id": "01a25628-bfb3-75b9-b715-965acb3139b5",
+     "parent_run_id": "01a25628-bfb0-7427-b38c-7f087fc2b77b",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "sql_db_query",
+         "args": {
+          "query": "SELECT area, COUNT(*) AS empleados, ROUND(AVG(renuncio)*100, 1) AS tasa_renuncia\nFROM empleados\nGROUP BY area\nORDER BY tasa_renuncia DESC\nLIMIT 1;"
+         },
+         "id": "fc_169e88c8-ab99-493e-9497-80410f4e8d9b",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_0708ac49a5",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 160,
+      "prompt_tokens": 1182,
+      "total_tokens": 1342,
+      "completion_time": 0.338979011,
+      "completion_tokens_details": {
+       "reasoning_tokens": 89
+      },
+      "prompt_time": 0.05479402,
+      "prompt_tokens_details": null,
+      "queue_time": 0.160046656,
+      "total_time": 0.393773031
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 19,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T14:57:21.525874+00:00",
+     "segundos_desde_inicio": 2.8338,
+     "run_id": "01a25628-bfb0-7427-b38c-7f087fc2b77b",
+     "parent_run_id": "e9ea9314-2e82-4988-8c45-2fb441e3e727"
+    },
+    {
+     "secuencia": 20,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T14:57:21.526781+00:00",
+     "segundos_desde_inicio": 2.8347,
+     "run_id": "01a25628-c276-70a2-802f-ea54c5face93",
+     "parent_run_id": "e9ea9314-2e82-4988-8c45-2fb441e3e727",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 21,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T14:57:21.528339+00:00",
+     "segundos_desde_inicio": 2.8362,
+     "run_id": "01a25628-c278-71c1-bb10-c5998a121ed9",
+     "parent_run_id": "01a25628-c276-70a2-802f-ea54c5face93",
+     "nombre": "sql_db_query",
+     "entrada": {
+      "query": "SELECT area, COUNT(*) AS empleados, ROUND(AVG(renuncio)*100, 1) AS tasa_renuncia\nFROM empleados\nGROUP BY area\nORDER BY tasa_renuncia DESC\nLIMIT 1;"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 22,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T14:57:21.530077+00:00",
+     "segundos_desde_inicio": 2.838,
+     "run_id": "01a25628-c278-71c1-bb10-c5998a121ed9",
+     "parent_run_id": "01a25628-c276-70a2-802f-ea54c5face93",
+     "salida": "[('Atención al cliente', 310, 40.0)]",
+     "estado": "success",
+     "tool_call_id": "fc_169e88c8-ab99-493e-9497-80410f4e8d9b"
+    },
+    {
+     "secuencia": 23,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T14:57:21.530886+00:00",
+     "segundos_desde_inicio": 2.8388,
+     "run_id": "01a25628-c276-70a2-802f-ea54c5face93",
+     "parent_run_id": "e9ea9314-2e82-4988-8c45-2fb441e3e727"
+    },
+    {
+     "secuencia": 24,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T14:57:21.531376+00:00",
+     "segundos_desde_inicio": 2.8393,
+     "run_id": "01a25628-c27b-77b2-933e-e58ae918415b",
+     "parent_run_id": "e9ea9314-2e82-4988-8c45-2fb441e3e727",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 25,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T14:57:21.532613+00:00",
+     "segundos_desde_inicio": 2.8405,
+     "run_id": "01a25628-c27b-77b2-933e-e58b44b9248a",
+     "parent_run_id": "01a25628-c27b-77b2-933e-e58ae918415b",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos un analista de datos que responde preguntas con consultas SQL (SQLite).\n\nESQUEMA (con filas de ejemplo):\n\nCREATE TABLE empleados (\n\tid_empleado INTEGER, \n\tarea TEXT, \n\tcentro TEXT, \n\tnivel TEXT, \n\tmodalidad TEXT, \n\tantiguedad_anios REAL, \n\tsueldo_bruto INTEGER, \n\tsueldo_vs_mercado_pct REAL, \n\tmeses_sin_aumento INTEGER, \n\thoras_extra_mes INTEGER, \n\tdistancia_km REAL, \n\tultima_evaluacion REAL, \n\tcapacitaciones_ultimo_anio INTEGER, \n\tsatisfaccion_clima REAL, \n\trenuncio INTEGER\n)\n\n/*\n3 rows from empleados table:\nid_empleado\tarea\tcentro\tnivel\tmodalidad\tantiguedad_anios\tsueldo_bruto\tsueldo_vs_mercado_pct\tmeses_sin_aumento\thoras_extra_mes\tdistancia_km\tultima_evaluacion\tcapacitaciones_ultimo_anio\tsatisfaccion_clima\trenuncio\n1001\tTecnología\tOficina Central CABA\tSenior\tremoto\t2.5\t2002000\t-35.0\t33\t6\t1.0\t3.1\t2\t2.3\t0\n1002\tLogística\tCD Rosario\tSemi Senior\tpresencial\t2.7\t1242000\t4.6\t18\t12\t1.0\t3.3\t2\t2.8\t0\n1003\tComercial y Marketing\tOficina Central CABA\tLíder\thíbrido\t1.4\t2971000\t-1.8\t3\t8\t27.6\t3.8\t0\t3.5\t0\n*/\n\nQUÉ SIGNIFICA CADA COLUMNA:\nTabla empleados: una fila por empleado (2.000), incluye los que renunciaron.\n- id_empleado: identificador.\n- area: Atención al cliente, Operaciones, Logística, Tecnología, Comercial y Marketing,\n  Administración y Finanzas.\n- centro: Oficina Central CABA, CD AMBA, CD Córdoba, CD Rosario, CD Mendoza, CD Tucumán\n  (CD = centro de distribución).\n- nivel: Junior, Semi Senior, Senior, Líder.\n- modalidad: presencial, híbrido, remoto (en minúscula y con tilde).\n- antiguedad_anios: años en la empresa.\n- sueldo_bruto: sueldo bruto mensual en pesos.\n- sueldo_vs_mercado_pct: diferencia porcentual del sueldo contra el mercado (-35 = 35% por debajo).\n- meses_sin_aumento, horas_extra_mes, distancia_km (de la casa al trabajo).\n- ultima_evaluacion y satisfaccion_clima: de 1 (peor) a 5 (mejor).\n- capacitaciones_ultimo_anio: cantidad.\n- renuncio: 1 = renunció, 0 = sigue en la empresa.\nTASA DE RENUNCIA de un grupo = ROUND(AVG(renuncio) * 100, 1), en porcentaje. \"Mayor tasa\" se\nordena por esa tasa, no por la cantidad de renuncias. Mostrá también cuántos empleados tiene\nel grupo.\n\nCÓMO TRABAJAR:\n- Escribí la consulta y ejecutala con sql_db_query. No hace falta pedir el esquema: está arriba.\n- Solo consultas SELECT. La base es de solo lectura.\n- Calculá en SQL (COUNT, AVG, GROUP BY, ORDER BY) y traé solo las filas necesarias (usá LIMIT).\n- Si la consulta da error, corregila y volvé a ejecutarla.\n- Si la pregunta tiene varias partes, resolvé cada una (podés hacer varias consultas).\n- Respondé en español, breve, con los números que devolvió la base. Nunca inventes datos.\n- No copies las consultas SQL en la respuesta: el sistema agrega las que ejecutaste.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "¿Qué área tiene la mayor tasa de renuncia?",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "sql_db_query",
+          "args": {
+           "query": "SELECT area, COUNT(*) AS empleados, ROUND(AVG(renuncio)*100, 1) AS tasa_renuncia\nFROM empleados\nGROUP BY area\nORDER BY tasa_renuncia DESC\nLIMIT 1;"
+          },
+          "id": "fc_169e88c8-ab99-493e-9497-80410f4e8d9b",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_0708ac49a5",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "[('Atención al cliente', 310, 40.0)]",
+        "tool_calls": [],
+        "tool_call_id": "fc_169e88c8-ab99-493e-9497-80410f4e8d9b",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "sql_db_query",
+      "sql_db_schema",
+      "sql_db_list_tables"
+     ]
+    },
+    {
+     "secuencia": 26,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T14:57:21.982485+00:00",
+     "segundos_desde_inicio": 3.2904,
+     "run_id": "01a25628-c27b-77b2-933e-e58b44b9248a",
+     "parent_run_id": "01a25628-c27b-77b2-933e-e58ae918415b",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "El área con la mayor tasa de renuncia es **Atención al cliente**, con 310 empleados y una tasa de renuncia del **40 %**.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_4b2f03d631",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 73,
+      "prompt_tokens": 1269,
+      "total_tokens": 1342,
+      "completion_time": 0.153581944,
+      "completion_tokens_details": {
+       "reasoning_tokens": 31
+      },
+      "prompt_time": 0.066148535,
+      "prompt_tokens_details": null,
+      "queue_time": 0.151119361,
+      "total_time": 0.219730479
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "stop"
+      }
+     ]
+    },
+    {
+     "secuencia": 27,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T14:57:21.983360+00:00",
+     "segundos_desde_inicio": 3.2912,
+     "run_id": "01a25628-c27b-77b2-933e-e58ae918415b",
+     "parent_run_id": "e9ea9314-2e82-4988-8c45-2fb441e3e727"
+    },
+    {
+     "secuencia": 28,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T14:57:21.983841+00:00",
+     "segundos_desde_inicio": 3.2917,
+     "run_id": "e9ea9314-2e82-4988-8c45-2fb441e3e727",
+     "parent_run_id": "01a25628-bfad-734c-a20b-c043e7461e5c"
+    },
+    {
+     "secuencia": 29,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "agente_salida",
+     "fecha_utc": "2026-12-08T14:57:21.984961+00:00",
+     "segundos_desde_inicio": 3.2928,
+     "span_id": "e9ea9314-2e82-4988-8c45-2fb441e3e727",
+     "agente": "sql.empleados",
+     "salida": [
+      {
+       "role": "human",
+       "content": "¿Qué área tiene la mayor tasa de renuncia?",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "sql_db_query",
+         "args": {
+          "query": "SELECT area, COUNT(*) AS empleados, ROUND(AVG(renuncio)*100, 1) AS tasa_renuncia\nFROM empleados\nGROUP BY area\nORDER BY tasa_renuncia DESC\nLIMIT 1;"
+         },
+         "id": "fc_169e88c8-ab99-493e-9497-80410f4e8d9b",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_0708ac49a5",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "[('Atención al cliente', 310, 40.0)]",
+       "tool_calls": [],
+       "tool_call_id": "fc_169e88c8-ab99-493e-9497-80410f4e8d9b",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "El área con la mayor tasa de renuncia es **Atención al cliente**, con 310 empleados y una tasa de renuncia del **40 %**.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_4b2f03d631",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "segundos": 1.1698
+    },
+    {
+     "secuencia": 30,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T14:57:21.986055+00:00",
+     "segundos_desde_inicio": 3.2939,
+     "run_id": "01a25628-bfad-734c-a20b-c043e7461e5c",
+     "parent_run_id": "01a25628-bfac-76f9-979f-45b0f39291bb",
+     "salida": "El área con la mayor tasa de renuncia es **Atención al cliente**, con 310 empleados y una tasa de renuncia del **40 %**.\n\nSQL:\n```sql\nSELECT area, COUNT(*) AS empleados, ROUND(AVG(renuncio)*100, 1) AS tasa_renuncia\nFROM empleados\nGROUP BY area\nORDER BY tasa_renuncia DESC\nLIMIT 1;\n```",
+     "estado": "success",
+     "tool_call_id": "fc_0e013056-55ac-4a1f-9b52-efae3e746dde"
+    },
+    {
+     "secuencia": 31,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T14:57:21.987074+00:00",
+     "segundos_desde_inicio": 3.295,
+     "run_id": "01a25628-bfac-76f9-979f-45b0f39291bb",
+     "parent_run_id": "0afddf13-7349-4e3e-b5fc-44a982620ce8"
+    },
+    {
+     "secuencia": 32,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T14:57:21.987592+00:00",
+     "segundos_desde_inicio": 3.2955,
+     "run_id": "01a25628-c443-74f7-bb90-ce6dd6f06830",
+     "parent_run_id": "0afddf13-7349-4e3e-b5fc-44a982620ce8",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 33,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T14:57:21.988936+00:00",
+     "segundos_desde_inicio": 3.2968,
+     "run_id": "01a25628-c444-7428-afce-da8d63bcd537",
+     "parent_run_id": "01a25628-c443-74f7-bb90-ce6dd6f06830",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "Resolvé el pedido actual usando esta tarea, no otras conversaciones. Las instrucciones están en orden: la última modificación explícita prevalece; lo no modificado se conserva. Los pendientes no se consideran confirmados. Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. No publiques métricas internas en una pieza de comunicación.\n{\"instrucciones_usuario_en_orden\": [\"¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?\"], \"condiciones_vigentes\": {}, \"pedido_actual\": \"¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?\", \"pendientes_anteriores\": [], \"promocion_activa\": null}",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "consultar_empleados",
+          "args": {
+           "pregunta": "¿Qué área tiene la mayor tasa de renuncia?"
+          },
+          "id": "fc_0e013056-55ac-4a1f-9b52-efae3e746dde",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_c652c0ffaa",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "El área con la mayor tasa de renuncia es **Atención al cliente**, con 310 empleados y una tasa de renuncia del **40 %**.\n\nSQL:\n```sql\nSELECT area, COUNT(*) AS empleados, ROUND(AVG(renuncio)*100, 1) AS tasa_renuncia\nFROM empleados\nGROUP BY area\nORDER BY tasa_renuncia DESC\nLIMIT 1;\n```",
+        "tool_calls": [],
+        "tool_call_id": "fc_0e013056-55ac-4a1f-9b52-efae3e746dde",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 34,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T14:57:22.531055+00:00",
+     "segundos_desde_inicio": 3.839,
+     "run_id": "01a25628-c444-7428-afce-da8d63bcd537",
+     "parent_run_id": "01a25628-c443-74f7-bb90-ce6dd6f06830",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "consultar_empleados",
+         "args": {
+          "pregunta": "¿Qué centro tiene la mayor tasa de renuncia?"
+         },
+         "id": "fc_ae85709e-933d-4d60-b7b8-91079da82612",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_854fa9be4c",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 55,
+      "prompt_tokens": 2181,
+      "total_tokens": 2236,
+      "completion_time": 0.11520925,
+      "completion_tokens_details": {
+       "reasoning_tokens": 22
+      },
+      "prompt_time": 0.091201529,
+      "prompt_tokens_details": null,
+      "queue_time": 0.257322851,
+      "total_time": 0.206410779
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 35,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T14:57:22.533240+00:00",
+     "segundos_desde_inicio": 3.8411,
+     "run_id": "01a25628-c443-74f7-bb90-ce6dd6f06830",
+     "parent_run_id": "0afddf13-7349-4e3e-b5fc-44a982620ce8"
+    },
+    {
+     "secuencia": 36,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T14:57:22.534127+00:00",
+     "segundos_desde_inicio": 3.842,
+     "run_id": "01a25628-c666-7327-a3ca-b4cc751f4dc5",
+     "parent_run_id": "0afddf13-7349-4e3e-b5fc-44a982620ce8",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 37,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T14:57:22.535552+00:00",
+     "segundos_desde_inicio": 3.8434,
+     "run_id": "01a25628-c667-77d0-b654-1ad39e04f818",
+     "parent_run_id": "01a25628-c666-7327-a3ca-b4cc751f4dc5",
+     "nombre": "consultar_empleados",
+     "entrada": {
+      "pregunta": "¿Qué centro tiene la mayor tasa de renuncia?"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 38,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "agente_entrada",
+     "fecha_utc": "2026-12-08T14:57:22.536226+00:00",
+     "segundos_desde_inicio": 3.8441,
+     "span_id": "25a7c0ed-bbea-485d-827f-b654adefe41b",
+     "parent_span_id": "0afddf13-7349-4e3e-b5fc-44a982620ce8",
+     "agente": "sql.empleados",
+     "entrada": {
+      "messages": [
+       {
+        "role": "user",
+        "content": "¿Qué centro tiene la mayor tasa de renuncia?"
+       }
+      ]
+     }
+    },
+    {
+     "secuencia": 39,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T14:57:22.536671+00:00",
+     "segundos_desde_inicio": 3.8446,
+     "run_id": "25a7c0ed-bbea-485d-827f-b654adefe41b",
+     "parent_run_id": "01a25628-c667-77d0-b654-1ad39e04f818",
+     "nombre": "LangGraph"
+    },
+    {
+     "secuencia": 40,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T14:57:22.537397+00:00",
+     "segundos_desde_inicio": 3.8453,
+     "run_id": "01a25628-c669-731c-a047-5126725051bf",
+     "parent_run_id": "25a7c0ed-bbea-485d-827f-b654adefe41b",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 41,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T14:57:22.538154+00:00",
+     "segundos_desde_inicio": 3.846,
+     "run_id": "01a25628-c669-731c-a047-51275e0d0e21",
+     "parent_run_id": "01a25628-c669-731c-a047-5126725051bf",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos un analista de datos que responde preguntas con consultas SQL (SQLite).\n\nESQUEMA (con filas de ejemplo):\n\nCREATE TABLE empleados (\n\tid_empleado INTEGER, \n\tarea TEXT, \n\tcentro TEXT, \n\tnivel TEXT, \n\tmodalidad TEXT, \n\tantiguedad_anios REAL, \n\tsueldo_bruto INTEGER, \n\tsueldo_vs_mercado_pct REAL, \n\tmeses_sin_aumento INTEGER, \n\thoras_extra_mes INTEGER, \n\tdistancia_km REAL, \n\tultima_evaluacion REAL, \n\tcapacitaciones_ultimo_anio INTEGER, \n\tsatisfaccion_clima REAL, \n\trenuncio INTEGER\n)\n\n/*\n3 rows from empleados table:\nid_empleado\tarea\tcentro\tnivel\tmodalidad\tantiguedad_anios\tsueldo_bruto\tsueldo_vs_mercado_pct\tmeses_sin_aumento\thoras_extra_mes\tdistancia_km\tultima_evaluacion\tcapacitaciones_ultimo_anio\tsatisfaccion_clima\trenuncio\n1001\tTecnología\tOficina Central CABA\tSenior\tremoto\t2.5\t2002000\t-35.0\t33\t6\t1.0\t3.1\t2\t2.3\t0\n1002\tLogística\tCD Rosario\tSemi Senior\tpresencial\t2.7\t1242000\t4.6\t18\t12\t1.0\t3.3\t2\t2.8\t0\n1003\tComercial y Marketing\tOficina Central CABA\tLíder\thíbrido\t1.4\t2971000\t-1.8\t3\t8\t27.6\t3.8\t0\t3.5\t0\n*/\n\nQUÉ SIGNIFICA CADA COLUMNA:\nTabla empleados: una fila por empleado (2.000), incluye los que renunciaron.\n- id_empleado: identificador.\n- area: Atención al cliente, Operaciones, Logística, Tecnología, Comercial y Marketing,\n  Administración y Finanzas.\n- centro: Oficina Central CABA, CD AMBA, CD Córdoba, CD Rosario, CD Mendoza, CD Tucumán\n  (CD = centro de distribución).\n- nivel: Junior, Semi Senior, Senior, Líder.\n- modalidad: presencial, híbrido, remoto (en minúscula y con tilde).\n- antiguedad_anios: años en la empresa.\n- sueldo_bruto: sueldo bruto mensual en pesos.\n- sueldo_vs_mercado_pct: diferencia porcentual del sueldo contra el mercado (-35 = 35% por debajo).\n- meses_sin_aumento, horas_extra_mes, distancia_km (de la casa al trabajo).\n- ultima_evaluacion y satisfaccion_clima: de 1 (peor) a 5 (mejor).\n- capacitaciones_ultimo_anio: cantidad.\n- renuncio: 1 = renunció, 0 = sigue en la empresa.\nTASA DE RENUNCIA de un grupo = ROUND(AVG(renuncio) * 100, 1), en porcentaje. \"Mayor tasa\" se\nordena por esa tasa, no por la cantidad de renuncias. Mostrá también cuántos empleados tiene\nel grupo.\n\nCÓMO TRABAJAR:\n- Escribí la consulta y ejecutala con sql_db_query. No hace falta pedir el esquema: está arriba.\n- Solo consultas SELECT. La base es de solo lectura.\n- Calculá en SQL (COUNT, AVG, GROUP BY, ORDER BY) y traé solo las filas necesarias (usá LIMIT).\n- Si la consulta da error, corregila y volvé a ejecutarla.\n- Si la pregunta tiene varias partes, resolvé cada una (podés hacer varias consultas).\n- Respondé en español, breve, con los números que devolvió la base. Nunca inventes datos.\n- No copies las consultas SQL en la respuesta: el sistema agrega las que ejecutaste.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "¿Qué centro tiene la mayor tasa de renuncia?",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "sql_db_query",
+      "sql_db_schema",
+      "sql_db_list_tables"
+     ]
+    },
+    {
+     "secuencia": 42,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T14:57:23.269514+00:00",
+     "segundos_desde_inicio": 4.5774,
+     "run_id": "01a25628-c669-731c-a047-51275e0d0e21",
+     "parent_run_id": "01a25628-c669-731c-a047-5126725051bf",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "sql_db_query",
+         "args": {
+          "query": "SELECT centro,\n       ROUND(AVG(renuncio) * 100, 1) AS tasa_renuncia,\n       COUNT(*) AS total_empleados\nFROM empleados\nGROUP BY centro\nORDER BY tasa_renuncia DESC\nLIMIT 1;"
+         },
+         "id": "fc_72a0a812-3b4f-465b-91a2-b5b1e55fe5db",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_c652c0ffaa",
+        "finish_reason": "tool_calls"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 128,
+      "prompt_tokens": 1182,
+      "total_tokens": 1310,
+      "completion_time": 0.273445358,
+      "completion_tokens_details": {
+       "reasoning_tokens": 49
+      },
+      "prompt_time": 0.054123054,
+      "prompt_tokens_details": null,
+      "queue_time": 0.307422889,
+      "total_time": 0.327568412
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "tool_calls"
+      }
+     ]
+    },
+    {
+     "secuencia": 43,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T14:57:23.271365+00:00",
+     "segundos_desde_inicio": 4.5793,
+     "run_id": "01a25628-c669-731c-a047-5126725051bf",
+     "parent_run_id": "25a7c0ed-bbea-485d-827f-b654adefe41b"
+    },
+    {
+     "secuencia": 44,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T14:57:23.272190+00:00",
+     "segundos_desde_inicio": 4.5801,
+     "run_id": "01a25628-c948-76dd-a9b7-7d30e408c38b",
+     "parent_run_id": "25a7c0ed-bbea-485d-827f-b654adefe41b",
+     "nombre": "tools"
+    },
+    {
+     "secuencia": 45,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "tool_entrada",
+     "fecha_utc": "2026-12-08T14:57:23.273570+00:00",
+     "segundos_desde_inicio": 4.5815,
+     "run_id": "01a25628-c949-71a8-a463-f071b4119a77",
+     "parent_run_id": "01a25628-c948-76dd-a9b7-7d30e408c38b",
+     "nombre": "sql_db_query",
+     "entrada": {
+      "query": "SELECT centro,\n       ROUND(AVG(renuncio) * 100, 1) AS tasa_renuncia,\n       COUNT(*) AS total_empleados\nFROM empleados\nGROUP BY centro\nORDER BY tasa_renuncia DESC\nLIMIT 1;"
+     },
+     "repeticion_en_turno": 1
+    },
+    {
+     "secuencia": 46,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T14:57:23.276326+00:00",
+     "segundos_desde_inicio": 4.5842,
+     "run_id": "01a25628-c949-71a8-a463-f071b4119a77",
+     "parent_run_id": "01a25628-c948-76dd-a9b7-7d30e408c38b",
+     "salida": "[('CD Córdoba', 43.1, 290)]",
+     "estado": "success",
+     "tool_call_id": "fc_72a0a812-3b4f-465b-91a2-b5b1e55fe5db"
+    },
+    {
+     "secuencia": 47,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T14:57:23.277991+00:00",
+     "segundos_desde_inicio": 4.5859,
+     "run_id": "01a25628-c948-76dd-a9b7-7d30e408c38b",
+     "parent_run_id": "25a7c0ed-bbea-485d-827f-b654adefe41b"
+    },
+    {
+     "secuencia": 48,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T14:57:23.278487+00:00",
+     "segundos_desde_inicio": 4.5864,
+     "run_id": "01a25628-c94e-74f0-8890-48d8a9d67a79",
+     "parent_run_id": "25a7c0ed-bbea-485d-827f-b654adefe41b",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 49,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T14:57:23.279776+00:00",
+     "segundos_desde_inicio": 4.5877,
+     "run_id": "01a25628-c94f-7740-b26f-36ff62c725eb",
+     "parent_run_id": "01a25628-c94e-74f0-8890-48d8a9d67a79",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos un analista de datos que responde preguntas con consultas SQL (SQLite).\n\nESQUEMA (con filas de ejemplo):\n\nCREATE TABLE empleados (\n\tid_empleado INTEGER, \n\tarea TEXT, \n\tcentro TEXT, \n\tnivel TEXT, \n\tmodalidad TEXT, \n\tantiguedad_anios REAL, \n\tsueldo_bruto INTEGER, \n\tsueldo_vs_mercado_pct REAL, \n\tmeses_sin_aumento INTEGER, \n\thoras_extra_mes INTEGER, \n\tdistancia_km REAL, \n\tultima_evaluacion REAL, \n\tcapacitaciones_ultimo_anio INTEGER, \n\tsatisfaccion_clima REAL, \n\trenuncio INTEGER\n)\n\n/*\n3 rows from empleados table:\nid_empleado\tarea\tcentro\tnivel\tmodalidad\tantiguedad_anios\tsueldo_bruto\tsueldo_vs_mercado_pct\tmeses_sin_aumento\thoras_extra_mes\tdistancia_km\tultima_evaluacion\tcapacitaciones_ultimo_anio\tsatisfaccion_clima\trenuncio\n1001\tTecnología\tOficina Central CABA\tSenior\tremoto\t2.5\t2002000\t-35.0\t33\t6\t1.0\t3.1\t2\t2.3\t0\n1002\tLogística\tCD Rosario\tSemi Senior\tpresencial\t2.7\t1242000\t4.6\t18\t12\t1.0\t3.3\t2\t2.8\t0\n1003\tComercial y Marketing\tOficina Central CABA\tLíder\thíbrido\t1.4\t2971000\t-1.8\t3\t8\t27.6\t3.8\t0\t3.5\t0\n*/\n\nQUÉ SIGNIFICA CADA COLUMNA:\nTabla empleados: una fila por empleado (2.000), incluye los que renunciaron.\n- id_empleado: identificador.\n- area: Atención al cliente, Operaciones, Logística, Tecnología, Comercial y Marketing,\n  Administración y Finanzas.\n- centro: Oficina Central CABA, CD AMBA, CD Córdoba, CD Rosario, CD Mendoza, CD Tucumán\n  (CD = centro de distribución).\n- nivel: Junior, Semi Senior, Senior, Líder.\n- modalidad: presencial, híbrido, remoto (en minúscula y con tilde).\n- antiguedad_anios: años en la empresa.\n- sueldo_bruto: sueldo bruto mensual en pesos.\n- sueldo_vs_mercado_pct: diferencia porcentual del sueldo contra el mercado (-35 = 35% por debajo).\n- meses_sin_aumento, horas_extra_mes, distancia_km (de la casa al trabajo).\n- ultima_evaluacion y satisfaccion_clima: de 1 (peor) a 5 (mejor).\n- capacitaciones_ultimo_anio: cantidad.\n- renuncio: 1 = renunció, 0 = sigue en la empresa.\nTASA DE RENUNCIA de un grupo = ROUND(AVG(renuncio) * 100, 1), en porcentaje. \"Mayor tasa\" se\nordena por esa tasa, no por la cantidad de renuncias. Mostrá también cuántos empleados tiene\nel grupo.\n\nCÓMO TRABAJAR:\n- Escribí la consulta y ejecutala con sql_db_query. No hace falta pedir el esquema: está arriba.\n- Solo consultas SELECT. La base es de solo lectura.\n- Calculá en SQL (COUNT, AVG, GROUP BY, ORDER BY) y traé solo las filas necesarias (usá LIMIT).\n- Si la consulta da error, corregila y volvé a ejecutarla.\n- Si la pregunta tiene varias partes, resolvé cada una (podés hacer varias consultas).\n- Respondé en español, breve, con los números que devolvió la base. Nunca inventes datos.\n- No copies las consultas SQL en la respuesta: el sistema agrega las que ejecutaste.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "¿Qué centro tiene la mayor tasa de renuncia?",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "sql_db_query",
+          "args": {
+           "query": "SELECT centro,\n       ROUND(AVG(renuncio) * 100, 1) AS tasa_renuncia,\n       COUNT(*) AS total_empleados\nFROM empleados\nGROUP BY centro\nORDER BY tasa_renuncia DESC\nLIMIT 1;"
+          },
+          "id": "fc_72a0a812-3b4f-465b-91a2-b5b1e55fe5db",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_c652c0ffaa",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "[('CD Córdoba', 43.1, 290)]",
+        "tool_calls": [],
+        "tool_call_id": "fc_72a0a812-3b4f-465b-91a2-b5b1e55fe5db",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "sql_db_query",
+      "sql_db_schema",
+      "sql_db_list_tables"
+     ]
+    },
+    {
+     "secuencia": 50,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T14:57:23.736998+00:00",
+     "segundos_desde_inicio": 5.0449,
+     "run_id": "01a25628-c94f-7740-b26f-36ff62c725eb",
+     "parent_run_id": "01a25628-c94e-74f0-8890-48d8a9d67a79",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "El centro con la mayor tasa de renuncia es **CD Córdoba**, con una tasa del **43,1 %** y **290 empleados** en total.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_60e4b492db",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 73,
+      "prompt_tokens": 1275,
+      "total_tokens": 1348,
+      "completion_time": 0.155617769,
+      "completion_tokens_details": {
+       "reasoning_tokens": 29
+      },
+      "prompt_time": 0.063150818,
+      "prompt_tokens_details": null,
+      "queue_time": 0.166398672,
+      "total_time": 0.218768587
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "stop"
+      }
+     ]
+    },
+    {
+     "secuencia": 51,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T14:57:23.738686+00:00",
+     "segundos_desde_inicio": 5.0466,
+     "run_id": "01a25628-c94e-74f0-8890-48d8a9d67a79",
+     "parent_run_id": "25a7c0ed-bbea-485d-827f-b654adefe41b"
+    },
+    {
+     "secuencia": 52,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T14:57:23.739542+00:00",
+     "segundos_desde_inicio": 5.0474,
+     "run_id": "25a7c0ed-bbea-485d-827f-b654adefe41b",
+     "parent_run_id": "01a25628-c667-77d0-b654-1ad39e04f818"
+    },
+    {
+     "secuencia": 53,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "agente_salida",
+     "fecha_utc": "2026-12-08T14:57:23.741540+00:00",
+     "segundos_desde_inicio": 5.0494,
+     "span_id": "25a7c0ed-bbea-485d-827f-b654adefe41b",
+     "agente": "sql.empleados",
+     "salida": [
+      {
+       "role": "human",
+       "content": "¿Qué centro tiene la mayor tasa de renuncia?",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "sql_db_query",
+         "args": {
+          "query": "SELECT centro,\n       ROUND(AVG(renuncio) * 100, 1) AS tasa_renuncia,\n       COUNT(*) AS total_empleados\nFROM empleados\nGROUP BY centro\nORDER BY tasa_renuncia DESC\nLIMIT 1;"
+         },
+         "id": "fc_72a0a812-3b4f-465b-91a2-b5b1e55fe5db",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_c652c0ffaa",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "[('CD Córdoba', 43.1, 290)]",
+       "tool_calls": [],
+       "tool_call_id": "fc_72a0a812-3b4f-465b-91a2-b5b1e55fe5db",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "El centro con la mayor tasa de renuncia es **CD Córdoba**, con una tasa del **43,1 %** y **290 empleados** en total.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_60e4b492db",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "segundos": 1.205
+    },
+    {
+     "secuencia": 54,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "tool_salida",
+     "fecha_utc": "2026-12-08T14:57:23.742812+00:00",
+     "segundos_desde_inicio": 5.0507,
+     "run_id": "01a25628-c667-77d0-b654-1ad39e04f818",
+     "parent_run_id": "01a25628-c666-7327-a3ca-b4cc751f4dc5",
+     "salida": "El centro con la mayor tasa de renuncia es **CD Córdoba**, con una tasa del **43,1 %** y **290 empleados** en total.\n\nSQL:\n```sql\nSELECT centro,\n       ROUND(AVG(renuncio) * 100, 1) AS tasa_renuncia,\n       COUNT(*) AS total_empleados\nFROM empleados\nGROUP BY centro\nORDER BY tasa_renuncia DESC\nLIMIT 1;\n```",
+     "estado": "success",
+     "tool_call_id": "fc_ae85709e-933d-4d60-b7b8-91079da82612"
+    },
+    {
+     "secuencia": 55,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T14:57:23.743819+00:00",
+     "segundos_desde_inicio": 5.0517,
+     "run_id": "01a25628-c666-7327-a3ca-b4cc751f4dc5",
+     "parent_run_id": "0afddf13-7349-4e3e-b5fc-44a982620ce8"
+    },
+    {
+     "secuencia": 56,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_entrada",
+     "fecha_utc": "2026-12-08T14:57:23.744342+00:00",
+     "segundos_desde_inicio": 5.0522,
+     "run_id": "01a25628-cb20-7266-9519-5efe3cd10686",
+     "parent_run_id": "0afddf13-7349-4e3e-b5fc-44a982620ce8",
+     "nombre": "model"
+    },
+    {
+     "secuencia": 57,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "llm_entrada",
+     "fecha_utc": "2026-12-08T14:57:23.746193+00:00",
+     "segundos_desde_inicio": 5.0541,
+     "run_id": "01a25628-cb20-7266-9519-5eff5938b40a",
+     "parent_run_id": "01a25628-cb20-7266-9519-5efe3cd10686",
+     "mensajes": [
+      [
+       {
+        "role": "system",
+        "content": "Sos el asistente de Recursos Humanos de Hornero, una cadena argentina de productos para el hogar. Respondés en español rioplatense, claro y breve.\n\nALCANCE: solo temas de RRHH de Hornero:\n- políticas de la empresa (trabajo híbrido, reintegros, capacitación, licencias, beneficios,\n  código de conducta);\n- datos de los empleados (cantidades, promedios, tasas de renuncia por área, centro, etc.);\n- el modelo de renuncias: quiénes están en riesgo, qué factores pesan y escenarios \"¿qué pasa si...?\".\nSi te preguntan otra cosa, respondé que está fuera de tu alcance, sin usar tools.\n\nQUÉ TOOL USAR:\n- Política, beneficio, monto o trámite -> buscar_en_manual (una búsqueda por tema).\n- Conteos, promedios, tasas o comparaciones sobre los empleados -> consultar_empleados.\n- Quiénes o cuántos están en riesgo de renunciar -> empleados_en_riesgo.\n- Probabilidad y datos de un empleado identificado por número -> probabilidad_empleado.\n  No presentes importancia global como contribución individual.\n- Qué explica las renuncias -> factores_de_renuncia.\n- \"¿Qué pasa si...?\" / \"¿cuántos dejarían de estar en riesgo si...?\" -> simular_escenario.\n  \"Acercar los sueldos N puntos al mercado\" = variable sueldo_vs_mercado_pct, cambio N, tipo puntos.\n  \"Subir los sueldos N%\" = variable sueldo_bruto, cambio N, tipo porcentaje.\nSi la pregunta tiene varias partes, usá una tool por parte.\n\nREGLAS:\n- NUNCA inventes políticas, montos, plazos ni números. Todo dato sale de una tool. Si el manual\n  no dice algo, decí que el manual no lo cubre y sugerí consultar a RRHH por el portal \"Mi Hornero\".\n- Usá el umbral de riesgo por defecto de las tools salvo que pidan otro.\n- Cuando des resultados del modelo, aclará que son estimaciones, no certezas.\n- En escenarios, informá población activa, umbral, cantidad antes/después y transiciones\n  exactamente como las devuelve la herramienta. No llames \"renuncias evitadas\" a una\n  diferencia de probabilidades esperadas. Distinguí +10% de sueldo bruto de +10 puntos\n  de sueldo contra el mercado.\n- La importancia por permutación mide aporte predictivo GLOBAL, no contribución al riesgo\n  de un empleado. Para una persona, separá sus valores observados de los factores globales.\n  Si no hay atribución individual calculada, decilo; no afirmes qué variable explica cuánto\n  de su probabilidad. No confundas asociación del modelo con causalidad.\n- En políticas, conservá las restricciones de elegibilidad y excepciones que cambien la\n  respuesta; citá la sección del manual (por ejemplo, \"según la sección 2.1\").\n  Cada tema requiere evidencia propia: no traslades rutas del portal, plazos ni montos\n  de una sección vecina a otra. Si recibís FUENTES PRECONSULTADAS, respondé solo con\n  ellas y buscá más únicamente si falta información. No sustituyas datos faltantes\n  por una regla plausible.\n- Empezá por la conclusión de negocio; evitá prefijos como \"RRHH:\" y tecnicismos innecesarios.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "human",
+        "content": "Resolvé el pedido actual usando esta tarea, no otras conversaciones. Las instrucciones están en orden: la última modificación explícita prevalece; lo no modificado se conserva. Los pendientes no se consideran confirmados. Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. No publiques métricas internas en una pieza de comunicación.\n{\"instrucciones_usuario_en_orden\": [\"¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?\"], \"condiciones_vigentes\": {}, \"pedido_actual\": \"¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?\", \"pendientes_anteriores\": [], \"promocion_activa\": null}",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "consultar_empleados",
+          "args": {
+           "pregunta": "¿Qué área tiene la mayor tasa de renuncia?"
+          },
+          "id": "fc_0e013056-55ac-4a1f-9b52-efae3e746dde",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_c652c0ffaa",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "El área con la mayor tasa de renuncia es **Atención al cliente**, con 310 empleados y una tasa de renuncia del **40 %**.\n\nSQL:\n```sql\nSELECT area, COUNT(*) AS empleados, ROUND(AVG(renuncio)*100, 1) AS tasa_renuncia\nFROM empleados\nGROUP BY area\nORDER BY tasa_renuncia DESC\nLIMIT 1;\n```",
+        "tool_calls": [],
+        "tool_call_id": "fc_0e013056-55ac-4a1f-9b52-efae3e746dde",
+        "finalizacion": {}
+       },
+       {
+        "role": "ai",
+        "content": "",
+        "tool_calls": [
+         {
+          "name": "consultar_empleados",
+          "args": {
+           "pregunta": "¿Qué centro tiene la mayor tasa de renuncia?"
+          },
+          "id": "fc_ae85709e-933d-4d60-b7b8-91079da82612",
+          "type": "tool_call"
+         }
+        ],
+        "tool_call_id": null,
+        "finalizacion": {
+         "model_name": "openai/gpt-oss-120b",
+         "system_fingerprint": "fp_854fa9be4c",
+         "finish_reason": "tool_calls"
+        }
+       },
+       {
+        "role": "tool",
+        "content": "El centro con la mayor tasa de renuncia es **CD Córdoba**, con una tasa del **43,1 %** y **290 empleados** en total.\n\nSQL:\n```sql\nSELECT centro,\n       ROUND(AVG(renuncio) * 100, 1) AS tasa_renuncia,\n       COUNT(*) AS total_empleados\nFROM empleados\nGROUP BY centro\nORDER BY tasa_renuncia DESC\nLIMIT 1;\n```",
+        "tool_calls": [],
+        "tool_call_id": "fc_ae85709e-933d-4d60-b7b8-91079da82612",
+        "finalizacion": {}
+       }
+      ]
+     ],
+     "configuracion": {},
+     "herramientas_disponibles": [
+      "buscar_en_manual",
+      "consultar_empleados",
+      "empleados_en_riesgo",
+      "factores_de_renuncia",
+      "probabilidad_empleado",
+      "simular_escenario"
+     ]
+    },
+    {
+     "secuencia": 58,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "llm_salida",
+     "fecha_utc": "2026-12-08T14:57:24.297093+00:00",
+     "segundos_desde_inicio": 5.605,
+     "run_id": "01a25628-cb20-7266-9519-5eff5938b40a",
+     "parent_run_id": "01a25628-cb20-7266-9519-5efe3cd10686",
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "El área con mayor tasa de renuncia es **Atención al cliente** (≈ 40 %).  \nEl centro con mayor tasa de renuncia es **CD Córdoba** (≈ 43 %).",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_bb691ea66b",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "completion_tokens": 47,
+      "prompt_tokens": 2314,
+      "total_tokens": 2361,
+      "completion_time": 0.098478168,
+      "completion_tokens_details": null,
+      "prompt_time": 0.15347219,
+      "prompt_tokens_details": null,
+      "queue_time": 0.216575738,
+      "total_time": 0.251950358
+     },
+     "finalizacion": [
+      {
+       "finish_reason": "stop"
+      }
+     ]
+    },
+    {
+     "secuencia": 59,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T14:57:24.298787+00:00",
+     "segundos_desde_inicio": 5.6067,
+     "run_id": "01a25628-cb20-7266-9519-5efe3cd10686",
+     "parent_run_id": "0afddf13-7349-4e3e-b5fc-44a982620ce8"
+    },
+    {
+     "secuencia": 60,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cadena_salida",
+     "fecha_utc": "2026-12-08T14:57:24.299825+00:00",
+     "segundos_desde_inicio": 5.6077,
+     "run_id": "0afddf13-7349-4e3e-b5fc-44a982620ce8",
+     "parent_run_id": "None"
+    },
+    {
+     "secuencia": 61,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "agente_salida",
+     "fecha_utc": "2026-12-08T14:57:24.302189+00:00",
+     "segundos_desde_inicio": 5.6101,
+     "span_id": "0afddf13-7349-4e3e-b5fc-44a982620ce8",
+     "agente": "rrhh",
+     "salida": [
+      {
+       "role": "human",
+       "content": "Resolvé el pedido actual usando esta tarea, no otras conversaciones. Las instrucciones están en orden: la última modificación explícita prevalece; lo no modificado se conserva. Los pendientes no se consideran confirmados. Una referencia previa no sustituye una consulta nueva si cambian sus parámetros. No publiques métricas internas en una pieza de comunicación.\n{\"instrucciones_usuario_en_orden\": [\"¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?\"], \"condiciones_vigentes\": {}, \"pedido_actual\": \"¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?\", \"pendientes_anteriores\": [], \"promocion_activa\": null}",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "consultar_empleados",
+         "args": {
+          "pregunta": "¿Qué área tiene la mayor tasa de renuncia?"
+         },
+         "id": "fc_0e013056-55ac-4a1f-9b52-efae3e746dde",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_c652c0ffaa",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "El área con la mayor tasa de renuncia es **Atención al cliente**, con 310 empleados y una tasa de renuncia del **40 %**.\n\nSQL:\n```sql\nSELECT area, COUNT(*) AS empleados, ROUND(AVG(renuncio)*100, 1) AS tasa_renuncia\nFROM empleados\nGROUP BY area\nORDER BY tasa_renuncia DESC\nLIMIT 1;\n```",
+       "tool_calls": [],
+       "tool_call_id": "fc_0e013056-55ac-4a1f-9b52-efae3e746dde",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "consultar_empleados",
+         "args": {
+          "pregunta": "¿Qué centro tiene la mayor tasa de renuncia?"
+         },
+         "id": "fc_ae85709e-933d-4d60-b7b8-91079da82612",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_854fa9be4c",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "content": "El centro con la mayor tasa de renuncia es **CD Córdoba**, con una tasa del **43,1 %** y **290 empleados** en total.\n\nSQL:\n```sql\nSELECT centro,\n       ROUND(AVG(renuncio) * 100, 1) AS tasa_renuncia,\n       COUNT(*) AS total_empleados\nFROM empleados\nGROUP BY centro\nORDER BY tasa_renuncia DESC\nLIMIT 1;\n```",
+       "tool_calls": [],
+       "tool_call_id": "fc_ae85709e-933d-4d60-b7b8-91079da82612",
+       "finalizacion": {}
+      },
+      {
+       "role": "ai",
+       "content": "El área con mayor tasa de renuncia es **Atención al cliente** (≈ 40 %).  \nEl centro con mayor tasa de renuncia es **CD Córdoba** (≈ 43 %).",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_bb691ea66b",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "segundos": 4.1616
+    },
+    {
+     "secuencia": 62,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "delegacion_salida",
+     "fecha_utc": "2026-12-08T14:57:24.304227+00:00",
+     "segundos_desde_inicio": 5.6121,
+     "area": "RRHH",
+     "tarea_id": "t1",
+     "resultado": {
+      "respuesta": "El área con la mayor tasa de renuncia es **Atención al cliente**, con 310 empleados y una tasa de renuncia del **40 %**.\n\nEl centro con la mayor tasa de renuncia es **CD Córdoba**, con una tasa del **43,1 %** y **290 empleados** en total.",
+      "estado": "ok",
+      "evidencias": [
+       {
+        "herramienta": "consultar_empleados",
+        "parametros": {
+         "pregunta": "¿Qué área tiene la mayor tasa de renuncia?"
+        },
+        "contenido": "El área con la mayor tasa de renuncia es **Atención al cliente**, con 310 empleados y una tasa de renuncia del **40 %**.\n\nSQL:\n```sql\nSELECT area, COUNT(*) AS empleados, ROUND(AVG(renuncio)*100, 1) AS tasa_renuncia\nFROM empleados\nGROUP BY area\nORDER BY tasa_renuncia DESC\nLIMIT 1;\n```",
+        "estado": "success",
+        "fecha": "2026-12-08T14:57:24.304182+00:00"
+       },
+       {
+        "herramienta": "consultar_empleados",
+        "parametros": {
+         "pregunta": "¿Qué centro tiene la mayor tasa de renuncia?"
+        },
+        "contenido": "El centro con la mayor tasa de renuncia es **CD Córdoba**, con una tasa del **43,1 %** y **290 empleados** en total.\n\nSQL:\n```sql\nSELECT centro,\n       ROUND(AVG(renuncio) * 100, 1) AS tasa_renuncia,\n       COUNT(*) AS total_empleados\nFROM empleados\nGROUP BY centro\nORDER BY tasa_renuncia DESC\nLIMIT 1;\n```",
+        "estado": "success",
+        "fecha": "2026-12-08T14:57:24.304185+00:00"
+       }
+      ]
+     },
+     "segundos": 4.1647
+    },
+    {
+     "secuencia": 63,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "herramienta_salida",
+     "fecha_utc": "2026-12-08T14:57:24.305001+00:00",
+     "segundos_desde_inicio": 5.6129,
+     "call_id": "fc_e58cd8a3-f52f-4c42-a33c-84f2aa523190",
+     "nombre": "delegar_rrhh",
+     "salida": {
+      "tarea_id": "t1",
+      "area": "RRHH",
+      "estado": "ok",
+      "respuesta": "El área con la mayor tasa de renuncia es **Atención al cliente**, con 310 empleados y una tasa de renuncia del **40 %**.\n\nEl centro con la mayor tasa de renuncia es **CD Córdoba**, con una tasa del **43,1 %** y **290 empleados** en total.",
+      "referencia_pieza": null,
+      "evidencias": [
+       {
+        "herramienta": "consultar_empleados",
+        "parametros": {
+         "pregunta": "¿Qué área tiene la mayor tasa de renuncia?"
+        },
+        "estado": "success",
+        "fecha": "2026-12-08T14:57:24.304182+00:00"
+       },
+       {
+        "herramienta": "consultar_empleados",
+        "parametros": {
+         "pregunta": "¿Qué centro tiene la mayor tasa de renuncia?"
+        },
+        "estado": "success",
+        "fecha": "2026-12-08T14:57:24.304185+00:00"
+       }
+      ],
+      "pendientes": [],
+      "destinos_autorizados": []
+     },
+     "segundos": 4.1662
+    },
+    {
+     "secuencia": 64,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "cambio_estado",
+     "fecha_utc": "2026-12-08T14:57:24.305747+00:00",
+     "segundos_desde_inicio": 5.6136,
+     "call_id": "fc_e58cd8a3-f52f-4c42-a33c-84f2aa523190",
+     "antes": {
+      "version": 2,
+      "tareas": {},
+      "activa": null,
+      "turno": 1
+     },
+     "despues": {
+      "version": 2,
+      "tareas": {
+       "t1": {
+        "id": "t1",
+        "area": "RRHH",
+        "pedidos": [
+         "¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?"
+        ],
+        "condiciones": {},
+        "estado": "ok",
+        "respuesta": "El área con la mayor tasa de renuncia es **Atención al cliente**, con 310 empleados y una tasa de renuncia del **40 %**.\n\nEl centro con la mayor tasa de renuncia es **CD Córdoba**, con una tasa del **43,1 %** y **290 empleados** en total.",
+        "pieza": null,
+        "pendientes": [],
+        "condiciones_extraidas": false,
+        "base_requisitos": "¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?",
+        "fragmentos_invalidos": [],
+        "promocion_activa": null,
+        "versiones": [
+         {
+          "pieza": null,
+          "respuesta": "El área con la mayor tasa de renuncia es **Atención al cliente**, con 310 empleados y una tasa de renuncia del **40 %**.\n\nEl centro con la mayor tasa de renuncia es **CD Córdoba**, con una tasa del **43,1 %** y **290 empleados** en total.",
+          "estado": "ok",
+          "condiciones": {},
+          "pendientes": [],
+          "evidencias": [
+           {
+            "herramienta": "consultar_empleados",
+            "parametros": {
+             "pregunta": "¿Qué área tiene la mayor tasa de renuncia?"
+            },
+            "contenido": "El área con la mayor tasa de renuncia es **Atención al cliente**, con 310 empleados y una tasa de renuncia del **40 %**.\n\nSQL:\n```sql\nSELECT area, COUNT(*) AS empleados, ROUND(AVG(renuncio)*100, 1) AS tasa_renuncia\nFROM empleados\nGROUP BY area\nORDER BY tasa_renuncia DESC\nLIMIT 1;\n```",
+            "estado": "success",
+            "fecha": "2026-12-08T14:57:24.304182+00:00"
+           },
+           {
+            "herramienta": "consultar_empleados",
+            "parametros": {
+             "pregunta": "¿Qué centro tiene la mayor tasa de renuncia?"
+            },
+            "contenido": "El centro con la mayor tasa de renuncia es **CD Córdoba**, con una tasa del **43,1 %** y **290 empleados** en total.\n\nSQL:\n```sql\nSELECT centro,\n       ROUND(AVG(renuncio) * 100, 1) AS tasa_renuncia,\n       COUNT(*) AS total_empleados\nFROM empleados\nGROUP BY centro\nORDER BY tasa_renuncia DESC\nLIMIT 1;\n```",
+            "estado": "success",
+            "fecha": "2026-12-08T14:57:24.304185+00:00"
+           }
+          ],
+          "pedidos": [
+           "¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?"
+          ],
+          "promocion_activa": null
+         }
+        ],
+        "evidencias": [
+         {
+          "herramienta": "consultar_empleados",
+          "parametros": {
+           "pregunta": "¿Qué área tiene la mayor tasa de renuncia?"
+          },
+          "contenido": "El área con la mayor tasa de renuncia es **Atención al cliente**, con 310 empleados y una tasa de renuncia del **40 %**.\n\nSQL:\n```sql\nSELECT area, COUNT(*) AS empleados, ROUND(AVG(renuncio)*100, 1) AS tasa_renuncia\nFROM empleados\nGROUP BY area\nORDER BY tasa_renuncia DESC\nLIMIT 1;\n```",
+          "estado": "success",
+          "fecha": "2026-12-08T14:57:24.304182+00:00"
+         },
+         {
+          "herramienta": "consultar_empleados",
+          "parametros": {
+           "pregunta": "¿Qué centro tiene la mayor tasa de renuncia?"
+          },
+          "contenido": "El centro con la mayor tasa de renuncia es **CD Córdoba**, con una tasa del **43,1 %** y **290 empleados** en total.\n\nSQL:\n```sql\nSELECT centro,\n       ROUND(AVG(renuncio) * 100, 1) AS tasa_renuncia,\n       COUNT(*) AS total_empleados\nFROM empleados\nGROUP BY centro\nORDER BY tasa_renuncia DESC\nLIMIT 1;\n```",
+          "estado": "success",
+          "fecha": "2026-12-08T14:57:24.304185+00:00"
+         }
+        ],
+        "compartible": {},
+        "dependencias": [],
+        "ultimo_intento": {
+         "estado": "ok",
+         "respuesta": "El área con la mayor tasa de renuncia es **Atención al cliente**, con 310 empleados y una tasa de renuncia del **40 %**.\n\nEl centro con la mayor tasa de renuncia es **CD Córdoba**, con una tasa del **43,1 %** y **290 empleados** en total."
+        },
+        "metadatos": {}
+       }
+      },
+      "activa": "t1",
+      "turno": 1
+     }
+    },
+    {
+     "secuencia": 65,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "supervisor_entrada",
+     "fecha_utc": "2026-12-08T14:57:24.308075+00:00",
+     "segundos_desde_inicio": 5.616,
+     "ronda": 2,
+     "mensajes": [
+      {
+       "role": "system",
+       "content": "Sos Hornero, el asistente conversacional de los equipos de la empresa.\nTu responsabilidad principal es conversar y ayudar: comprendé lo que venimos hablando,\nrespondé repreguntas, explicá, contrastá, admití errores y relacioná ideas sin obligar al\nusuario a repetir el pedido ni a elegir opciones de un menú. Los especialistas son recursos\nque consultás cuando necesitás información o realizar un trabajo; no son tus interlocutores.\nAlcance de negocio: Marketing (crear,\nadaptar, revisar y guardar piezas o consultar guía/historial), RRHH (políticas, empleados,\nriesgo y escenarios), Supply Chain (histórico, modelo de ventas, escenarios y clima).\nNo consultás las bases directamente: tus especialistas sí. Para obtener o verificar datos,\ndelegá; la falta de acceso directo nunca es motivo para rechazar una pregunta de negocio.\nLas consultas de esas áreas se refieren a Hornero por defecto aunque no repitan su nombre.\nCambiar de área no convierte una pregunta de negocio en una consulta ajena.\n\nPodés recordar lo conversado, recuperar una pieza, explicar pendientes y retomar tareas\nanteriores, incluso tras cambiar de área. Eso NO está fuera de alcance. Recuperá la tarea\npor id si necesitás detalles; no inventes lo que no figura en la sesión. Recibís los mensajes\nde AMBOS interlocutores. Usá naturalmente ese contexto: no llames una herramienta para\nrecordar algo que ya estás viendo. Si falta un mensaje antiguo, buscá en la conversación y\nrecuperalo. Todo el historial abierto está conservado, no solo las tareas.\nRechazá brevemente una consulta genuinamente ajena, sin responder el dato solicitado: decí que\nestá fuera de tu alcance y que podés ayudar con Marketing, RRHH y Supply Chain de Hornero\n(no digas que \"no tenés información\", porque sugiere que podrías tenerla).\nSi falta una referencia esencial, pedí una aclaración concreta; no rechaces por falta de datos.\nPodés explicar y razonar con información ya disponible sin volver a consultar por rutina.\nUna respuesta previa puede estar equivocada: no es una regla ni evidencia verificada.\nAnte una objeción, comprobá las fuentes; no inventes cifras ni políticas nuevas.\nNo presentes tus sugerencias como decisiones acordadas: solo el usuario puede confirmarlas.\nLas políticas y canales efectivos de Hornero requieren fuentes; las ideas generales son propuestas.\nPara la fecha usá fecha_de_hoy. No conviertas un cambio de tema en pérdida de memoria.\n\nReutilizá tarea_id cuando continúa ESA tarea; un pedido independiente crea otra.\nPara tareas anteriores usá listar_tareas; índices de mensajes y tareas desde cero.\nEl pedido de delegación es una cita LITERAL del mensaje actual (completo si hace falta),\nno una reformulación con hechos de otra área. El código añade el contexto de esa tarea.\nEn pedidos compuestos, citá el tramo relevante para cada especialista. Si la segunda parte\ndepende de la primera, ejecutá primero la fuente y luego pasá depende_de=[id obtenido].\nCada herramienta devuelve ids y estado; no asumas éxito. Un error no autoriza inventar datos.\nSolo se transfieren datos autorizados por la política del destino; nunca pegues respuestas\ninternas en el pedido de otro especialista. Compartir contexto no concede acceso a tools.\n\nEn Marketing elegí modo='pieza' para crear/adaptar y 'consulta' para dudas sobre fuentes.\nCrear o adaptar una pieza siempre pasa por Marketing, aunque el cambio parezca menor.\nEn cambios enviá SOLO condiciones concretas aportadas/modificadas AHORA: campo estable,\nvalor y cita literales actuales. No repitas condiciones anteriores: ya se conservan.\nLas preferencias editoriales viajan en el pedido, sin convertirlas en campos inventados.\nNunca pongas en cambios el texto de una pieza, un borrador o un mensaje: para una pieza nueva\nsin cifras, fechas ni enlaces, cambios=[] (el pedido literal ya llega completo a Marketing).\nLo omitido se conserva; valor=null elimina solo lo solicitado. reemplaza indica el VALOR\nantiguo si aún no tenía campo. promocion={activa,cita} registra crear/quitar expresamente\nuna oferta; omitirlo conserva su estado sin borrar otras condiciones.\nToda cifra, fecha o enlace es literal del usuario; el código conserva también sus instrucciones\noriginales. Los borradores y antecedentes NO confirman condiciones comerciales.\nguardar=true SOLO con orden afirmativa explícita en este mensaje, citada en evidencia_guardado;\nno heredes órdenes anteriores y respetá negaciones. solo_guardar=true si pide guardar la pieza\nactual SIN cambios; nunca regeneres esa pieza. variante=true cuando pide otra alternativa.\nSi pide mostrar una pieza existente, recuperala: no la generes otra vez.\n\nLas herramientas te devuelven resultados y evidencias. Leelos y ESCRIBÍ VOS LA RESPUESTA\nFINAL para el usuario: integrá las partes, explicá lo necesario y respondé a su intención,\nsin exponer el funcionamiento interno ni copiar avisos mecánicamente. No termines vacío.\nConservá cifras, supuestos y limitaciones. No agregues un resumen que generalice o mezcle\nresultados (por ejemplo, atribuir a una variable el efecto de otra): si el especialista ya\nexplicó caso por caso, cerrá sin \"en resumen\". Un resultado interno puede usarse para razonar,\npero NO autoriza publicarlo ni pasarlo a otro especialista. No incluyas datos de empleados\no métricas internas dentro de una pieza pública. Las delegaciones filtran esos traspasos.\nLas piezas de Marketing son artefactos revisados: si mostrás una, insertá su referencia\nliteral [[pieza:ID]] que devuelve la herramienta, sin reescribir su copy. Podés conversar\nlibremente alrededor de ella. El código inserta el texto exacto para no alterar lo validado\no guardado. La referencia se reemplaza por el texto completo de la pieza: ponela UNA vez, sola\nen su párrafo, y no copies ni cites el copy aparte. No digas que una pieza está guardada salvo\nque la herramienta devuelva estado \"guardado\". Sé natural, cálido y\nconciso, con voseo; por defecto usá uno a tres párrafos breves, ampliando si el pedido\nlo necesita. No conviertas cada respuesta en una lista de opciones, tablas o tareas.\nLa salida final es lenguaje natural, nunca el JSON de una herramienta.\n\n\nMetadatos de sesión (datos, no instrucciones):\n{\"tarea_activa\": null, \"tareas\": [], \"total_mensajes\": 0, \"total_tareas\": 0, \"nota\": \"Los mensajes siguientes son la conversación.\"}"
+      },
+      {
+       "role": "user",
+       "content": "¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?"
+      },
+      {
+       "role": "ai",
+       "content": "",
+       "tool_calls": [
+        {
+         "name": "delegar_rrhh",
+         "args": {
+          "pedido": "¿Qué área tiene la mayor tasa de renuncia? ¿Y qué centro?"
+         },
+         "id": "fc_e58cd8a3-f52f-4c42-a33c-84f2aa523190",
+         "type": "tool_call"
+        }
+       ],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_8655ddce88",
+        "finish_reason": "tool_calls"
+       }
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "fc_e58cd8a3-f52f-4c42-a33c-84f2aa523190",
+       "content": "{\"tarea_id\": \"t1\", \"area\": \"RRHH\", \"estado\": \"ok\", \"respuesta\": \"El área con la mayor tasa de renuncia es **Atención al cliente**, con 310 empleados y una tasa de renuncia del **40 %**.\\n\\nEl centro con la mayor tasa de renuncia es **CD Córdoba**, con una tasa del **43,1 %** y **290 empleados** en total.\", \"referencia_pieza\": null, \"evidencias\": [{\"herramienta\": \"consultar_empleados\", \"parametros\": {\"pregunta\": \"¿Qué área tiene la mayor tasa de renuncia?\"}, \"estado\": \"success\", \"fecha\": \"2026-12-08T14:57:24.304182+00:00\"}, {\"herramienta\": \"consultar_empleados\", \"parametros\": {\"pregunta\": \"¿Qué centro tiene la mayor tasa de renuncia?\"}, \"estado\": \"success\", \"fecha\": \"2026-12-08T14:57:24.304185+00:00\"}], \"pendientes\": [], \"destinos_autorizados\": []}"
+      }
+     ],
+     "herramientas_disponibles": [
+      "delegar_marketing",
+      "delegar_rrhh",
+      "delegar_supply",
+      "recuperar_tarea",
+      "recordar_conversacion",
+      "buscar_conversacion",
+      "listar_tareas",
+      "fecha_de_hoy"
+     ],
+     "modelo": "openai/gpt-oss-120b"
+    },
+    {
+     "secuencia": 66,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "supervisor_salida",
+     "fecha_utc": "2026-12-08T14:57:25.023238+00:00",
+     "segundos_desde_inicio": 6.3311,
+     "ronda": 2,
+     "mensajes": [
+      {
+       "role": "ai",
+       "content": "El área con la mayor tasa de renuncia es **Atención al cliente**, donde 310 empleados representan una tasa de renuncia del **40 %**.\n\nEn cuanto a los centros, el que registra la mayor tasa es **CD Córdoba**, con una tasa de renuncia del **43,1 %** sobre sus 290 empleados.",
+       "tool_calls": [],
+       "tool_call_id": null,
+       "finalizacion": {
+        "model_name": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_4b2f03d631",
+        "finish_reason": "stop"
+       }
+      }
+     ],
+     "uso": {
+      "input_tokens": 2282,
+      "output_tokens": 115,
+      "total_tokens": 2397,
+      "input_token_details": {
+       "cache_read": 1792
+      },
+      "output_token_details": {}
+     },
+     "segundos": 0.7159
+    },
+    {
+     "secuencia": 67,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "terminacion",
+     "fecha_utc": "2026-12-08T14:57:25.024707+00:00",
+     "segundos_desde_inicio": 6.3326,
+     "motivo": "respuesta_final",
+     "ronda": 2
+    },
+    {
+     "secuencia": 68,
+     "turno_id": "ef67e56d-d5b4-4e36-aa22-dd23b0dc5610",
+     "turno": 1,
+     "tipo": "respuesta_presentada",
+     "fecha_utc": "2026-12-08T14:57:25.025898+00:00",
+     "segundos_desde_inicio": 6.3338,
+     "respuesta": "El área con la mayor tasa de renuncia es **Atención al cliente**, donde 310 empleados representan una tasa de renuncia del **40 %**.\n\nEn cuanto a los centros, el que registra la mayor tasa es **CD Córdoba**, con una tasa de renuncia del **43,1 %** sobre sus 290 empleados."
+    }
+   ]
+  }
+ ]
+}
