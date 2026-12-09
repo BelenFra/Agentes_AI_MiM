@@ -1,5 +1,26 @@
 # Handoff para Sofi: qué cambió el 2026-12-08 (Belén)
 
+## Versión de entrega (8/12, noche): qué tenés que hacer
+
+En `entrega/` está `TP_IAGen_2026_FRANCO_APELLIDO.zip`: la entrega completa, armada desde `main`
+y probada (se descomprimió en una carpeta limpia; las dos apps arrancan y las tools leen sus datos).
+Lleva `etapa1/`, `etapa2/`, `common/`, `datos/`, `contenidos_aprobados.csv` suelto, el informe en
+PDF, `requirements.txt`, `.env.example` y un `LEEME.txt`. No lleva `.env`, `venv/`, tests ni handoffs.
+
+1. `git pull`. Si tenés cambios propios, commitealos en `main` (solo tu carpeta, como siempre).
+2. En `informe/Informe_TP_Hornero.docx`, completá la portada: tu apellido y los dos legajos
+   (hoy dice "[completar]"). Ajustá el texto si tus cambios lo tocan. Exportalo a PDF desde Word
+   con el mismo nombre: `informe/Informe_TP_Hornero.pdf`.
+3. Volvé a armar el zip con los dos apellidos, desde la raíz:
+   `python entrega/armar_zip.py FRANCO TUAPELLIDO`. Toma solo lo commiteado (si hay algo sin
+   commitear, avisa y no lo incluye) y el PDF que está en `informe/`.
+4. Subilo al campus. Cada día de demora resta 4 puntos; desde el sábado 12/12, desaprobado.
+
+El CSV (`datos/etapa1/contenidos_aprobados.csv`) ya tiene las 8 filas originales más las 4 piezas
+de las consultas de prueba (etapa 1: consultas 1, 3 y 4; etapa 2: consulta 1). La consulta 2 de la
+etapa 1 no se guarda a propósito: le faltan el beneficio y el contacto. Si probás la app, **no
+guardes piezas en ese CSV** o van a entrar a la entrega (si pasa, `git checkout` del archivo).
+
 Pensado para que lo lean Sofi y su asistente (Claude o Codex) sin otro contexto. Las reglas del
 repo siguen en `CLAUDE.md` y el porqué de cada decisión, en `DECISIONES.md`. Este archivo resume el
 día y dice dónde mirar.
