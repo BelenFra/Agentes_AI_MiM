@@ -32,6 +32,23 @@ y que cada una corra por separado con `streamlit run main.py` **desde su carpeta
 - Cada carpeta con código lleva un `__init__.py` vacío.
 - La etapa 2 reutiliza Marketing importándolo: `from etapa1.agentes import responder`.
 
+## Cómo se entrega (versión del 2026-12-08)
+
+`entrega/TP_IAGen_2026_FRANCO_APELLIDO.zip` es la entrega armada desde `main` y probada
+(descomprimida en una carpeta limpia, las dos apps arrancan). Lleva `etapa1/`, `etapa2/`, `common/`,
+`datos/`, `contenidos_aprobados.csv` suelto, el informe en Word, `requirements.txt`, `.env.example` y
+`LEEME.txt`. No lleva `.env`, `venv/`, tests ni notas internas.
+
+1. Sumar los cambios que falten y commitearlos en `main`.
+2. Completar la portada de `informe/Informe_TP_Hornero.docx` (apellido de Sofi y los dos legajos).
+3. Exportar el informe a PDF desde Word: **la consigna pide PDF**. En el zip va el PDF, no el Word.
+4. Si cambió código, reemplazar en el zip las carpetas tocadas (sin `.env` ni `venv/`) y renombrarlo
+   `TP_IAGen_2026_FRANCO_<APELLIDO>.zip`.
+5. Subirlo al campus. Cada día de demora resta 4 puntos; desde el sábado 12/12, desaprobado.
+
+El CSV `datos/etapa1/contenidos_aprobados.csv` ya tiene las 8 filas originales más las 4 piezas de
+las consultas de prueba. **No guardar piezas al probar la app**, o entran a la entrega.
+
 ## Reglas que respetan las dos partes
 
 Son las tres cosas que más cuesta cambiar al unificar. No cambiarlas sin avisar a la otra.
@@ -90,7 +107,6 @@ Cada decisión, con por qué y alternativas descartadas, se anota en `DECISIONES
 
 ## Pendiente de unificar
 
-**Handoff para Sofi (2026-12-08):** `HANDOFF_SOFI.md` en la raíz: supervisor de flujo fijo por defecto, auditoría y pendientes.
 **Handoff para Sofi (2026-12-03):** `etapa2/rrhh/HANDOFF_SOFI.md`: estado del proyecto y cómo reusar
 el agente SQL de RRHH para `ventas.csv`.
 
