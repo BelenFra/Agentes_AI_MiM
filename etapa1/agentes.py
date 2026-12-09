@@ -973,6 +973,10 @@ def nodo_revisor(estado: EstadoMarketing) -> dict:
     # Ni viñetas o guiones sueltos en una línea (" •" al final de un push, 2026-12-08), ni más de una
     # línea en blanco seguida.
     pieza_visible = re.sub(r"(?m)^[ \t]*[•·\-–—*]+[ \t]*$\n?", "", pieza_visible)
+    # Ni negritas de markdown: "**Link en la bio**" se guardaba con asteriscos (2026-12-08) y
+    # ningún canal de la guía las muestra.
+    pieza_visible = re.sub(r"\*\*([^*\n]+)\*\*|__([^_\n]+)__", lambda m: m.group(1) or m.group(2),
+                           pieza_visible)
     pieza_visible = re.sub(r"\n{3,}", "\n\n", pieza_visible).strip()
     pieza_visible = normalizar_direcciones_confirmadas(
         pieza_visible, estado.get("datos_confirmados", estado["pedido"]))

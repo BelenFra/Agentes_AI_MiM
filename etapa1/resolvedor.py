@@ -76,7 +76,16 @@ def resolver_turno(pedido_previo: str, area_previa: str, modo_previo: str,
                       texto_sin_tildes)):
         raise ValueError("El guardado no fue autorizado en el turno actual")
     if datos["relacion"] == "continuacion" and not datos["pedido_resuelto"].strip():
-        raise ValueError("Falta el pedido resuelto")
+        # "Guardala" no cambia el pedido: el LLM devolvía el pedido vacío (le pedimos omitir la
+        # orden de guardar) y la app contestaba "No pude interpretar..." (2026-12-08). Si el mensaje
+        # solo pide guardar, el pedido es el anterior tal cual; si no, falta información.
+        if not datos["guardar_ahora"]:
+            raise ValueError("Falta el pedido resuelto")
+        datos["pedido_resuelto"] = pedido_previo
+    if datos["guardar_ahora"] and modo_previo == "pieza":
+        # Solo se guardan piezas: con "Guardala." el LLM devolvía modo "consulta" y el pipeline
+        # respondía una duda en vez de guardar (2026-12-08).
+        datos["modo"] = "pieza"
     if datos["relacion"] == "continuacion":
         # El LLM interpreta la relación, pero no puede introducir magnitudes o
         # direcciones que no aparezcan en algún turno del usuario.

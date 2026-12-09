@@ -48,6 +48,37 @@ def test_continuacion_reescribe_el_pedido_y_suma_las_fuentes(llamadas):
     assert resultado["detalle"][0]["titulo"] == "Resolución contextual"
 
 
+GUARDAR = {"relacion": "continuacion", "modo": "pieza", "pedido_resuelto": "Push sobre aires",
+           "guardar_ahora": True, "evidencia_guardado": "Guardala"}
+PREVIO_CON_PIEZA = {"pedido": "Push sobre aires", "modo": "pieza", "fuentes_usuario": ["Push sobre aires"],
+                    "pieza": "Título: Calor\nTexto: Mirá los aires en la app.",
+                    "metadatos": {"canal": "Push", "segmento": "Recurrentes", "titulo": "Push aires"}}
+
+
+def test_guardala_guarda_la_pieza_que_se_mostro(llamadas):
+    # 2026-12-08: "Guardala" volvía a correr el pipeline y se guardaba otra versión.
+    llamadas["poner_resolucion"](GUARDAR)
+    _, contexto = memoria.responder_con_memoria("Sí, guardala tal cual.", dict(PREVIO_CON_PIEZA))
+    pedido, opciones = llamadas["responder"][0]
+    assert opciones["pieza_existente"] == PREVIO_CON_PIEZA["pieza"] and opciones["quiere_guardar"]
+    assert opciones["metadatos_pieza"]["canal"] == "Push" and pedido == "Push sobre aires"
+    assert contexto["pieza"] == PREVIO_CON_PIEZA["pieza"]
+
+
+def test_guardar_con_cambios_o_datos_nuevos_vuelve_a_redactar(llamadas):
+    llamadas["poner_resolucion"](GUARDAR)
+    for mensaje in ("Guardala pero más corta", "Vale hasta el 31/12. Guardalo."):
+        memoria.responder_con_memoria(mensaje, dict(PREVIO_CON_PIEZA))
+    assert all("pieza_existente" not in opciones for _, opciones in llamadas["responder"])
+
+
+def test_la_pieza_mostrada_queda_en_el_contexto(monkeypatch):
+    monkeypatch.setattr(memoria.agentes, "responder", lambda pedido, **_: {
+        "respuesta": "…", "detalle": [], "modo": "pieza", "pieza": "Texto", "metadatos": {"canal": "Push"}})
+    _, contexto = memoria.responder_con_memoria("Armá un push sobre aires", None)
+    assert contexto["pieza"] == "Texto" and contexto["metadatos"] == {"canal": "Push"}
+
+
 def test_pedido_nuevo_no_hereda_el_anterior(llamadas):
     llamadas["poner_resolucion"]({"relacion": "nuevo", "modo": "pieza", "pedido_resuelto": "",
                                   "guardar_ahora": False, "evidencia_guardado": ""})
@@ -93,6 +124,31 @@ def test_fuera_de_alcance_no_deja_contexto(monkeypatch):
         "respuesta": "Solo puedo ayudarte con piezas de marketing de Hornero.", "detalle": []})
     _, contexto = memoria.responder_con_memoria("¿Quién ganó el Mundial?", None)
     assert contexto is None
+
+
+def test_guardala_sola_usa_el_pedido_anterior(monkeypatch):
+    # 2026-12-08: con "Guardala." el LLM devolvió el pedido resuelto vacío y la app no guardaba.
+    import json
+    import common.config
+    from etapa1 import resolvedor
+    datos = {"relacion": "continuacion", "modo": "consulta", "guardar_ahora": True,
+             "evidencia_guardado": "Guardala", "pedido_resuelto": ""}
+
+    class LLM:
+        def bind(self, **_):
+            return self
+
+        def invoke(self, _):
+            return type("R", (), {"content": json.dumps(datos)})()
+    monkeypatch.setattr(common.config, "crear_llm", lambda **_: LLM())
+    previo = "Armá un push para clientes Recurrentes sobre aires acondicionados."
+    resolucion = resolvedor.resolver_turno(previo, "Marketing", "pieza", "Guardala.")
+    assert resolucion["pedido_resuelto"] == previo and resolucion["guardar_ahora"]
+    assert resolucion["modo"] == "pieza"
+    # Sin pedido de guardado, un pedido vacío sigue siendo un error.
+    datos.update(guardar_ahora=False, evidencia_guardado="")
+    with pytest.raises(ValueError, match="Falta el pedido resuelto"):
+        resolvedor.resolver_turno(previo, "Marketing", "pieza", "Mejorala.")
 
 
 def test_el_link_con_punto_final_no_se_toma_como_otro_link(monkeypatch):

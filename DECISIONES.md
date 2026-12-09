@@ -355,6 +355,24 @@ débil era la 4 (push para Recurrentes sobre aires): en 5 corridas, solo 2 salí
 | 4, con el brief tachado | 21 | 14 bien (contando las pendientes por un motivo correcto); 7 con defectos que llevaron a los últimos arreglos (marcador copiado del brief, "control total", "controlá tu clima", "consumo bajo", líneas sueltas `[texto del botón CTA] –` y `•`) |
 | 4, después de esos arreglos | 4 | 4 bien |
 
+**"Guardala" guarda la pieza que se mostró (2026-12-08).** Al cargar el CSV de la entrega apareció
+que, en la app de la etapa 1, "Guardala." fallaba ("No pude interpretar..."): el resolvedor devolvía
+el pedido vacío (se le pide omitir la orden de guardar) y además lo marcaba como "consulta". Y cuando
+funcionaba, el pipeline corría de nuevo y se guardaba **otra versión**, no la que la persona aprobó.
+**Decisión:** si el mensaje solo pide guardar (`solo_pide_guardar` en `etapa1/memoria.py`: "guardala",
+"sí, guardala tal cual"; nada de cambios ni datos nuevos), se guarda la última pieza tal cual con
+`pieza_existente`, como ya hacía la etapa 2: sin LLM (1,5 s) y con los controles de nuevo antes de
+escribir. Con datos nuevos ("la vigencia es… Guardalo") se vuelve a redactar. El resolvedor completa
+el pedido vacío con el anterior solo si hay orden de guardar, y fija el modo "pieza".
+También se sacan las negritas de markdown de la pieza ("**Link en la bio**" se guardaba con asteriscos).
+
+**CSV de la entrega.** `datos/etapa1/contenidos_aprobados.csv` se volvió a las 8 filas originales
+(la fila del 7/12 era de una prueba) y se cargó corriendo las consultas de la consigna como la app,
+sobre el CSV real, con "Guardala" cuando la pieza salió aprobada: etapa 1, consultas 1, 3 (con el
+seguimiento de vigencia y bases) y 4; etapa 2, consulta 1 ("Guardá exactamente ese post"). La
+consulta 2 no se guarda: queda pendiente por el beneficio y el contacto, que el sistema no inventa.
+Total: 12 filas.
+
 **Limitaciones que quedan:** son de redacción, no de datos: CTAs flojos ("Explorá la selección"),
 alguna frase rara ("aires que cuidan el clima") y la descripción de la imagen puede mencionar cosas
 que el texto no afirma (un celular con la app). La lista de `AFIRMACIONES` es por palabras: una

@@ -10,6 +10,8 @@ Cómo funciona:
 1. Cada conversación guarda su "contexto": el último pedido del USUARIO ya consolidado, el modo
    (pieza o consulta) y los mensajes del usuario que lo forman. Nunca se guarda texto del
    asistente como fuente de datos: así una cifra inventada por el LLM no pasa al pedido siguiente.
+   Sí se guarda la última pieza mostrada, pero solo para guardarla tal cual si el mensaje
+   siguiente es únicamente "guardala" (se le vuelven a pasar los controles antes de guardar).
 2. Si hay contexto, resolver_turno() (una llamada corta al LLM, esfuerzo low y hasta 700 tokens)
    decide si el mensaje nuevo continúa ese pedido, es un pedido nuevo o es ambiguo.
 3. Continuación: el pipeline recibe el pedido completo reescrito ("push para Recurrentes sobre
@@ -17,6 +19,8 @@ Cómo funciona:
    Nuevo: se procesa solo. Ambiguo: se pregunta, sin llamar al pipeline.
 El primer mensaje de una conversación no gasta la llamada extra.
 """
+
+import re
 
 from etapa1 import agentes
 from etapa1 import resolvedor
@@ -61,6 +65,18 @@ def responder_con_memoria(pregunta: str, contexto: dict | None) -> tuple[dict, d
         return ({"respuesta": "No pude determinar con seguridad el alcance de esta continuación. "
                               "Reformulá el pedido.", "detalle": [paso]}, contexto)
     fuentes = contexto["fuentes_usuario"] + [pregunta]
+    if resolucion["guardar_ahora"] and contexto.get("pieza") and solo_pide_guardar(pregunta):
+        # "Guardala" guarda la pieza que la persona vio, sin volver a redactarla. Antes el pipeline
+        # corría de nuevo y se guardaba otra versión (2026-12-08). La pieza no se usa como fuente
+        # de datos: guardar_si_corresponde le vuelve a pasar los controles antes de guardarla.
+        resultado = agentes.responder(contexto["pedido"], quiere_guardar=True,
+                                      datos_confirmados="\n".join(fuentes),
+                                      pieza_existente=contexto["pieza"],
+                                      metadatos_pieza=contexto.get("metadatos") or {})
+        resultado["detalle"] = [paso, {"titulo": "Guardado sin redactar de nuevo",
+                                       "contenido": "El mensaje solo pide guardar: se guarda la "
+                                                    "pieza anterior tal cual."}] + resultado["detalle"]
+        return resultado, contexto
     resultado = agentes.responder(resolucion["pedido_resuelto"], modo=resolucion["modo"],
                           quiere_guardar=resolucion["guardar_ahora"],
                           datos_confirmados="\n".join(fuentes))
@@ -69,7 +85,27 @@ def responder_con_memoria(pregunta: str, contexto: dict | None) -> tuple[dict, d
         # Una duda sobre la pieza ("¿qué legales lleva?") no reemplaza el pedido de la pieza
         return resultado, contexto
     return resultado, {"pedido": resolucion["pedido_resuelto"], "modo": resolucion["modo"],
-                       "fuentes_usuario": fuentes}
+                       "fuentes_usuario": fuentes, **_ultima_pieza(resultado)}
+
+
+# Una orden de guardar sin cambios: "Guardala", "sí, guardalo tal cual", "guardá ese post".
+# Si trae algo más ("guardala pero más corta", una fecha, un link), se vuelve a redactar.
+SOLO_GUARDAR = re.compile(
+    r"\W*(?:s[ií]\W*)?(?:dale\W*)?(?:guard\w*|registr\w*)"
+    r"(?:\W+(?:la|lo|esa|ese|esta|este|pieza|post|mensaje|push|email|mail|whatsapp|texto|"
+    r"versi[oó]n|tal|cual|as[ií]|sin|cambios|modificar(?:la|lo)?|exactamente|por|favor|ya|"
+    r"ahora|en|el|historial))*\W*", re.IGNORECASE)
+
+
+def solo_pide_guardar(mensaje: str) -> bool:
+    return bool(SOLO_GUARDAR.fullmatch(mensaje.strip()))
+
+
+def _ultima_pieza(resultado: dict) -> dict:
+    # La última pieza mostrada, para guardarla tal cual si después piden "guardala"
+    if resultado.get("modo") == "pieza" and resultado.get("pieza"):
+        return {"pieza": resultado["pieza"], "metadatos": resultado.get("metadatos") or {}}
+    return {}
 
 
 def _contexto_de(resultado: dict, pedido: str, fuentes: list[str]) -> dict | None:
@@ -77,4 +113,5 @@ def _contexto_de(resultado: dict, pedido: str, fuentes: list[str]) -> dict | Non
     texto = resultado.get("respuesta", "")
     if texto.startswith(("No pude", "Solo puedo ayudarte", "Se agotó el cupo")):
         return None
-    return {"pedido": pedido, "modo": resultado.get("modo", "pieza"), "fuentes_usuario": fuentes}
+    return {"pedido": pedido, "modo": resultado.get("modo", "pieza"), "fuentes_usuario": fuentes,
+            **_ultima_pieza(resultado)}

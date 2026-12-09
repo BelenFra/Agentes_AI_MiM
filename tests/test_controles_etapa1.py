@@ -565,6 +565,12 @@ def test_el_push_no_deja_lineas_de_marcadores_ni_vinetas_sueltas(monkeypatch):
     assert "\n\n\n" not in salida["pieza_final"] and salida["estado"] == "ok"
 
 
+def test_la_pieza_no_lleva_negritas_de_markdown(monkeypatch):
+    _revisor_con_respuestas(monkeypatch, [_push("**Mirá** los aires en la app.")])
+    salida = agentes.nodo_revisor(dict(ESTADO_PUSH))
+    assert "**" not in salida["pieza_final"] and "Mirá los aires" in salida["pieza_final"]
+
+
 def test_la_oferta_del_pedido_no_es_repeticion_pero_el_resto_si(tmp_path, monkeypatch):
     _historial_de_prueba(tmp_path, monkeypatch)
     oferta = "Hola, {nombre}. Tenés 15 % de descuento en toda la línea de Cocina. Renová tu mesa. 🍳"
