@@ -49,6 +49,27 @@ y que cada una corra por separado con `streamlit run main.py` **desde su carpeta
 El CSV `datos/etapa1/contenidos_aprobados.csv` ya tiene las 8 filas originales más las 4 piezas de
 las consultas de prueba. **No guardar piezas al probar la app**, o entran a la entrega.
 
+Repo: https://github.com/BelenFra/Agentes_AI_MiM · Zip:
+https://github.com/BelenFra/Agentes_AI_MiM/blob/main/entrega/TP_IAGen_2026_FRANCO_APELLIDO.zip
+
+```
+Agentes_AI_MiM/
+├── etapa1/              Marketing: main.py, agentes.py, tools.py, memoria.py, resolvedor.py,
+│                        reglas_marca.py, índice FAISS de la guía            → va en el zip
+├── etapa2/              main.py, agentes.py, tools.py, flujo.py (supervisor), contexto.py → zip
+│   ├── rrhh/            agente de RRHH: RAG del manual, SQL de empleados, modelo de attrition
+│   └── supply_chain/    agente de Supply: SQL de ventas, modelo de ventas, clima por MCP
+├── common/              config.py (crear_llm), rag.py, agent_utils.py, trazabilidad.py → zip
+├── datos/               CSV y PDF de la consigna, contenidos_aprobados.csv            → zip
+├── informe/             Informe_TP_Hornero.docx y los diagramas (en el zip va el PDF)
+├── entrega/             TP_IAGen_2026_FRANCO_APELLIDO.zip
+├── tests/               pytest (sin Groq) y auditoría con Groq                    (no va)
+├── DECISIONES.md        decisiones de diseño con alternativas: insumo del informe  (no va)
+├── CLAUDE.md            reglas del repo y esta guía de entrega                     (no va)
+├── requirements.txt, .env.example                                                → zip
+└── main.py, agentes.py, tools.py, ejemplo_mcp.py   plantilla de la cátedra       (no va)
+```
+
 ## Reglas que respetan las dos partes
 
 Son las tres cosas que más cuesta cambiar al unificar. No cambiarlas sin avisar a la otra.
@@ -106,9 +127,6 @@ Cómo cuidarlo:
 Cada decisión, con por qué y alternativas descartadas, se anota en `DECISIONES.md`: es el insumo del informe.
 
 ## Pendiente de unificar
-
-**Handoff para Sofi (2026-12-03):** `etapa2/rrhh/HANDOFF_SOFI.md`: estado del proyecto y cómo reusar
-el agente SQL de RRHH para `ventas.csv`.
 
 Funciones que hace cada una por su lado y al final se juntan en `common/`.
 **Cada vez que una crea una función de este tipo, la anota acá** (archivo, nombre, firma y qué devuelve).
